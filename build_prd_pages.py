@@ -25,6 +25,7 @@ PROJECTS = {
     "formal-course-level": "已付费列表调整正式课等级",
     "cc-activity-dashboard": "CC活跃度看板",
     "crm-channel-lead-routing": "CRM渠道线索自动分配到小组",
+    "crm-membership-family-plan": "CRM 添加会员时长支持家庭套餐与 Pro/Max",
     "vn-sales-ops-dashboard": "VN销售与营销经营看板指标口径治理",
     "lead-response-sla-touch": "新线索五分钟首联与三次三小时触达",
 }

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dino CRM · 用户管理</title>
+  <style>
+    :root {
+      --blue: #2368d8;
+      --blue-soft: #eaf2ff;
+      --navy: #10233f;
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #e4e9f1;
+      --bg: #f3f6fa;
+      --white: #fff;
+      --green: #16865b;
+      --green-soft: #e9f8f1;
+      --red: #c33a3a;
+      --shadow: 0 20px 60px rgba(15, 35, 63, .2);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 210px minmax(0, 1fr); }
+    .sidebar { background: var(--navy); color: #dce7f7; padding: 22px 14px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 9px 22px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--blue); color: #fff; font-weight: 800; }
+    .brand strong { display: block; color: #fff; font-size: 15px; }
+    .brand span { display: block; color: #9fb2cd; font-size: 11px; }
+    .nav { display: grid; gap: 7px; }
+    .nav button { border: 0; color: #dce7f7; background: transparent; border-radius: 9px; padding: 10px 12px; text-align: left; }
+    .nav button:hover, .nav button.active { background: #2d70df; color: #fff; }
+    .workspace { min-width: 0; }
+    .topbar { min-height: 78px; padding: 15px 24px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .crumb { color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+    h1 { margin: 0; font-size: 22px; }
+    .top-actions { display: flex; align-items: center; gap: 13px; }
+    .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .lang button { border: 0; background: #fff; color: var(--muted); padding: 6px 10px; }
+    .lang button.active { background: var(--blue); color: #fff; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-weight: 800; }
+    .content { padding: 20px 22px 40px; }
+    .panel { background: var(--white); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .panel-head { padding: 15px 17px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+    .panel-title { font-size: 15px; font-weight: 750; }
+    .search { width: min(380px, 45vw); border: 1px solid #d9e0ea; border-radius: 7px; padding: 9px 11px; outline: none; }
+    .search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(35,104,216,.12); }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th { background: #f8fafc; color: #475467; font-size: 12px; text-align: left; padding: 11px 13px; border-bottom: 1px solid var(--line); }
+    td { padding: 13px; border-bottom: 1px solid #edf1f6; }
+    tr:last-child td { border-bottom: 0; }
+    .uid { display: block; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+    .btn { border: 1px solid transparent; border-radius: 7px; padding: 7px 12px; background: #fff; color: var(--ink); white-space: nowrap; }
+    .btn:hover { border-color: #b9c7d9; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 650; }
+    .btn-primary:hover { background: #195dc5; }
+    .btn-soft { background: var(--blue-soft); color: var(--blue); border-color: #dbe8ff; font-weight: 650; }
+    .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 650; background: #f2f4f7; color: #475467; }
+    .pill.pro { background: var(--blue-soft); color: var(--blue); }
+    .pill.max { background: var(--green-soft); color: var(--green); }
+    .modal-mask { position: fixed; inset: 0; background: rgba(15,27,46,.48); display: none; place-items: center; padding: 22px; z-index: 20; }
+    .modal-mask.open { display: grid; }
+    .modal { width: min(680px, 100%); max-height: 92vh; overflow: auto; background: #fff; border-radius: 14px; box-shadow: var(--shadow); }
+    .modal-head { padding: 17px 20px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+    .modal-head h2 { margin: 0; font-size: 19px; }
+    .modal-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .close { border: 0; background: transparent; color: var(--muted); font-size: 24px; padding: 0; }
+    .modal-body { padding: 20px; display: grid; gap: 20px; }
+    .field { display: grid; grid-template-columns: 105px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .field-label { padding-top: 8px; color: #344054; font-weight: 650; }
+    .required { color: var(--red); margin-right: 4px; }
+    .choices { display: grid; gap: 9px; }
+    .choice { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+    .choice:has(input:checked) { border-color: var(--blue); background: #f7faff; }
+    .choice input { margin-top: 3px; accent-color: var(--blue); }
+    .choice strong { display: block; }
+    .choice small { color: var(--muted); }
+    .segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-width: 360px; }
+    .segment { border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; text-align: center; font-weight: 700; cursor: pointer; background: #fff; }
+    .segment.selected { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+    .course-info { margin-top: 9px; border-radius: 8px; padding: 9px 11px; color: #31588f; background: #f3f7ff; border: 1px solid #dbe8ff; }
+    .course-info[hidden] { display: none; }
+    .duration { display: flex; align-items: center; gap: 8px; }
+    .duration input { width: 190px; border: 1px solid #d9e0ea; border-radius: 7px; padding: 8px 10px; outline: none; }
+    .duration input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(35,104,216,.12); }
+    .helper { color: var(--muted); font-size: 12px; line-height: 1.55; margin-top: 6px; }
+    .error { min-height: 17px; margin-top: 3px; color: var(--red); font-size: 12px; }
+    .modal-foot { padding: 14px 20px 19px; display: flex; justify-content: flex-end; gap: 9px; }
+    .toast { position: fixed; left: 50%; bottom: 30px; transform: translate(-50%, 14px); background: #17243a; color: #fff; padding: 10px 15px; border-radius: 8px; opacity: 0; pointer-events: none; transition: .2s ease; z-index: 30; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { padding: 12px 14px; }
+      .brand { padding-bottom: 10px; }
+      .nav { display: flex; }
+      .nav button { flex: 1; text-align: center; }
+      .topbar { padding: 12px 14px; }
+      .content { padding: 12px; }
+      .field { grid-template-columns: 1fr; gap: 7px; }
+      .field-label { padding-top: 0; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .search { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div><strong>Dino CRM</strong><span data-i18n="brandSub">客户经营工作台</span></div>
+      </div>
+      <nav class="nav" aria-label="主菜单">
+        <button type="button" id="usersNav" class="active" data-page="users">◎ <span data-i18n="users">用户中心</span></button>
+        <button type="button" id="salesNav" data-page="sales">▦ <span data-i18n="sales">销售中心</span></button>
+      </nav>
+    </aside>
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="crumb" id="crumb" data-i18n="crumbUsers">用户管理 / 用户中心</div>
+          <h1 id="pageTitle" data-i18n="users">用户中心</h1>
+        </div>
+        <div class="top-actions">
+          <div class="lang" aria-label="Language">
+            <button type="button" class="active" data-lang="zh">中</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+          <div class="avatar">L</div>
+        </div>
+      </header>
+      <section class="content">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title" data-i18n="memberList">会员列表</div>
+            <input class="search" id="search" data-i18n-placeholder="searchPlaceholder" placeholder="搜索用户 ID / 姓名">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="user">用户</th>
+                  <th data-i18n="status">会员状态</th>
+                  <th data-i18n="level">当前等级</th>
+                  <th data-i18n="expiry">到期时间</th>
+                  <th data-i18n="actions">操作</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-mask" id="modalMask" aria-hidden="true">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">添加会员 · <span id="modalUid"></span></h2>
+          <p data-i18n="modalSub">手工增加会员时长</p>
+        </div>
+        <button type="button" class="close" id="closeModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <div class="field-label"><span class="required">*</span><span data-i18n="openType">开通类型</span></div>
+          <div class="choices">
+            <label class="choice">
+              <input type="radio" name="openType" value="trial" checked>
+              <span><strong data-i18n="trial">添加体验天数</strong><small data-i18n="trialNote">用户仍可通过付费墙购买会员</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="openType" value="family">
+              <span><strong data-i18n="family">添加家庭套餐</strong><small data-i18n="familyNote">按家庭套餐来源开通会员</small></span>
+            </label>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label"><span class="required">*</span><span data-i18n="level">会员等级</span></div>
+          <div>
+            <div class="segmented" role="radiogroup" aria-label="会员等级">
+              <button type="button" class="segment selected" data-level="pro">Pro</button>
+              <button type="button" class="segment" data-level="max">Max</button>
+            </div>
+            <div class="course-info" id="courseInfo" hidden></div>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="days"><span class="required">*</span><span data-i18n="days">有效期天数</span></label>
+          <div>
+            <div class="duration"><input id="days" type="number" min="1" max="1095" step="1" value="30"><span data-i18n="dayUnit">天</span></div>
+            <div class="error" id="daysError"></div>
+            <div class="helper" id="helper"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="cancelModal" data-i18n="cancel">取消</button>
+        <button type="button" class="btn btn-primary" id="confirmModal" data-i18n="confirm">确认</button>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const DATA = [
+      { id: "2125979642213232641", name: "Linh Nguyen", line: "泰国", status: "active", level: "pro", proExpiry: "2027-06-30", maxExpiry: null },
+      { id: "2120302297446883001", name: "Kanya R.", line: "泰国", status: "active", level: "max", proExpiry: null, maxExpiry: "2027-03-15" },
+      { id: "2127036941828681729", name: "Friend958", line: "马来西亚", status: "none", level: null, proExpiry: null, maxExpiry: null }
+    ];
+
+    const I18N = {
+      zh: {
+        brandSub: "客户经营工作台", users: "用户中心", sales: "销售中心",
+        crumbUsers: "用户管理 / 用户中心", crumbSales: "销售管理 / 销售中心",
+        memberList: "会员列表", searchPlaceholder: "搜索用户 ID / 姓名", user: "用户",
+        status: "会员状态", level: "当前等级", expiry: "到期时间", actions: "操作",
+        active: "有效会员", none: "未开通", add: "添加会员", addDuration: "添加会员时长",
+        modalSub: "手工增加会员时长", openType: "开通类型", trial: "添加体验天数",
+        trialNote: "用户仍可通过付费墙购买会员", family: "添加家庭套餐",
+        familyNote: "按家庭套餐来源开通会员", days: "有效期天数", dayUnit: "天",
+        cancel: "取消", confirm: "确认", searchEmpty: "没有匹配的用户",
+        course: "{level} 到期时间：{date}；距今天剩余 {days} 天",
+        helperTrial: "体验天数不会改变会员等级；本次按所选等级开通。",
+        helperFamily: "家庭套餐沿用原 manual 开通逻辑，并由 App 识别家庭套餐来源。",
+        errorRange: "有效期天数必须是 1～1095 的整数",
+        success: "已为 {name} 添加 {level} {days} 天会员时长",
+        closeLabel: "关闭"
+      },
+      en: {
+        brandSub: "Customer Operations", users: "User Center", sales: "Sales Center",
+        crumbUsers: "User Management / User Center", crumbSales: "Sales Management / Sales Center",
+        memberList: "Member List", searchPlaceholder: "Search user ID / name", user: "User",
+        status: "Membership Status", level: "Current Level", expiry: "Expiry Date", actions: "Actions",
+        active: "Active member", none: "Not active", add: "Add membership", addDuration: "Add member duration",
+        modalSub: "Manually increase membership duration", openType: "Activation Type",
+        trial: "Add trial days", trialNote: "The user can still purchase through the paywall",
+        family: "Add family plan", familyNote: "Activate membership from a family-plan source",
+        days: "Validity Days", dayUnit: "days", cancel: "Cancel", confirm: "Confirm",
+        searchEmpty: "No matching users",
+        course: "{level} expires on {date}; {days} days remaining",
+        helperTrial: "Trial days do not change the membership level; this grant uses the selected level.",
+        helperFamily: "Family plans reuse the manual activation flow and are identified separately by the app.",
+        errorRange: "Validity must be an integer from 1 to 1095",
+        success: "Added {days} days of {level} membership to {name}",
+        closeLabel: "Close"
+      }
+    };
+
+    const state = {
+      lang: localStorage.getItem("member-grant-lang") || "zh",
+      page: "users",
+      query: "",
+      user: null,
+      openType: "trial",
+      level: "pro"
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const t = (key, vars = {}) => {
+      let value = I18N[state.lang][key] || key;
+      Object.entries(vars).forEach(([name, replacement]) => { value = value.replace(`{${name}}`, replacement); });
+      return value;
+    };
+
+    function daysRemaining(date) {
+      const today = new Date("2026-11-30T00:00:00+08:00");
+      const expiry = new Date(`${date}T00:00:00+08:00`);
+      return Math.max(0, Math.floor((expiry - today) / 86400000));
+    }
+
+    function applyLanguage() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((element) => { element.textContent = t(element.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => { element.placeholder = t(element.dataset.i18nPlaceholder); });
+      $("#closeModal").setAttribute("aria-label", t("closeLabel"));
+      document.querySelectorAll("[data-lang]").forEach((button) => button.classList.toggle("active", button.dataset.lang === state.lang));
+      renderRows();
+      renderPageHead();
+      renderForm();
+    }
+
+    function renderPageHead() {
+      const isUsers = state.page === "users";
+      $("#pageTitle").textContent = t(isUsers ? "users" : "sales");
+      $("#crumb").textContent = t(isUsers ? "crumbUsers" : "crumbSales");
+      $("#usersNav").classList.toggle("active", isUsers);
+      $("#salesNav").classList.toggle("active", !isUsers);
+    }
+
+    function filteredRows() {
+      const query = state.query.trim().toLowerCase();
+      return DATA.filter((user) => !query || user.id.toLowerCase().includes(query) || user.name.toLowerCase().includes(query));
+    }
+
+    function renderRows() {
+      const rows = filteredRows();
+      if (!rows.length) {
+        $("#rows").innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">${t("searchEmpty")}</td></tr>`;
+        return;
+      }
+      $("#rows").innerHTML = rows.map((user) => {
+        const level = user.level ? `<span class="pill ${user.level}">${user.level === "pro" ? "Pro" : "Max"}</span>` : "—";
+        const expiry = user.level === "pro" ? user.proExpiry : user.level === "max" ? user.maxExpiry : "—";
+        return `<tr>
+          <td><strong>${user.name}</strong><span class="uid">${user.id}</span></td>
+          <td><span class="pill">${user.status === "active" ? t("active") : t("none")}</span></td>
+          <td>${level}</td><td>${expiry || "—"}</td>
+          <td><button type="button" class="btn btn-soft" data-open="${user.id}">${state.page === "users" ? t("add") : t("addDuration")}</button></td>
+        </tr>`;
+      }).join("");
+      document.querySelectorAll("[data-open]").forEach((button) => {
+        button.addEventListener("click", () => openModal(button.dataset.open));
+      });
+    }
+
+    function openModal(userId) {
+      state.user = DATA.find((user) => user.id === userId);
+      state.openType = "trial";
+      state.level = "pro";
+      document.querySelector('input[name="openType"][value="trial"]').checked = true;
+      $("#days").value = 30;
+      $("#daysError").textContent = "";
+      $("#modalUid").textContent = state.user.id;
+      $("#modalMask").classList.add("open");
+      $("#modalMask").setAttribute("aria-hidden", "false");
+      renderForm();
+      $("#closeModal").focus();
+    }
+
+    function closeModal() {
+      $("#modalMask").classList.remove("open");
+      $("#modalMask").setAttribute("aria-hidden", "true");
+    }
+
+    function renderForm() {
+      document.querySelectorAll("[data-level]").forEach((button) => button.classList.toggle("selected", button.dataset.level === state.level));
+      $("#helper").textContent = t(state.openType === "trial" ? "helperTrial" : "helperFamily");
+      const info = $("#courseInfo");
+      if (!state.user) return;
+      const expiry = state.level === "pro" ? state.user.proExpiry : state.user.maxExpiry;
+      if (!expiry || daysRemaining(expiry) <= 0) {
+        info.hidden = true;
+        info.textContent = "";
+        return;
+      }
+      info.hidden = false;
+      info.textContent = t("course", { level: state.level === "pro" ? "Pro" : "Max", date: expiry, days: daysRemaining(expiry) });
+    }
+
+    function showToast(message) {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    document.querySelectorAll("[data-page]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.page = button.dataset.page;
+        renderPageHead();
+        renderRows();
+      });
+    });
+
+    document.querySelectorAll("[data-lang]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.lang = button.dataset.lang;
+        localStorage.setItem("member-grant-lang", state.lang);
+        applyLanguage();
+      });
+    });
+
+    document.querySelectorAll('input[name="openType"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        state.openType = input.value;
+        renderForm();
+      });
+    });
+
+    document.querySelectorAll("[data-level]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.level = button.dataset.level;
+        renderForm();
+      });
+    });
+
+    $("#search").addEventListener("input", (event) => {
+      state.query = event.target.value;
+      renderRows();
+    });
+
+    $("#closeModal").addEventListener("click", closeModal);
+    $("#cancelModal").addEventListener("click", closeModal);
+    $("#modalMask").addEventListener("click", (event) => {
+      if (event.target === $("#modalMask")) closeModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && $("#modalMask").classList.contains("open")) closeModal();
+    });
+
+    $("#days").addEventListener("input", () => { $("#daysError").textContent = ""; });
+    $("#confirmModal").addEventListener("click", () => {
+      const days = Number($("#days").value);
+      if (!Number.isInteger(days) || days < 1 || days > 1095) {
+        $("#daysError").textContent = t("errorRange");
+        $("#days").focus();
+        return;
+      }
+      showToast(t("success", { name: state.user.name, level: state.level === "pro" ? "Pro" : "Max", days }));
+      closeModal();
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>

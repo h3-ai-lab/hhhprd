@@ -1,0 +1,18 @@
+id: REQ-MEMBER-001
+name: CRM 添加会员时长支持家庭套餐与 Pro/Max
+status: 待上传
+workflow:
+  base: ../../shared/workflows/prd-2.0.md
+  overrides: workflow/overrides.md
+skills:
+  prd: ../../shared/skills/crm-prd-authoring/SKILL.md
+  prototype: ../../shared/skills/crm-prototype-authoring/SKILL.md
+  validation: ../../shared/skills/crm-artifact-validation/SKILL.md
+rag: rag/sources.yaml
+memory: memory/project-memory.md
+artifacts:
+  prd: prd/PRD.md
+  prototype: prototype/index.html
+public:
+  prd: https://h3-ai-lab.github.io/hhhprd/prd-crm-membership-family-plan.html
+  prototype: https://h3-ai-lab.github.io/hhhprd/projects/crm-membership-family-plan/prototype/

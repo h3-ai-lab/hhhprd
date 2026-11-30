@@ -1,0 +1,13 @@
+version: 1
+sources:
+  - id: live-crm-add-membership
+    purpose: 当前 CRM“添加会员时长”弹窗的字段顺序、开通类型和有效期输入
+    priority: authoritative
+  - id: lark-crm-membership-max
+    uri: https://qjphu5vphyf4.jp.larksuite.com/docx/ZWtUdZpwJosbiIxgCayjBaLZpkh
+    purpose: 现有会员等级、会员状态和开通规则背景
+    priority: high
+  - id: lark-landing-page-phase10
+    uri: https://qjphu5vphyf4.jp.larksuite.com/wiki/C6cRwpQfFiMf1UkCiLpjejJmpyc
+    purpose: 家庭套餐、manual_2 和 App 侧会员开通依赖
+    priority: high
