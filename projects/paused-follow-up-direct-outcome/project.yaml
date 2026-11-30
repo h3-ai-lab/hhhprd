@@ -1,6 +1,6 @@
 id: REQ-FOLLOW-001
 name: 移除冗余跟进流程
-status: 待评审
+status: 评审后修订
 workflow:
   base: ../../shared/workflows/prd-2.0.md
   overrides: workflow/overrides.md

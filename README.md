@@ -1,7 +1,7 @@
 # Dino 产品需求与原型库
 
 > 本地主稿、飞书归档。按“公共能力 + 项目空间”组织需求、原型与知识资料。
-> 更新时间：2026-11-27
+> 更新时间：2026-11-30
 
 ## 先看这里
 
@@ -19,9 +19,9 @@
 | CRM 整体产品体系 | 持续维护 | [整体框架](shared/memory/product-framework.md) | — |
 | 新线索五分钟首联与三次三小时触达 | 待上传 | [PRD](projects/lead-response-sla-touch/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lead-response-sla-touch/prototype/) |
 | 已付费列表调整正式课等级 | 待上传 | [PRD](projects/formal-course-level/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/formal-course-level/prototype/) |
-| CRM渠道线索自动分配到小组 | 待评审 | [PRD](projects/crm-channel-lead-routing/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-channel-lead-routing/prototype/) |
-| CC 快捷工作队列 | 待评审 | [PRD](projects/crm-operating-closure/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/prototype/) |
-| CC活跃度看板 | 待评审 | [PRD](projects/cc-activity-dashboard/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/cc-activity-dashboard/prototype/) |
+| CRM渠道线索自动分配到小组 | 评审后修订 | [PRD](projects/crm-channel-lead-routing/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-channel-lead-routing/prototype/) |
+| CC 快捷工作队列 | 评审后修订 | [PRD](projects/crm-operating-closure/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/prototype/) |
+| CC活跃度看板 | 评审后修订 | [PRD](projects/cc-activity-dashboard/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/cc-activity-dashboard/prototype/) |
 | VN销售与营销经营看板指标口径治理 | 待评审 | [PRD](projects/vn-sales-ops-dashboard/prd/PRD.html) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/vn-sales-ops-dashboard/prototype/) |
 | Referrals & Rewards | 已废弃 | [PRD](projects/referrals-rewards/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/referrals-rewards/prototype/) |
 | 拉新裂变mvp | 评审后修订 | [PRD](projects/referral-growth-mvp/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/referral-growth-mvp/prototype/) |
@@ -29,14 +29,14 @@
 | 引入首跟节点&首跟看板-2 | 评审后修订 | [PRD](projects/first-contact-concise/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/first-contact-concise/prototype/) |
 | 管理看板新增跟进漏斗 | 评审后修订 | [PRD](projects/follow-up-funnel/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/follow-up-funnel/prototype/) |
 | CRM组织架构&数据权限 | 评审后修订 | [PRD](projects/crm-org-data-permissions/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-org-data-permissions/prototype/) |
-| CRM组织数据权限二期 | 待评审 | [PRD](projects/crm-org-data-permissions-phase2/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-org-data-permissions-phase2/prototype/) |
+| CRM组织数据权限二期 | 评审后修订 | [PRD](projects/crm-org-data-permissions-phase2/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-org-data-permissions-phase2/prototype/) |
 | CRM 多渠道消息发送（LINE 首发） | 评审后修订 | [PRD](projects/crm-line-messaging/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-line-messaging/prototype/) |
 | 用户咨询预约时间 | 评审后修订 | [PRD](projects/user-consultation-lead/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/user-consultation-lead/prototype/) |
 | 外呼能力一期 | 评审后修订 | [PRD](projects/outbound-capability/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/outbound-capability/prototype/) |
 | CRM 线索质量分析 | 评审后修订 | [PRD](projects/crm-lead-quality-analysis/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-lead-quality-analysis/prototype/) |
 | CRM学习计划与课程进度 | 待上传 | [PRD](projects/crm-learning-plan-progress/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-learning-plan-progress/prototype/) |
 | Lark咨询会议与用户详情回写 | 评审后修订 | [PRD](projects/crm-consultation-meeting/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-consultation-meeting/prototype/) |
-| 暂停跟进后直接产生跟进结果 | 待评审 | [PRD](projects/paused-follow-up-direct-outcome/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/paused-follow-up-direct-outcome/prototype/) |
+| 暂停跟进后直接产生跟进结果 | 评审后修订 | [PRD](projects/paused-follow-up-direct-outcome/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/paused-follow-up-direct-outcome/prototype/) |
 | 多级业务线调研 | 归档于 REQ-ORG-001 | [调研资料](projects/crm-org-data-permissions/research/README.md) | — |
 
 ## 项目状态规则

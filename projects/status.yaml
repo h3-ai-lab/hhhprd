@@ -1,6 +1,6 @@
 version: 1
 updated_at: 2026-11-30
-source: "新增 REQ-SLA-001 新线索五分钟首联与三次三小时触达"
+source: "更新 5 个项目评审状态"
 projects:
   - id: REQ-SLA-001
     slug: lead-response-sla-touch
@@ -15,17 +15,17 @@ projects:
   - id: REQ-ASSIGN-001
     slug: crm-channel-lead-routing
     name: CRM渠道线索自动分配到小组
-    status: 待评审
+    status: 评审后修订
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/GuVTdekPQoZCy0xv3PCj1yf8pEd
   - id: PROG-CRM-001
     slug: crm-operating-closure
     name: CC 快捷工作队列
-    status: 待评审
+    status: 评审后修订
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/CK3NwSQh0i5bugkFcnqj0Blpp5w
   - id: REQ-DASH-008
     slug: cc-activity-dashboard
     name: CC活跃度看板
-    status: 待评审
+    status: 评审后修订
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/HEy1dgRdkovkkBx5M4tjWlfTpPd
   - id: REQ-DASH-009
     slug: vn-sales-ops-dashboard
@@ -60,7 +60,7 @@ projects:
   - id: REQ-ORG-002
     slug: crm-org-data-permissions-phase2
     name: CRM组织数据权限二期
-    status: 待评审
+    status: 评审后修订
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/N3JTwPEk0ikpZ9kLhdzjVjibpDf
   - id: REQ-CC-001
     slug: first-contact
@@ -85,7 +85,7 @@ projects:
   - id: REQ-FOLLOW-001
     slug: paused-follow-up-direct-outcome
     name: 暂停跟进后直接产生跟进结果
-    status: 待评审
+    status: 评审后修订
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/NfY3dZd2Sox1znxF0FpjteVAp0d
   - id: REQ-GRW-001
     slug: referral-growth-mvp

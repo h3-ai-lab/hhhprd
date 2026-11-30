@@ -4,7 +4,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 状态 | 待评审 |
+| 状态 | 评审后修订 |
 | 需求编号 | REQ-DASH-008 |
 | 项目说明 | [立项说明](research/PROJECT-INITIATION.md) |
 | 正式 PRD | [PRD](prd/PRD.md) |

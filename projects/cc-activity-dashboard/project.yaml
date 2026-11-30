@@ -1,6 +1,6 @@
 id: REQ-DASH-008
 name: CC活跃度看板
-status: 待评审
+status: 评审后修订
 stage: review
 workflow:
   base: ../../shared/workflows/prd-2.0.md

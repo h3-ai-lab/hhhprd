@@ -4,7 +4,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 状态 | PRD 待评审 |
+| 状态 | 评审后修订 |
 | 需求编号 | REQ-ORG-002 |
 | 前置项目 | [CRM组织架构&数据权限一期](../crm-org-data-permissions/README.md) |
 | 正式 PRD | [PRD](prd/PRD.md) |
