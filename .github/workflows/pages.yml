@@ -51,6 +51,7 @@ jobs:
           test -f hhhprd-site/prd-formal-course-level.html
           test -f hhhprd-site/prd-cc-activity-dashboard.html
           test -f hhhprd-site/prd-crm-channel-lead-routing.html
+          test -f hhhprd-site/prd-vn-sales-ops-dashboard.html
           for project in projects/*/; do
             test -f "$project/project.yaml"
             test -f "$project/workflow/overrides.md"
@@ -88,6 +89,7 @@ jobs:
           cp hhhprd-site/prd-formal-course-level.html public/prd-formal-course-level.html
           cp hhhprd-site/prd-cc-activity-dashboard.html public/prd-cc-activity-dashboard.html
           cp hhhprd-site/prd-crm-channel-lead-routing.html public/prd-crm-channel-lead-routing.html
+          cp hhhprd-site/prd-vn-sales-ops-dashboard.html public/prd-vn-sales-ops-dashboard.html
           cp -R projects/. public/projects/
           for project in projects/*/; do
             slug="$(basename "$project")"

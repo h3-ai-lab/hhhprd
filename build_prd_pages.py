@@ -25,6 +25,7 @@ PROJECTS = {
     "formal-course-level": "已付费列表调整正式课等级",
     "cc-activity-dashboard": "CC活跃度看板",
     "crm-channel-lead-routing": "CRM渠道线索自动分配到小组",
+    "vn-sales-ops-dashboard": "VN销售与营销经营看板指标口径治理",
 }
 STATIC_ARCHITECTURE_PAGES = {
     "call-center-self-built-roadmap.html",

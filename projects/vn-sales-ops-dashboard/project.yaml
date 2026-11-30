@@ -1,0 +1,14 @@
+id: REQ-DASH-009
+name: VN销售与营销经营看板指标口径治理
+status: 待评审
+stage: review
+artifacts:
+  prd: prd/PRD.md
+  prd_html: prd/PRD.html
+  prototype: prototype/index.html
+  project_plan: PROJECT-PLAN.md
+public:
+  prd: https://h3-ai-lab.github.io/hhhprd/prd-vn-sales-ops-dashboard.html
+  prototype: https://h3-ai-lab.github.io/hhhprd/projects/vn-sales-ops-dashboard/prototype/
+data_snapshot_date: 2026-11-26
+timezone: Asia/Saigon

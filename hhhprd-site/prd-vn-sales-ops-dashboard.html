@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VN销售与营销经营看板指标口径治理 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/vn-sales-ops-dashboard/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>VN 销售与营销经营看板指标口径治理</h2>
+<blockquote>在原三页经营看板不变的前提下，把收入、订单、定金、预约、到场和跟进指标统一沉淀为可核对的指标字典，并通过看板内的“口径”入口直接查看公式、范围、时间和去重规则。<br>需求编号：REQ-DASH-009<br>状态：待评审<br>更新时间：2026-11-30<br>需求类型：看板与指标<br>补充类型：规则状态与数据、权限与审计</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/vn-sales-ops-dashboard/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<p>原型默认打开“本月经营”页，保留原看板的三页结构、卡片密度、数据字段和整体视觉；每个指标卡与指标表提供“口径”入口，并提供筛选、<code>.xls</code> 导出及中英文切换。</p>
+<h3>项目决策</h3>
+<table><thead><tr><th>项目</th><th>决策</th></tr></thead><tbody><tr><td>业务目标</td><td>让经营负责人、销售主管与数据分析人员对同一指标使用同一公式、同一时间范围和同一去重口径</td></tr><tr><td>本期范围</td><td>现有三页看板及全部可见指标；指标字典、口径入口、筛选、导出和权限边界</td></tr><tr><td>不做</td><td>不新增原始 CRM 录入流程；不改变预约、试听、回款或转派规则；不提供个人提成结算</td></tr><tr><td>主对象</td><td>销售回款记录、预约/试听记录、看板目标配置</td></tr><tr><td>统一时间</td><td><code>Asia/Saigon</code>，UTC+7</td></tr><tr><td>统一去重</td><td>回款记录使用 <code>record_id</code>；预约记录使用 <code>record_id</code></td></tr><tr><td>数据性质</td><td>看板只读；明细筛选、下钻和导出必须与指标卡使用同一范围和权限</td></tr></tbody></table>
+<h3>目标与范围</h3>
+<p><strong>目标</strong></p>
+<p>保留用户当前认可的看板信息架构和视觉层级，同时结束同名指标在不同卡片中口径不一致的问题。所有指标都能回答六个问题：从哪里来、怎么算、统计谁、按什么时间、如何去重、空值怎么显示。</p>
+<p><strong>做</strong></p>
+<ul><li>固定“本月经营”页的收入、订单、客单价、定金、套餐、付款趋势和流失定金口径。</li><li>固定“本月累计 - 预约到场”页的预约总量、到场、未到场、未确认、未到场原因、试听状态和拒绝原因口径。</li><li>固定“每日报告 - 今日报告”页的当日预约、按客服汇总、试听状态、咨询状态、线索新旧分组和到场状态口径。</li><li>每张指标卡、每个指标表格标题提供“口径”入口。</li><li>支持业务线、销售团队和报告日期筛选；筛选后指标、表格和导出同步变化。</li><li>支持当前页面与当前筛选范围导出 <code>.xls</code>。</li><li>支持中文和英文切换；切换语言不重置页面、筛选和打开状态。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不新增手工修改历史指标的入口。</li><li>不把客户手机号、客户原始备注或录音放入看板。</li><li>不将“预约人数”“预约记录数”“订单笔数”“收入金额”混用为同一指标。</li><li>不对离职、停用或调岗员工的历史业绩进行追溯重算。</li><li>不在本期补齐原看板中尚未产生稳定数据的“潜客与拒绝客户”明细。</li></ul>
+<h3>业务与数据流程</h3>
+<div class="mermaid">flowchart LR
+    A[预约/试听记录] --&gt; B[预约日期与确认结果]
+    A --&gt; C[试听与跟进状态]
+    A --&gt; D[定金与剩余定金]
+    E[销售回款记录] --&gt; F[付款日期]
+    E --&gt; G[成交金额与订单数]
+    B --&gt; H[预约到场指标]
+    C --&gt; H
+    D --&gt; I[定金指标]
+    F --&gt; J[收入与付款趋势]
+    G --&gt; J
+    H --&gt; K[本月经营 / 预约到场 / 今日报告]
+    I --&gt; K
+    J --&gt; K</div>
+<h3>页面结构</h3>
+<h4>本月经营：收入 + 订单 + 定金</h4>
+<p>页面顺序保持源看板：</p>
+<ol><li>收入区：目标完成率、实际收入、收入缺口、定金金额、全渠道客单价。</li><li>Macie 区：收入目标、实际收入、收入缺口、定金金额、付费套餐、订单目标、实际订单、订单缺口、定金订单。</li><li>Duy 区：与 Macie 使用相同字段与顺序。</li><li>趋势区：全团队付款日期、每周进度、Macie 付款日期、Duy 付款日期。</li><li>明细区：客服每日回款、付费渠道。</li><li>定金状态区：各客服定金订单、定金收取日期。</li><li>尾部：剩余定金、流失定金。</li></ol>
+<h4>本月累计 - 预约到场</h4>
+<p>页面顺序保持源看板：</p>
+<ol><li>总计预约日期对比。</li><li>TMK、Macie、Duy 预约日期对比。</li><li>总计、Macie、Duy 未到场原因。</li><li>总计、Macie、Duy 到场日期对比。</li><li>总计、Macie、Duy 潜客与拒绝客户；源数据不稳定时展示空态，不生成推测数据。</li><li>总计、Macie、Duy 拒绝原因。</li></ol>
+<h4>每日报告 - 今日报告</h4>
+<p>页面顺序保持源看板：</p>
+<ol><li>Macie、Duy、TMK 三个预约日历。</li><li>Macie、Duy、总计三个“今天及此前预约的客服明细”表。</li><li>TMK 今日预约总计。</li><li>试听状态与咨询状态。</li><li>今日到场的旧线索/今日线索拆分。</li><li>到场状态。</li></ol>
+<h3>指标公共口径</h3>
+<ul><li><strong>业务线</strong>：本期固定为 <code>VN</code>。凡涉及业务线筛选均使用“业务线”，不使用“国家”。</li><li><strong>业务时区</strong>：<code>Asia/Saigon</code>，UTC+7。自然日边界为当地 00:00，跨时区浏览器只改变显示，不改变业务日归类。</li><li><strong>本月范围</strong>：<code>2026-11-01 00:00:00</code> 至 <code>2026-12-01 00:00:00</code>，左闭右开。</li><li><strong>预约对比范围</strong>：源看板当前覆盖 <code>2026-10-25</code> 至 <code>2026-11-28</code>；按预约日期展示，不裁剪前置历史行。</li><li><strong>今日报告日</strong>：<code>2026-11-26</code>，按业务时区的自然日计算。</li><li><strong>回款去重键</strong>：<code>record_id</code>。一条回款记录可包含多笔订单，订单数取 <code>Order number</code> 字段值，不按行数替代。</li><li><strong>预约去重键</strong>：<code>record_id</code>。一次预约只计入一个日期、一个团队和一个客服。</li><li><strong>团队归属</strong>：收入使用回款记录中已写入的 <code>Sales Team</code> 快照；预约、试听和定金使用预约记录中的 <code>Sales Team</code> 或 <code>Sales Team(formula)</code> 快照。历史记录不因当前组织调整回写。</li><li><strong>人员口径</strong>：预约指标单位为“预约记录/次”，不使用“客户人数”，因为同一客户可产生多次预约；只有明确按客户去重的指标才标注“客户数”。</li><li><strong>比率精度</strong>：计算使用未截断值，展示保留一位小数；源看板明确显示两位小数的收入完成率保留两位。</li><li><strong>零分母</strong>：显示“—”，不显示 0%。</li><li><strong>空数据</strong>：显示“当前暂无数据”；数据同步失败显示最近成功值及更新时间，不把失败显示为真实的 0。</li></ul>
+<h3>本月经营指标口径</h3>
+<table><thead><tr><th>编号</th><th>指标</th><th>计算公式 / 取值</th><th>单位</th><th>统计范围与时间</th><th>去重与例外</th></tr></thead><tbody><tr><td>M-01</td><td>本月收入目标</td><td>看板目标配置值 <code>60,200</code></td><td>美元</td><td>本月；全团队</td><td>配置缺失显示“—”，不能默认为 0</td></tr><tr><td>M-02</td><td>收入进度目标</td><td>看板进度条配置值 <code>70,000</code></td><td>美元</td><td>本月；全团队</td><td>仅用于收入完成率的进度展示，不与 M-01 合并</td></tr><tr><td>M-03</td><td>实际总收入</td><td><code>Σ Revenue(Điền tay)</code></td><td>美元</td><td>付款日期落在本月</td><td>按回款记录 ID 去重；空金额不参与求和</td></tr><tr><td>M-04</td><td>总收入完成率</td><td>M-03 ÷ M-02</td><td>%</td><td>本月；全团队</td><td>分母为 0 显示“—”</td></tr><tr><td>M-05</td><td>总收入缺口</td><td>M-03 − M-01</td><td>美元</td><td>本月；全团队</td><td>负值表示未达成；目标缺失时显示“—”</td></tr><tr><td>M-06</td><td>总订单数</td><td><code>Σ Order number</code></td><td>笔</td><td>付款日期落在本月</td><td>按回款记录 ID 去重；允许一条记录大于 1 笔</td></tr><tr><td>M-07</td><td>全渠道客单价</td><td>M-03 ÷ 有效付费记录数</td><td>美元/笔</td><td>本月；全团队</td><td>有效付费记录指 <code>Revenue(Điền tay)</code> 非空的回款记录；分母为 0 显示“—”</td></tr><tr><td>M-08</td><td>定金总额</td><td><code>Σ Điền số tiền đã cọc ÷ 26,000</code></td><td>美元</td><td>定金日期落在本月</td><td>按预约记录 ID 去重；不叠加“剩余定金”，后者单独展示</td></tr><tr><td>M-09</td><td>定金订单数</td><td>定金金额大于 0 的去重预约记录数</td><td>笔</td><td>定金日期落在本月</td><td>按预约记录 ID 去重</td></tr><tr><td>M-10</td><td>团队收入目标</td><td>看板目标配置值：Macie <code>30,100</code>、Duy <code>30,100</code></td><td>美元</td><td>本月；指定销售团队</td><td>配置缺失显示“—”</td></tr><tr><td>M-11</td><td>团队实际收入</td><td><code>Σ Revenue</code>，按销售团队过滤</td><td>美元</td><td>付款日期落在本月</td><td>团队使用回款记录快照；按回款记录 ID 去重</td></tr><tr><td>M-12</td><td>团队收入完成率</td><td>M-11 ÷ <code>35,000</code> 团队进度目标</td><td>%</td><td>本月；指定销售团队</td><td>显示一位小数；源看板进度条目标与目标卡目标分别保留</td></tr><tr><td>M-13</td><td>团队收入缺口</td><td>M-11 − M-10</td><td>美元</td><td>本月；指定销售团队</td><td>负值表示未达成</td></tr><tr><td>M-14</td><td>团队订单数</td><td><code>Σ Order number</code>，按销售团队过滤</td><td>笔</td><td>付款日期落在本月</td><td>按回款记录 ID 去重</td></tr><tr><td>M-15</td><td>团队订单完成率</td><td>M-14 ÷ <code>175</code> 团队订单进度目标</td><td>%</td><td>本月；指定销售团队</td><td>显示一位小数</td></tr><tr><td>M-16</td><td>团队订单缺口</td><td>M-14 − <code>151</code> 团队订单目标</td><td>笔</td><td>本月；指定销售团队</td><td>源看板中的 <code>151</code> 目标卡与 <code>175</code> 进度目标分别保留，不使用同一个数值</td></tr><tr><td>M-17</td><td>团队客单价</td><td>M-11 ÷ 团队有效付费记录数</td><td>美元/笔</td><td>本月；指定销售团队</td><td>源看板四舍五入到整数美元展示</td></tr><tr><td>M-18</td><td>团队定金金额</td><td><code>Σ 首次定金 ÷ 26,000</code>，按团队过滤</td><td>美元</td><td>定金日期落在本月</td><td>团队使用 <code>Sales Team(formula)</code>；为空时回退预约表 <code>Sales Team</code></td></tr><tr><td>M-19</td><td>团队定金订单数</td><td>定金金额大于 0 的去重预约记录数</td><td>笔</td><td>定金日期落在本月</td><td>按预约记录 ID 去重</td></tr><tr><td>M-20</td><td>付费套餐订单</td><td>按 <code>Paid package</code> 计数回款记录</td><td>笔</td><td>付款日期落在本月</td><td>按回款记录 ID 去重；不是 <code>Order number</code> 求和</td></tr><tr><td>M-21</td><td>套餐收入</td><td>按 <code>Paid package</code> 汇总 <code>Revenue</code></td><td>美元</td><td>付款日期落在本月</td><td>按回款记录 ID 去重</td></tr><tr><td>M-22</td><td>每日回款</td><td>按付款日期、销售团队、客服汇总 <code>Revenue</code> 与 <code>Order number</code></td><td>美元；笔</td><td>本月</td><td>日期按 Asia/Saigon 自然日归组</td></tr><tr><td>M-23</td><td>每周进度</td><td>按套餐汇总当前进度周期的 <code>Revenue</code> 与 <code>Order number</code></td><td>美元；笔</td><td>当前周，周一 00:00 至下周一 00:00</td><td>历史季度沿用当时配置</td></tr><tr><td>M-24</td><td>各客服定金订单</td><td>按定金日期、团队、客服汇总首次定金折美元值</td><td>美元</td><td>本月</td><td>表格标题虽为“订单”，源看板展示金额；实现时按金额字段展示，不另造计数</td></tr><tr><td>M-25</td><td>定金收取日期</td><td>按定金日期、团队、客服汇总首次定金原币金额</td><td>越南盾</td><td>本月</td><td>原币展示，不在单元格内换算美元</td></tr><tr><td>M-26</td><td>剩余定金</td><td><code>Σ Số tiền CỌC còn lại</code></td><td>越南盾</td><td>剩余定金日期落在统计范围</td><td>仅展示未收取余额；当前无有效数据时展示空态</td></tr><tr><td>M-27</td><td>流失定金</td><td>未继续成交且剩余定金已进入跟踪风险范围的预约记录</td><td>笔；美元</td><td>当前业务日；按源表逾期天数快照</td><td>一行一条预约记录；订单数来自回款关联；收入来自关联成交金额；逾期天数为负表示距应付款日尚余天数</td></tr></tbody></table>
+<h3>预约到场指标口径</h3>
+<table><thead><tr><th>编号</th><th>指标</th><th>计算公式 / 取值</th><th>单位</th><th>统计范围与时间</th><th>去重与例外</th></tr></thead><tbody><tr><td>A-01</td><td>预约日期总量</td><td>按预约日期分组 <code>COUNT record_id</code></td><td>预约记录</td><td>预约日期在 2026-10-25 至 2026-11-28</td><td>包含已确认、未确认和确认空值</td></tr><tr><td>A-02</td><td>已到场</td><td><code>COUNT record_id WHERE Appt confirmation = YES</code></td><td>预约记录</td><td>同上</td><td>同一预约只计一次</td></tr><tr><td>A-03</td><td>未到场</td><td><code>COUNT record_id WHERE Appt confirmation = NO</code></td><td>预约记录</td><td>同上</td><td>同一预约只计一次</td></tr><tr><td>A-04</td><td>未确认</td><td>A-01 − A-02 − A-03</td><td>预约记录</td><td>同上</td><td>结果不得小于 0</td></tr><tr><td>A-05</td><td>团队预约量</td><td>按销售团队分组 A-01</td><td>预约记录</td><td>同上</td><td>团队取预约记录快照</td></tr><tr><td>A-06</td><td>未到场原因</td><td>按 <code>No Show reason</code> 分组 A-03</td><td>预约记录</td><td>同上</td><td>原因为空时归入“未填写”；不得自行归到某个原因</td></tr><tr><td>A-07</td><td>到场日期对比</td><td>按试听日期分组 <code>Trial Status</code></td><td>预约记录</td><td>试听日期在对比范围</td><td>状态枚举：已到场并完成、已到场未完成、已改期、已取消</td></tr><tr><td>A-08</td><td>到场完成数</td><td><code>COUNT Trial Status = 已到场并完成</code></td><td>预约记录</td><td>同上</td><td>与 A-07 同一集合</td></tr><tr><td>A-09</td><td>到场未完成数</td><td><code>COUNT Trial Status = 已到场未完成</code></td><td>预约记录</td><td>同上</td><td>与 A-07 同一集合</td></tr><tr><td>A-10</td><td>改期数</td><td><code>COUNT Trial Status = 已改期</code></td><td>预约记录</td><td>同上</td><td>与 A-07 同一集合</td></tr><tr><td>A-11</td><td>取消数</td><td><code>COUNT Trial Status = 已取消</code></td><td>预约记录</td><td>同上</td><td>与 A-07 同一集合</td></tr><tr><td>A-12</td><td>拒绝原因</td><td>按 <code>Pending/Reason Reject</code> 分组 A-03</td><td>预约记录</td><td>预约日期在对比范围</td><td>原因空值单列为“未填写”；团队与日期筛选同步</td></tr><tr><td>A-13</td><td>潜客与拒绝客户</td><td>源表未形成稳定明细时展示当前无数据</td><td>—</td><td>与预约对比范围一致</td><td>不推测、不使用替代字段填充</td></tr></tbody></table>
+<h3>今日报告指标口径</h3>
+<table><thead><tr><th>编号</th><th>指标</th><th>计算公式 / 取值</th><th>单位</th><th>统计范围与时间</th><th>去重与例外</th></tr></thead><tbody><tr><td>D-01</td><td>今日预约总量</td><td>预约日期属于报告日的 <code>COUNT record_id</code></td><td>预约记录</td><td>报告日 00:00–24:00，Asia/Saigon；预约创建日期不晚于报告日</td><td>包含所有确认状态</td></tr><tr><td>D-02</td><td>今日已到场</td><td>D-01 中 <code>Appt confirmation = YES</code></td><td>预约记录</td><td>同上</td><td>按预约记录去重</td></tr><tr><td>D-03</td><td>今日未到场</td><td>D-01 中 <code>Appt confirmation = NO</code></td><td>预约记录</td><td>同上</td><td>按预约记录去重</td></tr><tr><td>D-04</td><td>客服今日预约</td><td>按销售团队、客服分组 D-01</td><td>预约记录</td><td>同上</td><td>客服为预约记录快照</td></tr><tr><td>D-05</td><td>TMK 今日预约</td><td>按 <code>TMK</code> 人员分组统计报告日预约</td><td>预约记录</td><td>同日；TMK 团队</td><td>TMK 人员为 Jun、Thư(Alice)</td></tr><tr><td>D-06</td><td>试听状态</td><td>按 <code>Trial Status</code> 分组 D-01</td><td>预约记录</td><td>报告日</td><td>五类状态为空时显示“未填写”</td></tr><tr><td>D-07</td><td>咨询状态</td><td>按 <code>Consulted Status</code> 分组 D-01</td><td>预约记录</td><td>报告日</td><td>状态为空时显示“未填写”</td></tr><tr><td>D-08</td><td>今日到场（旧线索 + 今日线索）</td><td>按跟进状态汇总 D-01；线索注册日期等于报告日为今日线索，早于报告日为旧线索</td><td>预约记录</td><td>报告日</td><td>按预约记录去重</td></tr><tr><td>D-09</td><td>今日到场（今日线索）</td><td>仅保留线索注册日期等于报告日的 D-01</td><td>预约记录</td><td>报告日</td><td>按预约记录去重</td></tr><tr><td>D-10</td><td>到场状态</td><td>按 <code>Trial Status</code> 汇总 D-01</td><td>预约记录</td><td>报告日</td><td>与 D-06 使用同一预约集合和状态快照</td></tr></tbody></table>
+<h3>筛选、下钻与导出</h3>
+<h4>筛选</h4>
+<ul><li>页面筛选顺序：<code>业务线 → 销售团队 → 日期范围</code>。</li><li>业务线默认 <code>VN</code>；销售团队默认全部；本月经营默认当前自然月，预约到场默认源看板覆盖范围，今日报告默认当前业务日。</li><li>筛选变化时，顶部指标、分团队指标、趋势图、透视表、状态明细和导出使用同一集合。</li><li>当前由系统自动生成的空值分类只保留“未填写”，不新增其他推断分类。</li></ul>
+<h4>下钻</h4>
+<ul><li>每张指标卡与指标表提供“口径”入口，展示定义、公式、分子、分母、单位、范围、时间字段、去重键和零值规则。</li><li>当前版本不提供客户级明细下钻，避免在看板中暴露手机号、客户备注等敏感信息。</li></ul>
+<h4>导出</h4>
+<ul><li>格式：<code>.xls</code>。</li><li>范围：当前页面、当前业务线、销售团队、日期筛选和当前数据权限。</li><li>内容：指标名称、口径版本、统计周期、业务线、分子、分母、结果、数据更新时间。</li><li>无数据时不生成空白文件；导出失败可重试，不输出部分结果文件。</li></ul>
+<h3>RBAC 权限数据</h3>
+<h4>功能权限</h4>
+<table><thead><tr><th>页面 / 资源</th><th>操作</th><th>业务含义</th><th>默认角色</th><th>数据范围</th><th>审计</th></tr></thead><tbody><tr><td>经营看板三页</td><td>查看</td><td>查看指标、表格和口径说明</td><td>超级管理员、业务负责人、销售主管、数据分析员</td><td>按现有组织与业务线权限</td><td>否</td></tr><tr><td>指标口径抽屉</td><td>查看</td><td>查看公式、分子、分母、时间、去重与空值规则</td><td>与看板查看权限相同</td><td>与看板查看范围相同</td><td>否</td></tr><tr><td>筛选</td><td>使用</td><td>按业务线、团队和日期查看</td><td>与看板查看权限相同</td><td>候选仅来自当前账号有权限的范围</td><td>否</td></tr><tr><td>导出</td><td>导出</td><td>下载当前筛选范围的 <code>.xls</code></td><td>需显式导出权限</td><td>查看范围与导出权限的交集</td><td>是</td></tr></tbody></table>
+<h4>字段与数据权限</h4>
+<table><thead><tr><th>字段组 / 列表</th><th>可见角色</th><th>编辑角色</th><th>脱敏 / 隐藏</th><th>可导出</th><th>候选范围限制</th></tr></thead><tbody><tr><td>收入、订单、客单价、目标与缺口</td><td>有看板查看权限角色</td><td>只读</td><td>按角色显示汇总，不显示客户支付凭证</td><td>有导出权限时允许</td><td>仅授权业务线与团队</td></tr><tr><td>预约总量、到场、未到场、原因</td><td>有看板查看权限角色</td><td>只读</td><td>不显示手机号和客户备注</td><td>有导出权限时允许</td><td>仅授权业务线与团队</td></tr><tr><td>客服、团队维度</td><td>有看板查看权限角色</td><td>只读</td><td>保留历史姓名快照</td><td>有导出权限时允许</td><td>仅授权业务线与团队</td></tr><tr><td>定金、流失定金</td><td>有看板查看权限角色</td><td>只读</td><td>不显示支付账号与完整客户信息</td><td>需额外资金类导出权限</td><td>仅授权业务线与团队</td></tr></tbody></table>
+<h4>三档数据范围与操作归属</h4>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见数据</td><td>CC 只能看到本人归属业务的汇总及本人相关行</td><td>主管可见已授权组织节点及下级的团队汇总</td><td>管理角色可见当前账号已授权的全部业务线和节点</td></tr><tr><td>筛选候选</td><td>仅本人及可继承关联对象</td><td>已授权节点及其全部下级，祖先仅用于定位</td><td>当前账号全部已授权节点，不等同全公司</td></tr><tr><td>详情与下钻</td><td>当前版本不提供客户级下钻</td><td>当前版本不提供客户级下钻</td><td>当前版本不提供客户级下钻</td></tr><tr><td>查看与导出</td><td>查看个人范围；导出需单独权限</td><td>查看授权组织范围；导出取范围交权限</td><td>查看全部授权范围；导出取范围交权限</td></tr><tr><td>可执行动作</td><td>查看、筛选；无编辑动作</td><td>查看、筛选；无编辑动作</td><td>查看、筛选；无编辑动作</td></tr><tr><td>操作后归属</td><td>不因查看或筛选改变业务归属</td><td>管理者查看团队数据不改变原负责人</td><td>管理者查看数据不改变原负责人或组织快照</td></tr></tbody></table>
+<h3>数据依赖与异常</h3>
+<table><thead><tr><th>数据 / 场景</th><th>处理</th></tr></thead><tbody><tr><td>看板目标配置</td><td>月目标、团队目标、进度基准分别读取版本化配置；同一周期内更新只影响生效日之后</td></tr><tr><td>回款记录</td><td>按 <code>record_id</code> 去重；付款日期、金额、订单号、套餐、客服和销售团队快照作为统一事实源</td></tr><tr><td>预约记录</td><td>按 <code>record_id</code> 去重；预约日期、确认状态、试听状态、未到场原因、跟进原因、咨询状态和团队快照作为统一事实源</td></tr><tr><td>数据同步延迟</td><td>展示最近成功值及更新时间；不以空数据覆盖已知结果</td></tr><tr><td>查询无结果</td><td>显示空态；不显示伪造的 0% 或 0 金额</td></tr><tr><td>同一记录重复写入</td><td>按记录 ID 幂等，不重复计入任何指标</td></tr><tr><td>负责人转派</td><td>历史指标保留事件发生时的负责人和团队快照；当前视图直接读取已写入快照，不追溯重算</td></tr><tr><td>员工离职或停用</td><td>历史姓名与团队快照保留；筛选中标记“离职/停用”；账号停用后立即失去看板和导出权限</td></tr><tr><td>组织调整</td><td>历史周期使用当时组织快照；不因人员调组回写历史总额</td></tr><tr><td>导出任务失败</td><td>不生成部分文件；显示失败状态，允许重试</td></tr></tbody></table>
+<h3>口径冻结说明</h3>
+<ul><li><code>60,200</code> 收入目标与 <code>70,000</code> 收入进度目标在原看板中同时存在，本期分别保留，避免把目标卡和进度条强行合并。</li><li><code>151</code> 团队订单目标与 <code>175</code> 订单进度目标同时存在，本期分别保留；订单缺口以 <code>151</code> 计算。</li><li>“各客服定金订单”沿用源看板当前展示内容，即按客户展示定金金额，不在本版擅自改成订单笔数。</li><li>“潜客与拒绝客户”在源看板中没有稳定数据落地，本期只保留空态，不自行定义潜客等级或替代公式。</li></ul></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

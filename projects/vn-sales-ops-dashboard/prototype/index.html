@@ -1,0 +1,5884 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>越南销售与营销｜2026年11月｜中文看板</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --panel: #ffffff;
+      --text: #30343a;
+      --muted: #777c84;
+      --line: #e8eaed;
+      --blue: #4a75eb;
+      --blue-soft: #dfe7ff;
+      --red: #d84435;
+      --red-soft: #ffe1dc;
+      --yellow: #f7c936;
+      --cream: #fff7d3;
+      --orange: #e79565;
+      --teal: #148d83;
+      --mint: #4dc8ad;
+      --shadow: 0 1px 2px rgba(28, 35, 52, .04);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+    }
+    button { font: inherit; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 316px;
+      flex: 0 0 316px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 0 14px 22px;
+    }
+    .side-top {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #59616b;
+      padding: 0 3px;
+    }
+    .side-top .home {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #f5f6f8;
+    }
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #777d86;
+      height: 44px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 8px;
+    }
+    .search-row .pill {
+      margin-left: auto;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .side-tree { display: grid; gap: 3px; }
+    .side-item {
+      border: 0;
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      border-radius: 10px;
+      background: transparent;
+      color: #343940;
+      text-align: left;
+      cursor: pointer;
+    }
+    .side-item .icon {
+      width: 21px;
+      height: 21px;
+      display: grid;
+      place-items: center;
+      color: #5d6570;
+      flex: 0 0 auto;
+    }
+    .side-item.active {
+      color: #3268e8;
+      background: #ecf1ff;
+    }
+    .side-item.active .icon { color: #3268e8; }
+    .side-item .label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .side-table { padding-left: 28px; color: #3d434a; }
+    .side-table:before {
+      content: "▦";
+      color: #555c66;
+      margin-right: 11px;
+    }
+    .side-footer {
+      margin-top: 36px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: #91969e;
+      padding: 11px 16px;
+      text-align: center;
+    }
+    .main {
+      min-width: 0;
+      flex: 1 1 auto;
+      background: #fff;
+    }
+    .chrome {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 28px;
+      background: #fff;
+    }
+    .logo-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: #6c5ce7;
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .crumb { color: #7a8088; font-size: 12px; }
+    .doc-title { font-size: 15px; font-weight: 500; }
+    .external {
+      color: #6e9fc6;
+      background: #eaf3ff;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+    }
+    .chrome-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e2b9f2, #6997e9);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+    }
+    .ghost-btn, .primary-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #626974;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+    .ghost-btn:hover, .primary-btn:hover { filter: brightness(.97); }
+    .ghost-btn:focus-visible, .primary-btn:focus-visible,
+    .analysis-chip:focus-visible, .def-trigger:focus-visible,
+    .language-toggle:focus-visible, .more-dot:focus-visible {
+      outline: 2px solid #3268e8;
+      outline-offset: 2px;
+    }
+    .language-toggle {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #525a65;
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+    .primary-btn {
+      background: #3268e8;
+      border-color: #3268e8;
+      color: white;
+    }
+    .workarea { background: var(--bg); min-height: calc(100vh - 54px); }
+    .toolbar {
+      height: 70px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 32px;
+      color: #373c43;
+    }
+    .toolbar-title { font-size: 17px; font-weight: 500; }
+    .toolbar .ghost-btn { padding: 7px 12px; }
+    .toolbar .right { margin-left: auto; }
+    .dashboard-page { display: none; padding: 0 32px 36px; }
+    .dashboard-page.active { display: block; }
+    .board {
+      padding: 16px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 1180px;
+    }
+    .board.yellow { background: var(--yellow); }
+    .board.yellow.theme-soft { background: #ffe28a; }
+    .board.peach { background: #fff0e5; }
+    .board.pink { background: #ffe2df; }
+    .title-strip {
+      border-radius: 16px;
+      background: #fff;
+      min-height: 84px;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow);
+    }
+    .title-strip h2 {
+      margin: 0;
+      color: #b87358;
+      background: #ffdbcc;
+      padding: 4px 9px;
+      font-size: 27px;
+      line-height: 1.15;
+      font-weight: 500;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: 232px;
+      gap: 10px;
+    }
+    .card {
+      position: relative;
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card.tight { padding: 18px; }
+    .card.cream { background: #fff7dc; }
+    .card.pink { background: #ffe8e6; border-color: #fff; }
+    .card.red {
+      background: var(--red);
+      color: #fff;
+    }
+    .card.yellow-soft { background: #fff3b7; }
+    .card-title {
+      margin: 0;
+      color: inherit;
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-number {
+      margin-top: 18px;
+      font-size: 48px;
+      line-height: 1;
+      letter-spacing: -.02em;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .metric-small { font-size: 42px; }
+    .metric-note {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 17px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .red .metric-note { color: rgba(255,255,255,.92); }
+    .analysis-chip {
+      position: absolute;
+      right: 46px;
+      top: 16px;
+      border: 1px solid #e5e7ea;
+      border-radius: 8px;
+      background: #fff;
+      color: #3268e8;
+      font-size: 12px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .analysis-chip + .more-dot + .card-title { padding-top: 27px; }
+    .more-dot {
+      position: absolute;
+      right: 14px;
+      top: 16px;
+      color: #777d84;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .progress {
+      height: 14px;
+      border-radius: 999px;
+      background: #eff0f2;
+      overflow: hidden;
+      margin-top: 22px;
+    }
+    .progress > span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--blue);
+    }
+    .tiny-number {
+      font-size: 17px;
+      font-weight: 500;
+      color: #4e555d;
+    }
+    .tiny-number.muted { color: #7c828b; font-weight: 400; }
+    .small-target {
+      overflow: hidden;
+      font-size: 17px;
+      line-height: 1.25;
+      color: #30343a;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .small-target strong {
+      display: block;
+      margin-top: 16px;
+      font-size: 34px;
+      line-height: 1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .chart-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .chart-card h3, .pivot-card h3 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 500;
+    }
+    .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .chart-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .chart-grid-3 > .chart-card { min-height: 300px; }
+    .chart-svg { width: 100%; height: 245px; display: block; overflow: visible; }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: #6f7680;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      background: var(--blue);
+    }
+    .legend-dot.mint { background: var(--mint); }
+    .legend-dot.orange { background: #d48b22; }
+    .legend-dot.yellow { background: #d6b631; }
+    .table-wrap {
+      max-width: 100%;
+      overflow: auto;
+      border: 1px solid #e9eaed;
+      border-radius: 10px;
+      background: #fff;
+    }
+    table.pivot, table.plain {
+      border-collapse: collapse;
+      width: 100%;
+      color: #34383d;
+      font-size: 13px;
+    }
+    table.pivot th, table.pivot td, table.plain th, table.plain td {
+      border-right: 1px solid #eceef1;
+      border-bottom: 1px solid #eceef1;
+      padding: 7px 10px;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+    table.pivot th, table.plain th {
+      background: #eef3ff;
+      color: #3d4450;
+      font-weight: 500;
+      text-align: left;
+    }
+    table.pivot td.num, table.plain td.num { text-align: right; }
+    table.pivot tr.total td, table.plain tr.total td { background: #f4f7ff; font-weight: 500; }
+    .row-head { background: #f8f9fa; font-weight: 500; }
+    .pivot-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .pivot-card.large { padding-bottom: 18px; }
+    .pivot-card.large .table-wrap { max-height: 315px; }
+    .pivot-card .hint { color: #8a9098; font-size: 12px; margin-bottom: 10px; }
+    .calendar {
+      border-radius: 14px;
+      border: 1px solid #e6e8eb;
+      overflow: hidden;
+    }
+    .calendar-head {
+      height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      border-bottom: 1px solid #edf0f2;
+      background: #fff;
+    }
+    .calendar-head button {
+      border: 1px solid #e6e8ec;
+      background: #fff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      color: #666d75;
+    }
+    .calendar-date { color: #33373d; font-size: 20px; }
+    .calendar-zoom { margin-left: auto; display: flex; gap: 2px; }
+    .calendar-zoom button:first-child { background: #f5f7fb; }
+    .calendar-body {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      min-height: 300px;
+      background:
+        repeating-linear-gradient(to bottom, #fff 0, #fff 48px, #eceff2 49px, #fff 50px);
+    }
+    .calendar-times {
+      border-right: 1px solid #e8ebef;
+      background: rgba(255,255,255,.84);
+      padding-top: 18px;
+    }
+    .calendar-times div {
+      height: 50px;
+      padding-left: 18px;
+      color: #8a9097;
+      font-size: 12px;
+    }
+    .calendar-events { position: relative; min-height: 300px; padding: 18px; }
+    .appointment-chip {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      border-radius: 6px;
+      background: #dfe7ff;
+      color: #3159bc;
+      font-size: 12px;
+      padding: 4px 8px;
+      margin: 0 6px 6px 0;
+    }
+    .appointment-chip.no { background: #ffe4de; color: #b44936; }
+    .empty {
+      min-height: 210px;
+      display: grid;
+      place-items: center;
+      color: #8a9097;
+      text-align: center;
+    }
+    .empty-art {
+      width: 118px;
+      height: 118px;
+      border-radius: 24px;
+      border: 2px solid #cfd4da;
+      position: relative;
+      transform: rotate(-16deg);
+      margin: 0 auto 18px;
+    }
+    .empty-art:before, .empty-art:after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+    }
+    .empty-art:before {
+      width: 46px; height: 16px; right: -12px; bottom: 12px;
+      background: #5688de;
+      transform: rotate(16deg);
+    }
+    .empty-art:after {
+      width: 66px; height: 12px; left: -18px; bottom: -4px;
+      background: #49bda7;
+      transform: rotate(16deg);
+    }
+    .mini-bars { display: grid; gap: 12px; padding-top: 8px; }
+    .mini-bar-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 40px;
+      gap: 10px;
+      align-items: center;
+    }
+    .mini-bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #636a73; }
+    .mini-bar-track { height: 18px; border-radius: 999px; background: #eef0f2; overflow: hidden; }
+    .mini-bar-track > span { display: block; height: 100%; border-radius: inherit; background: #4c79e9; }
+    .mini-bar-value { text-align: right; font-variant-numeric: tabular-nums; color: #4e555d; }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eef0f2;
+      padding: 8px 0;
+      gap: 16px;
+    }
+    .status-row:last-child { border-bottom: 0; }
+    .status-key { color: #5f6670; }
+    .status-value { font-size: 18px; font-weight: 500; }
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: #eef2ff;
+      color: #4d67bb;
+      font-size: 12px;
+    }
+    .updated {
+      margin-left: auto;
+      color: #7d838c;
+      font-size: 12px;
+    }
+    .compact-table { min-height: 0; }
+    .compact-table .table-wrap { max-height: 280px; }
+    .rejection-layout { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr; gap: 16px; }
+    .chart-box { min-width: 0; overflow: hidden; }
+    .chart-box.tall { height: 350px; }
+    .chart-box .chart-svg { height: 295px; }
+    .page3-wide { display: grid; gap: 16px; }
+    .bottom-empty { min-height: 245px; }
+    .stack-legend { max-height: 46px; overflow: hidden; }
+    .loading-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #4a75eb; margin: 70px auto;
+    }
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .def-trigger {
+      flex: 0 0 auto;
+      border: 1px solid #e4e7eb;
+      background: #f7f9fc;
+      color: #5471a5;
+      border-radius: 8px;
+      padding: 3px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: stretch;
+      justify-content: flex-end;
+      background: rgba(25, 31, 40, .18);
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(430px, 92vw);
+      background: #fff;
+      box-shadow: -16px 0 40px rgba(22, 29, 41, .16);
+      padding: 22px;
+      overflow: auto;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head h2 { margin: 0; font-size: 21px; line-height: 1.3; font-weight: 500; }
+    .close-btn {
+      margin-left: auto;
+      border: 0;
+      background: transparent;
+      color: #6e7681;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .definition-block { padding: 15px 0; border-bottom: 1px solid var(--line); }
+    .definition-label { color: #7a828c; font-size: 12px; margin-bottom: 5px; }
+    .definition-value { color: #30353c; line-height: 1.55; white-space: pre-wrap; }
+    .drawer-actions { display: flex; gap: 10px; padding-top: 20px; }
+    .filter-grid { display: grid; gap: 14px; padding: 16px 0; }
+    .filter-grid label { display: grid; gap: 7px; color: #646c76; font-size: 12px; }
+    .filter-grid select, .filter-grid input {
+      width: 100%;
+      border: 1px solid #dfe3e8;
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: #fff;
+      color: #333940;
+      font: inherit;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 100;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(34, 39, 46, .92);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13px;
+      transition: opacity .16s ease, transform .16s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .team-hidden { display: none !important; }
+    .calendar-zoom button.active {
+      color: #3268e8;
+      background: #eef2ff;
+    }
+    @media (max-width: 1280px) {
+      .sidebar { width: 260px; flex-basis: 260px; }
+      .board { min-width: 1050px; }
+      .dashboard-page { padding-left: 22px; padding-right: 22px; }
+    }
+    @media (max-width: 820px) {
+      .app { display: block; }
+      .sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+      .side-tree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .side-table, .side-footer { display: none; }
+      .dashboard-page { padding: 0 12px 20px; overflow-x: auto; }
+      .toolbar { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-top">
+      <span class="home">⌂</span>
+      <div>
+        <div style="font-size: 13px;color:#363b42">越南销售与营销｜2026年11月</div>
+        <div style="font-size: 11px;color:#8a9098">中文看板 · 本地副本</div>
+      </div>
+    </div>
+    <div class="search-row">
+      <span>⌕</span><span>搜索</span><span class="pill">＋</span>
+    </div>
+    <nav class="side-tree" aria-label="看板页面">
+      <button class="side-item active" type="button" data-page="monthly">
+        <span class="icon">◴</span><span class="label">本月经营：收入 + 订单 + 定金</span>
+      </button>
+      <button class="side-item" type="button" data-page="appointment">
+        <span class="icon">◷</span><span class="label">本月累计 - 预约到场</span>
+      </button>
+      <button class="side-item" type="button" data-page="daily">
+        <span class="icon">◶</span><span class="label">每日报告 - 今日报告</span>
+      </button>
+      <div class="side-table">预约明细</div>
+      <div class="side-table">回款明细</div>
+      <div class="side-table">旧数据</div>
+      <div class="side-table">客服每日工作量</div>
+      <div class="side-table">旧版目标与业绩</div>
+    </nav>
+    <div class="side-footer">＋ 新建</div>
+  </aside>
+
+  <main class="main">
+    <div class="chrome">
+      <div class="logo-dot">◫</div>
+      <div class="crumb">PRIME FUTURE EDUTECH PTE. LTD.&nbsp;&nbsp;&nbsp;&nbsp;Mike Nguyen&nbsp;&nbsp;&nbsp;&nbsp;</div>
+      <div class="doc-title">VN_Sales&amp;MKT_NOV</div>
+      <span class="external">外部</span>
+      <div class="chrome-actions">
+        <button class="language-toggle" id="language-toggle" type="button" aria-label="切换语言">EN</button>
+        <button class="ghost-btn" id="export-button" type="button">导出 .xls</button>
+        <button class="primary-btn" type="button">分享</button>
+        <button class="ghost-btn" id="copy-link" type="button">复制链接</button>
+        <button class="ghost-btn" id="more-actions" type="button">⋯</button>
+        <span class="avatar">胡</span>
+      </div>
+    </div>
+
+    <div class="workarea">
+      <div class="toolbar">
+        <span style="font-size:20px;color:#5b6470">◴</span>
+        <span class="toolbar-title" id="toolbar-title">本月经营：收入 + 订单 + 定金</span>
+        <button class="ghost-btn" id="add-component" type="button">＋ 添加组件</button>
+        <button class="ghost-btn" id="open-filter" type="button">筛选</button>
+        <button class="ghost-btn" id="theme-button" type="button">主题</button>
+        <span class="updated" id="updated"></span>
+        <button class="ghost-btn right" id="fullscreen" type="button">全屏演示</button>
+      </div>
+
+      <section class="dashboard-page active" id="page-monthly" aria-labelledby="monthly-tab">
+        <div class="board yellow">
+          <div class="metric-grid" aria-label="本月收入、订单和定金核心指标">
+            <div class="card tight" style="grid-column:1;grid-row:1/3">
+              <div class="small-target">[本月]<br>目标完成率<strong>86%</strong></div>
+            </div>
+            <div class="card" style="grid-column:2/6;grid-row:1">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">总收入 · 实际收入</h3>
+              <div class="metric-number">50.51%</div>
+              <div class="progress"><span style="width:50.51%"></span></div>
+              <div class="metric-note">当前 <b>$35,358</b> ｜ 目标 <b>$70,000</b></div>
+            </div>
+            <div class="card red" style="grid-column:6/8;grid-row:1">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">总收入 · 收入缺口</h3>
+              <div class="metric-number">-$24,842</div>
+            </div>
+            <div class="card cream" style="grid-column:8/10;grid-row:1">
+              <h3 class="card-title">总收入 · 定金金额</h3>
+              <div class="metric-number">$2,075</div>
+            </div>
+            <div class="card" style="grid-column:10/13;grid-row:1">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">全渠道客单价</h3>
+              <div class="metric-number">$187</div>
+            </div>
+
+            <div class="card" style="grid-column:2/4;grid-row:2">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 收入目标</h3>
+              <div class="metric-number metric-small">$30,100</div>
+            </div>
+            <div class="card" style="grid-column:4/6;grid-row:2">
+              <div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 实际收入</h3>
+              <div class="metric-number">60%</div>
+              <div class="progress"><span style="width:60%"></span></div>
+              <div class="metric-note">$21,069 ｜ $35,000</div>
+            </div>
+            <div class="card red" style="grid-column:6/8;grid-row:2">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 收入缺口</h3>
+              <div class="metric-number">-$9,031</div>
+            </div>
+            <div class="card cream" style="grid-column:8/10;grid-row:2">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 定金金额</h3>
+              <div class="metric-number">$1,421</div>
+            </div>
+            <div class="card" style="grid-column:10/13;grid-row:2/4">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 付费套餐</h3>
+              <div class="chart-legend"><span><i class="legend-dot"></i>订单数</span></div>
+              <div id="macie-packages"></div>
+            </div>
+
+            <div class="card" style="grid-column:1;grid-row:3/5">
+              <div class="small-target">[本月]<br>收入目标<strong>$60,200</strong></div>
+            </div>
+            <div class="card" style="grid-column:2/4;grid-row:3">
+              <h3 class="card-title">Macie · 订单目标</h3>
+              <div class="metric-number">151</div>
+            </div>
+            <div class="card" style="grid-column:4/6;grid-row:3">
+              <div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 实际订单</h3>
+              <div class="metric-number">64%</div>
+              <div class="progress"><span style="width:64%"></span></div>
+              <div class="metric-note">当前 112 ｜ 目标 175</div>
+            </div>
+            <div class="card red" style="grid-column:6/8;grid-row:3">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Macie · 订单缺口</h3>
+              <div class="metric-number">-40</div>
+            </div>
+            <div class="card cream" style="grid-column:8/10;grid-row:3">
+              <h3 class="card-title">Macie · 定金订单</h3>
+              <div class="metric-number">8</div>
+            </div>
+
+            <div class="card" style="grid-column:2/4;grid-row:4">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Duy · 收入目标</h3>
+              <div class="metric-number metric-small">$30,100</div>
+            </div>
+            <div class="card" style="grid-column:4/6;grid-row:4">
+              <h3 class="card-title">Duy · 实际收入</h3>
+              <div class="metric-number">41%</div>
+              <div class="progress"><span style="width:41%"></span></div>
+              <div class="metric-note">$14,289 ｜ $35,000</div>
+            </div>
+            <div class="card red" style="grid-column:6/8;grid-row:4">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Duy · 收入缺口</h3>
+              <div class="metric-number">-$15,811</div>
+            </div>
+            <div class="card cream" style="grid-column:8/10;grid-row:4">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Duy · 定金金额</h3>
+              <div class="metric-number">$654</div>
+            </div>
+            <div class="card" style="grid-column:10/13;grid-row:4/6">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Duy · 付费套餐</h3>
+              <div class="chart-legend"><span><i class="legend-dot"></i>订单数</span></div>
+              <div id="duy-packages"></div>
+            </div>
+
+            <div class="card" style="grid-column:2/4;grid-row:5">
+              <h3 class="card-title">Duy · 订单目标</h3>
+              <div class="metric-number">151</div>
+            </div>
+            <div class="card" style="grid-column:4/6;grid-row:5">
+              <div class="more-dot">⋮</div>
+              <h3 class="card-title">Duy · 实际订单</h3>
+              <div class="metric-number">45%</div>
+              <div class="progress"><span style="width:45%"></span></div>
+              <div class="metric-note">当前 78 ｜ 目标 175</div>
+            </div>
+            <div class="card red" style="grid-column:6/8;grid-row:5">
+              <div class="analysis-chip">智能分析</div><div class="more-dot">⋮</div>
+              <h3 class="card-title">Duy · 订单缺口</h3>
+              <div class="metric-number">-73</div>
+            </div>
+            <div class="card cream" style="grid-column:8/10;grid-row:5">
+              <h3 class="card-title">Duy · 定金订单</h3>
+              <div class="metric-number">5</div>
+            </div>
+          </div>
+
+          <div class="chart-grid">
+            <div class="chart-card">
+              <h3>（全团队）付款日期</h3>
+              <div class="chart-legend"><span><i class="legend-dot"></i>订单数</span><span><i class="legend-dot mint"></i>收入（美元）</span></div>
+              <div id="pay-team"></div>
+            </div>
+            <div class="chart-card">
+              <h3>每周进度</h3>
+              <div class="table-wrap">
+                <table class="pivot">
+                  <thead><tr><th>付费套餐</th><th>收入（美元）</th><th>订单数</th></tr></thead>
+                  <tbody><tr><td>年付</td><td class="num">$4,115</td><td class="num">22</td></tr><tr><td>半年付</td><td class="num">$692</td><td class="num">4</td></tr><tr><td>季度付</td><td class="num">$0</td><td class="num">0</td></tr><tr class="total"><td>总计</td><td class="num">$4,807</td><td class="num">26</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="chart-grid">
+            <div class="chart-card">
+              <h3>（Macie）付款日期</h3>
+              <div class="chart-legend"><span><i class="legend-dot"></i>订单数</span><span><i class="legend-dot mint"></i>收入（美元）</span></div>
+              <div id="pay-macie"></div>
+            </div>
+            <div class="chart-card">
+              <h3>（Duy）付款日期</h3>
+              <div class="chart-legend"><span><i class="legend-dot"></i>订单数</span><span><i class="legend-dot mint"></i>收入（美元）</span></div>
+              <div id="pay-duy"></div>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3>客服每日回款</h3>
+            <div class="table-wrap" style="max-height:390px">
+              <table class="pivot" id="payment-cc-table"></table>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <h3>付费渠道</h3>
+            <div class="chart-legend"><span><i class="legend-dot"></i>订单数</span><span><i class="legend-dot mint"></i>收入（美元）</span></div>
+            <div id="paid-channel"></div>
+          </div>
+
+          <div class="board" style="background:#168f85;padding:16px;display:grid;gap:16px">
+            <div class="title-strip"><h2 style="color:#b87358">定金状态</h2></div>
+            <div class="pivot-card">
+              <h3>各客服定金订单</h3>
+              <div class="table-wrap"><table class="pivot" id="deposit-orders-table"></table></div>
+            </div>
+            <div class="pivot-card">
+              <h3>定金收取日期</h3>
+              <div class="table-wrap"><table class="pivot" id="deposit-date-table"></table></div>
+            </div>
+          </div>
+          <div class="chart-grid">
+            <div class="pivot-card bottom-empty" id="remaining-deposit">
+              <h3>剩余定金</h3>
+              <div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div>
+            </div>
+            <div class="pivot-card">
+              <h3>流失定金</h3>
+              <div class="table-wrap"><table class="pivot" id="deposit-lost-table"></table></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-page" id="page-appointment">
+        <div class="board peach">
+          <div class="title-strip"><h2>本月累计 · 预约状态</h2></div>
+          <div class="pivot-card large">
+            <h3>（总计）预约日期对比</h3>
+            <div class="table-wrap"><table class="pivot" id="total-appt-daily"></table></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card compact-table"><h3>（TMK）预约日期对比</h3><div class="table-wrap" id="tmk-appt-daily"></div></div>
+            <div class="pivot-card compact-table"><h3>（Macie）预约日期对比</h3><div class="table-wrap" id="macie-appt-daily"></div></div>
+            <div class="pivot-card compact-table"><h3>（Duy）预约日期对比</h3><div class="table-wrap" id="duy-appt-daily"></div></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card compact-table"><h3>预约情况（为什么不参加？）</h3><div class="table-wrap" id="no-show-all"></div></div>
+            <div class="pivot-card compact-table"><h3>（Macie）预约情况（为什么不参加？）</h3><div class="table-wrap" id="no-show-macie"></div></div>
+            <div class="pivot-card compact-table"><h3>（Duy）预约情况（为什么不参加？）</h3><div class="table-wrap" id="no-show-duy"></div></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card compact-table"><h3>（总计）到场日期对比</h3><div class="table-wrap" id="shown-all"></div></div>
+            <div class="pivot-card compact-table"><h3>（Macie）到场日期对比</h3><div class="table-wrap" id="shown-macie"></div></div>
+            <div class="pivot-card compact-table"><h3>（Duy）到场日期对比</h3><div class="table-wrap" id="shown-duy"></div></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card"><h3>潜客与拒绝客户</h3><div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div></div>
+            <div class="pivot-card"><h3>（Macie）潜客与拒绝客户</h3><div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div></div>
+            <div class="pivot-card"><h3>（Duy）潜客与拒绝客户</h3><div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div></div>
+          </div>
+          <div class="rejection-layout">
+            <div class="chart-card chart-box tall">
+              <h3>拒绝原因</h3><div class="chart-legend"><span><i class="legend-dot"></i>计数</span></div>
+              <div id="reject-all"></div>
+            </div>
+            <div class="chart-card chart-box tall">
+              <h3>（Macie）拒绝原因</h3><div class="chart-legend stack-legend" id="reject-macie-legend"></div>
+              <div id="reject-macie"></div>
+            </div>
+            <div class="chart-card chart-box tall">
+              <h3>（Duy）拒绝原因</h3><div class="chart-legend stack-legend" id="reject-duy-legend"></div>
+              <div id="reject-duy"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-page" id="page-daily">
+        <div class="board pink">
+          <div class="title-strip"><h2>每日预约状态</h2></div>
+          <div class="pivot-card">
+            <h3>（Macie）预约日历</h3>
+            <div id="calendar-macie"></div>
+          </div>
+          <div class="pivot-card">
+            <h3>（Duy）预约日历</h3>
+            <div id="calendar-duy"></div>
+          </div>
+          <div class="pivot-card">
+            <h3>TMK 预约日历</h3>
+            <div id="calendar-tmk"></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card compact-table"><h3>（Macie）今天及此前预约的客服明细</h3><div class="table-wrap" id="today-macie"></div></div>
+            <div class="pivot-card compact-table"><h3>（Duy）今天及此前预约的客服明细</h3><div class="table-wrap" id="today-duy"></div></div>
+            <div class="pivot-card compact-table"><h3>今日预约总计（含此前已预约）</h3><div class="table-wrap" id="today-total"></div></div>
+          </div>
+          <div class="pivot-card">
+            <h3>（TMK）今日预约总计（含此前已预约）</h3>
+            <div class="table-wrap" id="today-tmk"></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="chart-card"><h3>试听状态</h3><div id="trial-all"></div></div>
+            <div class="chart-card"><h3>（Macie）试听状态</h3><div id="trial-macie"></div></div>
+            <div class="chart-card"><h3>（Duy）试听状态</h3><div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="chart-card"><h3>咨询状态</h3><div id="consult-all"></div></div>
+            <div class="chart-card"><h3>（Macie）咨询状态</h3><div id="consult-macie"></div></div>
+            <div class="chart-card"><h3>（Duy）咨询状态</h3><div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card"><h3>今日到场（旧线索 + 今日线索）</h3><div class="table-wrap" id="showed-old-all"></div></div>
+            <div class="pivot-card"><h3>（Macie）今日到场（旧线索 + 今日线索）</h3><div class="table-wrap" id="showed-old-macie"></div></div>
+            <div class="pivot-card"><h3>（Duy）今日到场（旧线索 + 今日线索）</h3><div class="table-wrap" id="showed-old-duy"></div></div>
+          </div>
+          <div class="chart-grid-3">
+            <div class="pivot-card"><h3>今日到场（今日线索）</h3><div class="table-wrap" id="showed-today-all"></div></div>
+            <div class="pivot-card"><h3>（Macie）今日到场（今日线索）</h3><div class="table-wrap" id="showed-today-macie"></div></div>
+            <div class="pivot-card"><h3>（Duy）咨询</h3><div class="empty"><div><div class="empty-art"></div>当前暂无数据</div></div></div>
+          </div>
+          <div class="chart-card"><h3>到场状态</h3><div class="chart-legend"><span><i class="legend-dot"></i>计数</span></div><div id="showed-status"></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true">
+  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head">
+      <div>
+        <div class="definition-label" id="drawer-kicker">指标口径</div>
+        <h2 id="drawer-title">指标口径</h2>
+      </div>
+      <button class="close-btn" id="drawer-close" type="button" aria-label="关闭">×</button>
+    </div>
+    <div id="drawer-content"></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="dashboard-data" type="application/json">{
+  "meta": {
+    "lastUpdated": "2026-11-26",
+    "source": "VN_Sales&MKT_NOV"
+  },
+  "overview": {
+    "actualRevenue": 35358,
+    "revenueTarget": 60200,
+    "chartTarget": 70000,
+    "completion": 0.5051,
+    "gap": -24842,
+    "aov": 187,
+    "deposit": 2075,
+    "targetPercent": 0.86,
+    "macie": {
+      "revenueTarget": 30100,
+      "revenueChartTarget": 35000,
+      "revenue": 21069,
+      "completion": 0.6,
+      "gap": -9031,
+      "deposit": 1421,
+      "ordersTarget": 151,
+      "ordersChartTarget": 175,
+      "orders": 112,
+      "orderCompletion": 0.64,
+      "ordersGap": -40,
+      "depositOrders": 8,
+      "aov": 190
+    },
+    "duy": {
+      "revenueTarget": 30100,
+      "revenueChartTarget": 35000,
+      "revenue": 14289,
+      "completion": 0.41,
+      "gap": -15811,
+      "deposit": 654,
+      "ordersTarget": 151,
+      "ordersChartTarget": 175,
+      "orders": 78,
+      "orderCompletion": 0.45,
+      "ordersGap": -73,
+      "depositOrders": 5,
+      "aov": 183
+    }
+  },
+  "packages": [
+    {
+      "label": "年付",
+      "value": 112
+    },
+    {
+      "label": "半年付",
+      "value": 75
+    },
+    {
+      "label": "季度付",
+      "value": 2
+    }
+  ],
+  "packageRevenue": {
+    "年付": 24346.0,
+    "半年付": 10840.0,
+    "季度付": 172.0
+  },
+  "sources": [
+    {
+      "label": "Facebook表单",
+      "value": 84
+    },
+    {
+      "label": "TikTok",
+      "value": 63
+    },
+    {
+      "label": "苹果商店",
+      "value": 21
+    },
+    {
+      "label": "Google Play",
+      "value": 12
+    },
+    {
+      "label": "Meta广告",
+      "value": 3
+    },
+    {
+      "label": "Messenger",
+      "value": 3
+    },
+    {
+      "label": "转介绍",
+      "value": 2
+    },
+    {
+      "label": "历史线索",
+      "value": 1
+    }
+  ],
+  "paymentDaily": [
+    {
+      "date": "2026-11-01",
+      "label": "11/01",
+      "revenue": 722.0,
+      "orders": 4.0,
+      "Macie": {
+        "revenue": 476.0,
+        "orders": 2.0
+      },
+      "Duy": {
+        "revenue": 246.0,
+        "orders": 2.0
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "label": "11/02",
+      "revenue": 1144.0,
+      "orders": 6.0,
+      "Macie": {
+        "revenue": 292.0,
+        "orders": 2.0
+      },
+      "Duy": {
+        "revenue": 852.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "label": "11/03",
+      "revenue": 491.0,
+      "orders": 4.0,
+      "Macie": {
+        "revenue": 276.0,
+        "orders": 2.0
+      },
+      "Duy": {
+        "revenue": 215.0,
+        "orders": 2.0
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "label": "11/04",
+      "revenue": 1314.0,
+      "orders": 8.0,
+      "Macie": {
+        "revenue": 692.0,
+        "orders": 4.0
+      },
+      "Duy": {
+        "revenue": 622.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "label": "11/05",
+      "revenue": 904.0,
+      "orders": 6.0,
+      "Macie": {
+        "revenue": 389.0,
+        "orders": 3.0
+      },
+      "Duy": {
+        "revenue": 515.0,
+        "orders": 3.0
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "label": "11/06",
+      "revenue": 721.0,
+      "orders": 4.0,
+      "Macie": {
+        "revenue": 483.0,
+        "orders": 3.0
+      },
+      "Duy": {
+        "revenue": 238.0,
+        "orders": 1.0
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "label": "11/07",
+      "revenue": 1307.0,
+      "orders": 6.0,
+      "Macie": {
+        "revenue": 854.0,
+        "orders": 4.0
+      },
+      "Duy": {
+        "revenue": 453.0,
+        "orders": 2.0
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "label": "11/08",
+      "revenue": 1919.0,
+      "orders": 12.0,
+      "Macie": {
+        "revenue": 1303.0,
+        "orders": 8.0
+      },
+      "Duy": {
+        "revenue": 616.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "label": "11/09",
+      "revenue": 1374.0,
+      "orders": 8.0,
+      "Macie": {
+        "revenue": 1374.0,
+        "orders": 8.0
+      },
+      "Duy": {
+        "revenue": 0,
+        "orders": 0
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "label": "11/10",
+      "revenue": 1992.0,
+      "orders": 11.0,
+      "Macie": {
+        "revenue": 970.0,
+        "orders": 6.0
+      },
+      "Duy": {
+        "revenue": 1022.0,
+        "orders": 5.0
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "label": "11/11",
+      "revenue": 863.0,
+      "orders": 6.0,
+      "Macie": {
+        "revenue": 709.0,
+        "orders": 5.0
+      },
+      "Duy": {
+        "revenue": 154.0,
+        "orders": 1.0
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "label": "11/12",
+      "revenue": 1409.0,
+      "orders": 7.0,
+      "Macie": {
+        "revenue": 625.0,
+        "orders": 3.0
+      },
+      "Duy": {
+        "revenue": 784.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "label": "11/13",
+      "revenue": 308.0,
+      "orders": 2.0,
+      "Macie": {
+        "revenue": 154.0,
+        "orders": 1.0
+      },
+      "Duy": {
+        "revenue": 154.0,
+        "orders": 1.0
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "label": "11/14",
+      "revenue": 3642.0,
+      "orders": 21.0,
+      "Macie": {
+        "revenue": 2181.0,
+        "orders": 12.0
+      },
+      "Duy": {
+        "revenue": 1461.0,
+        "orders": 9.0
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "label": "11/15",
+      "revenue": 2102.0,
+      "orders": 11.0,
+      "Macie": {
+        "revenue": 1603.0,
+        "orders": 8.0
+      },
+      "Duy": {
+        "revenue": 499.0,
+        "orders": 3.0
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "label": "11/16",
+      "revenue": 2340.0,
+      "orders": 12.0,
+      "Macie": {
+        "revenue": 967.0,
+        "orders": 5.0
+      },
+      "Duy": {
+        "revenue": 1373.0,
+        "orders": 7.0
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "label": "11/17",
+      "revenue": 382.0,
+      "orders": 2.0,
+      "Macie": {
+        "revenue": 191.0,
+        "orders": 1.0
+      },
+      "Duy": {
+        "revenue": 191.0,
+        "orders": 1.0
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "label": "11/18",
+      "revenue": 875.0,
+      "orders": 5.0,
+      "Macie": {
+        "revenue": 138.0,
+        "orders": 1.0
+      },
+      "Duy": {
+        "revenue": 737.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "label": "11/19",
+      "revenue": 2025.0,
+      "orders": 10.0,
+      "Macie": {
+        "revenue": 1242.0,
+        "orders": 6.0
+      },
+      "Duy": {
+        "revenue": 783.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "label": "11/20",
+      "revenue": 1717.0,
+      "orders": 9.0,
+      "Macie": {
+        "revenue": 1203.0,
+        "orders": 6.0
+      },
+      "Duy": {
+        "revenue": 514.0,
+        "orders": 3.0
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "label": "11/21",
+      "revenue": 1043.0,
+      "orders": 5.0,
+      "Macie": {
+        "revenue": 805.0,
+        "orders": 4.0
+      },
+      "Duy": {
+        "revenue": 238.0,
+        "orders": 1.0
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "label": "11/22",
+      "revenue": 1957.0,
+      "orders": 9.0,
+      "Macie": {
+        "revenue": 1171.0,
+        "orders": 5.0
+      },
+      "Duy": {
+        "revenue": 786.0,
+        "orders": 4.0
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "label": "11/23",
+      "revenue": 2719.0,
+      "orders": 14.0,
+      "Macie": {
+        "revenue": 1560.0,
+        "orders": 8.0
+      },
+      "Duy": {
+        "revenue": 1159.0,
+        "orders": 6.0
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "label": "11/25",
+      "revenue": 1660.0,
+      "orders": 7.0,
+      "Macie": {
+        "revenue": 983.0,
+        "orders": 4.0
+      },
+      "Duy": {
+        "revenue": 677.0,
+        "orders": 3.0
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "label": "11/26",
+      "revenue": 428.0,
+      "orders": 1.0,
+      "Macie": {
+        "revenue": 428.0,
+        "orders": 1.0
+      },
+      "Duy": {
+        "revenue": 0,
+        "orders": 0
+      }
+    }
+  ],
+  "paymentCc": [
+    {
+      "team": "Duy",
+      "cc": "Amanda",
+      "dates": {
+        "2026-11-17": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 123.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Amy",
+      "dates": {
+        "2026-11-04": {
+          "revenue": 123.0,
+          "orders": 1.0
+        },
+        "2026-11-05": {
+          "revenue": 123.0,
+          "orders": 1.0
+        },
+        "2026-11-08": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-12": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-16": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 123.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Anna",
+      "dates": {
+        "2026-11-18": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 238.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Hanney",
+      "dates": {
+        "2026-11-25": {
+          "revenue": 215.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Stella",
+      "dates": {
+        "2026-11-04": {
+          "revenue": 123.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 138.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Thomas(Du)",
+      "dates": {
+        "2026-11-01": {
+          "revenue": 92.0,
+          "orders": 1.0
+        },
+        "2026-11-02": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-03": {
+          "revenue": 92.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-18": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-22": {
+          "revenue": 392.0,
+          "orders": 2.0
+        },
+        "2026-11-23": {
+          "revenue": 154.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Thùy Dung",
+      "dates": {
+        "2026-11-02": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-04": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-05": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-07": {
+          "revenue": 215.0,
+          "orders": 1.0
+        },
+        "2026-11-08": {
+          "revenue": 462.0,
+          "orders": 3.0
+        },
+        "2026-11-10": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-11": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-12": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-16": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 231.0,
+          "orders": 1.0
+        },
+        "2026-11-20": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 238.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Vy Nguyễn",
+      "dates": {
+        "2026-11-01": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-02": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-04": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-05": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-06": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-07": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-12": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-13": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 546.0,
+          "orders": 3.0
+        },
+        "2026-11-16": {
+          "revenue": 476.0,
+          "orders": 2.0
+        },
+        "2026-11-18": {
+          "revenue": 429.0,
+          "orders": 2.0
+        },
+        "2026-11-19": {
+          "revenue": 429.0,
+          "orders": 2.0
+        },
+        "2026-11-22": {
+          "revenue": 271.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-25": {
+          "revenue": 462.0,
+          "orders": 2.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Vy Phạm",
+      "dates": {
+        "2026-11-02": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-16": {
+          "revenue": 552.0,
+          "orders": 3.0
+        },
+        "2026-11-21": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 215.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Vân Anh",
+      "dates": {
+        "2026-11-03": {
+          "revenue": 123.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 392.0,
+          "orders": 2.0
+        },
+        "2026-11-12": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 369.0,
+          "orders": 3.0
+        },
+        "2026-11-15": {
+          "revenue": 123.0,
+          "orders": 1.0
+        },
+        "2026-11-20": {
+          "revenue": 276.0,
+          "orders": 2.0
+        },
+        "2026-11-22": {
+          "revenue": 123.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Bella",
+      "dates": {
+        "2026-11-14": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-17": {
+          "revenue": 191.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Chloe",
+      "dates": {
+        "2026-11-04": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-08": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-09": {
+          "revenue": 329.0,
+          "orders": 2.0
+        },
+        "2026-11-10": {
+          "revenue": 167.0,
+          "orders": 1.0
+        },
+        "2026-11-11": {
+          "revenue": 292.0,
+          "orders": 2.0
+        },
+        "2026-11-14": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-16": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-20": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 138.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Ciara",
+      "dates": {
+        "2026-11-05": {
+          "revenue": 80.0,
+          "orders": 1.0
+        },
+        "2026-11-07": {
+          "revenue": 406.0,
+          "orders": 1.0
+        },
+        "2026-11-08": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-09": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 215.0,
+          "orders": 1.0
+        },
+        "2026-11-16": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-26": {
+          "revenue": 428.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Finn",
+      "dates": {
+        "2026-11-08": {
+          "revenue": 155.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 193.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 386.0,
+          "orders": 2.0
+        },
+        "2026-11-16": {
+          "revenue": 193.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 193.0,
+          "orders": 1.0
+        },
+        "2026-11-20": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-22": {
+          "revenue": 271.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 193.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Jimmy",
+      "dates": {
+        "2026-11-07": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-09": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 191.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Linh",
+      "dates": {
+        "2026-11-02": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-09": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-11": {
+          "revenue": 125.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 382.0,
+          "orders": 2.0
+        },
+        "2026-11-16": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-21": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-22": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-25": {
+          "revenue": 269.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Lucy",
+      "dates": {
+        "2026-11-04": {
+          "revenue": 192.0,
+          "orders": 1.0
+        },
+        "2026-11-05": {
+          "revenue": 155.0,
+          "orders": 1.0
+        },
+        "2026-11-18": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 238.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Mia",
+      "dates": {
+        "2026-11-04": {
+          "revenue": 362.0,
+          "orders": 2.0
+        },
+        "2026-11-11": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 361.0,
+          "orders": 2.0
+        },
+        "2026-11-16": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-21": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 677.0,
+          "orders": 3.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Talia",
+      "dates": {
+        "2026-11-03": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-06": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-25": {
+          "revenue": 238.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thomas(Thông)",
+      "dates": {
+        "2026-11-02": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-06": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 123.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-23": {
+          "revenue": 123.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thu Thảo",
+      "dates": {
+        "2026-11-08": {
+          "revenue": 446.0,
+          "orders": 3.0
+        },
+        "2026-11-09": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 108.0,
+          "orders": 1.0
+        },
+        "2026-11-12": {
+          "revenue": 387.0,
+          "orders": 2.0
+        },
+        "2026-11-15": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-20": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-21": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-22": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-25": {
+          "revenue": 476.0,
+          "orders": 2.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thy",
+      "dates": {
+        "2026-11-01": {
+          "revenue": 476.0,
+          "orders": 2.0
+        },
+        "2026-11-07": {
+          "revenue": 156.0,
+          "orders": 1.0
+        },
+        "2026-11-08": {
+          "revenue": 156.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 149.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 193.0,
+          "orders": 1.0
+        },
+        "2026-11-15": {
+          "revenue": 191.0,
+          "orders": 1.0
+        },
+        "2026-11-19": {
+          "revenue": 429.0,
+          "orders": 2.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thảo(Lia)",
+      "dates": {
+        "2026-11-05": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-06": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-09": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-11": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 797.0,
+          "orders": 4.0
+        },
+        "2026-11-20": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-21": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-22": {
+          "revenue": 233.0,
+          "orders": 1.0
+        }
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Trúc",
+      "dates": {
+        "2026-11-03": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-07": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-08": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-09": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-10": {
+          "revenue": 308.0,
+          "orders": 2.0
+        },
+        "2026-11-12": {
+          "revenue": 238.0,
+          "orders": 1.0
+        },
+        "2026-11-13": {
+          "revenue": 154.0,
+          "orders": 1.0
+        },
+        "2026-11-14": {
+          "revenue": 138.0,
+          "orders": 1.0
+        },
+        "2026-11-20": {
+          "revenue": 382.0,
+          "orders": 2.0
+        },
+        "2026-11-22": {
+          "revenue": 238.0,
+          "orders": 1.0
+        }
+      }
+    }
+  ],
+  "appointmentDaily": [
+    {
+      "date": "2026-10-25",
+      "label": "2026-10-25",
+      "total": 1,
+      "yes": 1,
+      "no": 0,
+      "Macie": {
+        "total": 1,
+        "yes": 1,
+        "no": 0
+      },
+      "Duy": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "TMK": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-10-27",
+      "label": "2026-10-27",
+      "total": 1,
+      "yes": 1,
+      "no": 0,
+      "Macie": {
+        "total": 1,
+        "yes": 1,
+        "no": 0
+      },
+      "Duy": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "TMK": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-10-30",
+      "label": "2026-10-30",
+      "total": 1,
+      "yes": 1,
+      "no": 0,
+      "Macie": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "Duy": {
+        "total": 1,
+        "yes": 1,
+        "no": 0
+      },
+      "TMK": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-10-31",
+      "label": "2026-10-31",
+      "total": 1,
+      "yes": 1,
+      "no": 0,
+      "Macie": {
+        "total": 1,
+        "yes": 1,
+        "no": 0
+      },
+      "Duy": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      },
+      "TMK": {
+        "total": 0,
+        "yes": 0,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-11-01",
+      "label": "2026-11-01",
+      "total": 56,
+      "yes": 35,
+      "no": 21,
+      "Macie": {
+        "total": 24,
+        "yes": 15,
+        "no": 9
+      },
+      "Duy": {
+        "total": 20,
+        "yes": 11,
+        "no": 9
+      },
+      "TMK": {
+        "total": 12,
+        "yes": 9,
+        "no": 3
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "label": "2026-11-02",
+      "total": 66,
+      "yes": 37,
+      "no": 28,
+      "Macie": {
+        "total": 38,
+        "yes": 19,
+        "no": 19
+      },
+      "Duy": {
+        "total": 20,
+        "yes": 11,
+        "no": 8
+      },
+      "TMK": {
+        "total": 8,
+        "yes": 7,
+        "no": 1
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "label": "2026-11-03",
+      "total": 69,
+      "yes": 44,
+      "no": 25,
+      "Macie": {
+        "total": 38,
+        "yes": 21,
+        "no": 17
+      },
+      "Duy": {
+        "total": 22,
+        "yes": 16,
+        "no": 6
+      },
+      "TMK": {
+        "total": 9,
+        "yes": 7,
+        "no": 2
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "label": "2026-11-04",
+      "total": 45,
+      "yes": 28,
+      "no": 17,
+      "Macie": {
+        "total": 11,
+        "yes": 6,
+        "no": 5
+      },
+      "Duy": {
+        "total": 21,
+        "yes": 15,
+        "no": 6
+      },
+      "TMK": {
+        "total": 13,
+        "yes": 7,
+        "no": 6
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "label": "2026-11-05",
+      "total": 75,
+      "yes": 47,
+      "no": 27,
+      "Macie": {
+        "total": 39,
+        "yes": 28,
+        "no": 11
+      },
+      "Duy": {
+        "total": 20,
+        "yes": 13,
+        "no": 7
+      },
+      "TMK": {
+        "total": 16,
+        "yes": 6,
+        "no": 9
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "label": "2026-11-06",
+      "total": 77,
+      "yes": 51,
+      "no": 25,
+      "Macie": {
+        "total": 36,
+        "yes": 23,
+        "no": 13
+      },
+      "Duy": {
+        "total": 24,
+        "yes": 17,
+        "no": 7
+      },
+      "TMK": {
+        "total": 17,
+        "yes": 11,
+        "no": 5
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "label": "2026-11-07",
+      "total": 111,
+      "yes": 68,
+      "no": 41,
+      "Macie": {
+        "total": 55,
+        "yes": 37,
+        "no": 17
+      },
+      "Duy": {
+        "total": 31,
+        "yes": 17,
+        "no": 14
+      },
+      "TMK": {
+        "total": 25,
+        "yes": 14,
+        "no": 10
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "label": "2026-11-08",
+      "total": 111,
+      "yes": 61,
+      "no": 50,
+      "Macie": {
+        "total": 55,
+        "yes": 30,
+        "no": 25
+      },
+      "Duy": {
+        "total": 25,
+        "yes": 13,
+        "no": 12
+      },
+      "TMK": {
+        "total": 31,
+        "yes": 18,
+        "no": 13
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "label": "2026-11-09",
+      "total": 98,
+      "yes": 66,
+      "no": 32,
+      "Macie": {
+        "total": 49,
+        "yes": 36,
+        "no": 13
+      },
+      "Duy": {
+        "total": 29,
+        "yes": 19,
+        "no": 10
+      },
+      "TMK": {
+        "total": 20,
+        "yes": 11,
+        "no": 9
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "label": "2026-11-10",
+      "total": 64,
+      "yes": 42,
+      "no": 20,
+      "Macie": {
+        "total": 16,
+        "yes": 13,
+        "no": 3
+      },
+      "Duy": {
+        "total": 28,
+        "yes": 17,
+        "no": 10
+      },
+      "TMK": {
+        "total": 20,
+        "yes": 12,
+        "no": 7
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "label": "2026-11-11",
+      "total": 88,
+      "yes": 50,
+      "no": 37,
+      "Macie": {
+        "total": 37,
+        "yes": 24,
+        "no": 13
+      },
+      "Duy": {
+        "total": 27,
+        "yes": 14,
+        "no": 13
+      },
+      "TMK": {
+        "total": 24,
+        "yes": 12,
+        "no": 11
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "label": "2026-11-12",
+      "total": 93,
+      "yes": 63,
+      "no": 30,
+      "Macie": {
+        "total": 45,
+        "yes": 28,
+        "no": 17
+      },
+      "Duy": {
+        "total": 28,
+        "yes": 20,
+        "no": 8
+      },
+      "TMK": {
+        "total": 20,
+        "yes": 15,
+        "no": 5
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "label": "2026-11-13",
+      "total": 86,
+      "yes": 44,
+      "no": 42,
+      "Macie": {
+        "total": 46,
+        "yes": 27,
+        "no": 19
+      },
+      "Duy": {
+        "total": 29,
+        "yes": 14,
+        "no": 15
+      },
+      "TMK": {
+        "total": 11,
+        "yes": 3,
+        "no": 8
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "label": "2026-11-14",
+      "total": 130,
+      "yes": 75,
+      "no": 54,
+      "Macie": {
+        "total": 61,
+        "yes": 33,
+        "no": 28
+      },
+      "Duy": {
+        "total": 40,
+        "yes": 25,
+        "no": 15
+      },
+      "TMK": {
+        "total": 29,
+        "yes": 17,
+        "no": 11
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "label": "2026-11-15",
+      "total": 97,
+      "yes": 63,
+      "no": 32,
+      "Macie": {
+        "total": 50,
+        "yes": 36,
+        "no": 14
+      },
+      "Duy": {
+        "total": 25,
+        "yes": 13,
+        "no": 11
+      },
+      "TMK": {
+        "total": 22,
+        "yes": 14,
+        "no": 7
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "label": "2026-11-16",
+      "total": 100,
+      "yes": 55,
+      "no": 43,
+      "Macie": {
+        "total": 53,
+        "yes": 30,
+        "no": 22
+      },
+      "Duy": {
+        "total": 25,
+        "yes": 13,
+        "no": 11
+      },
+      "TMK": {
+        "total": 22,
+        "yes": 12,
+        "no": 10
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "label": "2026-11-17",
+      "total": 83,
+      "yes": 56,
+      "no": 27,
+      "Macie": {
+        "total": 15,
+        "yes": 11,
+        "no": 4
+      },
+      "Duy": {
+        "total": 49,
+        "yes": 31,
+        "no": 18
+      },
+      "TMK": {
+        "total": 19,
+        "yes": 14,
+        "no": 5
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "label": "2026-11-18",
+      "total": 76,
+      "yes": 50,
+      "no": 26,
+      "Macie": {
+        "total": 28,
+        "yes": 21,
+        "no": 7
+      },
+      "Duy": {
+        "total": 28,
+        "yes": 16,
+        "no": 12
+      },
+      "TMK": {
+        "total": 20,
+        "yes": 13,
+        "no": 7
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "label": "2026-11-19",
+      "total": 92,
+      "yes": 63,
+      "no": 27,
+      "Macie": {
+        "total": 38,
+        "yes": 30,
+        "no": 8
+      },
+      "Duy": {
+        "total": 34,
+        "yes": 19,
+        "no": 13
+      },
+      "TMK": {
+        "total": 20,
+        "yes": 14,
+        "no": 6
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "label": "2026-11-20",
+      "total": 100,
+      "yes": 63,
+      "no": 36,
+      "Macie": {
+        "total": 53,
+        "yes": 38,
+        "no": 14
+      },
+      "Duy": {
+        "total": 32,
+        "yes": 19,
+        "no": 13
+      },
+      "TMK": {
+        "total": 15,
+        "yes": 6,
+        "no": 9
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "label": "2026-11-21",
+      "total": 101,
+      "yes": 66,
+      "no": 34,
+      "Macie": {
+        "total": 49,
+        "yes": 35,
+        "no": 13
+      },
+      "Duy": {
+        "total": 34,
+        "yes": 21,
+        "no": 13
+      },
+      "TMK": {
+        "total": 16,
+        "yes": 9,
+        "no": 7
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "label": "2026-11-22",
+      "total": 116,
+      "yes": 67,
+      "no": 46,
+      "Macie": {
+        "total": 52,
+        "yes": 30,
+        "no": 22
+      },
+      "Duy": {
+        "total": 40,
+        "yes": 21,
+        "no": 17
+      },
+      "TMK": {
+        "total": 24,
+        "yes": 16,
+        "no": 7
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "label": "2026-11-23",
+      "total": 110,
+      "yes": 61,
+      "no": 47,
+      "Macie": {
+        "total": 51,
+        "yes": 31,
+        "no": 20
+      },
+      "Duy": {
+        "total": 28,
+        "yes": 15,
+        "no": 13
+      },
+      "TMK": {
+        "total": 27,
+        "yes": 15,
+        "no": 10
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "label": "2026-11-24",
+      "total": 10,
+      "yes": 3,
+      "no": 3,
+      "Macie": {
+        "total": 7,
+        "yes": 2,
+        "no": 3
+      },
+      "Duy": {
+        "total": 1,
+        "yes": 0,
+        "no": 0
+      },
+      "TMK": {
+        "total": 2,
+        "yes": 1,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "label": "2026-11-25",
+      "total": 117,
+      "yes": 72,
+      "no": 41,
+      "Macie": {
+        "total": 65,
+        "yes": 42,
+        "no": 23
+      },
+      "Duy": {
+        "total": 32,
+        "yes": 18,
+        "no": 12
+      },
+      "TMK": {
+        "total": 18,
+        "yes": 11,
+        "no": 6
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "label": "2026-11-26",
+      "total": 52,
+      "yes": 10,
+      "no": 1,
+      "Macie": {
+        "total": 33,
+        "yes": 8,
+        "no": 1
+      },
+      "Duy": {
+        "total": 12,
+        "yes": 0,
+        "no": 0
+      },
+      "TMK": {
+        "total": 7,
+        "yes": 2,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-11-27",
+      "label": "2026-11-27",
+      "total": 14,
+      "yes": 3,
+      "no": 1,
+      "Macie": {
+        "total": 9,
+        "yes": 2,
+        "no": 1
+      },
+      "Duy": {
+        "total": 4,
+        "yes": 1,
+        "no": 0
+      },
+      "TMK": {
+        "total": 1,
+        "yes": 0,
+        "no": 0
+      }
+    },
+    {
+      "date": "2026-11-28",
+      "label": "2026-11-28",
+      "total": 10,
+      "yes": 0,
+      "no": 0,
+      "Macie": {
+        "total": 2,
+        "yes": 0,
+        "no": 0
+      },
+      "Duy": {
+        "total": 3,
+        "yes": 0,
+        "no": 0
+      },
+      "TMK": {
+        "total": 5,
+        "yes": 0,
+        "no": 0
+      }
+    }
+  ],
+  "noShow": {
+    "全部": [
+      {
+        "label": "无法联系",
+        "value": 368
+      },
+      {
+        "label": "家长忙碌",
+        "value": 167
+      },
+      {
+        "label": "不喜欢学习",
+        "value": 82
+      },
+      {
+        "label": "学校考试忙",
+        "value": 25
+      },
+      {
+        "label": "设备问题",
+        "value": 23
+      },
+      {
+        "label": "忘记预约",
+        "value": 18
+      },
+      {
+        "label": "网络问题",
+        "value": 5
+      }
+    ],
+    "Macie": [
+      {
+        "label": "无法联系",
+        "value": 174
+      },
+      {
+        "label": "家长忙碌",
+        "value": 86
+      },
+      {
+        "label": "不喜欢学习",
+        "value": 38
+      },
+      {
+        "label": "设备问题",
+        "value": 13
+      },
+      {
+        "label": "忘记预约",
+        "value": 8
+      },
+      {
+        "label": "学校考试忙",
+        "value": 7
+      },
+      {
+        "label": "网络问题",
+        "value": 1
+      }
+    ],
+    "Duy": [
+      {
+        "label": "无法联系",
+        "value": 105
+      },
+      {
+        "label": "家长忙碌",
+        "value": 40
+      },
+      {
+        "label": "不喜欢学习",
+        "value": 25
+      },
+      {
+        "label": "学校考试忙",
+        "value": 12
+      },
+      {
+        "label": "忘记预约",
+        "value": 7
+      },
+      {
+        "label": "设备问题",
+        "value": 5
+      }
+    ],
+    "TMK": [
+      {
+        "label": "无法联系",
+        "value": 88
+      },
+      {
+        "label": "家长忙碌",
+        "value": 38
+      },
+      {
+        "label": "不喜欢学习",
+        "value": 19
+      },
+      {
+        "label": "设备问题",
+        "value": 5
+      },
+      {
+        "label": "学校考试忙",
+        "value": 5
+      },
+      {
+        "label": "网络问题",
+        "value": 4
+      },
+      {
+        "label": "忘记预约",
+        "value": 3
+      }
+    ]
+  },
+  "trialDaily": [
+    {
+      "date": "2026-10-25",
+      "total": 1,
+      "done": 1,
+      "undone": 0,
+      "reschedule": 0,
+      "cancel": 0,
+      "Macie": {
+        "已到场并完成": 1
+      },
+      "Duy": {},
+      "TMK": {}
+    },
+    {
+      "date": "2026-10-27",
+      "total": 1,
+      "done": 1,
+      "undone": 0,
+      "reschedule": 0,
+      "cancel": 0,
+      "Macie": {
+        "已到场并完成": 1
+      },
+      "Duy": {},
+      "TMK": {}
+    },
+    {
+      "date": "2026-10-30",
+      "total": 1,
+      "done": 1,
+      "undone": 0,
+      "reschedule": 0,
+      "cancel": 0,
+      "Macie": {},
+      "Duy": {
+        "已到场并完成": 1
+      },
+      "TMK": {}
+    },
+    {
+      "date": "2026-10-31",
+      "total": 1,
+      "done": 1,
+      "undone": 0,
+      "reschedule": 0,
+      "cancel": 0,
+      "Macie": {
+        "已到场并完成": 1
+      },
+      "Duy": {},
+      "TMK": {}
+    },
+    {
+      "date": "2026-11-01",
+      "total": 45,
+      "done": 24,
+      "undone": 5,
+      "reschedule": 4,
+      "cancel": 12,
+      "Macie": {
+        "已到场并完成": 11,
+        "已取消": 8,
+        "已改期": 1
+      },
+      "Duy": {
+        "已到场并完成": 8,
+        "已改期": 2,
+        "已取消": 1,
+        "已到场未完成": 3
+      },
+      "TMK": {
+        "已取消": 3,
+        "已到场并完成": 5,
+        "已改期": 1,
+        "已到场未完成": 2
+      }
+    },
+    {
+      "date": "2026-11-02",
+      "total": 46,
+      "done": 27,
+      "undone": 2,
+      "reschedule": 4,
+      "cancel": 13,
+      "Macie": {
+        "已改期": 3,
+        "已取消": 12,
+        "已到场并完成": 11,
+        "已到场未完成": 2
+      },
+      "Duy": {
+        "已到场并完成": 10,
+        "已改期": 1
+      },
+      "TMK": {
+        "已到场并完成": 6,
+        "已取消": 1
+      }
+    },
+    {
+      "date": "2026-11-03",
+      "total": 46,
+      "done": 32,
+      "undone": 5,
+      "reschedule": 2,
+      "cancel": 7,
+      "Macie": {
+        "已到场并完成": 14,
+        "已改期": 1,
+        "已取消": 5,
+        "已到场未完成": 3
+      },
+      "Duy": {
+        "已改期": 1,
+        "已到场并完成": 14
+      },
+      "TMK": {
+        "已到场并完成": 4,
+        "已到场未完成": 2,
+        "已取消": 2
+      }
+    },
+    {
+      "date": "2026-11-04",
+      "total": 34,
+      "done": 23,
+      "undone": 2,
+      "reschedule": 2,
+      "cancel": 7,
+      "Macie": {
+        "已取消": 2,
+        "已到场并完成": 4,
+        "已改期": 1,
+        "已到场未完成": 1
+      },
+      "Duy": {
+        "已改期": 1,
+        "已到场未完成": 1,
+        "已到场并完成": 14
+      },
+      "TMK": {
+        "已到场并完成": 5,
+        "已取消": 5
+      }
+    },
+    {
+      "date": "2026-11-05",
+      "total": 48,
+      "done": 31,
+      "undone": 6,
+      "reschedule": 2,
+      "cancel": 9,
+      "Macie": {
+        "已到场未完成": 5,
+        "已到场并完成": 15,
+        "已改期": 2,
+        "已取消": 6
+      },
+      "Duy": {
+        "已到场并完成": 10
+      },
+      "TMK": {
+        "已到场并完成": 6,
+        "已取消": 3,
+        "已到场未完成": 1
+      }
+    },
+    {
+      "date": "2026-11-06",
+      "total": 56,
+      "done": 34,
+      "undone": 3,
+      "reschedule": 12,
+      "cancel": 7,
+      "Macie": {
+        "已到场并完成": 12,
+        "已改期": 10,
+        "已取消": 7
+      },
+      "Duy": {
+        "已到场并完成": 14,
+        "已到场未完成": 1,
+        "已改期": 1
+      },
+      "TMK": {
+        "已到场并完成": 8,
+        "已到场未完成": 2,
+        "已改期": 1
+      }
+    },
+    {
+      "date": "2026-11-07",
+      "total": 76,
+      "done": 47,
+      "undone": 11,
+      "reschedule": 5,
+      "cancel": 13,
+      "Macie": {
+        "已改期": 5,
+        "已到场并完成": 22,
+        "已取消": 10,
+        "已到场未完成": 5
+      },
+      "Duy": {
+        "已到场并完成": 15,
+        "已到场未完成": 2
+      },
+      "TMK": {
+        "已到场并完成": 10,
+        "已到场未完成": 4,
+        "已取消": 3
+      }
+    },
+    {
+      "date": "2026-11-08",
+      "total": 72,
+      "done": 39,
+      "undone": 9,
+      "reschedule": 8,
+      "cancel": 16,
+      "Macie": {
+        "已到场并完成": 20,
+        "已取消": 11,
+        "已到场未完成": 7,
+        "已改期": 2
+      },
+      "Duy": {
+        "已改期": 2,
+        "已取消": 2,
+        "已到场并完成": 9,
+        "已到场未完成": 2
+      },
+      "TMK": {
+        "已改期": 4,
+        "已取消": 3,
+        "已到场并完成": 10
+      }
+    },
+    {
+      "date": "2026-11-09",
+      "total": 60,
+      "done": 39,
+      "undone": 4,
+      "reschedule": 7,
+      "cancel": 10,
+      "Macie": {
+        "已到场并完成": 23,
+        "已改期": 3,
+        "已取消": 4,
+        "已到场未完成": 1
+      },
+      "Duy": {
+        "已到场并完成": 10,
+        "已改期": 1,
+        "已到场未完成": 2,
+        "已取消": 3
+      },
+      "TMK": {
+        "已到场并完成": 6,
+        "已取消": 3,
+        "已改期": 3,
+        "已到场未完成": 1
+      }
+    },
+    {
+      "date": "2026-11-10",
+      "total": 48,
+      "done": 31,
+      "undone": 5,
+      "reschedule": 3,
+      "cancel": 9,
+      "Macie": {
+        "已取消": 5,
+        "已到场并完成": 10,
+        "已到场未完成": 1
+      },
+      "Duy": {
+        "已改期": 1,
+        "已到场并完成": 12,
+        "已到场未完成": 3
+      },
+      "TMK": {
+        "已取消": 4,
+        "已到场并完成": 9,
+        "已改期": 2,
+        "已到场未完成": 1
+      }
+    },
+    {
+      "date": "2026-11-11",
+      "total": 52,
+      "done": 31,
+      "undone": 3,
+      "reschedule": 4,
+      "cancel": 14,
+      "Macie": {
+        "已改期": 3,
+        "已取消": 6,
+        "已到场并完成": 11,
+        "已到场未完成": 1
+      },
+      "Duy": {
+        "已到场并完成": 12,
+        "已取消": 1
+      },
+      "TMK": {
+        "已改期": 1,
+        "已到场并完成": 8,
+        "已取消": 7,
+        "已到场未完成": 2
+      }
+    },
+    {
+      "date": "2026-11-12",
+      "total": 70,
+      "done": 48,
+      "undone": 7,
+      "reschedule": 4,
+      "cancel": 11,
+      "Macie": {
+        "已到场并完成": 15,
+        "已到场未完成": 6,
+        "已改期": 3,
+        "已取消": 7
+      },
+      "Duy": {
+        "已到场并完成": 18,
+        "已到场未完成": 1,
+        "已改期": 1
+      },
+      "TMK": {
+        "已到场并完成": 15,
+        "已取消": 4
+      }
+    },
+    {
+      "date": "2026-11-13",
+      "total": 50,
+      "done": 29,
+      "undone": 4,
+      "reschedule": 6,
+      "cancel": 11,
+      "Macie": {
+        "已到场并完成": 18,
+        "已改期": 5,
+        "已取消": 9,
+        "已到场未完成": 1
+      },
+      "Duy": {
+        "已到场并完成": 10,
+        "已取消": 1,
+        "已改期": 1,
+        "已到场未完成": 1
+      },
+      "TMK": {
+        "已取消": 1,
+        "已到场并完成": 1,
+        "已到场未完成": 2
+      }
+    },
+    {
+      "date": "2026-11-14",
+      "total": 81,
+      "done": 58,
+      "undone": 6,
+      "reschedule": 5,
+      "cancel": 12,
+      "Macie": {
+        "已到场并完成": 24,
+        "已到场未完成": 3,
+        "已改期": 3,
+        "已取消": 7
+      },
+      "Duy": {
+        "已到场并完成": 19,
+        "已取消": 2,
+        "已到场未完成": 1
+      },
+      "TMK": {
+        "已取消": 3,
+        "已到场并完成": 15,
+        "已到场未完成": 2,
+        "已改期": 2
+      }
+    },
+    {
+      "date": "2026-11-15",
+      "total": 73,
+      "done": 48,
+      "undone": 8,
+      "reschedule": 2,
+      "cancel": 15,
+      "Macie": {
+        "已到场并完成": 25,
+        "已取消": 11,
+        "已到场未完成": 4,
+        "已改期": 2
+      },
+      "Duy": {
+        "已到场并完成": 13,
+        "已取消": 1
+      },
+      "TMK": {
+        "已到场未完成": 4,
+        "已到场并完成": 10,
+        "已取消": 3
+      }
+    },
+    {
+      "date": "2026-11-16",
+      "total": 75,
+      "done": 44,
+      "undone": 5,
+      "reschedule": 5,
+      "cancel": 21,
+      "Macie": {
+        "已取消": 16,
+        "已到场并完成": 23,
+        "已改期": 4,
+        "已到场未完成": 3
+      },
+      "Duy": {
+        "已到场并完成": 13,
+        "已取消": 1
+      },
+      "TMK": {
+        "已取消": 4,
+        "已到场并完成": 8,
+        "已到场未完成": 2,
+        "已改期": 1
+      }
+    },
+    {
+      "date": "2026-11-17",
+      "total": 49,
+      "done": 39,
+      "undone": 6,
+      "reschedule": 2,
+      "cancel": 2,
+      "Macie": {
+        "已取消": 1,
+        "已改期": 1,
+        "已到场并完成": 5,
+        "已到场未完成": 1
+      },
+      "Duy": {
+        "已改期": 1,
+        "已到场并完成": 20,
+        "已到场未完成": 5
+      },
+      "TMK": {
+        "已到场并完成": 14,
+        "已取消": 1
+      }
+    },
+    {
+      "date": "2026-11-18",
+      "total": 53,
+      "done": 33,
+      "undone": 7,
+      "reschedule": 8,
+      "cancel": 5,
+      "Macie": {
+        "已改期": 4,
+        "已到场并完成": 12,
+        "已取消": 3,
+        "已到场未完成": 2
+      },
+      "Duy": {
+        "已改期": 2,
+        "已到场并完成": 13,
+        "已到场未完成": 2
+      },
+      "TMK": {
+        "已取消": 2,
+        "已到场并完成": 8,
+        "已到场未完成": 3,
+        "已改期": 2
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "total": 65,
+      "done": 50,
+      "undone": 5,
+      "reschedule": 5,
+      "cancel": 5,
+      "Macie": {
+        "已到场并完成": 23,
+        "已到场未完成": 4,
+        "已取消": 4,
+        "已改期": 4
+      },
+      "Duy": {
+        "已到场并完成": 15,
+        "已取消": 1
+      },
+      "TMK": {
+        "已到场并完成": 12,
+        "已改期": 1,
+        "已到场未完成": 1
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "total": 64,
+      "done": 45,
+      "undone": 3,
+      "reschedule": 7,
+      "cancel": 9,
+      "Macie": {
+        "已改期": 3,
+        "已到场并完成": 25,
+        "已取消": 9,
+        "已到场未完成": 2
+      },
+      "Duy": {
+        "已到场并完成": 16,
+        "已改期": 2,
+        "已到场未完成": 1
+      },
+      "TMK": {
+        "已到场并完成": 4,
+        "已改期": 2
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "total": 69,
+      "done": 48,
+      "undone": 5,
+      "reschedule": 5,
+      "cancel": 11,
+      "Macie": {
+        "已到场未完成": 3,
+        "已到场并完成": 25,
+        "已改期": 3,
+        "已取消": 10
+      },
+      "Duy": {
+        "已到场并完成": 16,
+        "已取消": 1,
+        "已到场未完成": 1,
+        "已改期": 1
+      },
+      "TMK": {
+        "已到场未完成": 1,
+        "已到场并完成": 6,
+        "已改期": 1
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "total": 73,
+      "done": 45,
+      "undone": 7,
+      "reschedule": 5,
+      "cancel": 16,
+      "Macie": {
+        "已改期": 3,
+        "已到场并完成": 20,
+        "已取消": 12,
+        "已到场未完成": 3
+      },
+      "Duy": {
+        "已到场并完成": 17,
+        "已到场未完成": 1,
+        "已取消": 1
+      },
+      "TMK": {
+        "已到场未完成": 3,
+        "已到场并完成": 8,
+        "已改期": 2,
+        "已取消": 3
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "total": 58,
+      "done": 33,
+      "undone": 6,
+      "reschedule": 4,
+      "cancel": 15,
+      "Macie": {
+        "已到场未完成": 5,
+        "已改期": 3,
+        "已取消": 11,
+        "已到场并完成": 14
+      },
+      "Duy": {
+        "已到场并完成": 10,
+        "已改期": 1
+      },
+      "TMK": {
+        "已到场并完成": 9,
+        "已取消": 4,
+        "已到场未完成": 1
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "total": 3,
+      "done": 3,
+      "undone": 0,
+      "reschedule": 0,
+      "cancel": 0,
+      "Macie": {
+        "已到场并完成": 2
+      },
+      "Duy": {},
+      "TMK": {
+        "已到场并完成": 1
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "total": 65,
+      "done": 40,
+      "undone": 6,
+      "reschedule": 8,
+      "cancel": 11,
+      "Macie": {
+        "已到场并完成": 20,
+        "已到场未完成": 4,
+        "已取消": 9,
+        "已改期": 5
+      },
+      "Duy": {
+        "已到场并完成": 12,
+        "已改期": 2,
+        "已到场未完成": 2,
+        "已取消": 1
+      },
+      "TMK": {
+        "已到场并完成": 7,
+        "已改期": 1,
+        "已取消": 1
+      }
+    },
+    {
+      "date": "2026-11-26",
+      "total": 1,
+      "done": 0,
+      "undone": 0,
+      "reschedule": 1,
+      "cancel": 0,
+      "Macie": {
+        "已改期": 1
+      },
+      "Duy": {},
+      "TMK": {}
+    }
+  ],
+  "rejectionTotals": {
+    "全部": [
+      {
+        "label": "无法联系",
+        "value": 37
+      },
+      {
+        "label": "费用高（家长预算有限）",
+        "value": 3
+      },
+      {
+        "label": "认为应用不是优先项",
+        "value": 2
+      },
+      {
+        "label": "孩子不喜欢",
+        "value": 2
+      },
+      {
+        "label": "时间安排忙",
+        "value": 2
+      },
+      {
+        "label": "不喜欢该应用",
+        "value": 2
+      },
+      {
+        "label": "只想体验",
+        "value": 2
+      },
+      {
+        "label": "孩子注意力不足或未满4岁",
+        "value": 1
+      },
+      {
+        "label": "需与家人商量",
+        "value": 1
+      },
+      {
+        "label": "孩子性格原因（如懒散）",
+        "value": 1
+      },
+      {
+        "label": "正在比较其他应用",
+        "value": 1
+      },
+      {
+        "label": "没有合适设备",
+        "value": 1
+      }
+    ],
+    "Macie": [
+      {
+        "label": "无法联系",
+        "value": 36
+      },
+      {
+        "label": "认为应用不是优先项",
+        "value": 2
+      },
+      {
+        "label": "费用高（家长预算有限）",
+        "value": 2
+      },
+      {
+        "label": "时间安排忙",
+        "value": 2
+      },
+      {
+        "label": "不喜欢该应用",
+        "value": 2
+      },
+      {
+        "label": "只想体验",
+        "value": 2
+      },
+      {
+        "label": "孩子注意力不足或未满4岁",
+        "value": 1
+      },
+      {
+        "label": "需与家人商量",
+        "value": 1
+      },
+      {
+        "label": "正在比较其他应用",
+        "value": 1
+      },
+      {
+        "label": "没有合适设备",
+        "value": 1
+      },
+      {
+        "label": "孩子不喜欢",
+        "value": 1
+      }
+    ]
+  },
+  "rejectionDaily": {
+    "Macie": [
+      {
+        "date": "2026-11-01",
+        "label": "11/01",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-02",
+        "label": "11/02",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 2
+          },
+          {
+            "label": "孩子注意力不足或未满4岁",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-03",
+        "label": "11/03",
+        "parts": [
+          {
+            "label": "需与家人商量",
+            "value": 1
+          },
+          {
+            "label": "无法联系",
+            "value": 1
+          },
+          {
+            "label": "费用高（家长预算有限）",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-06",
+        "label": "11/06",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 3
+          },
+          {
+            "label": "费用高（家长预算有限）",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-08",
+        "label": "11/08",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 3
+          },
+          {
+            "label": "认为应用不是优先项",
+            "value": 1
+          },
+          {
+            "label": "正在比较其他应用",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-10",
+        "label": "11/10",
+        "parts": [
+          {
+            "label": "时间安排忙",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-11",
+        "label": "11/11",
+        "parts": [
+          {
+            "label": "认为应用不是优先项",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-12",
+        "label": "11/12",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "date": "2026-11-13",
+        "label": "11/13",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "date": "2026-11-14",
+        "label": "11/14",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 4
+          }
+        ]
+      },
+      {
+        "date": "2026-11-15",
+        "label": "11/15",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 2
+          }
+        ]
+      },
+      {
+        "date": "2026-11-16",
+        "label": "11/16",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 4
+          },
+          {
+            "label": "不喜欢该应用",
+            "value": 1
+          },
+          {
+            "label": "没有合适设备",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-18",
+        "label": "11/18",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-19",
+        "label": "11/19",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "date": "2026-11-20",
+        "label": "11/20",
+        "parts": [
+          {
+            "label": "时间安排忙",
+            "value": 1
+          },
+          {
+            "label": "无法联系",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-21",
+        "label": "11/21",
+        "parts": [
+          {
+            "label": "不喜欢该应用",
+            "value": 1
+          },
+          {
+            "label": "只想体验",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-22",
+        "label": "11/22",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 3
+          }
+        ]
+      },
+      {
+        "date": "2026-11-23",
+        "label": "11/23",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 2
+          },
+          {
+            "label": "只想体验",
+            "value": 1
+          }
+        ]
+      },
+      {
+        "date": "2026-11-25",
+        "label": "11/25",
+        "parts": [
+          {
+            "label": "无法联系",
+            "value": 2
+          },
+          {
+            "label": "孩子不喜欢",
+            "value": 1
+          }
+        ]
+      }
+    ]
+  },
+  "today": {
+    "date": "2026-11-26",
+    "dateLabel": "2026年11月26日（星期四）",
+    "total": 52,
+    "yes": 10,
+    "no": 41,
+    "byTeam": {
+      "Macie": {
+        "total": 35,
+        "yes": 10,
+        "no": 25
+      },
+      "Duy": {
+        "total": 16,
+        "yes": 0,
+        "no": 16
+      },
+      "TMK": {
+        "total": 6,
+        "yes": 0,
+        "no": 6
+      }
+    },
+    "cc": {
+      "Macie": [
+        {
+          "cc": "Thy",
+          "total": 2,
+          "yes": 0
+        },
+        {
+          "cc": "Linh",
+          "total": 2,
+          "yes": 2
+        },
+        {
+          "cc": "Thảo(Lia)",
+          "total": 2,
+          "yes": 0
+        },
+        {
+          "cc": "Chloe",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Lucy",
+          "total": 1,
+          "yes": 1
+        },
+        {
+          "cc": "Trúc",
+          "total": 3,
+          "yes": 0
+        },
+        {
+          "cc": "Thu Thảo",
+          "total": 5,
+          "yes": 5
+        },
+        {
+          "cc": "Finn",
+          "total": 4,
+          "yes": 3
+        },
+        {
+          "cc": "Mia",
+          "total": 5,
+          "yes": 0
+        },
+        {
+          "cc": "Jimmy",
+          "total": 3,
+          "yes": 1
+        },
+        {
+          "cc": "Ciara",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Win",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Bella",
+          "total": 3,
+          "yes": 0
+        },
+        {
+          "cc": "Liz",
+          "total": 2,
+          "yes": 0
+        }
+      ],
+      "Duy": [
+        {
+          "cc": "Thùy Dung",
+          "total": 4,
+          "yes": 0
+        },
+        {
+          "cc": "Vân Anh",
+          "total": 4,
+          "yes": 0
+        },
+        {
+          "cc": "Vy Nguyễn",
+          "total": 2,
+          "yes": 0
+        },
+        {
+          "cc": "Amy",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Thomas(Du)",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Hanney",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Anna",
+          "total": 3,
+          "yes": 0
+        }
+      ],
+      "TMK": [
+        {
+          "cc": "未填写",
+          "total": 1,
+          "yes": 0
+        },
+        {
+          "cc": "Lucy",
+          "total": 5,
+          "yes": 0
+        }
+      ]
+    },
+    "trial": [
+      {
+        "label": "已改期",
+        "value": 1
+      }
+    ],
+    "consult": [
+      {
+        "label": "未完成",
+        "value": 1
+      }
+    ],
+    "showed": {
+      "全部": [
+        {
+          "label": "跟进中",
+          "value": 1
+        },
+        {
+          "label": "50%成交意向",
+          "value": 1
+        }
+      ],
+      "Macie": [
+        {
+          "label": "已完成",
+          "value": 1
+        },
+        {
+          "label": "未完成",
+          "value": 1
+        }
+      ],
+      "Duy": []
+    },
+    "events": [
+      {
+        "time": "19:00",
+        "team": "Macie",
+        "cc": "Linh",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "19:00",
+        "team": "TMK",
+        "cc": "未填写",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "20:00",
+        "team": "Macie",
+        "cc": "Thảo(Lia)",
+        "status": "未到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "19:00",
+        "team": "Macie",
+        "cc": "Jimmy",
+        "status": "已到场",
+        "trial": "已改期",
+        "todayLead": false
+      },
+      {
+        "time": "18:00",
+        "team": "Macie",
+        "cc": "Thu Thảo",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "19:30",
+        "team": "Macie",
+        "cc": "Thu Thảo",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "20:30",
+        "team": "Macie",
+        "cc": "Thu Thảo",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "18:30",
+        "team": "Macie",
+        "cc": "Thu Thảo",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "20:00",
+        "team": "Macie",
+        "cc": "Linh",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "20:00",
+        "team": "Macie",
+        "cc": "Thu Thảo",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": false
+      },
+      {
+        "time": "19:00",
+        "team": "TMK",
+        "cc": "Lucy",
+        "status": "已到场",
+        "trial": "未填写",
+        "todayLead": true
+      }
+    ]
+  },
+  "depositRows": [
+    {
+      "team": "Duy",
+      "cc": "Amy",
+      "dates": {
+        "2026-11-15": 599.0
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Thùy Dung",
+      "dates": {
+        "2026-11-01": 1000000.0,
+        "2026-11-07": 1000000.0,
+        "2026-11-10": 1000000.0,
+        "2026-11-22": 500000.0
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Vy Nguyễn",
+      "dates": {
+        "2026-11-05": 1000000.0,
+        "2026-11-06": 1000000.0,
+        "2026-11-11": 500000.0,
+        "2026-11-18": 1000000.0
+      }
+    },
+    {
+      "team": "Duy",
+      "cc": "Vy Phạm",
+      "dates": {
+        "2026-11-20": 1000000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Chloe",
+      "dates": {
+        "2026-10-23": 3199000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Finn",
+      "dates": {
+        "2026-11-08": 2000000.0,
+        "2026-11-13": 2000000.0,
+        "2026-11-20": 700000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Linh",
+      "dates": {
+        "2026-11-08": 1000000.0,
+        "2026-11-14": 2500000.0,
+        "2026-11-16": 500000.0,
+        "2026-11-20": 1000000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Liz",
+      "dates": {
+        "2026-11-25": 1000000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Mia",
+      "dates": {
+        "2026-11-02": 1100000.0,
+        "2026-11-13": 619000.0,
+        "2026-11-20": 799000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Talia",
+      "dates": {
+        "2026-11-15": 1000000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thomas(Thông)",
+      "dates": {
+        "2026-11-09": 1700000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thu Thảo",
+      "dates": {
+        "2026-10-25": 2339300.0,
+        "2026-10-26": 600000.0,
+        "2026-10-31": 700000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thy",
+      "dates": {
+        "2026-11-06": 2000000.0,
+        "2026-11-12": 2480000.0,
+        "2026-11-13": 2499500.0,
+        "2026-11-14": 500000.0,
+        "2026-11-18": 500000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Thảo(Lia)",
+      "dates": {
+        "2026-11-13": 2000000.0,
+        "2026-11-18": 1000000.0,
+        "2026-11-25": 1000000.0
+      }
+    },
+    {
+      "team": "Macie",
+      "cc": "Trúc",
+      "dates": {
+        "2026-11-05": 2000000.0,
+        "2026-11-07": 5500000.0,
+        "2026-11-12": 3199000.0
+      }
+    }
+  ],
+  "weeklyProgress": [
+    {
+      "package": "年付",
+      "revenue": 4115,
+      "orders": 22
+    },
+    {
+      "package": "半年付",
+      "revenue": 692,
+      "orders": 4
+    },
+    {
+      "package": "季度付",
+      "revenue": 0,
+      "orders": 0
+    }
+  ],
+  "depositLost": [
+    {
+      "team": "",
+      "cc": "Du(Thomas)",
+      "overdue": -26,
+      "orders": 1,
+      "revenue": 191
+    },
+    {
+      "team": "Duy",
+      "cc": "Thùy Dung",
+      "overdue": -22,
+      "orders": 1,
+      "revenue": 138
+    },
+    {
+      "team": "Duy",
+      "cc": "Thùy Dung",
+      "overdue": -26,
+      "orders": 1,
+      "revenue": 138
+    },
+    {
+      "team": "Duy",
+      "cc": "Vy Phạm",
+      "overdue": -26,
+      "orders": 1,
+      "revenue": 108
+    },
+    {
+      "team": "Macie",
+      "cc": "Thảo(Lia)",
+      "overdue": -47,
+      "orders": 1,
+      "revenue": 92
+    },
+    {
+      "team": "Macie",
+      "cc": "Thảo(Lia)",
+      "overdue": -52,
+      "orders": 1,
+      "revenue": 108
+    },
+    {
+      "team": "Macie",
+      "cc": "Thu Thảo",
+      "overdue": -11,
+      "orders": 1,
+      "revenue": 167
+    },
+    {
+      "team": "Macie",
+      "cc": "Thu Thảo",
+      "overdue": -16,
+      "orders": 1,
+      "revenue": 108
+    },
+    {
+      "team": "Macie",
+      "cc": "Thu Thảo",
+      "overdue": -21,
+      "orders": 1,
+      "revenue": 238
+    }
+  ]
+}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+  const $ = (selector) => document.querySelector(selector);
+  const money = (value) => new Intl.NumberFormat('en-US', {style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
+  const number = (value) => new Intl.NumberFormat('en-US').format(value ?? 0);
+  const pct = (value) => `${(value * 100).toFixed(1)}%`;
+  const pageNames = {
+    monthly: '本月经营：收入 + 订单 + 定金',
+    appointment: '本月累计 - 预约到场',
+    daily: '每日报告 - 今日报告'
+  };
+  const LANGUAGE_KEY = 'vn-sales-ops-language';
+  let currentLanguage = localStorage.getItem(LANGUAGE_KEY) || 'zh';
+  const requestedLanguage = new URLSearchParams(window.location.search).get('lang');
+  if (requestedLanguage === 'zh' || requestedLanguage === 'en') currentLanguage = requestedLanguage;
+  const textOriginals = new WeakMap();
+  const attributeOriginals = new WeakMap();
+  const phraseTranslations = [
+    ['越南销售与营销｜2026年11月', 'VN Sales & Marketing | Nov 2026'],
+    ['中文看板 · 本地副本', 'Bilingual operations dashboard'],
+    ['本月经营：收入 + 订单 + 定金', 'MTD: Revenue + Orders + Deposit'],
+    ['本月累计 - 预约到场', 'MTD: Appointments & Show'],
+    ['每日报告 - 今日报告', 'Daily Report'],
+    ['预约明细', 'Appointment details'],
+    ['回款明细', 'Payment details'],
+    ['旧数据', 'Historical data'],
+    ['客服每日工作量', 'Daily CC workload'],
+    ['旧版目标与业绩', 'Historical targets & performance'],
+    ['搜索', 'Search'],
+    ['新建', 'New'],
+    ['分享', 'Share'],
+    ['复制链接', 'Copy link'],
+    ['导出 .xls', 'Export .xls'],
+    ['添加组件', 'Add component'],
+    ['筛选', 'Filter'],
+    ['主题', 'Theme'],
+    ['全屏演示', 'Present'],
+    ['更新于', 'Updated'],
+    ['智能分析', 'Insights'],
+    ['口径', 'Definition'],
+    ['本月经营：收入 + 订单 + 定金', 'MTD: Revenue + Orders + Deposit'],
+    ['本月累计 · 预约状态', 'MTD Appointment Status'],
+    ['每日预约状态', 'Daily Appointment Status'],
+    ['本月累计 · 预约状态', 'MTD Appointment Status'],
+    ['目标完成率', 'Target attainment'],
+    ['[本月]', '[MTD]'],
+    ['当前', 'Current'],
+    ['目标', 'Target'],
+    ['收入目标', 'Revenue target'],
+    ['总收入 · 实际收入', 'Total revenue · Actual'],
+    ['总收入 · 收入缺口', 'Total revenue · Gap'],
+    ['总收入 · 定金金额', 'Total revenue · Deposit'],
+    ['全渠道客单价', 'AOV · All channels'],
+    ['收入目标', 'Revenue target'],
+    ['实际收入', 'Actual revenue'],
+    ['收入缺口', 'Revenue gap'],
+    ['定金金额', 'Deposit amount'],
+    ['付费套餐', 'Paid package'],
+    ['订单目标', 'Orders target'],
+    ['实际订单', 'Actual orders'],
+    ['订单缺口', 'Orders gap'],
+    ['定金订单', 'Deposit orders'],
+    ['付款日期', 'Payment date'],
+    ['每周进度', 'Weekly progress'],
+    ['客服每日回款', 'Daily payment by CC'],
+    ['付费渠道', 'Paid channel'],
+    ['定金状态', 'Deposit status'],
+    ['各客服定金订单', 'Deposit orders by CC'],
+    ['定金收取日期', 'Date of deposit collection'],
+    ['剩余定金', 'Remaining deposit'],
+    ['流失定金', 'Deposit lost'],
+    ['订单数', 'Order count'],
+    ['收入（美元）', 'Revenue (USD)'],
+    ['计数', 'Count'],
+    ['日期', 'Date'],
+    ['总计', 'Total'],
+    ['已到场', 'Showed'],
+    ['未到场', 'No show'],
+    ['未确认', 'Not confirmed'],
+    ['团队', 'Team'],
+    ['客服', 'CC'],
+    ['逾期天数', 'Overdue days'],
+    ['订单数', 'Order #'],
+    ['收入', 'Revenue'],
+    ['付款套餐', 'Paid package'],
+    ['总预约日对比', 'Total appt day comparison'],
+    ['预约日期对比', 'Appt day comparison'],
+    ['预约情况（为什么不参加？）', 'Appt-Show (why no show?)'],
+    ['到场日期对比', 'Showed Up day comparison'],
+    ['潜客与拒绝客户', 'Potential & rejected customers'],
+    ['拒绝原因', 'Rejection reasons'],
+    ['未到场原因', 'No show reason'],
+    ['客户数', 'Customers'],
+    ['试听日期', 'Trial date'],
+    ['已到场并完成', 'Showed & Done'],
+    ['已到场未完成', 'Showed & Undone'],
+    ['已改期', 'Reschedule'],
+    ['已取消', 'Cancel'],
+    ['预约日历', 'Appt calendar'],
+    ['今天及此前预约的客服明细', 'Appointment by CC (today & past booked)'],
+    ['今日预约总计（含此前已预约）', 'Total today’s appointment (today & past booked)'],
+    ['试听状态', 'Trial status'],
+    ['咨询状态', 'Consult status'],
+    ['今日到场（旧线索 + 今日线索）', 'Today showed by (old lead + today lead)'],
+    ['今日到场（今日线索）', 'Today showed by today lead'],
+    ['到场状态', 'Showed up status'],
+    ['当前暂无数据', 'No data available'],
+    ['日期', 'Date'],
+    ['公式', 'Formula'],
+    ['销售团队（公式）', 'Sales team (formula)'],
+    ['跟进状态', 'Follow-up status'],
+    ['今天', 'Today'],
+    ['日', 'Day'],
+    ['周', 'Week'],
+    ['月', 'Month'],
+    ['添加记录', 'Add record'],
+    ['2026年11月26日（星期四）', 'Nov 26, 2026 (Thu)'],
+    ['年付', 'Annual'],
+    ['半年付', 'SemiAnnual'],
+    ['季度付', 'Quarterly'],
+    ['Macie · 收入目标', 'Macie · Revenue target'],
+    ['Macie · 实际收入', 'Macie · Actual revenue'],
+    ['Macie · 收入缺口', 'Macie · Revenue gap'],
+    ['Macie · 定金金额', 'Macie · Deposit amount'],
+    ['Macie · 付费套餐', 'Macie · Paid package'],
+    ['Macie · 订单目标', 'Macie · Orders target'],
+    ['Macie · 实际订单', 'Macie · Actual orders'],
+    ['Macie · 订单缺口', 'Macie · Orders gap'],
+    ['Macie · 定金订单', 'Macie · Deposit orders'],
+    ['Duy · 收入目标', 'Duy · Revenue target'],
+    ['Duy · 实际收入', 'Duy · Actual revenue'],
+    ['Duy · 收入缺口', 'Duy · Revenue gap'],
+    ['Duy · 定金金额', 'Duy · Deposit amount'],
+    ['Duy · 付费套餐', 'Duy · Paid package'],
+    ['Duy · 订单目标', 'Duy · Orders target'],
+    ['Duy · 实际订单', 'Duy · Actual orders'],
+    ['Duy · 订单缺口', 'Duy · Orders gap'],
+    ['Duy · 定金订单', 'Duy · Deposit orders'],
+    ['本月累计 · 预约状态', 'MTD Appointment Status'],
+    ['本月到场', 'MTD Showed'],
+    ['本月未到场', 'MTD No show'],
+    ['本月预约总量', 'MTD Appointments'],
+    ['今日预约总量', 'Today’s appointments'],
+    ['今日到场', 'Today showed'],
+    ['今日未到场', 'Today no show'],
+    ['今日到场率', 'Today show rate'],
+    ['潜客与拒绝客户', 'Potential & rejected customers'],
+    ['Macie 预约日历', 'Macie appointment calendar'],
+    ['Duy 预约日历', 'Duy appointment calendar'],
+    ['TMK 预约日历', 'TMK appointment calendar'],
+    ['当前暂无数据', 'No data available'],
+    ['无法联系', 'Cannot connect'],
+    ['家长忙碌', 'Parent busy'],
+    ['不喜欢学习', 'Does not like study'],
+    ['学校考试忙', 'School exam'],
+    ['设备问题', 'Device issue'],
+    ['忘记预约', 'Forgot appointment'],
+    ['网络问题', 'Internet issue'],
+    ['费用高（家长预算有限）', 'High fee (parent budget)'],
+    ['认为应用不是优先项', 'Not a priority app'],
+    ['孩子不喜欢', 'Student does not like it'],
+    ['时间安排忙', 'Busy schedule'],
+    ['不喜欢该应用', 'Does not like the app'],
+    ['只想体验', 'Wants a trial only'],
+    ['孩子注意力不足或未满4岁', 'Student under 4 or not focused'],
+    ['需与家人商量', 'Needs family discussion'],
+    ['孩子性格原因（如懒散）', "Student's personality"],
+    ['正在比较其他应用', 'Comparing other apps'],
+    ['没有合适设备', 'No suitable device'],
+    ['跟进中', 'Following up'],
+    ['50%成交意向', '50% purchase intent'],
+    ['已完成', 'Done'],
+    ['未完成', 'Undone'],
+    ['已确认', 'Confirmed'],
+    ['未确认', 'Not confirmed'],
+    ['今天', 'Today'],
+    ['未来', 'Future'],
+    ['逾期', 'Overdue'],
+    ['未填写', 'Not filled']
+  ].sort((a, b) => b[0].length - a[0].length);
+  const translationBySource = new Map(phraseTranslations);
+  const translateValue = (value) => {
+    if (currentLanguage !== 'en') return value;
+    if (translationBySource.has(value)) return translationBySource.get(value);
+    let translated = value;
+    phraseTranslations.forEach(([zh, en]) => {
+      if (zh.length > 1) translated = translated.split(zh).join(en);
+    });
+    return translated;
+  };
+
+  function applyLanguage(language) {
+    currentLanguage = language;
+    localStorage.setItem(LANGUAGE_KEY, language);
+    document.documentElement.lang = language === 'en' ? 'en' : 'zh-CN';
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        if (node.parentElement?.closest('script, style')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((node) => {
+      if (!textOriginals.has(node)) textOriginals.set(node, node.nodeValue);
+      const original = textOriginals.get(node);
+      const leading = original.match(/^\s*/)?.[0] || '';
+      const trailing = original.match(/\s*$/)?.[0] || '';
+      const core = original.trim();
+      node.nodeValue = leading + translateValue(core) + trailing;
+    });
+    document.querySelectorAll('[aria-label], [title]').forEach((node) => {
+      let originals = attributeOriginals.get(node);
+      if (!originals) {
+        originals = {};
+        attributeOriginals.set(node, originals);
+      }
+      ['aria-label', 'title'].forEach((attr) => {
+        if (!node.hasAttribute(attr)) return;
+        if (!(attr in originals)) originals[attr] = node.getAttribute(attr);
+        node.setAttribute(attr, translateValue(originals[attr]));
+      });
+    });
+    const toggle = $('#language-toggle');
+    if (toggle) {
+      toggle.textContent = language === 'en' ? '中文' : 'EN';
+      toggle.setAttribute('aria-label', language === 'en' ? 'Switch to Chinese' : 'Switch to English');
+    }
+    document.querySelectorAll('.analysis-chip, .def-trigger').forEach((node) => {
+      node.textContent = language === 'en' ? 'Definition' : '口径';
+    });
+  }
+
+  function showToast(message) {
+    let toast = $('#toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'toast';
+      toast.className = 'toast';
+      document.body.append(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  const metricDefinitions = [
+    {
+      match: ['总收入 · 实际收入'],
+      zh: {
+        name: '总收入 · 实际收入',
+        formula: '实际总收入 = 本月销售回款明细中“成交金额（Revenue）”之和',
+        numerator: '销售回款明细中付款日期落在本月且成交金额非空的记录金额合计',
+        denominator: '无；汇总金额指标',
+        unit: '美元',
+        scope: '业务线 VN；本月；全部销售团队',
+        timeField: '付款日期',
+        dedupe: '按回款记录 ID 去重',
+        zero: '无记录时显示“当前暂无数据”，不显示 $0 为真实成交'
+      },
+      en: {
+        name: 'Total Revenue · Actual',
+        formula: 'Actual revenue = sum of Revenue in the monthly payment detail table',
+        numerator: 'Sum of non-empty Revenue values whose Payment Date falls in the selected month',
+        denominator: 'None; total amount metric',
+        unit: 'USD',
+        scope: 'Business line VN; current month; all sales teams',
+        timeField: 'Payment Date',
+        dedupe: 'De-duplicate by payment record ID',
+        zero: 'Show “No data available” when there are no records instead of treating it as real $0 revenue'
+      }
+    },
+    {
+      match: ['总收入 · 收入缺口'],
+      zh: {
+        name: '总收入 · 收入缺口',
+        formula: '实际总收入 − 本月收入目标 $60,200',
+        numerator: '实际总收入',
+        denominator: '本月收入目标 $60,200',
+        unit: '美元',
+        scope: '业务线 VN；本月',
+        timeField: '付款日期',
+        dedupe: '按回款记录 ID 去重',
+        zero: '目标和实际收入均无有效数据时显示“—”；差值为 0 时显示 $0'
+      },
+      en: {
+        name: 'Total Revenue · Gap',
+        formula: 'Actual revenue − monthly revenue target of $60,200',
+        numerator: 'Actual revenue',
+        denominator: 'Monthly revenue target of $60,200',
+        unit: 'USD',
+        scope: 'Business line VN; current month',
+        timeField: 'Payment Date',
+        dedupe: 'De-duplicate by payment record ID',
+        zero: 'Show “—” when neither actual revenue nor target is available; show $0 when the gap is exactly zero'
+      }
+    },
+    {
+      match: ['目标完成率', '收入完成率'],
+      zh: {
+        name: '收入完成率',
+        formula: '实际总收入 ÷ 收入进度目标 $70,000',
+        numerator: '实际总收入',
+        denominator: '收入进度目标 $70,000',
+        unit: '%',
+        scope: '业务线 VN；本月；团队卡按销售团队再筛',
+        timeField: '付款日期',
+        dedupe: '按回款记录 ID 去重',
+        zero: '分母为 0 时显示“—”，不显示 0%'
+      },
+      en: {
+        name: 'Revenue Attainment',
+        formula: 'Actual revenue ÷ revenue progress target of $70,000',
+        numerator: 'Actual revenue',
+        denominator: 'Revenue progress target of $70,000',
+        unit: '%',
+        scope: 'Business line VN; current month; team cards add a sales-team filter',
+        timeField: 'Payment Date',
+        dedupe: 'De-duplicate by payment record ID',
+        zero: 'Show “—” when the denominator is zero; never show 0%'
+      }
+    },
+    {
+      match: ['收入目标'],
+      zh: {
+        name: '收入目标',
+        formula: '看板目标配置值',
+        numerator: '—',
+        denominator: '—',
+        unit: '美元',
+        scope: '本月；总目标为 $60,200，Macie 与 Duy 各 $30,100',
+        timeField: '不适用；目标按自然月生效',
+        dedupe: '不适用',
+        zero: '目标缺失时显示“—”，禁止默认为 0'
+      },
+      en: {
+        name: 'Revenue Target',
+        formula: 'Dashboard target configuration',
+        numerator: '—',
+        denominator: '—',
+        unit: 'USD',
+        scope: 'Current month; total $60,200, Macie and Duy $30,100 each',
+        timeField: 'Not applicable; target is configured by calendar month',
+        dedupe: 'Not applicable',
+        zero: 'Show “—” when no target is configured; never default to 0'
+      }
+    },
+    {
+      match: ['客单价'],
+      zh: {
+        name: '客单价',
+        formula: '实际总收入 ÷ 有效付费记录数',
+        numerator: '付款日期在本月且成交金额非空的回款金额合计',
+        denominator: '同一范围内成交金额非空的回款记录数',
+        unit: '美元/笔',
+        scope: '业务线 VN；本月；团队卡按销售团队再筛',
+        timeField: '付款日期',
+        dedupe: '按回款记录 ID 去重',
+        zero: '分母为 0 时显示“—”；结果四舍五入到整数美元'
+      },
+      en: {
+        name: 'AOV',
+        formula: 'Actual revenue ÷ count of valid paid records',
+        numerator: 'Revenue from payment records with a non-empty amount and Payment Date in the month',
+        denominator: 'Payment records with a non-empty amount in the same scope',
+        unit: 'USD per payment',
+        scope: 'Business line VN; current month; team cards add a sales-team filter',
+        timeField: 'Payment Date',
+        dedupe: 'De-duplicate by payment record ID',
+        zero: 'Show “—” when the denominator is zero; round the result to whole USD'
+      }
+    },
+    {
+      match: ['定金金额'],
+      zh: {
+        name: '定金金额',
+        formula: 'Σ “已付定金金额（越南盾）” ÷ 26,000',
+        numerator: '预约明细中首次支付的定金金额合计',
+        denominator: '固定换算汇率 26,000 越南盾/美元',
+        unit: '美元',
+        scope: '业务线 VN；本月；团队卡按销售团队再筛',
+        timeField: '定金日期',
+        dedupe: '按预约记录 ID 去重',
+        zero: '无有效定金记录时显示 $0；数据未同步时显示“—”'
+      },
+      en: {
+        name: 'Deposit Amount',
+        formula: 'Σ “Deposit paid (VND)” ÷ 26,000',
+        numerator: 'Initial deposit amount recorded in appointment details',
+        denominator: 'Fixed conversion rate of 26,000 VND per USD',
+        unit: 'USD',
+        scope: 'Business line VN; current month; team cards add a sales-team filter',
+        timeField: 'Deposit date',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show $0 when there are no valid deposit records; show “—” while data is not synchronized'
+      }
+    },
+    {
+      match: ['订单目标'],
+      zh: {
+        name: '订单目标',
+        formula: '看板目标配置值',
+        numerator: '—',
+        denominator: '—',
+        unit: '笔',
+        scope: '本月；Macie 与 Duy 各配置 151 笔目标；原看板没有单独展示总订单目标卡',
+        timeField: '不适用；目标按自然月生效',
+        dedupe: '不适用',
+        zero: '目标缺失时显示“—”'
+      },
+      en: {
+        name: 'Orders Target',
+        formula: 'Dashboard target configuration',
+        numerator: '—',
+        denominator: '—',
+        unit: 'orders',
+        scope: 'Current month; Macie and Duy each have a configured target of 151 orders; the source dashboard has no separate total-orders target card',
+        timeField: 'Not applicable; target is configured by calendar month',
+        dedupe: 'Not applicable',
+        zero: 'Show “—” when no target is configured'
+      }
+    },
+    {
+      match: ['实际订单', '订单数'],
+      zh: {
+        name: '订单数',
+        formula: 'Σ 回款明细“订单数（Order number）”',
+        numerator: '同一回款筛选范围内订单数字段之和',
+        denominator: '无；计数指标',
+        unit: '笔',
+        scope: '业务线 VN；本月；团队卡按销售团队再筛',
+        timeField: '付款日期',
+        dedupe: '按回款记录 ID 去重；一条记录可包含多笔订单',
+        zero: '无有效记录时显示 0；数据未同步时显示最近成功值'
+      },
+      en: {
+        name: 'Orders',
+        formula: 'Σ Order number in payment details',
+        numerator: 'Sum of Order number within the same payment scope',
+        denominator: 'None; count metric',
+        unit: 'orders',
+        scope: 'Business line VN; current month; team cards add a sales-team filter',
+        timeField: 'Payment Date',
+        dedupe: 'De-duplicate by payment record ID; one record may contain multiple orders',
+        zero: 'Show 0 when there are no valid records; show the last successful value while data is lagging'
+      }
+    },
+    {
+      match: ['订单缺口'],
+      zh: {
+        name: '订单缺口',
+        formula: '实际订单数 − 订单目标',
+        numerator: '实际订单数',
+        denominator: '订单目标 151 笔/团队',
+        unit: '笔',
+        scope: '业务线 VN；本月；团队卡按销售团队再筛',
+        timeField: '付款日期',
+        dedupe: '按回款记录 ID 去重',
+        zero: '目标缺失显示“—”；差值为 0 显示 0'
+      },
+      en: {
+        name: 'Orders Gap',
+        formula: 'Actual orders − orders target',
+        numerator: 'Actual orders',
+        denominator: 'Orders target of 151 per team',
+        unit: 'orders',
+        scope: 'Business line VN; current month; team cards add a sales-team filter',
+        timeField: 'Payment Date',
+        dedupe: 'De-duplicate by payment record ID',
+        zero: 'Show “—” when target is missing; show 0 when the gap is exactly zero'
+      }
+    },
+    {
+      match: ['定金订单'],
+      zh: {
+        name: '定金订单',
+        formula: 'COUNT DISTINCT 预约记录中首次定金金额 > 0 的记录',
+        numerator: '首次定金金额大于 0 的去重预约记录数',
+        denominator: '无；计数指标',
+        unit: '笔',
+        scope: '业务线 VN；本月；团队卡按销售团队再筛',
+        timeField: '定金日期',
+        dedupe: '按预约记录 ID 去重',
+        zero: '没有有效定金记录时显示 0'
+      },
+      en: {
+        name: 'Deposit Orders',
+        formula: 'COUNT DISTINCT appointment records with initial deposit > 0',
+        numerator: 'Distinct appointment records with an initial deposit above zero',
+        denominator: 'None; count metric',
+        unit: 'orders',
+        scope: 'Business line VN; current month; team cards add a sales-team filter',
+        timeField: 'Deposit date',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show 0 when no valid deposit records exist'
+      }
+    },
+    {
+      match: ['付款日期'],
+      zh: {
+        name: '付款趋势',
+        formula: '按付款日期汇总成交金额与订单数',
+        numerator: '每日成交金额；每日订单数',
+        denominator: '无',
+        unit: '美元；笔',
+        scope: '业务线 VN；本月；全团队或单一销售团队',
+        timeField: '付款日期，按 Asia/Saigon 自然日归组',
+        dedupe: '按回款记录 ID 去重',
+        zero: '无付款记录的日期不补造数据；图表只展示有数据日期'
+      },
+      en: {
+        name: 'Payment Trend',
+        formula: 'Aggregate revenue and orders by Payment Date',
+        numerator: 'Daily revenue; daily order count',
+        denominator: 'None',
+        unit: 'USD; orders',
+        scope: 'Business line VN; current month; all teams or one sales team',
+        timeField: 'Payment Date grouped by Asia/Saigon calendar day',
+        dedupe: 'De-duplicate by payment record ID',
+        zero: 'Do not fabricate dates without payments; display dates with data only'
+      }
+    },
+    {
+      match: ['预约日期对比'],
+      zh: {
+        name: '预约日期对比',
+        formula: '按预约日期分组统计预约记录：总计、已到场、未到场、未确认',
+        numerator: '总计 = 预约记录数；已到场 = “预约确认”为 YES；未到场 = “预约确认”为 NO',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；2026-10-25 至 2026-11-28；可按销售团队再筛',
+        timeField: '预约日期时间，按 Asia/Saigon 自然日归组',
+        dedupe: '按预约记录 ID 去重',
+        zero: '无预约数据时显示空态，不以 0 代替未同步'
+      },
+      en: {
+        name: 'Appointment Day Comparison',
+        formula: 'Group appointment records by appointment date: Total, Showed, No show, Not confirmed',
+        numerator: 'Total = appointments; Showed = confirmation is YES; No show = confirmation is NO',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; Oct 25–Nov 28, 2026; optionally filter by sales team',
+        timeField: 'Appointment datetime grouped by Asia/Saigon calendar day',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show an empty state when no records exist; do not treat unsynchronized data as zero'
+      }
+    },
+    {
+      match: ['预约情况', '未到场原因'],
+      zh: {
+        name: '未到场原因',
+        formula: 'COUNT 预约记录，按“未到场原因”分组',
+        numerator: '预约确认为 NO 且未到场原因非空的预约记录',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；统计周期；总计或指定销售团队',
+        timeField: '预约日期时间',
+        dedupe: '按预约记录 ID 去重',
+        zero: '原因缺失归入“未填写”；无数据展示空态'
+      },
+      en: {
+        name: 'No-show Reason',
+        formula: 'COUNT appointment records grouped by No-show Reason',
+        numerator: 'Records with confirmation NO and a non-empty no-show reason',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected period; total or a selected sales team',
+        timeField: 'Appointment datetime',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Group missing reasons as “Not filled”; show an empty state when there is no data'
+      }
+    },
+    {
+      match: ['到场日期对比'],
+      zh: {
+        name: '到场日期对比',
+        formula: '按试听日期分组统计试听状态',
+        numerator: '各试听状态记录数',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；统计周期；总计或指定销售团队',
+        timeField: '试听日期时间，按 Asia/Saigon 自然日归组',
+        dedupe: '按预约记录 ID 去重',
+        zero: '无试听数据时显示空态'
+      },
+      en: {
+        name: 'Showed-up Day Comparison',
+        formula: 'Group trial status by Trial Date',
+        numerator: 'Record count for each trial status',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected period; total or a selected sales team',
+        timeField: 'Trial datetime grouped by Asia/Saigon calendar day',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show an empty state when no trial data exists'
+      }
+    },
+    {
+      match: ['拒绝原因'],
+      zh: {
+        name: '拒绝原因',
+        formula: 'COUNT 预约记录，按“跟进原因”分组',
+        numerator: '预约确认为 NO 且跟进原因非空的预约记录',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；统计周期；总计或指定销售团队',
+        timeField: '预约日期时间',
+        dedupe: '按预约记录 ID 去重',
+        zero: '原因缺失不补默认分类；无数据展示空态'
+      },
+      en: {
+        name: 'Rejection Reason',
+        formula: 'COUNT appointment records grouped by Follow-up Reason',
+        numerator: 'Records with confirmation NO and a non-empty follow-up reason',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected period; total or a selected sales team',
+        timeField: 'Appointment datetime',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Do not add a default category for missing reasons; show an empty state when no data exists'
+      }
+    },
+    {
+      match: ['今天及此前预约的客服明细'],
+      zh: {
+        name: '今日预约客服明细',
+        formula: 'COUNT 预约记录，按客服汇总',
+        numerator: '预约日期为目标日的记录数；已到场按预约确认 YES 统计',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；指定报告日与销售团队',
+        timeField: '预约日期时间',
+        dedupe: '按预约记录 ID 去重',
+        zero: '没有预约时显示空态'
+      },
+      en: {
+        name: 'Appointments by CC Today',
+        formula: 'COUNT appointment records grouped by CC',
+        numerator: 'Records whose appointment date is the target day; Showed uses confirmation YES',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected report date and sales team',
+        timeField: 'Appointment datetime',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show an empty state when no appointments exist'
+      }
+    },
+    {
+      match: ['试听状态'],
+      zh: {
+        name: '试听状态',
+        formula: 'COUNT 预约记录，按试听状态分组',
+        numerator: '目标日期内各试听状态的预约记录数',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；指定报告日与销售团队',
+        timeField: '预约日期时间',
+        dedupe: '按预约记录 ID 去重',
+        zero: '状态为空时归入“未填写”；无数据展示空态'
+      },
+      en: {
+        name: 'Trial Status',
+        formula: 'COUNT appointment records grouped by Trial Status',
+        numerator: 'Number of appointment records for each trial status on the target date',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected report date and sales team',
+        timeField: 'Appointment datetime',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Group missing values as “Not filled”; show an empty state when no data exists'
+      }
+    },
+    {
+      match: ['咨询状态'],
+      zh: {
+        name: '咨询状态',
+        formula: 'COUNT 预约记录，按咨询状态分组',
+        numerator: '目标日期内各咨询状态的预约记录数',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；指定报告日与销售团队',
+        timeField: '预约日期时间',
+        dedupe: '按预约记录 ID 去重',
+        zero: '状态为空时归入“未填写”；无数据展示空态'
+      },
+      en: {
+        name: 'Consult Status',
+        formula: 'COUNT appointment records grouped by Consulted Status',
+        numerator: 'Number of appointment records for each consult status on the target date',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected report date and sales team',
+        timeField: 'Appointment datetime',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Group missing values as “Not filled”; show an empty state when no data exists'
+      }
+    },
+    {
+      match: ['今日到场'],
+      zh: {
+        name: '今日到场',
+        formula: 'COUNT 当日预约记录，按跟进状态及线索创建日分组',
+        numerator: '“线索注册日期”等于当日为今日线索；早于当日为旧线索',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；指定报告日与销售团队',
+        timeField: '预约日期时间；线索注册日期',
+        dedupe: '按预约记录 ID 去重',
+        zero: '无数据展示“当前暂无数据”'
+      },
+      en: {
+        name: 'Today Showed',
+        formula: 'COUNT daily appointments grouped by follow-up status and lead-creation cohort',
+        numerator: 'Lead registration date equals the report date for today leads; earlier dates are old leads',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected report date and sales team',
+        timeField: 'Appointment datetime; lead registration date',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show “No data available” when there are no records'
+      }
+    },
+    {
+      match: ['到场状态'],
+      zh: {
+        name: '到场状态',
+        formula: 'COUNT 当日预约记录，按试听状态分组',
+        numerator: '目标日期内各试听状态的预约记录数',
+        denominator: '无；计数指标',
+        unit: '人/次',
+        scope: '业务线 VN；指定报告日',
+        timeField: '预约日期时间',
+        dedupe: '按预约记录 ID 去重',
+        zero: '无数据展示空态'
+      },
+      en: {
+        name: 'Showed-up Status',
+        formula: 'COUNT daily appointment records grouped by Trial Status',
+        numerator: 'Number of appointment records for each trial status on the target date',
+        denominator: 'None; count metric',
+        unit: 'people/appointments',
+        scope: 'Business line VN; selected report date',
+        timeField: 'Appointment datetime',
+        dedupe: 'De-duplicate by appointment record ID',
+        zero: 'Show an empty state when there are no records'
+      }
+    }
+  ];
+
+  function definitionFor(title) {
+    return metricDefinitions.find((entry) => entry.match.some((token) => title.includes(token)));
+  }
+
+  function openDrawer(title) {
+    const definition = definitionFor(title);
+    const lang = currentLanguage === 'en' ? 'en' : 'zh';
+    const detail = definition?.[lang] || {
+      name: title,
+      formula: currentLanguage === 'en'
+        ? 'This view is a dimensional grouping; see the related metric definition.'
+        : '该视图为维度汇总，具体指标口径见相关指标项。',
+      numerator: '—',
+      denominator: '—',
+      unit: '—',
+      scope: currentLanguage === 'en' ? 'Business line VN' : '业务线 VN',
+      timeField: currentLanguage === 'en' ? 'Asia/Saigon business time' : 'Asia/Saigon 业务时间',
+      dedupe: currentLanguage === 'en' ? 'Appointment record ID' : '预约记录 ID',
+      zero: currentLanguage === 'en' ? 'Show an empty state when no data exists.' : '无数据时展示空态。'
+    };
+    const labels = currentLanguage === 'en'
+      ? [['Formula','formula'],['Numerator','numerator'],['Denominator','denominator'],['Unit','unit'],['Scope','scope'],['Time field','timeField'],['Deduplication','dedupe'],['Zero / empty','zero']]
+      : [['计算公式','formula'],['分子','numerator'],['分母','denominator'],['单位','unit'],['统计范围','scope'],['时间字段','timeField'],['去重键','dedupe'],['零值与空值','zero']];
+    $('#drawer-kicker').textContent = currentLanguage === 'en' ? 'METRIC DEFINITION' : '指标口径';
+    $('#drawer-title').textContent = detail.name;
+    $('#drawer-content').innerHTML = labels.map(([label,key]) => `<div class="definition-block"><div class="definition-label">${label}</div><div class="definition-value">${detail[key]}</div></div>`).join('') + `<div class="drawer-actions"><button class="primary-btn" type="button" id="drawer-done">${currentLanguage === 'en' ? 'Close' : '关闭'}</button></div>`;
+    $('#drawer-done').addEventListener('click', closeDrawer);
+    $('#drawer-backdrop').classList.add('open');
+    $('#drawer-backdrop').setAttribute('aria-hidden','false');
+    $('#drawer-close').focus();
+  }
+
+  function closeDrawer() {
+    $('#drawer-backdrop').classList.remove('open');
+    $('#drawer-backdrop').setAttribute('aria-hidden','true');
+  }
+
+  function metricTitleFor(element) {
+    const heading = element.closest('.card, .pivot-card, .chart-card')?.querySelector('h3, .small-target');
+    return (heading?.textContent || (currentLanguage === 'en' ? 'Metric definition' : '指标口径')).trim();
+  }
+
+  function instrumentMetricDefinitions() {
+    document.querySelectorAll('.analysis-chip').forEach((chip) => {
+      chip.setAttribute('role','button');
+      chip.tabIndex = 0;
+      chip.dataset.definition = 'true';
+      chip.addEventListener('click', () => openDrawer(metricTitleFor(chip)));
+      chip.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') openDrawer(metricTitleFor(chip));
+      });
+    });
+    document.querySelectorAll('.more-dot').forEach((dot) => {
+      dot.setAttribute('role','button');
+      dot.setAttribute('aria-label', currentLanguage === 'en' ? 'Open metric definition' : '打开指标口径');
+      dot.tabIndex = 0;
+      dot.addEventListener('click', () => openDrawer(metricTitleFor(dot)));
+      dot.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') openDrawer(metricTitleFor(dot));
+      });
+    });
+    document.querySelectorAll('.card h3, .pivot-card h3, .chart-card h3').forEach((heading) => {
+      if (heading.closest('.card')?.querySelector('.analysis-chip')) return;
+      if (heading.parentElement.querySelector('.def-trigger')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'def-trigger';
+      button.textContent = currentLanguage === 'en' ? 'Definition' : '口径';
+      button.setAttribute('aria-label', currentLanguage === 'en' ? `View definition for ${heading.textContent}` : `查看 ${heading.textContent} 的指标口径`);
+      button.addEventListener('click', () => openDrawer(heading.textContent));
+      heading.append(' ', button);
+    });
+    document.querySelectorAll('.small-target').forEach((cardTitle) => {
+      if (cardTitle.parentElement.querySelector('.def-trigger')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'def-trigger';
+      button.textContent = currentLanguage === 'en' ? 'Definition' : '口径';
+      button.style.marginTop = '14px';
+      button.addEventListener('click', () => openDrawer(cardTitle.textContent));
+      cardTitle.append(button);
+    });
+  }
+
+  function exportCurrentScope() {
+    const page = document.querySelector('.dashboard-page.active')?.id || 'page-monthly';
+    const pageLabel = currentLanguage === 'en'
+      ? ({'page-monthly':'MTD Revenue, Orders & Deposit','page-appointment':'MTD Appointment Status','page-daily':'Daily Report'}[page])
+      : ({'page-monthly':'本月经营：收入 + 订单 + 定金','page-appointment':'本月累计 - 预约到场','page-daily':'每日报告 - 今日报告'}[page]);
+    const values = [
+      [currentLanguage === 'en' ? 'Metric' : '指标', currentLanguage === 'en' ? 'Value' : '数值'],
+      [currentLanguage === 'en' ? 'Business line' : '业务线', 'VN'],
+      [currentLanguage === 'en' ? 'Dashboard' : '看板页', pageLabel],
+      [currentLanguage === 'en' ? 'Actual revenue' : '实际总收入', '$35,358'],
+      [currentLanguage === 'en' ? 'Orders' : '总订单数', '190'],
+      [currentLanguage === 'en' ? 'Deposit' : '定金总额', '$2,075'],
+      [currentLanguage === 'en' ? 'AOV' : '全渠道客单价', '$187']
+    ];
+    const html = `<html><head><meta charset="utf-8"></head><body><table>${values.map((row)=>`<tr>${row.map((cell)=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</table></body></html>`;
+    const blob = new Blob([html], {type:'application/vnd.ms-excel'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'vn-sales-ops-metrics.xls';
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast(currentLanguage === 'en' ? 'Export started' : '导出已开始');
+  }
+
+  function setPage(name) {
+    document.querySelectorAll('.dashboard-page').forEach((node) => node.classList.toggle('active', node.id === `page-${name}`));
+    document.querySelectorAll('.side-item').forEach((node) => node.classList.toggle('active', node.dataset.page === name));
+    $('#toolbar-title').textContent = pageNames[name];
+    window.scrollTo({top: 0});
+  }
+  document.querySelectorAll('.side-item').forEach((button) => button.addEventListener('click', () => setPage(button.dataset.page)));
+  $('#updated').textContent = `更新于 ${DATA.meta.lastUpdated}`;
+  const initialPage = new URLSearchParams(window.location.search).get('page');
+  if (initialPage && pageNames[initialPage]) setPage(initialPage);
+
+  function svgElement(tag, attrs = {}) {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    return node;
+  }
+
+  function chartFrame(width = 760, height = 240) {
+    const svg = svgElement('svg', {viewBox:`0 0 ${width} ${height}`, role:'img', class:'chart-svg'});
+    return svg;
+  }
+
+  function comboChart(container, rows, series, options = {}) {
+    const width = 760, height = 245;
+    const margin = {left: 58, right: 66, top: 20, bottom: 44};
+    const plotW = width - margin.left - margin.right;
+    const plotH = height - margin.top - margin.bottom;
+    const svg = chartFrame(width, height);
+    const allValues = rows.flatMap((row) => series.map((item) => Number(row[item.key] || 0)));
+    const max = options.max || Math.max(1, ...allValues) * 1.16;
+    const step = rows.length > 1 ? plotW / rows.length : plotW;
+    for (let i = 0; i <= 4; i += 1) {
+      const y = margin.top + plotH - (plotH * i / 4);
+      svg.append(svgElement('line', {x1:margin.left,y1:y,x2:width-margin.right,y2:y,stroke:'#edf0f3','stroke-width':1}));
+    }
+    const points = [];
+    rows.forEach((row, index) => {
+      const x0 = margin.left + step * index + 2;
+      const barW = Math.max(3, step * .22);
+      const orders = Number(row.orders || 0);
+      const revenue = Number(row.revenue || 0);
+      const barH = plotH * orders / max;
+      const bar = svgElement('rect', {x:x0, y:margin.top+plotH-barH, width:barW, height:barH, rx:2, fill:'#4d7feb', opacity:.94});
+      bar.append(svgElement('title'));
+      bar.firstChild.textContent = `${row.label || row.date}：${orders} 笔`;
+      svg.append(bar);
+      if (index % 2 === 0 || rows.length < 15) {
+        const tx = svgElement('text', {x:x0+barW/2,y:height-25,'text-anchor':'end',fill:'#747b84','font-size':11,transform:`rotate(-48 ${x0+barW/2} ${height-25})`});
+        tx.textContent = row.label || row.date;
+        svg.append(tx);
+      }
+      points.push([x0 + barW + step * .22, margin.top + plotH - plotH * revenue / max]);
+    });
+    if (points.length) {
+      svg.append(svgElement('polyline', {points:points.map((p) => p.join(',')).join(' '),fill:'none',stroke:'#47bea8','stroke-width':2}));
+      points.forEach((point, index) => {
+        const dot = svgElement('circle', {cx:point[0],cy:point[1],r:2.8,fill:'#47bea8'});
+        dot.append(svgElement('title'));
+        dot.firstChild.textContent = `${rows[index].label || rows[index].date}：${money(rows[index].revenue || 0)}`;
+        svg.append(dot);
+      });
+    }
+    container.replaceChildren(svg);
+  }
+
+  function simpleBar(container, rows, options = {}) {
+    const max = Math.max(1, ...rows.map((row) => row.value));
+    const wrap = document.createElement('div');
+    wrap.className = 'mini-bars';
+    rows.forEach((row) => {
+      const line = document.createElement('div');
+      line.className = 'mini-bar-row';
+      line.innerHTML = `<div class="mini-bar-label" title="${row.label}">${row.label}</div><div class="mini-bar-track"><span style="width:${Math.max(2, row.value / max * 100)}%;background:${options.color || '#4c79e9'}"></span></div><div class="mini-bar-value">${number(row.value)}</div>`;
+      wrap.append(line);
+    });
+    container.replaceChildren(wrap);
+  }
+
+  function simpleColumns(container, rows) {
+    const width = 500, height = 225;
+    const margin = {left: 34, right: 18, top: 20, bottom: 42};
+    const plotW = width - margin.left - margin.right;
+    const plotH = height - margin.top - margin.bottom;
+    const max = Math.max(1, ...rows.map((row) => row.value));
+    const svg = chartFrame(width, height);
+    for (let i = 0; i <= 4; i += 1) {
+      const y = margin.top + plotH - plotH * i / 4;
+      svg.append(svgElement('line', {x1:margin.left,y1:y,x2:width-margin.right,y2:y,stroke:'#edf0f3','stroke-width':1}));
+      const tick = svgElement('text', {x:margin.left-8,y:y+4,'text-anchor':'end',fill:'#7a818a','font-size':11});
+      tick.textContent = Math.round(max * i / 4 * 10) / 10;
+      svg.append(tick);
+    }
+    const step = plotW / Math.max(1, rows.length);
+    rows.forEach((row, index) => {
+      const barH = plotH * row.value / max;
+      const x = margin.left + step * index + step * .28;
+      const w = step * .44;
+      svg.append(svgElement('rect', {x,y:margin.top+plotH-barH,width:w,height:barH,rx:3,fill:'#4c79e9'}));
+      const label = svgElement('text', {x:x+w/2,y:height-18,'text-anchor':'middle',fill:'#737a83','font-size':11});
+      label.textContent = row.label;
+      svg.append(label);
+      const value = svgElement('text', {x:x+w/2,y:margin.top+plotH-barH-6,'text-anchor':'middle',fill:'#5d6570','font-size':11});
+      value.textContent = row.value;
+      svg.append(value);
+    });
+    container.replaceChildren(svg);
+  }
+
+  function stackedChart(container, rows, legend) {
+    const width = 540, height = 290;
+    const margin = {left: 35, right: 12, top: 20, bottom: 52};
+    const plotW = width - margin.left - margin.right;
+    const plotH = height - margin.top - margin.bottom;
+    const max = Math.max(1, ...rows.map((row) => row.parts.reduce((sum, item) => sum + item.value, 0)));
+    const svg = chartFrame(width, height);
+    for (let i = 0; i <= 4; i += 1) {
+      const y = margin.top + plotH - plotH * i / 4;
+      svg.append(svgElement('line', {x1:margin.left,y1:y,x2:width-margin.right,y2:y,stroke:'#edf0f3','stroke-width':1}));
+    }
+    const colors = ['#4c79e9','#f0ae38','#ddd15b','#e5ebf2','#5dc9b5','#96a3c9','#d4926e','#7dc2c0','#c5a4da','#9fd272','#ed8a87','#d97cab'];
+    const labels = new Map();
+    rows.forEach((row,index) => {
+      let y = margin.top + plotH;
+      const x = margin.left + plotW * index / Math.max(1,rows.length) + 4;
+      const w = Math.max(7, plotW / Math.max(1, rows.length) * .64);
+      row.parts.forEach((part) => {
+        labels.set(part.label, colors[labels.size % colors.length]);
+        const h = plotH * part.value / max;
+        svg.append(svgElement('rect', {x,y:y-h,width:w,height:h,fill:labels.get(part.label)}));
+        y -= h;
+      });
+      if (index % 2 === 0) {
+        const text = svgElement('text', {x:x+w/2,y:height-32,'text-anchor':'end',fill:'#777e87','font-size':10,transform:`rotate(-55 ${x+w/2} ${height-32})`});
+        text.textContent = row.label;
+        svg.append(text);
+      }
+    });
+    container.replaceChildren(svg);
+    legend.innerHTML = [...labels.entries()].slice(0, 8).map(([label,color]) => `<span><i class="legend-dot" style="background:${color}"></i>${label}</span>`).join('');
+  }
+
+  function miniBar(container, rows) {
+    simpleBar(container, rows, {color:'#4c79e9'});
+  }
+
+  function table(container, headers, rows, options = {}) {
+    const table = document.createElement('table');
+    table.className = 'pivot';
+    const thead = document.createElement('thead');
+    const tr = document.createElement('tr');
+    headers.forEach((header) => {
+      const th = document.createElement('th');
+      th.innerHTML = header;
+      tr.append(th);
+    });
+    thead.append(tr);
+    table.append(thead);
+    const tbody = document.createElement('tbody');
+    rows.forEach((row, index) => {
+      const line = document.createElement('tr');
+      if (row.total) line.className = 'total';
+      row.cells.forEach((cell, cellIndex) => {
+        const td = document.createElement('td');
+        td.innerHTML = cell ?? '';
+        if (cellIndex > 0 && options.numeric !== false) td.className = 'num';
+        line.append(td);
+      });
+      tbody.append(line);
+    });
+    table.append(tbody);
+    container.replaceChildren(table);
+  }
+
+  function calendar(container, team) {
+    const box = document.createElement('div');
+    box.className = 'calendar';
+    box.innerHTML = `
+      <div class="calendar-head">
+        <button type="button">＋ 添加记录</button><button type="button">筛选</button>
+        <button type="button">今天</button><span>‹</span><span>›</span>
+        <span class="calendar-date">${DATA.today.dateLabel}</span>
+        <div class="calendar-zoom"><button type="button">日</button><button type="button">周</button><button type="button">月</button></div>
+      </div>
+      <div style="padding:8px 16px;color:#9aa0a7;font-size:12px">GMT+8</div>
+      <div class="calendar-body">
+        <div class="calendar-times">${['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'].map((time) => `<div>${time}</div>`).join('')}</div>
+        <div class="calendar-events"></div>
+      </div>`;
+    container.replaceChildren(box);
+  }
+
+  function rowsForTeam(team) {
+    return DATA.appointmentDaily.filter((row) => row[team] && row[team].total > 0);
+  }
+
+  function renderAppointmentTables() {
+    const allRows = DATA.appointmentDaily.map((row) => ({
+      cells:[row.date, row.total, row.yes, row.no, row.total - row.yes - row.no]
+    }));
+    allRows.push({
+      total: true,
+      cells: [
+        '总计',
+        DATA.appointmentDaily.reduce((s,r)=>s+r.total,0),
+        DATA.appointmentDaily.reduce((s,r)=>s+r.yes,0),
+        DATA.appointmentDaily.reduce((s,r)=>s+r.no,0),
+        DATA.appointmentDaily.reduce((s,r)=>s+r.total-r.yes-r.no,0)
+      ]
+    });
+    table($('#total-appt-daily'), ['日期','总计','已到场','未到场','未确认'], allRows);
+    ['Macie','Duy','TMK'].forEach((team) => {
+      const target = $(`#${team.toLowerCase()}-appt-daily`);
+      const teamRows = rowsForTeam(team).map((row) => ({
+        cells:[row.date, row[team].total, row[team].yes, row[team].no]
+      }));
+      teamRows.push({
+        total:true,
+        cells:[
+          '总计',
+          rowsForTeam(team).reduce((s,r)=>s+r[team].total,0),
+          rowsForTeam(team).reduce((s,r)=>s+r[team].yes,0),
+          rowsForTeam(team).reduce((s,r)=>s+r[team].no,0)
+        ]
+      });
+      table(target, ['日期','总计','已到场','未到场'], teamRows);
+    });
+
+    ['all','macie','duy'].forEach((key) => {
+      const team = key === 'all' ? '全部' : key[0].toUpperCase() + key.slice(1);
+      const rows = DATA.noShow[team] || [];
+      const total = rows.reduce((sum,row)=>sum+row.value,0);
+      table($(`#no-show-${key}`), ['未到场原因','客户数'], rows.map((row) => ({cells:[row.label,row.value]})).concat([{total:true,cells:['总计',total]}]));
+    });
+
+    ['all','macie','duy'].forEach((key) => {
+      const team = key === 'all' ? null : key[0].toUpperCase() + key.slice(1);
+      const rows = DATA.trialDaily
+        .filter((row) => !team || row[team] && Object.keys(row[team]).length)
+        .slice(0, 15)
+        .map((row) => {
+          const source = team ? row[team] : row;
+          const done = source['已到场并完成'] || source.done || 0;
+          const undone = source['已到场未完成'] || source.undone || 0;
+          const reschedule = source['已改期'] || source.reschedule || 0;
+          const cancel = source['已取消'] || source.cancel || 0;
+          return {cells:[row.date.split('-').reverse().join('/'), source.total || (done+undone+reschedule+cancel), done, undone, reschedule, cancel]};
+        });
+      table($(`#shown-${key}`), ['试听日期','总计','已到场并完成','已到场未完成','已改期','已取消'], rows);
+    });
+  }
+
+  function renderDailyPayment() {
+    const dates = DATA.paymentDaily.map((row) => row.date);
+    const headers = ['<th>团队</th>','<th>客服</th>',...dates.map((date) => `<th>${date.replaceAll('-','/')}</th>`)];
+    const bodyRows = [];
+    ['Duy','Macie','TMK','未分配'].forEach((team) => {
+      const items = DATA.paymentCc.filter((row) => row.team === team);
+      if (!items.length) return;
+      items.forEach((item,index) => {
+        const cells = [
+          index === 0 ? `<td rowspan="${items.length}" class="row-head">${team}</td>` : '',
+          `<td>${item.cc}</td>`,
+          ...dates.map((date) => `<td class="num">${item.dates[date] && item.dates[date].revenue ? money(item.dates[date].revenue) : ''}</td>`)
+        ];
+        bodyRows.push(`<tr>${cells.join('')}</tr>`);
+      });
+    });
+    $('#payment-cc-table').innerHTML = `<thead><tr>${headers.join('')}</tr></thead><tbody>${bodyRows.join('')}</tbody>`;
+  }
+
+  function renderDeposits() {
+    const allDates = [...new Set(DATA.depositRows.flatMap((row) => Object.keys(row.dates)))].sort();
+    const headers = ['<th>日期</th>',...DATA.depositRows.map((row) => `<th>${row.cc}</th>`)];
+    const rows = allDates.map((date) => ({
+      cells:[date.replaceAll('-','/'),...DATA.depositRows.map((row) => row.dates[date] ? number(row.dates[date]) : '')]
+    }));
+    const totalRow = {total:true,cells:['总计',...DATA.depositRows.map((row) => number(Object.values(row.dates).reduce((a,b)=>a+b,0)))]};
+    $('#deposit-date-table').innerHTML = `<thead><tr>${headers.join('')}</tr></thead><tbody>${rows.concat(totalRow).map((row)=>`<tr class="${row.total?'total':''}">${row.cells.map((cell,index)=>`<td class="${index?'num':''}">${cell}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+    const teams = ['Duy','Macie'];
+    const ccs = DATA.depositRows.filter((row)=>row.team!=='TMK');
+    $('#deposit-orders-table').innerHTML = `<thead><tr><th>定金日期</th>${teams.map((team)=>`<th colspan="${Math.max(1,ccs.filter((row)=>row.team===team).length)}">${team}</th>`).join('')}</tr><tr><th></th>${ccs.map((row)=>`<th>${row.cc}</th>`).join('')}</tr></thead><tbody>${allDates.map((date)=>`<tr><td>${date.replaceAll('-','/')}</td>${ccs.map((row)=>`<td class="num">${row.dates[date] ? money(row.dates[date]/26000) : ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+    table($('#deposit-lost-table'), ['团队','客服','逾期天数','订单数','收入'], DATA.depositLost.map((row)=>({cells:[row.team,row.cc,row.overdue,row.orders,money(row.revenue)]})).concat([{total:true,cells:['总计','','','9','$1,288']}]));
+  }
+
+  function renderMonthly() {
+    simpleBar($('#macie-packages'), DATA.packages);
+    simpleBar($('#duy-packages'), DATA.packages);
+    comboChart($('#pay-team'), DATA.paymentDaily, [{key:'revenue'},{key:'orders'}]);
+    comboChart($('#pay-macie'), DATA.paymentDaily.map((row)=>({...row,...row.Macie})).filter((row)=>row.revenue||row.orders), [{key:'revenue'},{key:'orders'}]);
+    comboChart($('#pay-duy'), DATA.paymentDaily.map((row)=>({...row,...row.Duy})).filter((row)=>row.revenue||row.orders), [{key:'revenue'},{key:'orders'}]);
+    simpleBar($('#paid-channel'), DATA.sources);
+    renderDailyPayment();
+    renderDeposits();
+  }
+
+  function renderAppointment() {
+    renderAppointmentTables();
+    simpleColumns($('#reject-all'), DATA.rejectionTotals['全部'] || []);
+    stackedChart($('#reject-macie'), DATA.rejectionDaily.Macie || [], $('#reject-macie-legend'));
+    stackedChart($('#reject-duy'), DATA.rejectionDaily.Duy || [], $('#reject-duy-legend'));
+  }
+
+  function simpleStatus(container) {
+    const box = document.createElement('div');
+    box.innerHTML = `<div class="status-row"><span class="status-key">已到场</span><span class="status-value">${DATA.today.yes}</span></div><div class="status-row"><span class="status-key">未到场</span><span class="status-value">${DATA.today.no}</span></div><div class="status-row"><span class="status-key">总计</span><span class="status-value">${DATA.today.total}</span></div>`;
+    container.replaceChildren(box);
+  }
+
+  function renderShowedTable(container, teams) {
+    const groups = teams.map((team) => {
+      const list = DATA.today.showed[team] || [];
+      return `${team === '全部' ? '' : `<tr><td class="row-head" colspan="3">${team}</td></tr>`}${list.length ? list.map((item)=>`<tr><td>${item.label}</td><td class="num">${item.value}</td><td></td></tr>`).join('') : '<tr><td colspan="3">当前暂无数据</td></tr>'}`;
+    }).join('');
+    container.innerHTML = `<table class="pivot"><thead><tr><th>销售团队（公式）</th><th>跟进状态</th><th>总计</th></tr></thead><tbody>${groups}</tbody></table>`;
+  }
+
+  function renderDaily() {
+    calendar($('#calendar-macie'),'Macie');
+    calendar($('#calendar-duy'),'Duy');
+    calendar($('#calendar-tmk'),'TMK');
+
+    ['Macie','Duy'].forEach((team)=>{
+      const list = DATA.today.cc[team] || [];
+      const rows = list.map((item,index)=>`<tr>${index === 0 ? `<td rowspan="${list.length}" class="row-head">${DATA.today.date.replaceAll('-','/')}</td>` : ''}<td>${item.cc}</td><td class="num">${item.yes}</td><td class="num">${item.total-item.yes}</td><td class="num">${item.total}</td></tr>`);
+      rows.push(`<tr class="total"><td>总计</td><td></td><td class="num">${list.reduce((s,r)=>s+r.yes,0)}</td><td class="num">${list.reduce((s,r)=>s+r.total-r.yes,0)}</td><td class="num">${list.reduce((s,r)=>s+r.total,0)}</td></tr>`);
+      $(`#today-${team.toLowerCase()}`).innerHTML = `<table class="pivot"><thead><tr><th>公式</th><th>客服</th><th>已到场</th><th>未到场</th><th>总计</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    });
+    table($('#today-total'), ['公式','总计','已到场','未到场'], [{cells:[DATA.today.date.replaceAll('-','/'),DATA.today.total,DATA.today.yes,DATA.today.no]},{total:true,cells:['总计',DATA.today.total,DATA.today.yes,DATA.today.no]}]);
+    const tmk = DATA.today.cc.TMK || [];
+    table($('#today-tmk'), ['公式','总计','Jun','Thư(Alice)'], [{cells:[DATA.today.date.replaceAll('-','/'),tmk.reduce((s,r)=>s+r.total,0),tmk.find((r)=>r.cc==='未填写')?.total||0,tmk.find((r)=>r.cc==='Lucy')?.total||0]},{total:true,cells:['总计',tmk.reduce((s,r)=>s+r.total,0),tmk.find((r)=>r.cc==='未填写')?.total||0,tmk.find((r)=>r.cc==='Lucy')?.total||0]}]);
+
+    miniBar($('#trial-all'), DATA.today.trial);
+    miniBar($('#trial-macie'), DATA.today.trial);
+    miniBar($('#consult-all'), DATA.today.consult);
+    miniBar($('#consult-macie'), DATA.today.consult);
+    renderShowedTable($('#showed-old-all'),['全部']);
+    renderShowedTable($('#showed-old-macie'),['Macie']);
+    renderShowedTable($('#showed-old-duy'),['Duy']);
+    renderShowedTable($('#showed-today-all'),['全部']);
+    renderShowedTable($('#showed-today-macie'),['Macie']);
+    simpleColumns($('#showed-status'), [{label:'已到场并完成',value:3},{label:'已到场未完成',value:0}]);
+  }
+
+  function openRecordDrawer(teamName) {
+    const label = currentLanguage === 'en'
+      ? {title:`Add ${teamName} appointment`,name:'Appointment name',cc:'CC',time:'Appointment time',status:'Confirmation',save:'Save',cancel:'Cancel'}
+      : {title:`新增 ${teamName} 预约`,name:'预约名称',cc:'客服',time:'预约时间',status:'预约确认',save:'保存',cancel:'取消'};
+    $('#drawer-kicker').textContent = currentLanguage === 'en' ? 'APPOINTMENT' : '预约记录';
+    $('#drawer-title').textContent = label.title;
+    $('#drawer-content').innerHTML = `<form class="filter-grid" id="record-form">
+      <label>${label.name}<input name="name" required value="${teamName} appointment"></label>
+      <label>${label.cc}<input name="cc" required value="${teamName}"></label>
+      <label>${label.time}<input name="time" type="datetime-local" required value="2026-11-26T19:00"></label>
+      <label>${label.status}<select name="status"><option>${currentLanguage === 'en' ? 'Confirmed' : '已确认'}</option><option>${currentLanguage === 'en' ? 'Not confirmed' : '未确认'}</option></select></label>
+      <div class="drawer-actions"><button class="primary-btn" type="submit">${label.save}</button><button class="ghost-btn" type="button" id="record-cancel">${label.cancel}</button></div>
+    </form>`;
+    $('#record-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      closeDrawer();
+      showToast(currentLanguage === 'en' ? 'Appointment added' : '预约记录已添加');
+    });
+    $('#record-cancel').addEventListener('click', closeDrawer);
+    $('#drawer-backdrop').classList.add('open');
+    $('#drawer-backdrop').setAttribute('aria-hidden','false');
+  }
+
+  function openFilterDrawer() {
+    const en = currentLanguage === 'en';
+    $('#drawer-kicker').textContent = en ? 'FILTERS' : '筛选条件';
+    $('#drawer-title').textContent = en ? 'Filter dashboard' : '筛选看板';
+    $('#drawer-content').innerHTML = `<form class="filter-grid" id="filter-form">
+      <label>${en ? 'Business line' : '业务线'}<select name="businessLine"><option>VN</option></select></label>
+      <label>${en ? 'Sales team' : '销售团队'}<select name="team"><option value="">${en ? 'All teams' : '全部团队'}</option><option>Macie</option><option>Duy</option><option>TMK</option></select></label>
+      <label>${en ? 'Period' : '统计周期'}<input name="period" value="${en ? 'Nov 1–30, 2026' : '2026年11月1日–30日'}" readonly></label>
+      <div class="drawer-actions"><button class="primary-btn" type="submit">${en ? 'Apply' : '应用'}</button><button class="ghost-btn" type="button" id="filter-reset">${en ? 'Reset' : '重置'}</button></div>
+    </form>`;
+    $('#filter-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const team = new FormData(event.currentTarget).get('team');
+      applyTeamFilter(String(team || ''));
+      closeDrawer();
+      showToast(en ? 'Filters applied' : '筛选已应用');
+    });
+    $('#filter-reset').addEventListener('click', () => {
+      $('#filter-form').reset();
+      applyTeamFilter('');
+      closeDrawer();
+      showToast(en ? 'Filters reset' : '筛选已重置');
+    });
+    $('#drawer-backdrop').classList.add('open');
+    $('#drawer-backdrop').setAttribute('aria-hidden','false');
+  }
+
+  function applyTeamFilter(team) {
+    document.querySelectorAll('.card, .pivot-card, .chart-card').forEach((card) => {
+      const title = card.querySelector('h3, .small-target')?.textContent || '';
+      const cardTeam = ['Macie','Duy','TMK'].find((name) => title.includes(name));
+      card.classList.toggle('team-hidden', Boolean(team && cardTeam && cardTeam !== team));
+    });
+  }
+
+  function wireInteractions() {
+    $('#language-toggle').addEventListener('click', () => {
+      closeDrawer();
+      applyLanguage(currentLanguage === 'zh' ? 'en' : 'zh');
+      showToast(currentLanguage === 'en' ? 'English enabled' : '已切换为中文');
+    });
+    $('#export-button').addEventListener('click', exportCurrentScope);
+    $('#open-filter').addEventListener('click', openFilterDrawer);
+    $('#add-component').addEventListener('click', () => showToast(currentLanguage === 'en' ? 'Component panel opened' : '组件面板已打开'));
+    $('#copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast(currentLanguage === 'en' ? 'Link copied' : '链接已复制');
+      } catch {
+        showToast(currentLanguage === 'en' ? 'Copy failed' : '复制失败');
+      }
+    });
+    $('.primary-btn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast(currentLanguage === 'en' ? 'Share link copied' : '分享链接已复制');
+      } catch {
+        showToast(currentLanguage === 'en' ? 'Share link unavailable' : '暂时无法生成分享链接');
+      }
+    });
+    $('#more-actions').addEventListener('click', () => showToast(currentLanguage === 'en' ? 'More actions opened' : '更多操作已打开'));
+    $('#theme-button').addEventListener('click', () => {
+      document.querySelectorAll('.board.yellow').forEach((board) => board.classList.toggle('theme-soft'));
+      showToast(currentLanguage === 'en' ? 'Theme updated' : '主题已切换');
+    });
+    $('#fullscreen').addEventListener('click', async () => {
+      try {
+        await document.documentElement.requestFullscreen();
+      } catch {
+        showToast(currentLanguage === 'en' ? 'Full screen is unavailable' : '当前浏览器无法进入全屏');
+      }
+    });
+    $('#drawer-close').addEventListener('click', closeDrawer);
+    $('#drawer-backdrop').addEventListener('click', (event) => {
+      if (event.target === $('#drawer-backdrop')) closeDrawer();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeDrawer();
+    });
+    document.querySelectorAll('.calendar button').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (button.textContent.includes('添加记录') || button.textContent.includes('Add record')) {
+          const heading = button.closest('.pivot-card')?.querySelector('h3')?.textContent || '';
+          const team = ['Macie','Duy','TMK'].find((name) => heading.includes(name)) || 'TMK';
+          openRecordDrawer(team);
+          return;
+        }
+        if (['日','周','月','Day','Week','Month'].includes(button.textContent.trim())) {
+          button.parentElement.querySelectorAll('button').forEach((item) => item.classList.remove('active'));
+          button.classList.add('active');
+          showToast(currentLanguage === 'en' ? `${button.textContent} view selected` : `已切换到${button.textContent}视图`);
+          return;
+        }
+        showToast(currentLanguage === 'en' ? 'Calendar updated' : '日历已更新');
+      });
+    });
+  }
+
+  renderMonthly();
+  renderAppointment();
+  renderDaily();
+  instrumentMetricDefinitions();
+  wireInteractions();
+  applyLanguage(currentLanguage);
+})();
+</script>
+</body>
+</html>

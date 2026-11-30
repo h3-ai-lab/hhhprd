@@ -1,0 +1,33 @@
+---
+version: 1
+sources:
+  - id: vn-sales-base
+    url: https://qjphu5vphyf4.jp.larksuite.com/base/Bi47bGSoOawp8yselZ1jIIhmpIG
+    type: lark-base
+    purpose: 三页看板的页面结构、字段、布局与当前展示值
+    priority: authoritative
+  - id: appointments-snapshot
+    path: /Users/huhaihao/Desktop/dino/source-appointments.ndjson
+    type: read-only-data-snapshot
+    purpose: 预约、试听、咨询、未到场与定金口径核对
+    priority: high
+  - id: appointments-formulas-snapshot
+    path: /Users/huhaihao/Desktop/dino/source-appointments-formula.ndjson
+    type: read-only-data-snapshot
+    purpose: 团队归属和定金金额公式核对
+    priority: high
+  - id: payments-snapshot
+    path: /Users/huhaihao/Desktop/dino/source-payments.ndjson
+    type: read-only-data-snapshot
+    purpose: 收入、订单、套餐和来源口径核对
+    priority: high
+  - id: payment-sales-snapshot
+    path: /Users/huhaihao/Desktop/dino/source-payments-sales.ndjson
+    type: read-only-data-snapshot
+    purpose: 回款销售团队归属核对
+    priority: high
+  - id: shared-dashboard-metric-guide
+    path: ../../shared/skills/crm-prd-authoring/references/06-dashboard-metrics.md
+    type: product-guideline
+    purpose: 指标 PRD 结构、口径、权限和异常规则
+    priority: required

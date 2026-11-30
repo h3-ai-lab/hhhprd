@@ -1,6 +1,6 @@
 version: 1
-updated_at: 2026-11-27
-source: "更新 REQ-ASSIGN-001 Lark 上传状态"
+updated_at: 2026-11-30
+source: "新增 REQ-DASH-009 VN销售与营销经营看板指标口径治理"
 projects:
   - id: REQ-LEVEL-001
     slug: formal-course-level
@@ -22,6 +22,11 @@ projects:
     name: CC活跃度看板
     status: 待评审
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/HEy1dgRdkovkkBx5M4tjWlfTpPd
+  - id: REQ-DASH-009
+    slug: vn-sales-ops-dashboard
+    name: VN销售与营销经营看板指标口径治理
+    status: 待评审
+    lark_url: null
   - id: REQ-CONSULT-002
     slug: crm-consultation-meeting
     name: Lark咨询会议与用户详情回写
