@@ -17,6 +17,7 @@
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
 | CRM 整体产品体系 | 持续维护 | [整体框架](shared/memory/product-framework.md) | — |
+| 新线索五分钟首联与三次三小时触达 | 待上传 | [PRD](projects/lead-response-sla-touch/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lead-response-sla-touch/prototype/) |
 | 已付费列表调整正式课等级 | 待上传 | [PRD](projects/formal-course-level/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/formal-course-level/prototype/) |
 | CRM渠道线索自动分配到小组 | 待评审 | [PRD](projects/crm-channel-lead-routing/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-channel-lead-routing/prototype/) |
 | CC 快捷工作队列 | 待评审 | [PRD](projects/crm-operating-closure/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/prototype/) |

@@ -1,7 +1,12 @@
 version: 1
 updated_at: 2026-11-30
-source: "新增 REQ-DASH-009 VN销售与营销经营看板指标口径治理"
+source: "新增 REQ-SLA-001 新线索五分钟首联与三次三小时触达"
 projects:
+  - id: REQ-SLA-001
+    slug: lead-response-sla-touch
+    name: 新线索五分钟首联与三次三小时触达
+    status: 待上传
+    lark_url: null
   - id: REQ-LEVEL-001
     slug: formal-course-level
     name: 已付费列表调整正式课等级

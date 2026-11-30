@@ -26,6 +26,7 @@ PROJECTS = {
     "cc-activity-dashboard": "CC活跃度看板",
     "crm-channel-lead-routing": "CRM渠道线索自动分配到小组",
     "vn-sales-ops-dashboard": "VN销售与营销经营看板指标口径治理",
+    "lead-response-sla-touch": "新线索五分钟首联与三次三小时触达",
 }
 STATIC_ARCHITECTURE_PAGES = {
     "call-center-self-built-roadmap.html",

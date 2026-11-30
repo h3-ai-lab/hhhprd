@@ -1,0 +1,30 @@
+version: 1
+sources:
+  - id: crm-current-state
+    path: ../../../shared/memory/current-state.md
+    purpose: CRM 线索分配、跟进、外呼、角色与数据范围现状
+    priority: high
+  - id: crm-product-framework
+    path: ../../../shared/memory/product-framework.md
+    purpose: CRM 用户、线索、销售和外部系统职责边界
+    priority: high
+  - id: crm-glossary
+    path: ../../../shared/memory/glossary.md
+    purpose: 业务线、组织节点、数据授权和操作归属术语
+    priority: high
+  - id: first-contact-baseline
+    path: ../../first-contact-concise/prd/PRD.md
+    purpose: 首次分配、首跟 CC 和时效字段的既有基线
+    priority: high
+  - id: org-data-permissions
+    path: ../../crm-org-data-permissions/prd/PRD.md
+    purpose: 组织架构、数据授权和操作归属规则
+    priority: high
+  - id: channel-lead-routing
+    path: ../../crm-channel-lead-routing/prd/PRD.md
+    purpose: 新线索进入 CRM 和分配后的责任承接
+    priority: high
+  - id: line-messaging
+    path: ../../crm-line-messaging/prd/PRD.md
+    purpose: 消息渠道发送、回执和异常处理边界
+    priority: medium
