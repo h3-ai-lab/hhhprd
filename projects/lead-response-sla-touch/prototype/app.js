@@ -24,8 +24,8 @@ const STRINGS = {
     queueIntro: "查看团队新线索首联与三小时三触达进度，及时介入异常。",
     stalledIntro: "聚焦高意向机会的停滞风险，主管可直接催办、转派或接管。",
     ccIntro: "由时效事件抄送给你的线索，只用于关注和知情，不产生处理责任。",
-    rulesIntro: "维护新线索的首联、触达、提醒和升级规则；版本变更只影响之后创建的 SLA。",
-    ruleStrip: "默认规则：<strong>5 分钟首联</strong><span> · </span><strong>3 次有效触达 / 180 分钟</strong><span> · 转派不重置时限</span>",
+    rulesIntro: "维护新线索的首联、触达、通知次数和升级规则；版本变更只影响之后创建的 SLA。",
+    ruleStrip: "默认规则：<strong>5 分钟首联</strong><span> · </span><strong>3 次有效触达 / 180 分钟</strong><span> · 通知 3 次：3 / 60 / 180 分钟</span>",
     refresh: "刷新",
     query: "查询",
     reset: "重置",
@@ -189,10 +189,18 @@ const STRINGS = {
     effective: "生效中",
     scope: "适用业务线",
     firstLimit: "首联时限",
-    firstReminder: "首联提醒",
+    notificationCount: "通知次数",
+    notificationNodes: "通知节点",
+    notificationMode1: "1 次",
+    notificationMode3: "3 次",
+    notificationNodesOne: "3 分钟",
+    notificationNodesThree: "3 / 60 / 180 分钟",
+    notificationNodesHint: "选择通知次数后自动带出，不单独编辑",
     touchTarget: "有效触达要求",
     totalWindow: "触达总周期",
     touchNodes: "任务节点",
+    taskNodesSummary: "5 / 60 / 180 分钟",
+    taskNodesHint: "由首联时限、有效触达次数和总周期自动生成",
     clockMode: "计时方式",
     naturalClock: "自然时间连续计时",
     workCalendar: "工作时间日历",
@@ -213,7 +221,6 @@ const STRINGS = {
     ruleName: "规则名称",
     touchCount: "有效触达次数",
     totalMinutes: "总周期（分钟）",
-    touchNodesInput: "触达节点（用 / 分隔）",
     ccMoment: "主管 CC 时机",
     highEscalate: "高意向升级（分钟）",
     normalEscalate: "普通升级（分钟）",
@@ -267,8 +274,8 @@ const STRINGS = {
     queueIntro: "Monitor first response and three-touch progress across the team and intervene early.",
     stalledIntro: "Focus on stalled high-intent opportunities and urge, reassign, or take over directly.",
     ccIntro: "Leads copied to you for awareness only. CC does not create an ownership responsibility.",
-    rulesIntro: "Maintain first-response, touch, reminder, and escalation rules. Rule changes apply only to new SLAs.",
-    ruleStrip: "Default: <strong>5-minute first response</strong><span> · </span><strong>3 valid touches / 180 minutes</strong><span> · Reassignment does not reset deadlines</span>",
+    rulesIntro: "Maintain first-response, touch, notification-count, and escalation rules. Rule changes apply only to new SLAs.",
+    ruleStrip: "Default: <strong>5-minute first response</strong><span> · </span><strong>3 valid touches / 180 minutes</strong><span> · 3 notifications: 3 / 60 / 180 min</span>",
     refresh: "Refresh",
     query: "Search",
     reset: "Reset",
@@ -432,10 +439,18 @@ const STRINGS = {
     effective: "Active",
     scope: "Business Lines",
     firstLimit: "First-Response Limit",
-    firstReminder: "First-Response Reminder",
+    notificationCount: "Notification Count",
+    notificationNodes: "Notification Nodes",
+    notificationMode1: "1 time",
+    notificationMode3: "3 times",
+    notificationNodesOne: "3 minutes",
+    notificationNodesThree: "3 / 60 / 180 minutes",
+    notificationNodesHint: "Automatically derived from notification count; not edited separately",
     touchTarget: "Valid-Touch Requirement",
     totalWindow: "Touch Window",
     touchNodes: "Task Nodes",
+    taskNodesSummary: "5 / 60 / 180 minutes",
+    taskNodesHint: "Generated from the first-response limit, valid-touch count, and total window",
     clockMode: "Clock Mode",
     naturalClock: "Continuous natural time",
     workCalendar: "Business-hours calendar",
@@ -456,7 +471,6 @@ const STRINGS = {
     ruleName: "Rule Name",
     touchCount: "Valid Touch Count",
     totalMinutes: "Total Window (minutes)",
-    touchNodesInput: "Touch Nodes (separated by /)",
     ccMoment: "Supervisor CC Timing",
     highEscalate: "High-Intent Escalation (minutes)",
     normalEscalate: "Standard Escalation (minutes)",
@@ -704,10 +718,9 @@ const INITIAL_RULE = {
   name: "新线索默认响应规则",
   businessLines: ["vietnam", "thailand", "malaysia"],
   firstLimit: 5,
-  firstReminder: 3,
+  notificationCount: 3,
   touchCount: 3,
   totalWindow: 180,
-  touchNodes: "5 / 60 / 180",
   clockMode: "naturalClock",
   ccMoment: "ccFirstTimeout",
   highEscalate: 5,
@@ -1228,9 +1241,10 @@ function renderRulesPage() {
         <dl class="rule-body">
           ${ruleRow("scope", state.rule.businessLines.map((line) => et("businessLine", line)).join(" · "))}
           ${ruleRow("firstLimit", t("minutes", { count: state.rule.firstLimit }))}
-          ${ruleRow("firstReminder", t("minutes", { count: state.rule.firstReminder }))}
+          ${ruleRow("notificationCount", t(state.rule.notificationCount === 1 ? "notificationMode1" : "notificationMode3"))}
+          ${ruleRow("notificationNodes", Number(state.rule.notificationCount) === 1 ? t("notificationNodesOne") : t("notificationNodesThree"), "notificationNodesHint")}
           ${ruleRow("touchTarget", t("timesMinutes", { count: state.rule.touchCount, window: state.rule.totalWindow }))}
-          ${ruleRow("touchNodes", state.rule.touchNodes)}
+          ${ruleRow("touchNodes", t("taskNodesSummary"), "taskNodesHint")}
           ${ruleRow("clockMode", t(state.rule.clockMode))}
           ${ruleRow("ccPolicy", t(state.rule.ccMoment))}
           ${ruleRow("escalationPolicy", `${t("highIntent")} ${t("minutes", { count: state.rule.highEscalate })} · ${t("normalLead")} ${t("minutes", { count: state.rule.normalEscalate })}`)}
@@ -1246,8 +1260,8 @@ function renderRulesPage() {
     </div>`;
 }
 
-function ruleRow(labelKey, value) {
-  return `<div class="rule-row"><dt>${esc(t(labelKey))}</dt><dd>${esc(value)}</dd></div>`;
+function ruleRow(labelKey, value, noteKey = "") {
+  return `<div class="rule-row"><dt>${esc(t(labelKey))}</dt><dd>${esc(value)}${noteKey ? `<small>${esc(t(noteKey))}</small>` : ""}</dd></div>`;
 }
 
 function metricGrid(metrics) {
@@ -1498,10 +1512,9 @@ function openModal(type, options = {}) {
       name: state.rule.name,
       businessLines: [...state.rule.businessLines],
       firstLimit: state.rule.firstLimit,
-      firstReminder: state.rule.firstReminder,
+      notificationCount: state.rule.notificationCount,
       touchCount: state.rule.touchCount,
       totalWindow: state.rule.totalWindow,
-      touchNodes: state.rule.touchNodes,
       clockMode: state.rule.clockMode,
       ccMoment: state.rule.ccMoment,
       highEscalate: state.rule.highEscalate,
@@ -1609,10 +1622,12 @@ function renderModal() {
         <div class="form-section-title">${esc(t("scope"))}</div>
         <div class="channel-choice">${Object.entries(ENUMS.businessLine).map(([key, value]) => `<label class="choice-chip"><input type="checkbox" data-modal-array="businessLines" value="${esc(key)}"${form.businessLines.includes(key) ? " checked" : ""}><span>${esc(value[state.lang])}</span></label>`).join("")}</div>
         <label class="form-field"><span class="field-label">${esc(t("firstLimit"))}</span><input class="input" type="number" min="1" data-modal-field="firstLimit" value="${esc(form.firstLimit)}"></label>
-        <label class="form-field"><span class="field-label">${esc(t("firstReminder"))}</span><input class="input" type="number" min="1" data-modal-field="firstReminder" value="${esc(form.firstReminder)}"></label>
+        <label class="form-field"><span class="field-label">${esc(t("notificationCount"))}</span><select class="select" data-modal-field="notificationCount">
+          ${optionHtml("1", t("notificationMode1"), String(form.notificationCount))}${optionHtml("3", t("notificationMode3"), String(form.notificationCount))}
+        </select></label>
+        <label class="form-field full"><span class="field-label">${esc(t("notificationNodes"))}</span><div class="notice-box"><strong>${esc(Number(form.notificationCount) === 1 ? t("notificationNodesOne") : t("notificationNodesThree"))}</strong><br>${esc(t("notificationNodesHint"))}</div></label>
         <label class="form-field"><span class="field-label">${esc(t("touchCount"))}</span><input class="input" type="number" min="1" data-modal-field="touchCount" value="${esc(form.touchCount)}"></label>
         <label class="form-field"><span class="field-label">${esc(t("totalMinutes"))}</span><input class="input" type="number" min="1" data-modal-field="totalWindow" value="${esc(form.totalWindow)}"></label>
-        <label class="form-field full"><span class="field-label">${esc(t("touchNodesInput"))}</span><input class="input" data-modal-field="touchNodes" value="${esc(form.touchNodes)}"></label>
         <label class="form-field"><span class="field-label">${esc(t("clockMode"))}</span><select class="select" data-modal-field="clockMode">
           ${optionHtml("naturalClock", t("naturalClock"), form.clockMode)}${optionHtml("workCalendar", t("workCalendar"), form.clockMode)}
         </select></label>
@@ -1636,6 +1651,7 @@ function updateModalField(target) {
   if (!key) return;
   state.modal.form[key] = target.value;
   if (state.modal.type === "touch" && key === "channel") renderModal();
+  if (state.modal.type === "rule" && key === "notificationCount") renderModal();
 }
 
 function saveTouch() {
@@ -1774,10 +1790,9 @@ function saveRule() {
     name: form.name.trim(),
     businessLines: [...form.businessLines],
     firstLimit: Number(form.firstLimit),
-    firstReminder: Number(form.firstReminder),
+    notificationCount: Number(form.notificationCount) === 1 ? 1 : 3,
     touchCount: Number(form.touchCount),
     totalWindow: Number(form.totalWindow),
-    touchNodes: form.touchNodes,
     clockMode: form.clockMode,
     ccMoment: form.ccMoment,
     highEscalate: Number(form.highEscalate),
