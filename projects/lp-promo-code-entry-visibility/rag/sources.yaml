@@ -1,0 +1,34 @@
+version: 1
+sources:
+  - id: lp-promo-code-requirement
+    url: https://app.raft.build/artifacts/RnYkfuDSBUMaSc4ct5AjSN
+    purpose: 优惠码入口页面级控制、后台与购买页行为结论
+    priority: authoritative
+  - id: lp-promo-code-reference
+    url: https://app.raft.build/artifacts/EcrPAC3ahJqi4YsegY3HSs
+    purpose: 优惠码入口展示策略和影响范围参考
+    priority: high
+  - id: lp-member-eligibility-discussion
+    url: codex://threads/01a22fc3-0550-78d0-ae5c-27c09ef8afe9
+    purpose: 会员身份、活动价、普通价、通用支付链接和服务端报价结论
+    priority: authoritative
+  - id: landing-page-admin
+    path: ../../../../crm-manual/docs/marketing/M-04.md
+    purpose: 支付型落地页、使用优惠和 LP ID 的现有产品定义
+    priority: authoritative
+  - id: landing-page-list
+    path: ../../../../crm-manual/docs/images/M-04-landings.png
+    purpose: 落地页列表字段、列顺序和现有操作参考
+    priority: high
+  - id: channel-sku-promo
+    path: ../../../../crm-manual/docs/marketing/M-03.md
+    purpose: 渠道价格方案、Promo Code 和优惠规则边界
+    priority: high
+  - id: user-experience-guidance
+    path: ../../../shared/skills/crm-prd-authoring/references/07-user-experience-journey.md
+    purpose: 购买页体验、异常恢复与页面状态设计
+    priority: supporting
+  - id: permission-guidance
+    path: ../../../shared/skills/crm-prd-authoring/references/04-permission-audit.md
+    purpose: 会员身份与运营配置权限边界
+    priority: supporting

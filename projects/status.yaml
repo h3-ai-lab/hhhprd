@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-11-30
-source: "新增 REQ-MEMBER-001 添加会员时长支持家庭套餐与 Pro/Max"
+updated_at: 2026-12-01
+source: "新增 LP-PROMO-001 支付落地页优惠资格与优惠码入口控制"
 projects:
+  - id: LP-PROMO-001
+    slug: lp-promo-code-entry-visibility
+    name: LP 支付落地页优惠资格与优惠码入口控制
+    status: 待上传
+    lark_url: null
   - id: REQ-MEMBER-001
     slug: crm-membership-family-plan
     name: CRM 添加会员时长支持家庭套餐与 Pro/Max

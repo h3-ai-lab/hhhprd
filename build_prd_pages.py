@@ -28,6 +28,7 @@ PROJECTS = {
     "crm-membership-family-plan": "CRM 添加会员时长支持家庭套餐与 Pro/Max",
     "vn-sales-ops-dashboard": "VN销售与营销经营看板指标口径治理",
     "lead-response-sla-touch": "新线索五分钟首联与三次三小时触达",
+    "lp-promo-code-entry-visibility": "LP 支付落地页优惠资格与优惠码入口控制",
 }
 STATIC_ARCHITECTURE_PAGES = {
     "call-center-self-built-roadmap.html",
