@@ -944,8 +944,11 @@ function renderLandingForm() {
               <p class="field-error">${t("admin.form.required")}</p>
             </div>
             <div class="lp-form-field">
-              <label><span class="required">*</span> 4. ${t("admin.form.pageType")}</label>
-              <select class="select" disabled><option>${t("common.payment")}</option></select>
+              <label for="form-page-type"><span class="required">*</span> 4. ${t("admin.form.pageType")}</label>
+              <select class="select" id="form-page-type" data-page-type>
+                <option value="acquisition" ${draft.pageType !== "payment" ? "selected" : ""}>${t("common.acquisition")}</option>
+                <option value="payment" ${draft.pageType === "payment" ? "selected" : ""}>${t("common.payment")}</option>
+              </select>
             </div>
             <div class="lp-form-field">
               <label for="form-skin"><span class="required">*</span> 5. ${t("admin.form.skin")}</label>
@@ -957,50 +960,52 @@ function renderLandingForm() {
                 <option value="SA_SKIN_B" ${draft.skin === "SA_SKIN_B" ? "selected" : ""}>开发测试 ---- 沙特基本配置</option>
               </select>
             </div>
-            <div class="lp-form-field span2">
-              <label>6. ${t("admin.form.skus")}</label>
-              <div class="lp-sku-grid">
-                ${product.plans.map((plan) => `
-                  <article class="lp-sku-card">
-                    <div class="lp-sku-title">${product.name} · ${planLabel(plan)}</div>
-                    <code>${escapeHtml(product.name.toLowerCase().replaceAll(" ", "-"))}-${plan.id}</code>
-                    <div class="lp-sku-meta">
-                      <span><i>${t("admin.form.saleRule")}</i>${t("admin.sku.channel")}</span>
-                      <span><i>${t("admin.form.price")}</i><b>${formatMoney(draft.usePromo ? plan.activity : plan.normal, product.currency)}</b></span>
-                    </div>
-                  </article>
-                `).join("")}
-              </div>
-              <p class="field-help">${t("admin.form.skuHelp")}</p>
-            </div>
-            <div class="lp-form-field span2">
-              <label for="form-use-promo">7. ${t("admin.form.usePromo")}</label>
-              <select class="select" id="form-use-promo" data-use-promo-select>
-                <option value="true" ${draft.usePromo ? "selected" : ""}>${t("admin.form.usePromoOption", { code: draft.presetCode || product.presetCode || "—" })}</option>
-                <option value="false" ${!draft.usePromo ? "selected" : ""}>${t("admin.form.noPromoOption")}</option>
-              </select>
-              <p class="field-help">${t("admin.form.usePromoHint")}</p>
-            </div>
-            <div class="lp-form-field span2">
-              <label>8. ${t("admin.form.audience")}</label>
-              <div class="lp-switch-row ${draft.usePromo ? "" : "is-disabled"}">
-                <div>
-                  <strong>${audienceRestricted ? t("history.memberOnly") : t("history.allUsers")}</strong>
-                  <p>${draft.usePromo ? t("admin.form.audienceHint") : t("admin.form.audienceUnavailable")}</p>
+            ${draft.pageType === "payment" ? `
+              <div class="lp-form-field span2">
+                <label>6. ${t("admin.form.skus")}</label>
+                <div class="lp-sku-grid">
+                  ${product.plans.map((plan) => `
+                    <article class="lp-sku-card">
+                      <div class="lp-sku-title">${product.name} · ${planLabel(plan)}</div>
+                      <code>${escapeHtml(product.name.toLowerCase().replaceAll(" ", "-"))}-${plan.id}</code>
+                      <div class="lp-sku-meta">
+                        <span><i>${t("admin.form.saleRule")}</i>${t("admin.sku.channel")}</span>
+                        <span><i>${t("admin.form.price")}</i><b>${formatMoney(draft.usePromo ? plan.activity : plan.normal, product.currency)}</b></span>
+                      </div>
+                    </article>
+                  `).join("")}
                 </div>
-                <button class="switch ${audienceRestricted ? "on" : ""}" ${draft.usePromo ? "" : "disabled"} data-action="toggle-audience" role="switch" aria-checked="${audienceRestricted}" aria-label="${t("admin.form.audience")}"></button>
+                <p class="field-help">${t("admin.form.skuHelp")}</p>
               </div>
-            </div>
-            <div class="lp-form-field span2">
-              <label>9. ${t("admin.form.showEntry")}</label>
-              <div class="lp-switch-row">
-                <div>
-                  <strong>${showEntry ? t("common.on") : t("common.off")}</strong>
-                  <p>${t("admin.form.showEntryHint")}</p>
+              <div class="lp-form-field span2">
+                <label for="form-use-promo">7. ${t("admin.form.usePromo")}</label>
+                <select class="select" id="form-use-promo" data-use-promo-select>
+                  <option value="true" ${draft.usePromo ? "selected" : ""}>${t("admin.form.usePromoOption", { code: draft.presetCode || product.presetCode || "—" })}</option>
+                  <option value="false" ${!draft.usePromo ? "selected" : ""}>${t("admin.form.noPromoOption")}</option>
+                </select>
+                <p class="field-help">${t("admin.form.usePromoHint")}</p>
+              </div>
+              <div class="lp-form-field span2">
+                <label>8. ${t("admin.form.audience")}</label>
+                <div class="lp-switch-row ${draft.usePromo ? "" : "is-disabled"}">
+                  <div>
+                    <strong>${audienceRestricted ? t("history.memberOnly") : t("history.allUsers")}</strong>
+                    <p>${draft.usePromo ? t("admin.form.audienceHint") : t("admin.form.audienceUnavailable")}</p>
+                  </div>
+                  <button class="switch ${audienceRestricted ? "on" : ""}" ${draft.usePromo ? "" : "disabled"} data-action="toggle-audience" role="switch" aria-checked="${audienceRestricted}" aria-label="${t("admin.form.audience")}"></button>
                 </div>
-                <button class="switch ${showEntry ? "on" : ""}" data-action="toggle-show-entry" role="switch" aria-checked="${showEntry}" aria-label="${t("admin.form.showEntry")}"></button>
               </div>
-            </div>
+              <div class="lp-form-field span2">
+                <label>9. ${t("admin.form.showEntry")}</label>
+                <div class="lp-switch-row">
+                  <div>
+                    <strong>${showEntry ? t("common.on") : t("common.off")}</strong>
+                    <p>${t("admin.form.showEntryHint")}</p>
+                  </div>
+                  <button class="switch ${showEntry ? "on" : ""}" data-action="toggle-show-entry" role="switch" aria-checked="${showEntry}" aria-label="${t("admin.form.showEntry")}"></button>
+                </div>
+              </div>
+            ` : ""}
             <div class="lp-form-field span2">
               <label>${t("admin.form.id")}</label>
               <div class="lp-code-row">
@@ -1032,7 +1037,7 @@ function createDraft() {
     businessLine: "VN",
     channelType: "销售",
     channel: "Dino VN",
-    pageType: "payment",
+    pageType: "acquisition",
     skin: "VN_SKIN_MAX",
     usePromo: false,
     showPromo: true,
@@ -1928,6 +1933,15 @@ document.addEventListener("change", (event) => {
   if (target.id === "form-use-promo" && state.draft) {
     state.draft.usePromo = target.value === "true";
     if (!state.draft.usePromo) state.draft.audience = "all";
+    render();
+    return;
+  }
+  if (target.id === "form-page-type" && state.draft) {
+    state.draft.pageType = target.value === "payment" ? "payment" : "acquisition";
+    if (state.draft.pageType !== "payment") {
+      state.draft.usePromo = false;
+      state.draft.audience = "all";
+    }
     render();
     return;
   }
