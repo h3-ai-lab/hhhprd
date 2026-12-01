@@ -614,6 +614,7 @@ function loadState() {
     identity,
     adminView: "list",
     crmMenuOpen: false,
+    scenarioMenuOpen: false,
     activeLp,
     filters: { q: "", business: "", channelType: "", channel: "", pageType: "", promo: "" },
     advanced: false,
@@ -730,14 +731,23 @@ function renderSurfaceBar() {
       </button>
     </nav>
     <div class="surface-meta">
-      <label class="surface-context">
+      <div class="surface-context">
         <span>${t("surface.landing")}</span>
-        <select id="lp-selector" aria-label="${t("surface.landing")}">
-          ${state.rows.filter((row) => row.pageType === "payment").map((row) => `
-            <option value="${row.id}" title="${escapeHtml(row.name)}" ${row.id === config.id ? "selected" : ""}>${scenarioLabel(row)} · ${businessLineLabel(row.businessLine)}</option>
-          `).join("")}
-        </select>
-      </label>
+        <button class="scenario-trigger" data-action="toggle-scenario-menu" aria-expanded="${state.scenarioMenuOpen}" aria-label="${t("surface.landing")}">
+          <span>${scenarioLabel(config)} · ${businessLineLabel(config.businessLine)}</span>
+          <b>⌄</b>
+        </button>
+        ${state.scenarioMenuOpen ? `
+          <div class="scenario-menu">
+            ${scenarioRows().map((row) => `
+              <button class="scenario-option ${row.id === config.id ? "active" : ""}" data-action="choose-scenario" data-value="${row.id}">
+                <span>${row.id === config.id ? "✓" : ""}</span>
+                <span>${scenarioLabel(row)} · ${businessLineLabel(row.businessLine)}</span>
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+      </div>
       <label class="identity-picker" title="${t("identity.label")}">
         <span>${t("identity.label")}</span>
         <select id="identity-selector" aria-label="${t("identity.label")}">
@@ -914,6 +924,19 @@ function scenarioLabel(row) {
   const shown = row.showPromo !== false;
   if (restricted) return t(shown ? "scenario.restrictShow" : "scenario.restrictHide");
   return t(shown ? "scenario.allShow" : "scenario.allHide");
+}
+
+function scenarioRows() {
+  const rows = state.rows.filter((row) => row.pageType === "payment");
+  const active = rows.find((row) => row.id === activeConfig().id);
+  const ordered = active ? [active, ...rows.filter((row) => row.id !== active.id)] : rows;
+  const seen = new Set();
+  return ordered.filter((row) => {
+    const key = `${scenarioLabel(row)}|${businessLineLabel(row.businessLine)}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 function filteredRows() {
@@ -1692,6 +1715,20 @@ document.addEventListener("click", (event) => {
   if (target.dataset.backdrop === "true" && event.target !== target) return;
   const action = target.dataset.action;
   if (action === "surface") setSurface(target.dataset.value);
+  if (action === "toggle-scenario-menu") {
+    state.scenarioMenuOpen = !state.scenarioMenuOpen;
+    render();
+  }
+  if (action === "choose-scenario") {
+    state.activeLp = target.dataset.value;
+    state.previewOverride = null;
+    state.scenarioMenuOpen = false;
+    state.couponOpen = false;
+    state.appliedCode = "";
+    state.couponInput = "";
+    state.couponError = "";
+    render();
+  }
   if (action === "lang") {
     state.lang = target.dataset.value === "en" ? "en" : "zh";
     localStorage.setItem(LANG_KEY, state.lang);
@@ -1885,16 +1922,6 @@ document.addEventListener("input", (event) => {
 
 document.addEventListener("change", (event) => {
   const target = event.target;
-  if (target.id === "lp-selector") {
-    state.activeLp = target.value;
-    state.previewOverride = null;
-    state.couponOpen = false;
-    state.appliedCode = "";
-    state.couponInput = "";
-    state.couponError = "";
-    render();
-    return;
-  }
   if (target.id === "identity-selector") {
     state.identity = target.value === "member" ? "member" : "nonmember";
     state.appliedCode = "";
@@ -1929,6 +1956,10 @@ document.addEventListener("change", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && state.overlay) closeOverlay();
+  if (event.key === "Escape" && state.scenarioMenuOpen) {
+    state.scenarioMenuOpen = false;
+    render();
+  }
   if (event.key === "Enter" && (event.target.id === "desktop-coupon-input" || event.target.id === "mobile-coupon-input")) {
     applyPromo(event.target.value, { closeSheet: event.target.id === "mobile-coupon-input" });
   }

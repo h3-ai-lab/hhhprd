@@ -99,6 +99,7 @@ svg { display: block; }
   white-space: nowrap;
 }
 .surface-context {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -106,6 +107,57 @@ svg { display: block; }
   font-size: 11px;
   white-space: nowrap;
 }
+.scenario-trigger {
+  width: 285px;
+  max-width: 30vw;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  overflow: hidden;
+  border: 1px solid #344764;
+  border-radius: 7px;
+  color: #edf3ff;
+  background: #14223a;
+  font-size: 11px;
+  text-align: left;
+}
+.scenario-trigger span { overflow: hidden; text-overflow: ellipsis; }
+.scenario-trigger b { color: #8fa5c4; font-size: 12px; }
+.scenario-menu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 120;
+  width: 285px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border: 1px solid #33445e;
+  border-radius: 9px;
+  background: #18263e;
+  box-shadow: 0 14px 36px rgba(5, 12, 28, .34);
+}
+.scenario-option {
+  width: 100%;
+  min-height: 32px;
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: #dbe6f6;
+  background: transparent;
+  font-size: 11px;
+  text-align: left;
+  white-space: normal;
+}
+.scenario-option:hover { background: rgba(255,255,255,.08); }
+.scenario-option.active { color: #fff; background: #2e4264; }
+.scenario-option span:first-child { color: #8fd4ad; }
 .surface-context select {
   width: 285px;
   max-width: 30vw;
@@ -1110,6 +1162,7 @@ svg { display: block; }
 @media (max-width: 980px) {
   .surface-page { display: none; }
   .surface-context span { display: none; }
+  .scenario-trigger { width: 190px; }
   .surface-context select { width: 190px; }
   .identity-picker span { display: none; }
   .admin-shell { grid-template-columns: 68px minmax(0, 1fr); }
@@ -1133,6 +1186,7 @@ svg { display: block; }
   .surface-tab span { display: none; }
   .surface-tab svg { display: block; }
   .surface-meta { gap: 7px; }
+  .scenario-trigger { width: 116px; }
   .surface-context select { width: 130px; }
   .identity-picker select { max-width: 88px; }
   .admin-shell { grid-template-columns: 1fr; }
