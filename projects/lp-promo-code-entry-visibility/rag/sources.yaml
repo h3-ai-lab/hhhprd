@@ -16,6 +16,14 @@ sources:
     path: ../../../../crm-manual/docs/marketing/M-04.md
     purpose: 支付型落地页、使用优惠和 LP ID 的现有产品定义
     priority: authoritative
+  - id: landing-page-live-test
+    url: https://test-crm.mydinoai.com/dino-omnicenter/marketing/landings
+    purpose: 2026-12-01 实测落地页列表、筛选和新增/编辑弹窗结构与字段顺序
+    priority: authoritative
+  - id: landing-page-design
+    url: https://qjphu5vphyf4.jp.larksuite.com/wiki/DegGwU2HSieeR8kDKe4jTXU2pwc
+    purpose: 当前落地页表单、SKU、使用优惠和预览字段定义
+    priority: authoritative
   - id: landing-page-list
     path: ../../../../crm-manual/docs/images/M-04-landings.png
     purpose: 落地页列表字段、列顺序和现有操作参考

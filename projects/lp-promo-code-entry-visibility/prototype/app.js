@@ -45,10 +45,14 @@ const I18N = {
     "admin.section.traffic": "投放与转化",
     "admin.footer.status": "营销中心运行正常",
     "admin.footer.account": "运营管理员",
+    "admin.footer.language": "中文简体",
+    "admin.footer.accountEmail": "huhaihao@dinoai.ai",
     "admin.breadcrumb": "营销中心 / 落地页管理",
     "admin.title": "落地页管理",
+    "admin.pageDesc": "先选择页面类型：获客落地页仅关联渠道；支付落地页再关联 SKU，并可选择是否使用优惠。",
+    "admin.ruleTitle": "创建规则：",
     "admin.new": "新增落地页",
-    "admin.notice": "支付型落地页可分别配置活动价适用身份和优惠码输入入口。会员限制会门控资格，优惠码显隐只控制手动输入控件。",
+    "admin.notice": "获客落地页只写入渠道、LP ID 和页面配置；支付落地页才写入所选 SKU，且仅在选择“使用优惠”时携带 Promo Code。",
     "admin.search.placeholder": "落地页名称 / LP ID",
     "admin.filter.business": "业务线",
     "admin.filter.channelType": "渠道类型",
@@ -58,6 +62,7 @@ const I18N = {
     "admin.filter.more": "更多筛选",
     "admin.filter.less": "收起筛选",
     "admin.filter.reset": "重置筛选",
+    "admin.export": "导出",
     "admin.filter.count": "共 {count} 条",
     "admin.table.title": "落地页",
     "admin.table.name": "落地页名称",
@@ -68,12 +73,16 @@ const I18N = {
     "admin.table.pageType": "页面类型",
     "admin.table.skin": "页面样式",
     "admin.table.id": "LP ID",
+    "admin.table.creator": "创建人",
+    "admin.table.updated": "更新时间",
     "admin.table.action": "操作",
     "admin.empty": "没有符合条件的落地页",
     "admin.promo.used": "使用优惠",
     "admin.promo.unused": "未使用优惠",
-    "admin.form.new": "新增支付型落地页",
-    "admin.form.edit": "编辑支付型落地页",
+    "admin.form.new": "新增落地页",
+    "admin.form.edit": "编辑落地页",
+    "admin.form.guideTitle": "先选择页面类型，再按页面类型补充配置。",
+    "admin.form.guideDesc": "获客落地页仅需渠道与页面配置；支付落地页会平铺展示当前渠道已关联的全部 SKU，并统一决定是否使用优惠。",
     "admin.form.desc": "配置页面归属、商品、活动价身份和购买页优惠码入口。",
     "admin.form.basic": "基础信息",
     "admin.form.basicDesc": "页面保存后会生成或沿用 LP ID。",
@@ -81,12 +90,20 @@ const I18N = {
     "admin.form.namePlaceholder": "例如：Dino Max – VN regular",
     "admin.form.business": "业务线",
     "admin.form.channel": "渠道",
+    "admin.form.channelType": "渠道类型",
     "admin.form.pageType": "页面类型",
     "admin.form.skin": "页面样式",
     "admin.form.id": "LP ID",
     "admin.form.required": "请填写此项",
     "admin.form.offer": "优惠设置",
     "admin.form.offerDesc": "活动价适用身份与手动输入入口是两个独立配置。",
+    "admin.form.skuHelp": "SKU 来自所选渠道当前生效的价格方案；保存后，购买页按该页面配置读取价格和优惠。",
+    "admin.form.usePromoOption": "使用优惠 - {code}",
+    "admin.form.noPromoOption": "不使用优惠，全部原价售卖",
+    "admin.form.lpIdHelp": "保存后由系统生成；每个落地页唯一，可复制使用。",
+    "admin.form.lpIdHelpEdit": "LP ID 创建后固定，不可修改。",
+    "admin.form.confirmCreate": "确认创建",
+    "admin.form.confirmSave": "保存修改",
     "admin.form.usePromo": "使用优惠",
     "admin.form.usePromoHint": "选择后，页面承载本页活动优惠；是否显示优惠码输入入口由下方开关单独控制。",
     "admin.form.noPromo": "不使用优惠",
@@ -264,10 +281,14 @@ const I18N = {
     "admin.section.traffic": "Traffic & conversion",
     "admin.footer.status": "Marketing Center operational",
     "admin.footer.account": "Operations admin",
+    "admin.footer.language": "English",
+    "admin.footer.accountEmail": "huhaihao@dinoai.ai",
     "admin.breadcrumb": "Marketing Center / Landing pages",
     "admin.title": "Landing Page Management",
+    "admin.pageDesc": "Choose the page type first: acquisition pages link to a channel only; payment pages also link to SKUs and configure the promotion.",
+    "admin.ruleTitle": "Creation rules:",
     "admin.new": "New landing page",
-    "admin.notice": "Payment landing pages configure the activity-price audience and manual promo-code entry separately. Membership gates eligibility; the entry switch controls the input only.",
+    "admin.notice": "Acquisition pages store only the channel, LP ID, and page settings. Payment pages also store the selected SKUs and carry a Promo Code only when “Use promo” is selected.",
     "admin.search.placeholder": "Landing page name / LP ID",
     "admin.filter.business": "Business line",
     "admin.filter.channelType": "Channel type",
@@ -277,6 +298,7 @@ const I18N = {
     "admin.filter.more": "More filters",
     "admin.filter.less": "Fewer filters",
     "admin.filter.reset": "Reset filters",
+    "admin.export": "Export",
     "admin.filter.count": "{count} pages",
     "admin.table.title": "Landing pages",
     "admin.table.name": "Landing page",
@@ -287,12 +309,16 @@ const I18N = {
     "admin.table.pageType": "Page type",
     "admin.table.skin": "Page style",
     "admin.table.id": "LP ID",
+    "admin.table.creator": "Created by",
+    "admin.table.updated": "Last updated",
     "admin.table.action": "Actions",
     "admin.empty": "No landing pages match the filters",
     "admin.promo.used": "Promo used",
     "admin.promo.unused": "No promo",
-    "admin.form.new": "New payment landing page",
-    "admin.form.edit": "Edit payment landing page",
+    "admin.form.new": "New landing page",
+    "admin.form.edit": "Edit landing page",
+    "admin.form.guideTitle": "Choose the page type before completing its settings.",
+    "admin.form.guideDesc": "Acquisition pages only need a channel and page settings. Payment pages list every SKU in the channel plan and configure the promotion for the page.",
     "admin.form.desc": "Configure page ownership, products, the activity-price audience, and promo-code entry.",
     "admin.form.basic": "Basic information",
     "admin.form.basicDesc": "Saving keeps the existing LP ID or creates a new one.",
@@ -300,12 +326,20 @@ const I18N = {
     "admin.form.namePlaceholder": "e.g. Dino Max – VN regular",
     "admin.form.business": "Business line",
     "admin.form.channel": "Channel",
+    "admin.form.channelType": "Channel type",
     "admin.form.pageType": "Page type",
     "admin.form.skin": "Page style",
     "admin.form.id": "LP ID",
     "admin.form.required": "This field is required",
     "admin.form.offer": "Promo settings",
     "admin.form.offerDesc": "The activity-price audience and manual entry are separate settings.",
+    "admin.form.skuHelp": "SKUs come from the active pricing plan of the selected channel. Checkout reads prices and promotions from this page setting.",
+    "admin.form.usePromoOption": "Use promo - {code}",
+    "admin.form.noPromoOption": "No promo; sell at the full price",
+    "admin.form.lpIdHelp": "Generated after saving. Each landing page has one immutable ID.",
+    "admin.form.lpIdHelpEdit": "The LP ID is fixed after creation and cannot be changed.",
+    "admin.form.confirmCreate": "Create",
+    "admin.form.confirmSave": "Save changes",
     "admin.form.usePromo": "Use promo",
     "admin.form.usePromoHint": "The page carries its activity promotion. Whether buyers see the code input is controlled independently below.",
     "admin.form.noPromo": "No promo",
@@ -559,6 +593,7 @@ function loadState() {
     surface,
     identity,
     adminView: "list",
+    crmMenuOpen: false,
     activeLp,
     filters: { q: "", business: "", channelType: "", channel: "", pageType: "", promo: "" },
     advanced: false,
@@ -609,7 +644,7 @@ function findRow(id) {
 
 function activeConfig() {
   if (state.adminView === "form" && state.draft) {
-    return { ...state.draft, showPromo: state.draft.usePromo ? true : state.draft.showPromo };
+    return { ...state.draft, showPromo: state.draft.showPromo };
   }
   if (state.previewOverride) return state.previewOverride;
   return findRow(state.activeLp) || state.rows[0] || { id: "LP-VNMAX-SHOW", name: "Dino Max", usePromo: false, showPromo: true };
@@ -696,35 +731,31 @@ function renderSurfaceBar() {
 }
 
 function renderAdmin() {
-  const isForm = state.adminView === "form";
   document.getElementById("app").innerHTML = `
-    <div class="admin-shell">
-      <aside class="admin-sidebar">
-        <div class="admin-brand">
-          <div class="admin-logo">D</div>
-          <div><strong>Dino Growth</strong><small>${t("admin.menu.marketing")}</small></div>
+    <div class="crm-shell">
+      <header class="crm-topbar">
+        <button class="crm-menu-btn" data-action="toggle-crm-menu" aria-label="${t("admin.menu.marketing")}">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="crm-topbar-right">
+          <div class="crm-lang">${t("admin.footer.language")}</div>
+          <div class="crm-account">${t("admin.footer.accountEmail")}</div>
         </div>
-        <div>
-          <div class="side-label">${t("admin.section.growth")}</div>
-          <button class="side-item active"><span class="side-icon">${icon("page")}</span><span>${t("admin.menu.landing")}</span></button>
+      </header>
+      <main class="crm-main">
+        ${renderLandingList()}
+      </main>
+      ${state.crmMenuOpen ? `
+        <div class="crm-menu-layer" data-action="close-crm-menu">
+          <aside class="crm-menu-panel" data-overlay-panel>
+            <div class="crm-menu-brand">Dino <b>CRM</b></div>
+            <div class="crm-menu-group">
+              <strong>${t("admin.menu.marketing")}</strong>
+              <button class="active">${t("admin.menu.landing")}</button>
+            </div>
+          </aside>
         </div>
-        <div class="side-foot"><span>2026.12</span><strong>${t("admin.footer.status")}</strong></div>
-      </aside>
-      <section class="admin-main">
-        <header class="admin-topbar">
-          <div>
-            <div class="crumb">${t("admin.breadcrumb")}</div>
-            <h1 class="admin-title">${t("admin.title")}</h1>
-          </div>
-          <div class="admin-account">
-            <div class="avatar">LN</div>
-            <div><strong>Linh Nguyen</strong><span>${t("admin.footer.account")}</span></div>
-          </div>
-        </header>
-        <div class="admin-content">
-          ${isForm ? renderLandingForm() : renderLandingList()}
-        </div>
-      </section>
+      ` : ""}
     </div>
   `;
 }
@@ -732,7 +763,14 @@ function renderAdmin() {
 function renderLandingList() {
   const rows = filteredRows();
   return `
-    <div class="notice">${icon("alert", 16)}<span>${t("admin.notice")}</span></div>
+    <div class="lp-page-heading">
+      <div>
+        <h1>${t("admin.title")}</h1>
+        <p>${t("admin.pageDesc")}</p>
+      </div>
+      <button class="btn btn-primary" data-action="new-lp">${icon("plus", 15)}${t("admin.new")}</button>
+    </div>
+    <div class="lp-rule-banner"><strong>${t("admin.ruleTitle")}</strong><span>${t("admin.notice")}</span></div>
     <section class="panel filter-panel">
       <div class="filters">
         <label class="search-wrap">
@@ -741,7 +779,7 @@ function renderLandingList() {
         </label>
         <select class="select" data-filter="business" aria-label="${t("admin.filter.business")}">
           <option value="">${t("admin.filter.business")}</option>
-          ${uniqueValues("businessLine").map((value) => `<option value="${escapeHtml(value)}" ${state.filters.business === value ? "selected" : ""}>${escapeHtml(value)}</option>`).join("")}
+          ${uniqueValues("businessLine").map((value) => `<option value="${escapeHtml(value)}" ${state.filters.business === value ? "selected" : ""}>${businessLineLabel(value)}</option>`).join("")}
         </select>
         <select class="select" data-filter="channelType" aria-label="${t("admin.filter.channelType")}">
           <option value="">${t("admin.filter.channelType")}</option>
@@ -765,15 +803,14 @@ function renderLandingList() {
         </select>
       </div>
       <div class="filter-foot">
-        <button class="text-btn" data-action="reset-filters">${t("admin.filter.reset")}</button>
+        <div class="filter-left">
+          <button class="text-btn" data-action="reset-filters">${t("admin.filter.reset")}</button>
+          <button class="btn btn-small" data-action="export-lp">${t("admin.export")}</button>
+        </div>
         <span class="filter-count">${t("admin.filter.count", { count: rows.length })}</span>
       </div>
     </section>
     <section class="panel table-panel">
-      <div class="table-head">
-        <h2 class="table-title">${t("admin.table.title")}<span>${rows.length}</span></h2>
-        <button class="btn btn-primary" data-action="new-lp">${icon("plus", 15)}${t("admin.new")}</button>
-      </div>
       <div class="table-scroll">
         <table class="data-table">
           <thead>
@@ -786,11 +823,13 @@ function renderLandingList() {
               <th>${t("admin.table.pageType")}</th>
               <th>${t("admin.table.skin")}</th>
               <th>${t("admin.table.id")}</th>
+              <th>${t("admin.table.creator")}</th>
+              <th>${t("admin.table.updated")}</th>
               <th>${t("admin.table.action")}</th>
             </tr>
           </thead>
           <tbody>
-            ${rows.length ? rows.map(renderRow).join("") : `<tr><td colspan="9" class="empty-row">${t("admin.empty")}</td></tr>`}
+            ${rows.length ? rows.map(renderRow).join("") : `<tr><td colspan="11" class="empty-row">${t("admin.empty")}</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -802,13 +841,15 @@ function renderRow(row) {
   return `
     <tr>
       <td><span class="lp-name">${escapeHtml(row.name)}</span><span class="lp-sub">${t("common.active")}</span></td>
-      <td>${escapeHtml(row.businessLine)}</td>
+      <td>${businessLineLabel(row.businessLine)}</td>
       <td><span class="channel-tag">${channelTypeLabel(row.channelType)}</span></td>
       <td>${escapeHtml(row.channel)}</td>
       <td><span class="promo-tag ${row.usePromo ? "on" : "off"}">${row.usePromo ? t("admin.promo.used") : t("admin.promo.unused")}</span></td>
       <td><span class="page-tag">${row.pageType === "payment" ? t("common.payment") : t("common.acquisition")}</span></td>
       <td>${escapeHtml(row.skin)}</td>
       <td><span class="mono">${escapeHtml(row.id)}</span></td>
+      <td>${escapeHtml(row.createdBy || "qa246-all")}</td>
+      <td><span class="cell-time">${escapeHtml(row.updated || "—")}</span><span class="lp-sub">${escapeHtml(row.updatedBy || "qa246-all")}</span></td>
       <td>
         <div class="row-actions">
           <button class="row-link" data-action="detail-lp" data-id="${row.id}">${t("common.detail")}</button>
@@ -827,6 +868,21 @@ function uniqueValues(key) {
 
 function channelTypeLabel(value) {
   return value === "销售" ? t("common.channelType.sales") : escapeHtml(value);
+}
+
+function businessLineLabel(value) {
+  const labels = {
+    VN: state.lang === "en" ? "Vietnam" : "越南",
+    KR: state.lang === "en" ? "Korea" : "韩国",
+    TH: state.lang === "en" ? "Thailand" : "泰国",
+    MY: state.lang === "en" ? "Malaysia" : "马来",
+    SA: state.lang === "en" ? "Saudi Arabia" : "沙特",
+    HK: state.lang === "en" ? "Hong Kong" : "香港",
+    JP: state.lang === "en" ? "Japan" : "日本",
+    SG: state.lang === "en" ? "Singapore" : "新加坡",
+    ID: state.lang === "en" ? "Indonesia" : "印尼"
+  };
+  return labels[value] || escapeHtml(value);
 }
 
 function filteredRows() {
@@ -849,117 +905,122 @@ function renderLandingForm() {
   const audienceRestricted = draft.usePromo && draft.audience === "nonMembers";
   const product = productFor(draft);
   return `
-    <div class="form-wrap">
-      <div class="form-header">
-        <div>
-          <h2 class="form-title">${draft.isNew ? t("admin.form.new") : t("admin.form.edit")}</h2>
-          <p class="form-desc">${t("admin.form.desc")}</p>
+    <div class="lp-config-backdrop" data-action="close-lp-form">
+      <section class="lp-config-dialog" role="dialog" aria-modal="true" aria-labelledby="lp-config-title" data-overlay-panel>
+        <header class="lp-config-head">
+          <h2 id="lp-config-title">${draft.isNew ? t("admin.form.new") : t("admin.form.edit")}</h2>
+          <button class="icon-btn" data-action="close-lp-form" aria-label="${t("common.close")}">${icon("close", 16)}</button>
+        </header>
+        <div class="lp-config-body">
+          <div class="lp-form-guide">
+            <b>${t("admin.form.guideTitle")}</b>
+            <span>${t("admin.form.guideDesc")}</span>
+          </div>
+          <div class="lp-form-grid">
+            <div class="lp-form-field" id="field-business">
+              <label for="form-business"><span class="required">*</span> 1. ${t("admin.form.business")}</label>
+              <select class="select" id="form-business" data-form="businessLine">
+                <option value="VN" ${draft.businessLine === "VN" ? "selected" : ""}>越南</option>
+                <option value="KR" ${draft.businessLine === "KR" ? "selected" : ""}>韩国</option>
+                <option value="TH" ${draft.businessLine === "TH" ? "selected" : ""}>泰国</option>
+                <option value="MY" ${draft.businessLine === "MY" ? "selected" : ""}>马来</option>
+                <option value="SA" ${draft.businessLine === "SA" ? "selected" : ""}>沙特</option>
+              </select>
+              <p class="field-error">${t("admin.form.required")}</p>
+            </div>
+            <div class="lp-form-field">
+              <label><span class="required">*</span> 2. ${t("admin.form.channelType")}</label>
+              <select class="select" disabled><option>${t("common.channelType.sales")}</option></select>
+            </div>
+            <div class="lp-form-field span2" id="field-channel">
+              <label for="form-channel"><span class="required">*</span> 3. ${t("admin.form.channel")}</label>
+              <select class="select" id="form-channel" data-form="channel">
+                <option value="Dino VN" ${draft.channel === "Dino VN" ? "selected" : ""}>Dino VN</option>
+                <option value="Edu Fair" ${draft.channel === "Edu Fair" ? "selected" : ""}>Edu Fair</option>
+                <option value="KOL Thailand" ${draft.channel === "KOL Thailand" ? "selected" : ""}>KOL Thailand</option>
+                <option value="KOL Malaysia" ${draft.channel === "KOL Malaysia" ? "selected" : ""}>KOL Malaysia</option>
+                <option value="Dino SA" ${draft.channel === "Dino SA" ? "selected" : ""}>Dino SA</option>
+              </select>
+              <p class="field-error">${t("admin.form.required")}</p>
+            </div>
+            <div class="lp-form-field">
+              <label><span class="required">*</span> 4. ${t("admin.form.pageType")}</label>
+              <select class="select" disabled><option>${t("common.payment")}</option></select>
+            </div>
+            <div class="lp-form-field">
+              <label for="form-skin"><span class="required">*</span> 5. ${t("admin.form.skin")}</label>
+              <select class="select" id="form-skin" data-form="skin">
+                <option value="VN_SKIN_MAX" ${draft.skin === "VN_SKIN_MAX" ? "selected" : ""}>开发测试 ---- 越南基本配置</option>
+                <option value="KR_SKIN_A" ${draft.skin === "KR_SKIN_A" ? "selected" : ""}>开发测试 ---- 韩国基本配置</option>
+                <option value="TH_SKIN_B" ${draft.skin === "TH_SKIN_B" ? "selected" : ""}>开发测试 ---- 泰国基本配置</option>
+                <option value="MY_SKIN_A" ${draft.skin === "MY_SKIN_A" ? "selected" : ""}>开发测试 ---- 马来基本配置</option>
+                <option value="SA_SKIN_B" ${draft.skin === "SA_SKIN_B" ? "selected" : ""}>开发测试 ---- 沙特基本配置</option>
+              </select>
+            </div>
+            <div class="lp-form-field span2">
+              <label>6. ${t("admin.form.skus")}</label>
+              <div class="lp-sku-grid">
+                ${product.plans.map((plan) => `
+                  <article class="lp-sku-card">
+                    <div class="lp-sku-title">${product.name} · ${planLabel(plan)}</div>
+                    <code>${escapeHtml(product.name.toLowerCase().replaceAll(" ", "-"))}-${plan.id}</code>
+                    <div class="lp-sku-meta">
+                      <span><i>${t("admin.form.saleRule")}</i>${t("admin.sku.channel")}</span>
+                      <span><i>${t("admin.form.price")}</i><b>${formatMoney(draft.usePromo ? plan.activity : plan.normal, product.currency)}</b></span>
+                    </div>
+                  </article>
+                `).join("")}
+              </div>
+              <p class="field-help">${t("admin.form.skuHelp")}</p>
+            </div>
+            <div class="lp-form-field span2">
+              <label for="form-use-promo">7. ${t("admin.form.usePromo")}</label>
+              <select class="select" id="form-use-promo" data-use-promo-select>
+                <option value="true" ${draft.usePromo ? "selected" : ""}>${t("admin.form.usePromoOption", { code: draft.presetCode || product.presetCode || "—" })}</option>
+                <option value="false" ${!draft.usePromo ? "selected" : ""}>${t("admin.form.noPromoOption")}</option>
+              </select>
+              <p class="field-help">${t("admin.form.usePromoHint")}</p>
+            </div>
+            <div class="lp-form-field span2">
+              <label>8. ${t("admin.form.audience")}</label>
+              <div class="lp-switch-row ${draft.usePromo ? "" : "is-disabled"}">
+                <div>
+                  <strong>${audienceRestricted ? t("history.memberOnly") : t("history.allUsers")}</strong>
+                  <p>${draft.usePromo ? t("admin.form.audienceHint") : t("admin.form.audienceUnavailable")}</p>
+                </div>
+                <button class="switch ${audienceRestricted ? "on" : ""}" ${draft.usePromo ? "" : "disabled"} data-action="toggle-audience" role="switch" aria-checked="${audienceRestricted}" aria-label="${t("admin.form.audience")}"></button>
+              </div>
+            </div>
+            <div class="lp-form-field span2">
+              <label>9. ${t("admin.form.showEntry")}</label>
+              <div class="lp-switch-row">
+                <div>
+                  <strong>${showEntry ? t("common.on") : t("common.off")}</strong>
+                  <p>${t("admin.form.showEntryHint")}</p>
+                </div>
+                <button class="switch ${showEntry ? "on" : ""}" data-action="toggle-show-entry" role="switch" aria-checked="${showEntry}" aria-label="${t("admin.form.showEntry")}"></button>
+              </div>
+            </div>
+            <div class="lp-form-field span2">
+              <label>${t("admin.form.id")}</label>
+              <div class="lp-code-row">
+                <input class="input mono" value="${draft.isNew ? "—" : escapeHtml(draft.id)}" readonly>
+                <button class="btn" data-action="copy-lp-id" ${draft.isNew ? "disabled" : ""}>${t("common.copy")}</button>
+              </div>
+              <p class="field-help">${draft.isNew ? t("admin.form.lpIdHelp") : t("admin.form.lpIdHelpEdit")}</p>
+            </div>
+            <div class="lp-form-field span2" id="field-name">
+              <label for="form-name"><span class="required">*</span> ${t("admin.form.name")}</label>
+              <input class="input" id="form-name" data-form="name" value="${escapeHtml(draft.name)}" placeholder="${t("admin.form.namePlaceholder")}" maxlength="80">
+              <p class="field-error">${t("admin.form.required")}</p>
+            </div>
+          </div>
         </div>
-        <div class="form-actions">
+        <footer class="lp-config-foot">
           <button class="btn" data-action="cancel-form">${t("common.cancel")}</button>
-          <button class="btn btn-ghost" data-action="preview-form">${t("common.preview")}</button>
-          <button class="btn btn-primary" data-action="save-form">${t("common.save")}</button>
-        </div>
-      </div>
-      <div class="form-grid">
-        <div>
-          <section class="panel form-section">
-            <h3 class="section-title">${t("admin.form.basic")}</h3>
-            <p class="section-desc">${t("admin.form.basicDesc")}</p>
-            <div class="form-row">
-              <div class="field" id="field-name">
-                <label for="form-name">${t("admin.form.name")} <span class="required">*</span></label>
-                <input class="input" id="form-name" data-form="name" value="${escapeHtml(draft.name)}" placeholder="${t("admin.form.namePlaceholder")}">
-                <p class="field-error">${t("admin.form.required")}</p>
-              </div>
-              <div class="field">
-                <label for="form-id">${t("admin.form.id")}</label>
-                <input class="input mono" id="form-id" value="${escapeHtml(draft.id)}" readonly>
-              </div>
-              <div class="field" id="field-business">
-                <label for="form-business">${t("admin.form.business")} <span class="required">*</span></label>
-                <select class="select" id="form-business" data-form="businessLine">
-                  <option value="VN" ${draft.businessLine === "VN" ? "selected" : ""}>VN</option>
-                  <option value="KR" ${draft.businessLine === "KR" ? "selected" : ""}>KR</option>
-                  <option value="TH" ${draft.businessLine === "TH" ? "selected" : ""}>TH</option>
-                  <option value="MY" ${draft.businessLine === "MY" ? "selected" : ""}>MY</option>
-                  <option value="SA" ${draft.businessLine === "SA" ? "selected" : ""}>SA</option>
-                </select>
-                <p class="field-error">${t("admin.form.required")}</p>
-              </div>
-              <div class="field" id="field-channel">
-                <label for="form-channel">${t("admin.form.channel")} <span class="required">*</span></label>
-                <select class="select" id="form-channel" data-form="channel">
-                  <option value="Dino VN" ${draft.channel === "Dino VN" ? "selected" : ""}>Dino VN</option>
-                  <option value="Edu Fair" ${draft.channel === "Edu Fair" ? "selected" : ""}>Edu Fair</option>
-                  <option value="KOL Thailand" ${draft.channel === "KOL Thailand" ? "selected" : ""}>KOL Thailand</option>
-                  <option value="KOL Malaysia" ${draft.channel === "KOL Malaysia" ? "selected" : ""}>KOL Malaysia</option>
-                  <option value="Dino SA" ${draft.channel === "Dino SA" ? "selected" : ""}>Dino SA</option>
-                </select>
-                <p class="field-error">${t("admin.form.required")}</p>
-              </div>
-              <div class="field">
-                <label for="form-type">${t("admin.form.pageType")}</label>
-                <select class="select" id="form-type" disabled>
-                  <option>${t("common.payment")}</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="form-skin">${t("admin.form.skin")}</label>
-                <select class="select" id="form-skin" data-form="skin">
-                  <option value="VN_SKIN_MAX" ${draft.skin === "VN_SKIN_MAX" ? "selected" : ""}>VN_SKIN_MAX</option>
-                  <option value="KR_SKIN_A" ${draft.skin === "KR_SKIN_A" ? "selected" : ""}>KR_SKIN_A</option>
-                  <option value="TH_SKIN_B" ${draft.skin === "TH_SKIN_B" ? "selected" : ""}>TH_SKIN_B</option>
-                  <option value="MY_SKIN_A" ${draft.skin === "MY_SKIN_A" ? "selected" : ""}>MY_SKIN_A</option>
-                  <option value="SA_SKIN_B" ${draft.skin === "SA_SKIN_B" ? "selected" : ""}>SA_SKIN_B</option>
-                </select>
-              </div>
-            </div>
-          </section>
-          <section class="panel form-section">
-            <h3 class="section-title">${t("admin.form.skus")}</h3>
-            <p class="section-desc">${t("admin.form.skusDesc")}</p>
-            <table class="sku-table">
-              <thead><tr><th>${t("admin.form.sku")}</th><th>${t("admin.form.saleRule")}</th><th>${t("admin.form.price")}</th></tr></thead>
-              <tbody>
-                ${product.plans.map((plan) => `<tr><td>${product.name} · ${planLabel(plan)}</td><td>${t("admin.sku.channel")}</td><td class="sku-price">${formatMoney(plan.normal, product.currency)}</td></tr>`).join("")}
-              </tbody>
-            </table>
-            <button class="btn btn-ghost btn-small add-sku" data-action="add-sku">${icon("plus", 13)}${t("admin.form.addSku")}</button>
-          </section>
-        </div>
-        <aside class="panel form-section">
-          <h3 class="section-title">${t("admin.form.offer")}</h3>
-          <p class="section-desc">${t("admin.form.offerDesc")}</p>
-          <div class="field">
-            <label>${t("admin.form.usePromo")}</label>
-            <div class="segmented">
-              <button class="seg-btn ${!draft.usePromo ? "active" : ""}" data-action="set-use-promo" data-value="false">${t("admin.form.noPromo")}</button>
-              <button class="seg-btn ${draft.usePromo ? "active" : ""}" data-action="set-use-promo" data-value="true">${t("admin.form.usePromo")}</button>
-            </div>
-            <p class="field-help">${t("admin.form.usePromoHint")}</p>
-          </div>
-          <div class="switch-card ${!draft.usePromo ? "locked" : ""}">
-            <div class="switch-line">
-              <div class="switch-copy">
-                <strong>${t("admin.form.audience")}</strong>
-                <p>${draft.usePromo ? t("admin.form.audienceHint") : t("admin.form.audienceUnavailable")}</p>
-              </div>
-              <button class="switch ${audienceRestricted ? "on" : ""}" ${draft.usePromo ? "" : "disabled"} data-action="toggle-audience" role="switch" aria-checked="${audienceRestricted}" aria-label="${t("admin.form.audience")}"></button>
-            </div>
-            ${draft.usePromo ? "" : `<span class="switch-status">${t("admin.form.locked")}</span>`}
-          </div>
-          <div class="switch-card">
-            <div class="switch-line">
-              <div class="switch-copy">
-                <strong>${t("admin.form.showEntry")}</strong>
-                <p>${t("admin.form.showEntryHint")}</p>
-              </div>
-              <button class="switch ${showEntry ? "on" : ""}" data-action="toggle-show-entry" role="switch" aria-checked="${showEntry}" aria-label="${t("admin.form.showEntry")}"></button>
-            </div>
-          </div>
-        </aside>
-      </div>
+          <button class="btn btn-primary" data-action="save-form">${draft.isNew ? t("admin.form.confirmCreate") : t("admin.form.confirmSave")}</button>
+        </footer>
+      </section>
     </div>
   `;
 }
@@ -1023,7 +1084,7 @@ function productFor(row) {
     name: "Dino Max",
     currency: "VND",
     defaultPlan: "6m",
-    presetCode: row.presetCode || "",
+    presetCode: row.presetCode || "DINO10",
     plans: [
       { id: "6m", label: "6 个月", labelEn: "6 months", normal: 5999000, activity: 5399100 },
       { id: "1y", label: "1 年", labelEn: "1 year", normal: 9999000, activity: 8999100 }
@@ -1368,6 +1429,10 @@ function renderOverlay() {
     return;
   }
   const overlay = state.overlay;
+  if (overlay.type === "landing-form") {
+    root.innerHTML = renderLandingForm();
+    return;
+  }
   if (overlay.type === "detail") {
     const row = findRow(overlay.id);
     if (!row) {
@@ -1388,7 +1453,7 @@ function renderOverlay() {
           <dl class="detail-list">
             ${detailRow("detail.name", escapeHtml(row.name))}
             ${detailRow("detail.id", escapeHtml(row.id))}
-            ${detailRow("detail.business", escapeHtml(row.businessLine))}
+            ${detailRow("detail.business", businessLineLabel(row.businessLine))}
             ${detailRow("detail.channel", escapeHtml(row.channel))}
             ${detailRow("detail.type", t(row.pageType === "payment" ? "common.payment" : "common.acquisition"))}
             ${detailRow("detail.skin", escapeHtml(row.skin))}
@@ -1569,7 +1634,7 @@ function editLanding(id) {
   state.adminView = "form";
   state.surface = "admin";
   state.previewOverride = null;
-  state.overlay = null;
+  state.overlay = { type: "landing-form" };
   render();
 }
 
@@ -1616,6 +1681,7 @@ function saveForm() {
   state.draft = null;
   state.previewOverride = null;
   state.adminView = "list";
+  state.overlay = null;
   persistRows();
   showToast(t("admin.form.saved"));
   render();
@@ -1662,15 +1728,45 @@ document.addEventListener("click", (event) => {
     state.advanced = !state.advanced;
     render();
   }
+  if (action === "toggle-crm-menu") {
+    state.crmMenuOpen = !state.crmMenuOpen;
+    render();
+  }
+  if (action === "close-crm-menu") {
+    state.crmMenuOpen = false;
+    render();
+  }
   if (action === "reset-filters") {
     state.filters = { q: "", business: "", channelType: "", channel: "", pageType: "", promo: "" };
     render();
+  }
+  if (action === "export-lp") {
+    const rows = filteredRows();
+    const header = [t("admin.table.name"), t("admin.table.business"), t("admin.table.channelType"), t("admin.table.channel"), t("admin.table.promo"), t("admin.table.pageType"), t("admin.table.skin"), t("admin.table.id")];
+    const lines = rows.map((row) => [
+      row.name,
+      businessLineLabel(row.businessLine).replace(/<[^>]+>/g, ""),
+      state.lang === "en" ? "Sales" : "销售",
+      row.channel,
+      row.usePromo ? t("admin.promo.used") : t("admin.promo.unused"),
+      t(row.pageType === "payment" ? "common.payment" : "common.acquisition"),
+      row.skin,
+      row.id
+    ]);
+    const body = [header, ...lines].map((line) => line.join("\t")).join("\n");
+    const url = URL.createObjectURL(new Blob([body], { type: "application/vnd.ms-excel;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "landing-pages.xls";
+    link.click();
+    URL.revokeObjectURL(url);
   }
   if (action === "new-lp") {
     state.draft = createDraft();
     state.adminView = "form";
     state.surface = "admin";
     state.previewOverride = null;
+    state.overlay = { type: "landing-form" };
     render();
   }
   if (action === "edit-lp") editLanding(target.dataset.id);
@@ -1683,13 +1779,22 @@ document.addEventListener("click", (event) => {
     state.adminView = "list";
     state.draft = null;
     state.previewOverride = null;
+    state.overlay = null;
+    render();
+  }
+  if (action === "close-lp-form") {
+    state.adminView = "list";
+    state.draft = null;
+    state.previewOverride = null;
+    state.overlay = null;
     render();
   }
   if (action === "save-form") saveForm();
   if (action === "preview-form") {
     if (!state.draft) return;
-    state.previewOverride = { ...state.draft, showPromo: state.draft.usePromo ? true : state.draft.showPromo };
+    state.previewOverride = { ...state.draft, showPromo: state.draft.showPromo };
     state.activeLp = state.draft.id;
+    state.overlay = null;
     setSurface("checkout");
   }
   if (action === "set-use-promo" && state.draft) {
@@ -1704,6 +1809,9 @@ document.addEventListener("click", (event) => {
   if (action === "toggle-audience" && state.draft && state.draft.usePromo) {
     state.draft.audience = state.draft.audience === "nonMembers" ? "all" : "nonMembers";
     render();
+  }
+  if (action === "copy-lp-id" && state.draft) {
+    navigator.clipboard?.writeText(state.draft.id).then(() => showToast(t("copy.done"))).catch(() => showToast(t("copy.failed"), "error"));
   }
   if (action === "add-sku") showToast(state.lang === "zh" ? "当前渠道已包含全部可售套餐" : "All available products are already included");
   if (action === "preview-lp") {
@@ -1817,12 +1925,19 @@ document.addEventListener("change", (event) => {
     state.couponError = "";
     render();
   }
+  if (target.id === "form-use-promo" && state.draft) {
+    state.draft.usePromo = target.value === "true";
+    if (!state.draft.usePromo) state.draft.audience = "all";
+    render();
+    return;
+  }
   if (target.dataset.filter && target.dataset.filter !== "q") {
     state.filters[target.dataset.filter] = target.value;
     render();
   }
   if (target.dataset.form && state.draft) {
     state.draft[target.dataset.form] = target.value;
+    if (target.dataset.form === "businessLine") render();
   }
 });
 
