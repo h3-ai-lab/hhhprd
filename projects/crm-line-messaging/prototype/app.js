@@ -44,12 +44,6 @@ const STR = {
     retryBatch: "重试批次",
     batchPeopleUnit: "位",
     lastSync: "LINE 状态已同步",
-    metricBound: "已绑定客户数",
-    metricSendable: "可发送客户数",
-    metricAccepted: "近30天批次受理率",
-    metricBoundFoot: "当前筛选范围内，关系有效的客户",
-    metricSendableFoot: "已关注、已授权，且状态已确认",
-    metricAcceptedFoot: "LINE 已受理批次 ÷ 进入消息服务的批次",
     customerList: "跟进线索",
     customerCount: "共 {count} 条",
     searchPlaceholder: "搜索用户 ID、姓名或手机号",
@@ -101,9 +95,6 @@ const STR = {
     confirmedAt: "状态确认时间",
     messageTitle: "发送文本消息",
     charCount: "{count} / 5000",
-    templateGreeting: "课程提醒",
-    templateFollowup: "顾问回访",
-    templatePromotion: "活动通知",
     messagePlaceholder: "输入要发送给客户的文本消息",
     sendNote: "发送后仅表示 LINE 已受理，不代表已读",
     send: "发送消息",
@@ -207,12 +198,6 @@ const STR = {
     retryBatch: "Retry Batch",
     batchPeopleUnit: "people",
     lastSync: "LINE status synced",
-    metricBound: "Linked Customers",
-    metricSendable: "Message-ready Customers",
-    metricAccepted: "30-day Batch Acceptance Rate",
-    metricBoundFoot: "Customers with an active link in the current filters",
-    metricSendableFoot: "Following, opted in, and recently verified",
-    metricAcceptedFoot: "Accepted batches ÷ batches sent to the service",
     customerList: "Follow-up Leads",
     customerCount: "{count} leads",
     searchPlaceholder: "Search user ID, name, or phone",
@@ -264,9 +249,6 @@ const STR = {
     confirmedAt: "Status Verified",
     messageTitle: "Send a Text Message",
     charCount: "{count} / 5000",
-    templateGreeting: "Class reminder",
-    templateFollowup: "Advisor follow-up",
-    templatePromotion: "Campaign notice",
     messagePlaceholder: "Enter the message to send",
     sendNote: "Accepted by LINE does not mean the message was read",
     send: "Send Message",
@@ -523,23 +505,6 @@ function viewCounts() {
 
 function selectedCustomer() {
   return CUSTOMERS.find((customer) => customer.userId === state.selectedId) || filteredCustomers()[0] || null;
-}
-
-function metricStats(customers) {
-  const bound = customers.filter((customer) => customer.binding === "ACTIVE").length;
-  const sendable = customers.filter(isSendable).length;
-  const batches = new Map();
-  customers.flatMap((customer) => customer.messages).forEach((message) => {
-    if (!batches.has(message.id)) batches.set(message.id, message);
-  });
-  const attempted = [...batches.values()].filter((batch) => ["ACCEPTED", "FAILED"].includes(batch.status));
-  const accepted = attempted.filter((message) => message.status === "ACCEPTED");
-  return {
-    bound,
-    sendable,
-    acceptedRate: attempted.length ? `${(accepted.length / attempted.length * 100).toFixed(1)}%` : "—",
-    acceptedRatio: `${accepted.length} / ${attempted.length}`
-  };
 }
 
 function renderAll() {
@@ -994,11 +959,6 @@ function renderDetail() {
       <div class="composer">
         <div class="composer-label"><label for="message-text">${esc(t("messageTitle"))}</label><button class="icon-btn" id="refresh-status" aria-label="${esc(t("refreshStatus"))}" title="${esc(t("refreshStatus"))}">${icon("refresh")}</button></div>
         <div class="char-count" id="char-count">${esc(t("charCount", { count: 0 }))}</div>
-        <div class="templates">
-          <button class="template-btn" data-template="greetingTemplate" ${sendable ? "" : "disabled"}>${esc(t("templateGreeting"))}</button>
-          <button class="template-btn" data-template="followupTemplate" ${sendable ? "" : "disabled"}>${esc(t("templateFollowup"))}</button>
-          <button class="template-btn" data-template="promotionTemplate" ${sendable ? "" : "disabled"}>${esc(t("templatePromotion"))}</button>
-        </div>
         <textarea id="message-text" class="message-input" maxlength="5000" placeholder="${esc(t("messagePlaceholder"))}" ${sendable ? "" : "disabled"}></textarea>
         <div class="composer-actions">
           <span class="composer-note">${esc(t("sendNote"))}</span>
@@ -1125,13 +1085,6 @@ function bindDetailEvents(customer, sendable) {
   textarea?.addEventListener("input", () => {
     count.textContent = t("charCount", { count: textarea.value.length });
   });
-  document.querySelectorAll("[data-template]").forEach((button) => {
-    button.addEventListener("click", () => {
-      textarea.value = t(button.dataset.template, { name: customer.name.split(" ")[0] });
-      textarea.dispatchEvent(new Event("input"));
-      textarea.focus();
-    });
-  });
   document.querySelector("#send-button")?.addEventListener("click", () => {
     const text = textarea.value.trim();
     if (!sendable || !text) {
@@ -1190,11 +1143,6 @@ function openBatchModal(recipients) {
       <div class="batch-recipient-names">${esc(recipients.map((customer) => customer.name).join(" · "))}</div>
       <div class="batch-compose">
         <div class="composer-label"><label for="batch-message-text">${esc(t("messageTitle"))}</label><span class="char-count" id="batch-char-count">${esc(t("charCount", { count: 0 }))}</span></div>
-        <div class="templates">
-          <button class="template-btn" data-batch-template="greetingTemplate">${esc(t("templateGreeting"))}</button>
-          <button class="template-btn" data-batch-template="followupTemplate">${esc(t("templateFollowup"))}</button>
-          <button class="template-btn" data-batch-template="promotionTemplate">${esc(t("templatePromotion"))}</button>
-        </div>
         <textarea id="batch-message-text" class="message-input" maxlength="5000" placeholder="${esc(t("messagePlaceholder"))}"></textarea>
       </div>
     </div>
@@ -1208,13 +1156,6 @@ function openBatchModal(recipients) {
   const textarea = document.querySelector("#batch-message-text");
   textarea.addEventListener("input", () => {
     document.querySelector("#batch-char-count").textContent = t("charCount", { count: textarea.value.length });
-  });
-  modal.querySelectorAll("[data-batch-template]").forEach((button) => {
-    button.addEventListener("click", () => {
-      textarea.value = t(button.dataset.batchTemplate, { name: recipients[0].name.split(" ")[0] });
-      textarea.dispatchEvent(new Event("input"));
-      textarea.focus();
-    });
   });
   modalLayer.querySelectorAll("[data-action='close-modal']").forEach((button) => button.addEventListener("click", closeModal));
   document.querySelector("#confirm-batch-send").addEventListener("click", () => {
