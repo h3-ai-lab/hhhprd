@@ -6,11 +6,9 @@ const I18N = {
     "surface.admin": "营销中心",
     "surface.desktop": "电脑购买页",
     "surface.mobile": "手机购买页",
-    "surface.paylink": "通用支付链接",
     "surface.current": "当前页面：{name}",
     "lang.label": "语言",
     "identity.label": "预览身份",
-    "identity.guest": "未登录",
     "identity.nonmember": "非会员",
     "identity.member": "会员",
     "common.close": "关闭",
@@ -108,7 +106,7 @@ const I18N = {
     "admin.form.usePromoHint": "选择后，页面承载本页活动优惠；是否显示优惠码输入入口由下方开关单独控制。",
     "admin.form.noPromo": "不使用优惠",
     "admin.form.audience": "仅当前非会员享本页活动价",
-    "admin.form.audienceHint": "开启后，未登录用户需先登录；当前有效会员看到普通价格，其他用户看到活动价格。",
+    "admin.form.audienceHint": "开启后，当前有效会员看到普通价格，其他已登录用户看到活动价格。",
     "admin.form.audienceUnavailable": "当前页面没有本页活动价，活动价适用人群为全部登录用户。",
     "admin.form.showEntry": "展示优惠码输入入口",
     "admin.form.showEntryHint": "仅控制手动输入入口；关闭后页面或链接已带入的优惠码仍会自动校验和计价。",
@@ -179,13 +177,9 @@ const I18N = {
     "checkout.coupon.notApplicable": "优惠码 {code} 不适用于当前套餐。",
     "checkout.coupon.hiddenApplied": "链接优惠码 {code} 已应用，折扣将计入本单。",
     "checkout.coupon.hiddenInvalid": "链接优惠码 {code} 无法使用，本单未应用折扣。",
-    "checkout.loginTitle": "登录后查看活动价",
-    "checkout.loginDesc": "本页活动价仅对当前非会员开放。登录后，我们会重新读取你的会员身份和当前套餐价格。",
-    "checkout.loginButton": "登录并查看价格",
     "checkout.memberTitle": "本页活动价不适用于当前账户",
     "checkout.memberDesc": "你的会员身份仍然有效，本单按当前套餐的普通应付金额结算。",
     "checkout.nonmemberPromo": "已享本页活动优惠",
-    "checkout.identityGuest": "未登录",
     "checkout.identityNonmember": "非会员",
     "checkout.identityMember": "有效会员",
     "checkout.missingPromo": "本页没有可应用的有效优惠码，当前显示普通应付金额。",
@@ -209,10 +203,6 @@ const I18N = {
     "order.desc": "本单应付 {amount}，请继续完成支付。",
     "order.continue": "继续支付",
     "order.done": "支付请求已提交",
-    "loginModal.title": "登录并重新报价",
-    "loginModal.desc": "登录后会保留当前落地页、套餐和支付方式，并重新读取会员身份。",
-    "loginModal.nonmember": "以非会员登录",
-    "loginModal.member": "以会员登录",
     "legal.termsTitle": "服务条款",
     "legal.termsBody": "支付即表示您同意 Dino AI 服务条款。本期原型沿用现有支付与订阅规则。",
     "legal.privacyTitle": "隐私政策",
@@ -235,18 +225,15 @@ const I18N = {
     "mobile.couponSheetDesc": "输入当前套餐可用的优惠码。",
     "mobile.emptyCode": "请输入优惠码",
     "mobile.notConfigured": "当前页面不提供手动输入优惠码入口。"
-    ,"mobile.loginTitle": "登录后查看活动价"
     ,"mobile.memberTitle": "本页活动价不适用于当前账户"
   },
   en: {
     "surface.admin": "Marketing Center",
     "surface.desktop": "Desktop checkout",
     "surface.mobile": "Mobile purchase",
-    "surface.paylink": "Payment link",
     "surface.current": "Current page: {name}",
     "lang.label": "Language",
     "identity.label": "Preview identity",
-    "identity.guest": "Signed out",
     "identity.nonmember": "Non-member",
     "identity.member": "Member",
     "common.close": "Close",
@@ -344,7 +331,7 @@ const I18N = {
     "admin.form.usePromoHint": "The page carries its activity promotion. Whether buyers see the code input is controlled independently below.",
     "admin.form.noPromo": "No promo",
     "admin.form.audience": "Current non-members only",
-    "admin.form.audienceHint": "When on, signed-out users must log in. Current members see the normal price while eligible non-members see the activity price.",
+    "admin.form.audienceHint": "When on, current members see the normal price while eligible signed-in non-members see the activity price.",
     "admin.form.audienceUnavailable": "This page has no page-level activity price, so the audience is all signed-in users.",
     "admin.form.showEntry": "Show promo-code entry",
     "admin.form.showEntryHint": "Controls manual entry only. Codes already supplied by the page or link are still validated and priced when this is off.",
@@ -415,13 +402,9 @@ const I18N = {
     "checkout.coupon.notApplicable": "Promo code {code} does not apply to this product.",
     "checkout.coupon.hiddenApplied": "Link promo {code} is applied and included in this order.",
     "checkout.coupon.hiddenInvalid": "Link promo {code} cannot be used. No discount was applied.",
-    "checkout.loginTitle": "Log in to view the activity price",
-    "checkout.loginDesc": "This page's activity price is available to current non-members only. After login, we will recheck your membership and current product price.",
-    "checkout.loginButton": "Log in and view price",
     "checkout.memberTitle": "This page's activity price does not apply to this account",
     "checkout.memberDesc": "Your membership is active, so this order uses the normal payable amount for the selected product.",
     "checkout.nonmemberPromo": "Page activity discount applied",
-    "checkout.identityGuest": "Signed out",
     "checkout.identityNonmember": "Non-member",
     "checkout.identityMember": "Active member",
     "checkout.missingPromo": "No valid page promo is applied. The normal payable amount is shown.",
@@ -445,10 +428,6 @@ const I18N = {
     "order.desc": "The payable amount is {amount}. Continue to complete payment.",
     "order.continue": "Continue to pay",
     "order.done": "Payment request submitted",
-    "loginModal.title": "Log in and reprice",
-    "loginModal.desc": "Login keeps the current landing page, product, and payment method, then rechecks membership.",
-    "loginModal.nonmember": "Log in as non-member",
-    "loginModal.member": "Log in as member",
     "legal.termsTitle": "Terms of Service",
     "legal.termsBody": "By paying, you agree to the Dino AI Terms of Service. This prototype follows the existing payment and subscription rules.",
     "legal.privacyTitle": "Privacy Policy",
@@ -471,7 +450,6 @@ const I18N = {
     "mobile.couponSheetDesc": "Enter a code available for this product.",
     "mobile.emptyCode": "Enter a promo code",
     "mobile.notConfigured": "This page does not provide manual promo-code entry.",
-    "mobile.loginTitle": "Log in to view the activity price",
     "mobile.memberTitle": "The activity price does not apply to this account"
   }
 };
@@ -583,9 +561,9 @@ function loadState() {
   const requestedLp = params.get("lp");
   const requestedPromo = params.get("promo");
   const requestedViewer = params.get("viewer");
-  const surface = ["admin", "checkout", "mobile", "paylink"].includes(requestedSurface) ? requestedSurface : "admin";
+  const surface = ["admin", "checkout", "mobile"].includes(requestedSurface) ? requestedSurface : "admin";
   const activeLp = rows.some((row) => row.id === requestedLp) ? requestedLp : "LP-VNMAX-SHOW";
-  const identity = ["guest", "nonmember", "member"].includes(requestedViewer) ? requestedViewer : "nonmember";
+  const identity = ["nonmember", "member"].includes(requestedViewer) ? requestedViewer : "nonmember";
 
   return {
     lang: localStorage.getItem(LANG_KEY) === "en" ? "en" : "zh",
@@ -708,16 +686,12 @@ function renderSurfaceBar() {
       <button class="surface-tab ${state.surface === "mobile" ? "active" : ""}" data-action="surface" data-value="mobile" title="${t("surface.mobile")}" aria-label="${t("surface.mobile")}">
         ${icon("mobile")}<span>${t("surface.mobile")}</span>
       </button>
-      <button class="surface-tab ${state.surface === "paylink" ? "active" : ""}" data-action="surface" data-value="paylink" title="${t("surface.paylink")}" aria-label="${t("surface.paylink")}">
-        ${icon("link")}<span>${t("surface.paylink")}</span>
-      </button>
     </nav>
     <div class="surface-meta">
       <div class="surface-page">${t("surface.current", { name: escapeHtml(config.name) })}</div>
       <label class="identity-picker" title="${t("identity.label")}">
         <span>${t("identity.label")}</span>
         <select id="identity-selector" aria-label="${t("identity.label")}">
-          <option value="guest" ${state.identity === "guest" ? "selected" : ""}>${t("identity.guest")}</option>
           <option value="nonmember" ${state.identity === "nonmember" ? "selected" : ""}>${t("identity.nonmember")}</option>
           <option value="member" ${state.identity === "member" ? "selected" : ""}>${t("identity.member")}</option>
         </select>
@@ -1125,12 +1099,8 @@ function promoCodeFor(row, product) {
   return state.appliedCode || (row.usePromo ? product.presetCode : "") || "";
 }
 
-function quoteFor(row, product, plan, platform = state.surface) {
+function quoteFor(row, product, plan) {
   const guarded = Boolean(row.usePromo && row.audience === "nonMembers");
-  const loginRequired = state.identity === "guest" && (guarded || platform !== "paylink");
-  if (loginRequired) {
-    return { access: "login", guarded, plan, normal: plan.normal, activity: plan.activity, total: null, code: "", codeValid: false };
-  }
   const eligible = !guarded || state.identity === "nonmember";
   const rawCode = promoCodeFor(row, product);
   const promo = evaluatePromo(rawCode, row);
@@ -1199,10 +1169,6 @@ function renderCheckout() {
   const quote = quoteFor(row, product, plan);
   state.currentTotal = quote.total || plan.normal;
   state.currentCurrency = product.currency;
-  if (quote.access === "login") {
-    document.getElementById("app").innerHTML = renderLoginGate(row, product, plan);
-    return;
-  }
   const hasApplied = quote.codeValid;
   const couponOpen = state.couponOpen || hasApplied || Boolean(state.couponError && quote.codeVisible);
   document.getElementById("app").innerHTML = `
@@ -1260,25 +1226,6 @@ function renderCheckout() {
               <div class="price-row total"><span>${t("checkout.total")}</span><span class="amount">${formatMoney(quote.total, product.currency)}</span></div>
             </div>
           </aside>
-        </div>
-      </div>
-    </section>
-  `;
-}
-
-function renderLoginGate(row, product, plan) {
-  return `
-    <section class="checkout-page login-gate-page">
-      <div class="checkout-shell">
-        <div class="checkout-brand">${t("checkout.brand")} <span>${t("checkout.brandAi")}</span></div>
-        <div class="login-gate-card">
-          <div class="login-gate-icon">${icon("desktop", 28)}</div>
-          <div>
-            <h1>${t("checkout.loginTitle")}</h1>
-            <p>${t("checkout.loginDesc")}</p>
-            <div class="login-product-line">${product.name} · ${planLabel(plan)}</div>
-          </div>
-          <button class="btn btn-primary" data-action="login-gate">${t("checkout.loginButton")}</button>
         </div>
       </div>
     </section>
@@ -1349,7 +1296,7 @@ function renderMobile() {
   const row = activeConfig();
   const product = productFor(row);
   const plan = activePlan(product);
-  const quote = quoteFor(row, product, plan, "mobile");
+  const quote = quoteFor(row, product, plan);
   const checkoutStage = state.mobileStage === "checkout";
   state.currentTotal = quote.total || plan.normal;
   state.currentCurrency = product.currency;
@@ -1366,27 +1313,13 @@ function renderMobile() {
           <p>${checkoutStage ? t("mobile.checkoutDesc") : t("mobile.desc", { name: product.name })}</p>
         </header>
         <div class="mobile-content">
-          ${quote.access === "login" ? renderMobileLoginGate(product, plan) : `
-            ${quote.access === "memberBlocked" ? `<div class="mobile-notice error"><strong>${t("mobile.memberTitle")}</strong><br>${t("checkout.memberDesc")}</div>` : ""}
-            ${!quote.codeVisible && quote.codeValid ? `<div class="mobile-notice success">${t("checkout.coupon.hiddenApplied", { code: escapeHtml(quote.code) })}</div>` : ""}
-            ${!quote.codeVisible && state.couponError ? `<div class="mobile-notice error">${couponErrorText()}</div>` : ""}
-            ${checkoutStage ? renderMobileCheckout(quote, product, plan) : renderMobilePlans(quote, product, plan)}
-          `}
+          ${quote.access === "memberBlocked" ? `<div class="mobile-notice error"><strong>${t("mobile.memberTitle")}</strong><br>${t("checkout.memberDesc")}</div>` : ""}
+          ${!quote.codeVisible && quote.codeValid ? `<div class="mobile-notice success">${t("checkout.coupon.hiddenApplied", { code: escapeHtml(quote.code) })}</div>` : ""}
+          ${!quote.codeVisible && state.couponError ? `<div class="mobile-notice error">${couponErrorText()}</div>` : ""}
+          ${checkoutStage ? renderMobileCheckout(quote, product, plan) : renderMobilePlans(quote, product, plan)}
         </div>
       </div>
     </section>
-  `;
-}
-
-function renderMobileLoginGate(product, plan) {
-  return `
-    <div class="mobile-login-gate">
-      <div class="login-gate-icon">${icon("mobile", 25)}</div>
-      <h2>${t("mobile.loginTitle")}</h2>
-      <p>${t("checkout.loginDesc")}</p>
-      <div class="login-product-line">${product.name} · ${planLabel(plan)}</div>
-      <button class="mobile-cta" data-action="login-gate">${t("checkout.loginButton")}</button>
-    </div>
   `;
 }
 
@@ -1565,22 +1498,6 @@ function renderOverlay() {
     `;
     return;
   }
-  if (overlay.type === "login") {
-    root.innerHTML = `
-      <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
-        <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-title" data-overlay-panel>
-          <h2 id="login-title">${t("loginModal.title")}</h2>
-          <p>${t("loginModal.desc")}</p>
-          <div class="login-choice-list">
-            <button class="btn" data-action="login-as" data-value="nonmember">${t("loginModal.nonmember")}</button>
-            <button class="btn" data-action="login-as" data-value="member">${t("loginModal.member")}</button>
-          </div>
-          <div class="modal-actions"><button class="btn" data-action="close-overlay">${t("common.cancel")}</button></div>
-        </section>
-      </div>
-    `;
-    return;
-  }
   if (overlay.type === "coupon-sheet") {
     root.innerHTML = `
       <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
@@ -1618,14 +1535,14 @@ function render() {
   document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
   renderSurfaceBar();
   if (state.surface === "admin") renderAdmin();
-  else if (state.surface === "checkout" || state.surface === "paylink") renderCheckout();
+  else if (state.surface === "checkout") renderCheckout();
   else renderMobile();
   renderOverlay();
   syncUrl();
 }
 
 function setSurface(surface) {
-  if (!["admin", "checkout", "mobile", "paylink"].includes(surface)) return;
+  if (!["admin", "checkout", "mobile"].includes(surface)) return;
   state.surface = surface;
   if (surface === "mobile") state.mobileStage = "plans";
   render();
@@ -1874,12 +1791,6 @@ document.addEventListener("click", (event) => {
     showToast(t("order.done"));
   }
   if (action === "legal") openOverlay("legal", { value: target.dataset.value });
-  if (action === "login-gate") openOverlay("login");
-  if (action === "login-as") {
-    state.identity = target.dataset.value === "member" ? "member" : "nonmember";
-    state.overlay = null;
-    render();
-  }
   if (action === "mobile-back") {
     state.mobileStage = "plans";
     render();
@@ -1925,7 +1836,7 @@ document.addEventListener("input", (event) => {
 document.addEventListener("change", (event) => {
   const target = event.target;
   if (target.id === "identity-selector") {
-    state.identity = ["guest", "nonmember", "member"].includes(target.value) ? target.value : "guest";
+    state.identity = target.value === "member" ? "member" : "nonmember";
     state.appliedCode = "";
     state.couponInput = "";
     state.couponError = "";

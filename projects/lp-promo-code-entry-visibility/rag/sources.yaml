@@ -10,7 +10,7 @@ sources:
     priority: high
   - id: lp-member-eligibility-discussion
     url: codex://threads/01a22fc3-0550-78d0-ae5c-27c09ef8afe9
-    purpose: 会员身份、活动价、普通价、通用支付链接和服务端报价结论
+    purpose: 会员身份、活动价、普通价和服务端报价结论；通用支付链接结论仅作背景，不纳入本期
     priority: authoritative
   - id: landing-page-admin
     path: ../../../../crm-manual/docs/marketing/M-04.md
