@@ -64,7 +64,9 @@ jobs:
             test -f "$project/rag/sources.yaml"
             test -f "$project/memory/project-memory.md"
             test -f "$project/prd/PRD.md"
-            test -f "$project/prototype/index.html"
+            if ! grep -Eq '^  prototype: null$' "$project/project.yaml"; then
+              test -f "$project/prototype/index.html"
+            fi
           done
           python3 shared/skills/crm-artifact-validation/scripts/validate.py
 

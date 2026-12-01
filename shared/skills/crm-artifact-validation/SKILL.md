@@ -10,6 +10,7 @@ description: Validate CRM PRD and prototype structure, links, forbidden content,
 重点检查：
 
 - 每个项目具备 `project.yaml`、`workflow/`、`skills/`、`rag/`、`memory/`、`prd/PRD.md`。
+- 无前端改造的项目可在 `project.yaml` 标记 `artifacts.prototype: null`，此时不要求原型目录或 PRD 原型地址。
 - 每份 PRD 只有一个完整原型地址。
 - PRD 和原型不存在待确认、验收标准、测试计划或内部提示词信息。
 - 字段类需求逐字段给出排序结论。

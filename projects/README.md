@@ -13,3 +13,5 @@
 | `research/` | 原始调研与分析资料 |
 
 `project.yaml` 是机器可读入口，`README.md` 是人类入口。公开 URL 以 `project.yaml` 中的 `public` 字段为准。
+
+纯后端或前端无改造项目可将 `artifacts.prototype` 设为 `null`，并省略 `prototype/` 目录与原型地址。

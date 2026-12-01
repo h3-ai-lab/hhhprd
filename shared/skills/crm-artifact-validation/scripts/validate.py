@@ -66,6 +66,10 @@ def main() -> int:
 
     projects_root = ROOT / "projects"
     for project in sorted(path for path in projects_root.iterdir() if path.is_dir()):
+        project_config = project / "project.yaml"
+        project_config_text = project_config.read_text(encoding="utf-8") if project_config.is_file() else ""
+        prototype_omitted = bool(re.search(r"(?m)^  prototype:\s*null\s*$", project_config_text))
+
         for relative in PROJECT_REQUIRED:
             if not (project / relative).is_file():
                 errors.append(f"{project.relative_to(ROOT)}: missing {relative}")
@@ -73,7 +77,10 @@ def main() -> int:
         prd = project / "prd" / "PRD.md"
         if prd.is_file():
             text = prd.read_text(encoding="utf-8")
-            if len(PROTOTYPE_LINK.findall(text)) != 1:
+            prototype_links = len(PROTOTYPE_LINK.findall(text))
+            if prototype_omitted and prototype_links:
+                errors.append(f"{prd.relative_to(ROOT)}: prototype is marked null but PRD contains a prototype URL")
+            elif not prototype_omitted and prototype_links != 1:
                 errors.append(f"{prd.relative_to(ROOT)}: expected exactly one prototype URL")
             for heading in BANNED_HEADINGS:
                 if heading in text:
@@ -83,7 +90,7 @@ def main() -> int:
             errors.append(f"{project.relative_to(ROOT)}: legacy root PRD.md still exists")
 
         prototype = project / "prototype" / "index.html"
-        if not prototype.is_file():
+        if not prototype_omitted and not prototype.is_file():
             errors.append(f"{project.relative_to(ROOT)}: missing prototype/index.html")
 
     return fail(errors)
