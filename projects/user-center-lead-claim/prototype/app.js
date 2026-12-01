@@ -108,13 +108,13 @@ const messages = {
     registrationTime: "注册时间", startDate: "开始日期", endDate: "结束日期",
     export: "导出", batchClaim: "批量领取", selectedN: "已选 {count} 条", selectEligible: "选择本页可领取记录",
     userListTitle: "用户列表", totalN: "共 {count} 条", filtersApplied: "筛选即时生效",
-    userId: "用户 ID", studentName: "学生姓名", phone: "手机号", paymentTime: "支付时间",
+    userId: "用户 ID", studentName: "学生姓名", paymentTime: "支付时间",
     appointmentTime: "用户预约时间", age: "年龄段", level: "课程等级", login: "登录账号",
     smsCode: "短信验证码", channelCode: "渠道code", expiryTime: "到期时间", promoCode: "优惠码",
     cc: "CC", lastModified: "最近修改人", action: "操作", select: "选择",
     notAssigned: "未分配", self: "本人", claim: "领取", claiming: "领取中…", claimed: "已领取",
-    unavailable: "不可领取", noValue: "—", noPhoneShort: "无手机号",
-    noPhoneTip: "该用户没有手机号，无法领取", noLeadTip: "该用户没有关联线索",
+    unavailable: "不可领取", noValue: "—", wrongMethodShort: "非手机注册",
+    wrongMethodTip: "仅注册方式为手机号的用户可领取", noLeadTip: "该用户没有关联线索",
     claimedOtherTip: "该线索已有负责人，无法重复领取", mineTip: "该线索已归属本人",
     claimSuccess: "领取成功，线索已归属当前操作人。", claimConflict: "线索已被领取，当前负责人已更新。",
     batchTitle: "批量领取线索", batchIntro: "领取后将归属当前操作人。",
@@ -123,7 +123,7 @@ const messages = {
     cancel: "取消", confirmClaim: "确认领取", processing: "正在领取…",
     resultTitle: "领取结果", resultSuccess: "成功", resultFailed: "失败",
     batchDone: "已处理 {count} 条记录。", close: "关闭",
-    failureAlreadyClaimed: "已被 {name} 领取", failureNoPhone: "手机号已为空",
+    failureAlreadyClaimed: "已被 {name} 领取", failureMethodChanged: "注册方式已不是手机号",
     failureNoLongerEligible: "已不符合领取条件", currentFilters: "当前筛选",
     filterCount: "{count} 个条件", emptyTitle: "暂无符合条件的用户",
     emptyText: "请调整筛选条件后重试。", previousPage: "上一页", nextPage: "下一页",
@@ -146,13 +146,13 @@ const messages = {
     registrationTime: "Registration Time", startDate: "Start date", endDate: "End date",
     export: "Export", batchClaim: "Batch claim", selectedN: "{count} selected", selectEligible: "Select eligible leads on this page",
     userListTitle: "Users", totalN: "{count} records", filtersApplied: "Filters apply immediately",
-    userId: "User ID", studentName: "Student Name", phone: "Phone", paymentTime: "Payment Time",
+    userId: "User ID", studentName: "Student Name", paymentTime: "Payment Time",
     appointmentTime: "Appointment Time", age: "Age Range", level: "Course Level", login: "Login Account",
     smsCode: "SMS Code", channelCode: "Channel Code", expiryTime: "Expiry Time", promoCode: "Promo Code",
     cc: "CC", lastModified: "Last Modified By", action: "Actions", select: "Select",
     notAssigned: "Unassigned", self: "You", claim: "Claim", claiming: "Claiming…", claimed: "Claimed",
-    unavailable: "Unavailable", noValue: "—", noPhoneShort: "No phone",
-    noPhoneTip: "This user has no phone number and cannot be claimed", noLeadTip: "This user has no associated lead",
+    unavailable: "Unavailable", noValue: "—", wrongMethodShort: "Not phone-registered",
+    wrongMethodTip: "Only users registered by phone can be claimed", noLeadTip: "This user has no associated lead",
     claimedOtherTip: "This lead already has an owner and cannot be claimed", mineTip: "This lead already belongs to you",
     claimSuccess: "Lead claimed successfully and assigned to you.", claimConflict: "The lead was claimed by someone else. The current owner has been updated.",
     batchTitle: "Batch Claim Leads", batchIntro: "Claimed leads will be assigned to the current operator.",
@@ -295,7 +295,7 @@ function ownerMarkup(person) {
 
 function eligibility(person) {
   if (person.hasLead === false) return "noLead";
-  if (!person.phone) return "noPhone";
+  if (person.regMethod !== "Phone") return "wrongMethod";
   if (person.owner === "me") return "mine";
   if (person.owner) return "claimed";
   return "eligible";
@@ -308,8 +308,8 @@ function actionMarkup(person) {
     return `<button class="claim-btn" type="button" data-claim="${escapeHtml(person.id)}" ${busy ? "disabled" : ""}>${escapeHtml(t(busy ? "claiming" : "claim"))}</button>`;
   }
   if (status === "mine") return `<span class="owner-chip mine" title="${escapeHtml(t("mineTip"))}">${escapeHtml(t("claimed"))}</span>`;
-  const label = status === "noPhone" ? "noPhoneShort" : "unavailable";
-  const tip = status === "noPhone" ? "noPhoneTip" : status === "noLead" ? "noLeadTip" : "claimedOtherTip";
+  const label = status === "wrongMethod" ? "wrongMethodShort" : "unavailable";
+  const tip = status === "wrongMethod" ? "wrongMethodTip" : status === "noLead" ? "noLeadTip" : "claimedOtherTip";
   return `<span class="disabled-action" title="${escapeHtml(t(tip))}">${escapeHtml(t(label))}</span>`;
 }
 
@@ -317,12 +317,11 @@ function rowMarkup(person) {
   const status = eligibility(person);
   const checked = state.selected.has(person.id);
   const selectable = status === "eligible";
-  const checkboxTip = selectable ? t("select") : t(status === "noPhone" ? "noPhoneTip" : status === "noLead" ? "noLeadTip" : "claimedOtherTip");
+  const checkboxTip = selectable ? t("select") : t(status === "wrongMethod" ? "wrongMethodTip" : status === "noLead" ? "noLeadTip" : "claimedOtherTip");
   return `<tr>
     <td class="check-col"><input class="checkbox js-row-check" type="checkbox" value="${escapeHtml(person.id)}" aria-label="${escapeHtml(checkboxTip)}" ${checked ? "checked" : ""} ${selectable ? "" : "disabled"}></td>
     <td><span class="mono">${escapeHtml(person.id)}</span></td>
     <td>${escapeHtml(person.name)}</td>
-    <td>${person.phone ? escapeHtml(person.phone) : `<span class="muted">${escapeHtml(t("noValue"))}</span>`}</td>
     <td>${userStatusMarkup(person)}</td>
     <td>${person.payTime ? escapeHtml(person.payTime) : `<span class="muted">${escapeHtml(t("noValue"))}</span>`}</td>
     <td><span class="tag ${person.consult === "requested" ? "booked" : ""}">${escapeHtml(t(person.consult === "requested" ? "requested" : "notRequested"))}</span></td>
@@ -381,7 +380,7 @@ function tableMarkup() {
   const allSelected = eligible.length > 0 && selectedOnPage.length === eligible.length;
   const someSelected = selectedOnPage.length > 0 && !allSelected;
   const headers = [
-    "", "userId", "studentName", "phone", "userStatus", "paymentTime", "consultation", "appointmentTime",
+    "", "userId", "studentName", "userStatus", "paymentTime", "consultation", "appointmentTime",
     "userType", "age", "level", "regSource", "regMethod", "login", "smsCode", "landing", "channelCode",
     "appSource", "adChannel", "campaign", "adGroup", "ad", "business", "registrationTime", "expiryTime",
     "promoCode", "cc", "lastModified", "action"
@@ -647,13 +646,13 @@ function showToast(message, error = false) {
 function exportXls() {
   const rows = filteredPeople();
   const headers = [
-    "userId", "studentName", "phone", "userStatus", "paymentTime", "consultation", "appointmentTime",
+    "userId", "studentName", "userStatus", "paymentTime", "consultation", "appointmentTime",
     "userType", "age", "level", "regSource", "regMethod", "login", "smsCode", "landing", "channelCode",
     "appSource", "adChannel", "campaign", "adGroup", "ad", "business", "registrationTime", "expiryTime",
     "promoCode", "cc", "lastModified"
   ];
   const bodyRows = rows.map(person => [
-    person.id, person.name, person.phone, t({ unpaid_new: "unpaidNew", trial: "trial", paid: "paid", disabled: "disabledStatus" }[person.userStatus]),
+    person.id, person.name, t({ unpaid_new: "unpaidNew", trial: "trial", paid: "paid", disabled: "disabledStatus" }[person.userStatus]),
     person.payTime, t(person.consult === "requested" ? "requested" : "notRequested"), person.appointment,
     t(person.userType), person.age, person.level, t(person.regSource.toLowerCase()), registrationMethodLabel(person.regMethod),
     person.login, person.otp, person.landing, person.channelCode, person.appSource, person.adChannel,
