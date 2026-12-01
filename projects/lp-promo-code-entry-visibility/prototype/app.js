@@ -184,8 +184,6 @@ const I18N = {
     "checkout.coupon.notApplicable": "优惠码 {code} 不适用于当前套餐。",
     "checkout.coupon.hiddenApplied": "链接优惠码 {code} 已应用，折扣将计入本单。",
     "checkout.coupon.hiddenInvalid": "链接优惠码 {code} 无法使用，本单未应用折扣。",
-    "checkout.memberTitle": "本页活动价不适用于当前账户",
-    "checkout.memberDesc": "你的会员身份仍然有效，本单按当前套餐的普通应付金额结算。",
     "checkout.nonmemberPromo": "已享本页活动优惠",
     "checkout.identityNonmember": "非会员",
     "checkout.identityMember": "有效会员",
@@ -232,7 +230,6 @@ const I18N = {
     "mobile.couponSheetDesc": "输入当前套餐可用的优惠码。",
     "mobile.emptyCode": "请输入优惠码",
     "mobile.notConfigured": "当前页面不提供手动输入优惠码入口。"
-    ,"mobile.memberTitle": "本页活动价不适用于当前账户"
   },
   en: {
     "surface.admin": "Marketing Center",
@@ -416,8 +413,6 @@ const I18N = {
     "checkout.coupon.notApplicable": "Promo code {code} does not apply to this product.",
     "checkout.coupon.hiddenApplied": "Link promo {code} is applied and included in this order.",
     "checkout.coupon.hiddenInvalid": "Link promo {code} cannot be used. No discount was applied.",
-    "checkout.memberTitle": "This page's activity price does not apply to this account",
-    "checkout.memberDesc": "Your membership is active, so this order uses the normal payable amount for the selected product.",
     "checkout.nonmemberPromo": "Page activity discount applied",
     "checkout.identityNonmember": "Non-member",
     "checkout.identityMember": "Active member",
@@ -463,8 +458,7 @@ const I18N = {
     "mobile.couponSheet": "Apply promo code",
     "mobile.couponSheetDesc": "Enter a code available for this product.",
     "mobile.emptyCode": "Enter a promo code",
-    "mobile.notConfigured": "This page does not provide manual promo-code entry.",
-    "mobile.memberTitle": "The activity price does not apply to this account"
+    "mobile.notConfigured": "This page does not provide manual promo-code entry."
   }
 };
 
@@ -1247,12 +1241,6 @@ function renderCheckout() {
               <div class="payment-grid">
                 ${renderPaymentMethods("desktop")}
               </div>
-              ${quote.access === "memberBlocked" ? `
-                <div class="coupon-error-standalone member-notice">
-                  <strong>${t("checkout.memberTitle")}</strong>
-                  <span>${t("checkout.memberDesc")}</span>
-                </div>
-              ` : ""}
               ${quote.codeVisible ? renderDesktopCoupon(couponOpen, quote) : ""}
               ${!quote.codeVisible && hasApplied ? `
                 <div class="coupon-applied">
@@ -1260,7 +1248,7 @@ function renderCheckout() {
                 </div>
               ` : ""}
               ${!quote.codeVisible && !hasApplied && row.usePromo && quote.access !== "memberBlocked" ? `<div class="coupon-error-standalone">${t("checkout.missingPromo")}</div>` : ""}
-              ${!quote.codeVisible && state.couponError ? `<div class="coupon-error-standalone">${couponErrorText()}</div>` : ""}
+              ${!quote.codeVisible && quote.access !== "memberBlocked" && state.couponError ? `<div class="coupon-error-standalone">${couponErrorText()}</div>` : ""}
               <button class="pay-button" data-action="desktop-pay">${t("checkout.pay")}</button>
             </section>
             <div class="legal">
@@ -1376,9 +1364,8 @@ function renderMobile() {
           <p>${checkoutStage ? t("mobile.checkoutDesc") : t("mobile.desc", { name: product.name })}</p>
         </header>
         <div class="mobile-content">
-          ${quote.access === "memberBlocked" ? `<div class="mobile-notice error"><strong>${t("mobile.memberTitle")}</strong><br>${t("checkout.memberDesc")}</div>` : ""}
           ${!quote.codeVisible && quote.codeValid ? `<div class="mobile-notice success">${t("checkout.coupon.hiddenApplied", { code: escapeHtml(quote.code) })}</div>` : ""}
-          ${!quote.codeVisible && state.couponError ? `<div class="mobile-notice error">${couponErrorText()}</div>` : ""}
+          ${!quote.codeVisible && quote.access !== "memberBlocked" && state.couponError ? `<div class="mobile-notice error">${couponErrorText()}</div>` : ""}
           ${checkoutStage ? renderMobileCheckout(quote, product, plan) : renderMobilePlans(quote, product, plan)}
         </div>
       </div>
