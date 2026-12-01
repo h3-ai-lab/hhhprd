@@ -746,7 +746,7 @@ function renderAdmin() {
         ${renderLandingList()}
       </main>
       ${state.crmMenuOpen ? `
-        <div class="crm-menu-layer" data-action="close-crm-menu">
+        <div class="crm-menu-layer" data-action="close-crm-menu" data-backdrop="true">
           <aside class="crm-menu-panel" data-overlay-panel>
             <div class="crm-menu-brand">Dino <b>CRM</b></div>
             <div class="crm-menu-group">
@@ -905,7 +905,7 @@ function renderLandingForm() {
   const audienceRestricted = draft.usePromo && draft.audience === "nonMembers";
   const product = productFor(draft);
   return `
-    <div class="lp-config-backdrop" data-action="close-lp-form">
+    <div class="lp-config-backdrop" data-action="close-lp-form" data-backdrop="true">
       <section class="lp-config-dialog" role="dialog" aria-modal="true" aria-labelledby="lp-config-title" data-overlay-panel>
         <header class="lp-config-head">
           <h2 id="lp-config-title">${draft.isNew ? t("admin.form.new") : t("admin.form.edit")}</h2>
@@ -1449,7 +1449,7 @@ function renderOverlay() {
       ? t("detail.legacy")
       : effectiveShow(row) ? t("detail.show") : t("detail.hide");
     root.innerHTML = `
-      <div class="drawer-backdrop" data-action="close-overlay">
+      <div class="drawer-backdrop" data-action="close-overlay" data-backdrop="true">
         <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="detail-title" data-overlay-panel>
           <div class="drawer-head">
             <div><h2 id="detail-title">${t("detail.title")}</h2><span class="mono">${escapeHtml(row.id)}</span></div>
@@ -1486,7 +1486,7 @@ function renderOverlay() {
       return;
     }
     root.innerHTML = `
-      <div class="drawer-backdrop" data-action="close-overlay">
+      <div class="drawer-backdrop" data-action="close-overlay" data-backdrop="true">
         <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="history-title" data-overlay-panel>
           <div class="drawer-head">
             <div><h2 id="history-title">${t("history.title")}</h2><span class="mono">${escapeHtml(row.id)}</span></div>
@@ -1520,7 +1520,7 @@ function renderOverlay() {
     const row = findRow(overlay.id);
     const link = `${location.origin}${location.pathname}?surface=checkout&lp=${encodeURIComponent(row.id)}`;
     root.innerHTML = `
-      <div class="modal-backdrop" data-action="close-overlay">
+      <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
         <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="copy-title" data-overlay-panel>
           <h2 id="copy-title">${t("copy.title")}</h2>
           <p>${t("copy.desc")}</p>
@@ -1539,7 +1539,7 @@ function renderOverlay() {
   }
   if (overlay.type === "order") {
     root.innerHTML = `
-      <div class="modal-backdrop" data-action="close-overlay">
+      <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
         <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="order-title" data-overlay-panel>
           <h2 id="order-title">${t("order.title")}</h2>
           <p>${t("order.desc", { amount: formatMoney(state.currentTotal || 0, state.currentCurrency || "VND") })}</p>
@@ -1555,7 +1555,7 @@ function renderOverlay() {
   if (overlay.type === "legal") {
     const term = overlay.value === "terms";
     root.innerHTML = `
-      <div class="modal-backdrop" data-action="close-overlay">
+      <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
         <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="legal-title" data-overlay-panel>
           <h2 id="legal-title">${term ? t("legal.termsTitle") : t("legal.privacyTitle")}</h2>
           <p>${term ? t("legal.termsBody") : t("legal.privacyBody")}</p>
@@ -1567,7 +1567,7 @@ function renderOverlay() {
   }
   if (overlay.type === "login") {
     root.innerHTML = `
-      <div class="modal-backdrop" data-action="close-overlay">
+      <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
         <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-title" data-overlay-panel>
           <h2 id="login-title">${t("loginModal.title")}</h2>
           <p>${t("loginModal.desc")}</p>
@@ -1583,7 +1583,7 @@ function renderOverlay() {
   }
   if (overlay.type === "coupon-sheet") {
     root.innerHTML = `
-      <div class="modal-backdrop" data-action="close-overlay">
+      <div class="modal-backdrop" data-action="close-overlay" data-backdrop="true">
         <section class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-overlay-panel>
           <div class="sheet-grabber"></div>
           <h2 id="sheet-title">${t("mobile.couponSheet")}</h2>
@@ -1722,6 +1722,7 @@ function copyCurrentLink() {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-action]");
   if (!target) return;
+  if (target.dataset.backdrop === "true" && event.target !== target) return;
   const action = target.dataset.action;
   if (action === "surface") setSurface(target.dataset.value);
   if (action === "lang") {
