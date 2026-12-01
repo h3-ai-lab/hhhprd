@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用户中心线索领取 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/user-center-lead-claim/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>用户中心线索领取</h2>
+<blockquote>一句话结论：在用户中心为有手机号且无负责人的线索增加单条与批量领取，领取成功后线索归属当前操作人。<br>需求编号：REQ-CLAIM-001｜状态：待上传｜更新时间：2026-12-01<br>需求类型：业务流程｜补充：表单字段与列表、权限与审计</blockquote>
+<blockquote>📌<br>- 单条领取直接完成，批量领取需确认。<br>- 只允许领取无当前负责人的线索，不覆盖他人归属。<br>- 不新增筛选和排序。</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<h3>目标与范围</h3>
+<p>销售目前需要切换到销售中心才能领取待跟进线索；用户中心只能查看用户。本期让销售在核对用户资料时直接取得线索，减少页面切换。</p>
+<p><strong>做</strong></p>
+<ul><li>用户中心增加手机号列、单条“领取”和当前页“批量领取”。</li><li>仅处理有手机号、有关联线索且当前无负责人的记录。</li><li>领取成功后当前 CC 变为操作人，并进入操作人的“我的跟进”。</li><li>记录成功、失败和批量领取结果。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不新增线索、筛选、排序或独立领取页面。</li><li>不从其他成员名下转走线索，不改变自动分配、转派、回库和掉库规则。</li><li>不自动创建跟进任务或修改用户状态。</li><li>不支持跨页、跨筛选结果或全量结果批量领取。</li></ul>
+<h3>业务流程</h3>
+<div class="mermaid">flowchart LR
+    A[用户中心列表] --&gt; B{手机号存在且线索无负责人}
+    B --&gt;|否| C[不可勾选/不可领取]
+    B --&gt;|是| D[单条领取或勾选批量领取]
+    D --&gt; E{服务端重新校验}
+    E --&gt;|成功| F[线索归属当前操作人]
+    F --&gt; G[当前 CC 更新并进入我的跟进]
+    E --&gt;|已被领取/权限变化/数据变化| H[逐条返回失败原因]
+    H --&gt; I[刷新当前行并保留未成功项]</div>
+<h3>领取规则</h3>
+<table><thead><tr><th>场景</th><th>规则</th><th>结果</th></tr></thead><tbody><tr><td>可领取</td><td>有手机号、有关联线索、当前负责人为空、记录在操作人授权范围</td><td>显示领取入口，允许勾选</td></tr><tr><td>无手机号</td><td>用户或关联线索没有手机号</td><td>不可领取，提示“没有手机号”</td></tr><tr><td>无关联线索</td><td>用户存在但无线索</td><td>不显示领取入口</td></tr><tr><td>已归属</td><td>当前负责人不为空</td><td>不可领取；显示当前 CC</td></tr><tr><td>本人已领取</td><td>当前负责人为操作人</td><td>不可重复领取</td></tr><tr><td>并发领取</td><td>两名操作人同时领取同一线索</td><td>仅一人成功；其他人提示“线索已被领取”</td></tr><tr><td>权限变化</td><td>提交时已失去业务线或组织权限</td><td>本次领取失败，不改变归属</td></tr></tbody></table>
+<h4>单条领取</h4>
+<ul><li>点击行内“领取”后直接提交，不弹确认窗。</li><li>成功后在原行将 CC 更新为当前操作人，按钮变为“已领取”，并提示“领取成功”。</li><li>写入现有领取事件；若为首次成功取得归属，同步写入首跟 CC 和首次分配时间。</li></ul>
+<h4>批量领取</h4>
+<ul><li>仅当前页已勾选记录参与；切换筛选、页码或每页条数时清空选择。</li><li>表头复选框只选择当前页可领取记录，单次最多 50 条。</li><li>点击“批量领取”后确认记录数和领取人；取消不提交。</li><li>每条记录独立校验和提交。成功记录立即归属当前操作人，失败记录保持原状。</li><li>结果提示成功数、失败数和失败原因；并发失败后刷新对应行的当前 CC。</li></ul>
+<h4>归属与历史</h4>
+<ul><li>操作主体始终是实际登录账号。</li><li>数据归属人更新为当前操作人；线索业务线不变。</li><li>当前业务组织更新为操作人在该业务线的主组织，并记录领取时的组织 ID、名称和路径。</li><li>原负责人为空不生成虚构历史；领取事件、操作人、时间、结果和来源页面均保留。</li><li>后续转派、离职交接或回库不覆盖本次历史归属。</li></ul>
+<h3>字段与列表</h3>
+<h4>现状与目标</h4>
+<p>现场核对页面：<code>用户管理 → 用户列表</code>。当前列表没有排序入口或可排序表头，本期所有字段均不支持排序。</p>
+<p>现有默认列顺序：</p>
+<p><code>用户 ID → 学生姓名 → 用户状态 → 支付时间 → 用户咨询预约 → 用户预约时间 → 用户类型 → 年龄段 → 课程等级 → 注册来源 → 注册方式 → 登录账号 → 短信验证码 → 渠道来源-落地页 → 渠道code → 渠道来源-App → 广告渠道 → 活动 → 广告组 → 广告 → 业务线 → 注册时间 → 到期时间 → 优惠码 → CC → 最近修改人 → 操作</code></p>
+<table><thead><tr><th>现状位置</th><th>字段</th><th>比对结果</th><th>目标位置</th><th>说明</th></tr></thead><tbody><tr><td>第 2 列后</td><td>手机号</td><td>新增</td><td>学生姓名之后</td><td>用于识别可领取条件，按现有敏感字段权限展示</td></tr><tr><td>第 21 列</td><td>国家</td><td>改名</td><td>原位置</td><td>目标名称统一为“业务线”，含义和数据不变</td></tr><tr><td>第 25 列</td><td>CC</td><td>保留</td><td>原位置</td><td>领取后显示当前操作人</td></tr><tr><td>末列</td><td>操作</td><td>修改</td><td>原位置</td><td>增加“领取”或“已领取”状态</td></tr><tr><td>表格首列前</td><td>选择框</td><td>新增</td><td>数据行最左侧</td><td>用于当前页批量领取，不属于业务字段</td></tr></tbody></table>
+<p>字段规则：</p>
+<table><thead><tr><th>字段</th><th>含义与来源</th><th>编辑</th><th>空值/异常</th><th>排序结论</th></tr></thead><tbody><tr><td>手机号</td><td>用户或关联线索手机号，实时读取并按现有字段权限脱敏</td><td>不可编辑</td><td>无手机号显示“—”</td><td>不支持；当前列表没有排序能力</td></tr><tr><td>CC</td><td>线索当前负责人</td><td>仅由领取、分配或转派事件更新</td><td>无负责人显示“未分配”</td><td>不支持；当前列表没有排序能力</td></tr><tr><td>操作</td><td>单条领取入口</td><td>按领取资格动态显示</td><td>不满足条件时不可领取</td><td>不适用</td></tr></tbody></table>
+<h3>列表与筛选</h3>
+<ul><li>默认列除上述变化外保持原顺序。</li><li>搜索范围沿用用户 ID、姓名、登录账号，不新增手机号搜索。</li><li>现有筛选器和顺序保持不变：用户类型、注册方式、注册来源、渠道来源-落地页、渠道来源-App、广告渠道、活动、广告组、广告、业务线、用户状态、用户咨询预约、注册时间。</li><li>筛选、分页、总数和当前页可领取记录使用同一可见数据范围。</li><li>无数据时显示列表空态；无权限时不显示领取动作和选择框。</li></ul>
+<h3>导出</h3>
+<ul><li>继续使用现有“导出”入口，格式为 <code>.xls</code>。</li><li>导出当前筛选结果，不受分页限制。</li><li>新增手机号列；仅在操作人拥有现有手机号字段导出权限时可导出，否则该列省略。</li><li>普通数据导出字段顺序与目标列表一致；选择框不导出。</li></ul>
+<h3>页面反馈</h3>
+<ul><li>处理中：禁用当前领取按钮，防止重复提交。</li><li>单条成功：轻提示并刷新当前行 CC。</li><li>批量确认：显示已选记录数和领取人。</li><li>部分失败：展示成功、失败数量及逐条原因，不生成部分成功文件。</li><li>无权限：页面保持可进入时隐藏领取和选择能力；无页面权限时进入现有无权限状态。</li></ul>
+<h3>RBAC 权限数据</h3>
+<h4>功能权限</h4>
+<table><thead><tr><th>页面 / 动作</th><th>默认角色</th><th>数据范围</th><th>审计</th></tr></thead><tbody><tr><td>用户中心查看</td><td>复用现有角色</td><td>现有业务线与组织范围</td><td>沿用现有查询日志</td></tr><tr><td>线索查看手机号</td><td>复用现有手机号字段权限</td><td>与用户中心查看范围取交集</td><td>不新增</td></tr><tr><td>单条领取</td><td>销售专员、销售组长、系统管理员、超级管理员</td><td>仅授权范围内无负责人线索</td><td>记录成功和失败</td></tr><tr><td>批量领取</td><td>需单独功能权限</td><td>与单条领取范围一致</td><td>记录批次、选择数、成功与失败</td></tr><tr><td>导出</td><td>复用现有用户中心导出权限</td><td>与查看范围取交集</td><td>记录筛选、行数、时间和是否含手机号</td></tr></tbody></table>
+<p>只有查看权限时，可查看页面但不能领取；单条权限不等于批量权限；领取权限不等于导出权限。</p>
+<h4>字段与数据权限</h4>
+<table><thead><tr><th>字段组 / 列表</th><th>可见角色</th><th>编辑角色</th><th>脱敏 / 隐藏</th><th>可导出</th><th>候选范围限制</th></tr></thead><tbody><tr><td>用户列表</td><td>现有用户中心查看角色</td><td>无</td><td>维持现有用户字段和行级范围</td><td>现有导出权限</td><td>不扩大现有用户范围</td></tr><tr><td>手机号</td><td>现有手机号字段权限</td><td>无</td><td>无权限时完全隐藏；有查看权时按现有规则脱敏</td><td>需现有字段导出权限</td><td>只返回授权范围内记录</td></tr><tr><td>CC、领取结果</td><td>用户中心查看角色</td><td>由领取事件更新</td><td>无负责人显示“未分配”</td><td>现有导出权限</td><td>不展示无权用户</td></tr></tbody></table>
+<h4>权限数据变更</h4>
+<table><thead><tr><th>变更类型</th><th>权限层级</th><th>权限项</th><th>业务说明</th><th>默认角色 / 数据范围</th><th>是否新增审计</th></tr></thead><tbody><tr><td>新增</td><td>动作</td><td><code>crm.user_center.lead.claim</code></td><td>从用户中心领取单条线索</td><td>销售专员、销售组长、系统管理员、超级管理员；现有业务线及组织范围</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td><code>crm.user_center.lead.batch_claim</code></td><td>从用户中心批量领取当前页线索</td><td>需显式授权，并同时拥有单条领取权限</td><td>是</td></tr><tr><td>复用</td><td>页面</td><td>用户中心查看权限</td><td>控制页面、列表和关联记录可见性</td><td>沿用现有角色与数据范围</td><td>否</td></tr><tr><td>复用</td><td>字段</td><td>现有手机号查看与导出权限</td><td>控制手机号展示、脱敏和导出</td><td>沿用现有字段权限</td><td>是</td></tr><tr><td>修改</td><td>导出</td><td>用户中心现有导出字段清单</td><td>增加手机号，且受字段权限控制</td><td>沿用现有导出角色和范围</td><td>是</td></tr></tbody></table>
+<h4>三档数据范围与操作归属</h4>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见数据</td><td>本人已归属用户及本人主组织下无负责人线索关联用户</td><td>授权节点及全部下级中的已归属和无负责人线索关联用户</td><td>当前账号全部授权业务线与组织节点，不等同全公司</td></tr><tr><td>筛选候选</td><td>仅本人可见数据中出现过的值</td><td>仅授权子树中出现过的值</td><td>仅全部授权节点中出现过的值</td></tr><tr><td>详情与导出</td><td>本人可见记录；导出仍受现有导出权限限制</td><td>授权子树记录；导出受查看与导出权限交集限制</td><td>全部授权节点记录；导出受查看与导出权限交集限制</td></tr><tr><td>可执行动作</td><td>领取本人可见且无负责人的线索</td><td>领取授权子树内无负责人线索；不能领取他人已归属线索</td><td>领取全部授权节点内无负责人线索</td></tr><tr><td>操作后归属</td><td>归属人和业务归属人变为当前操作人；业务线不变；记录组织快照</td><td>归属人和业务归属人变为当前操作人，不因管理者操作转给团队</td><td>同左，仍受目标线索业务线与操作人有效主组织约束</td></tr></tbody></table>
+<h3>离职、停用与调岗</h3>
+<ul><li>账号停用后立即失去用户中心领取、批量领取和导出权限。</li><li>已领取线索按现有销售线索离职交接或回库规则处理，不在用户中心另建一套流程。</li><li>“我的跟进”、外呼任务、提醒和待办同步取消、转派或重新生成，不能继续指向停用账号。</li><li>历史领取事件、原负责人和时间保留；新负责人只承接当前处理权，不回写历史绩效。</li><li>批量交接失败时进入主管待处理，保证线索不丢失。</li></ul>
+<h3>数据与异常</h3>
+<table><thead><tr><th>场景</th><th>处理</th></tr></thead><tbody><tr><td>重复提交</td><td>同一操作人对同一线索的重复领取返回已有结果，不重复写归属</td></tr><tr><td>并发领取</td><td>仅一个请求成功；其他请求返回“线索已被领取”</td></tr><tr><td>提交时手机号被清空</td><td>本次失败，提示“该线索已没有手机号”</td></tr><tr><td>提交时负责人发生变化</td><td>本次失败并刷新当前 CC</td></tr><tr><td>批量部分失败</td><td>成功项保留；失败项逐条返回原因，支持重新勾选</td></tr><tr><td>用户中心或线索数据加载失败</td><td>列表展示现有失败状态和重试入口，不展示可操作性猜测结果</td></tr><tr><td>组织调整</td><td>历史领取事件保留原组织快照，后续归属按新的有效权限校验</td></tr></tbody></table></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

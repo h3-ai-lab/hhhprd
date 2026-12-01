@@ -1,7 +1,12 @@
 version: 1
 updated_at: 2026-12-01
-source: "新增 LP-PROMO-001 支付落地页优惠资格与优惠码入口控制"
+source: "新增 REQ-CLAIM-001 用户中心线索领取"
 projects:
+  - id: REQ-CLAIM-001
+    slug: user-center-lead-claim
+    name: 用户中心线索领取
+    status: 待上传
+    lark_url: null
   - id: LP-PROMO-001
     slug: lp-promo-code-entry-visibility
     name: LP 支付落地页优惠资格与优惠码入口控制

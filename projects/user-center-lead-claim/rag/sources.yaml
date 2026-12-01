@@ -1,0 +1,18 @@
+version: 1
+sources:
+  - id: crm-user-center-live
+    url: https://test-crm.mydinoai.com/dino-omnicenter/user/user-manager
+    purpose: 用户中心当前字段、筛选顺序、分页、排序能力和页面入口
+    priority: authoritative
+  - id: crm-user-manual
+    path: ../../../../crm-manual/docs/user/U-01.md
+    purpose: 用户中心现有查询、行操作、导出和敏感字段权限
+    priority: authoritative
+  - id: crm-sales-claim
+    path: ../../../../crm-manual/docs/sales/S-01.md
+    purpose: 现有线索领取结果和“我的跟进”承接规则
+    priority: authoritative
+  - id: crm-current-state
+    path: ../../../shared/memory/current-state.md
+    purpose: 用户、线索、归属和权限的现有业务边界
+    priority: high

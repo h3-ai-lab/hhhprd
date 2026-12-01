@@ -42,6 +42,7 @@ jobs:
           test -f hhhprd-site/prd-referral-growth-mvp.html
           test -f hhhprd-site/prd-crm-line-messaging.html
           test -f hhhprd-site/prd-user-consultation-lead.html
+          test -f hhhprd-site/prd-user-center-lead-claim.html
           test -f hhhprd-site/prd-outbound-capability.html
           test -f hhhprd-site/prd-crm-lead-quality-analysis.html
           test -f hhhprd-site/prd-crm-learning-plan-progress.html
@@ -83,6 +84,7 @@ jobs:
           cp hhhprd-site/prd-referral-growth-mvp.html public/prd-referral-growth-mvp.html
           cp hhhprd-site/prd-crm-line-messaging.html public/prd-crm-line-messaging.html
           cp hhhprd-site/prd-user-consultation-lead.html public/prd-user-consultation-lead.html
+          cp hhhprd-site/prd-user-center-lead-claim.html public/prd-user-center-lead-claim.html
           cp hhhprd-site/prd-outbound-capability.html public/prd-outbound-capability.html
           cp hhhprd-site/prd-crm-lead-quality-analysis.html public/prd-crm-lead-quality-analysis.html
           cp hhhprd-site/prd-crm-learning-plan-progress.html public/prd-crm-learning-plan-progress.html

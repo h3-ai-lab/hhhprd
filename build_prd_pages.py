@@ -16,6 +16,7 @@ PROJECTS = {
     "referral-growth-mvp": "拉新裂变mvp",
     "crm-line-messaging": "CRM 多渠道消息发送（LINE 首发）",
     "user-consultation-lead": "用户咨询预约时间",
+    "user-center-lead-claim": "用户中心线索领取",
     "outbound-capability": "外呼能力一期",
     "crm-lead-quality-analysis": "CRM 线索质量分析",
     "crm-learning-plan-progress": "CRM学习计划与课程进度",
