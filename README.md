@@ -18,6 +18,7 @@
 |---|---|---|---|
 | CRM 整体产品体系 | 持续维护 | [整体框架](shared/memory/product-framework.md) | — |
 | 用户中心线索领取 | 待上传 | [PRD](projects/user-center-lead-claim/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/) |
+| CRM导入线索按CC邮箱分配 | 待上传 | [PRD](projects/crm-lead-import-cc-assignment/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-lead-import-cc-assignment/prototype/) |
 | LP 支付落地页优惠资格与优惠码入口控制 | 待上传 | [PRD](projects/lp-promo-code-entry-visibility/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-promo-code-entry-visibility/prototype/) |
 | CRM 添加会员时长支持家庭套餐与 Pro/Max | 待上传 | [PRD](projects/crm-membership-family-plan/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-membership-family-plan/prototype/) |
 | 新线索五分钟首联与三次三小时触达 | 待上传 | [PRD](projects/lead-response-sla-touch/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lead-response-sla-touch/prototype/) |
@@ -66,6 +67,8 @@
 - 项目入口：<https://h3-ai-lab.github.io/hhhprd/>
 - 用户中心线索领取 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-user-center-lead-claim.html>
 - 用户中心线索领取原型：<https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/>
+- CRM导入线索按CC邮箱分配 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-lead-import-cc-assignment.html>
+- CRM导入线索按CC邮箱分配原型：<https://h3-ai-lab.github.io/hhhprd/projects/crm-lead-import-cc-assignment/prototype/>
 - LP 支付落地页优惠资格与优惠码入口控制 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-lp-promo-code-entry-visibility.html>
 - LP 支付落地页优惠资格与优惠码入口控制原型：<https://h3-ai-lab.github.io/hhhprd/projects/lp-promo-code-entry-visibility/prototype/>
 - CRM 添加会员时长支持家庭套餐与 Pro/Max PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-membership-family-plan.html>

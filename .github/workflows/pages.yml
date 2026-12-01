@@ -56,6 +56,7 @@ jobs:
           test -f hhhprd-site/prd-vn-sales-ops-dashboard.html
           test -f hhhprd-site/prd-lead-response-sla-touch.html
           test -f hhhprd-site/prd-lp-promo-code-entry-visibility.html
+          test -f hhhprd-site/prd-crm-lead-import-cc-assignment.html
           for project in projects/*/; do
             test -f "$project/project.yaml"
             test -f "$project/workflow/overrides.md"
@@ -98,6 +99,7 @@ jobs:
           cp hhhprd-site/prd-vn-sales-ops-dashboard.html public/prd-vn-sales-ops-dashboard.html
           cp hhhprd-site/prd-lead-response-sla-touch.html public/prd-lead-response-sla-touch.html
           cp hhhprd-site/prd-lp-promo-code-entry-visibility.html public/prd-lp-promo-code-entry-visibility.html
+          cp hhhprd-site/prd-crm-lead-import-cc-assignment.html public/prd-crm-lead-import-cc-assignment.html
           cp -R projects/. public/projects/
           for project in projects/*/; do
             slug="$(basename "$project")"

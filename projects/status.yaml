@@ -1,10 +1,15 @@
 version: 1
 updated_at: 2026-12-01
-source: "新增 REQ-CLAIM-001 用户中心线索领取"
+source: "新增 REQ-ASSIGN-002 CRM导入线索按CC邮箱分配"
 projects:
   - id: REQ-CLAIM-001
     slug: user-center-lead-claim
     name: 用户中心线索领取
+    status: 待上传
+    lark_url: null
+  - id: REQ-ASSIGN-002
+    slug: crm-lead-import-cc-assignment
+    name: CRM导入线索按CC邮箱分配
     status: 待上传
     lark_url: null
   - id: LP-PROMO-001
