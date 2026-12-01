@@ -7,6 +7,12 @@ const I18N = {
     "surface.desktop": "电脑购买页",
     "surface.mobile": "手机购买页",
     "surface.current": "当前页面：{name}",
+    "surface.landing": "预览场景",
+    "scenario.noPromo": "未使用优惠 · 显示优惠码",
+    "scenario.allShow": "全部用户适用 · 显示优惠码",
+    "scenario.allHide": "全部用户适用 · 隐藏优惠码",
+    "scenario.restrictShow": "仅对会员身份适用 · 显示优惠码",
+    "scenario.restrictHide": "仅对会员身份适用 · 隐藏优惠码",
     "lang.label": "语言",
     "identity.label": "预览身份",
     "identity.nonmember": "非会员",
@@ -105,9 +111,10 @@ const I18N = {
     "admin.form.usePromo": "使用优惠",
     "admin.form.usePromoHint": "选择后，页面承载本页活动优惠；是否显示优惠码输入入口由下方开关单独控制。",
     "admin.form.noPromo": "不使用优惠",
-    "admin.form.audience": "仅当前非会员享本页活动价",
-    "admin.form.audienceHint": "开启后，当前有效会员看到普通价格，其他已登录用户看到活动价格。",
-    "admin.form.audienceUnavailable": "当前页面没有本页活动价，活动价适用人群为全部登录用户。",
+    "admin.form.audience": "全部用户适用",
+    "admin.form.audienceHint": "开启后，所有已登录用户均可使用本页活动价。",
+    "admin.form.audienceRestrictedHint": "关闭后，仅对会员身份进行限制：当前有效会员按普通价，非会员仍可使用本页活动价。",
+    "admin.form.audienceUnavailable": "当前页面没有本页活动价；开关保持开启并不可编辑。",
     "admin.form.showEntry": "展示优惠码输入入口",
     "admin.form.showEntryHint": "仅控制手动输入入口；关闭后页面或链接已带入的优惠码仍会自动校验和计价。",
     "admin.form.locked": "不适用",
@@ -145,8 +152,8 @@ const I18N = {
     "history.missing": "未配置展示开关",
     "history.show": "展示入口",
     "history.hide": "隐藏入口",
-    "history.memberOnly": "仅非会员享活动价",
-    "history.allUsers": "全部用户适用活动价",
+    "history.memberOnly": "仅对会员身份适用",
+    "history.allUsers": "全部用户适用",
     "history.preview": "查看此版本购买页",
     "history.current": "当前配置",
     "history.actor": "修改人：{name}",
@@ -232,6 +239,12 @@ const I18N = {
     "surface.desktop": "Desktop checkout",
     "surface.mobile": "Mobile purchase",
     "surface.current": "Current page: {name}",
+    "surface.landing": "Preview scenario",
+    "scenario.noPromo": "No promo · code entry shown",
+    "scenario.allShow": "All users · code entry shown",
+    "scenario.allHide": "All users · code entry hidden",
+    "scenario.restrictShow": "Membership restriction · code entry shown",
+    "scenario.restrictHide": "Membership restriction · code entry hidden",
     "lang.label": "Language",
     "identity.label": "Preview identity",
     "identity.nonmember": "Non-member",
@@ -330,9 +343,10 @@ const I18N = {
     "admin.form.usePromo": "Use promo",
     "admin.form.usePromoHint": "The page carries its activity promotion. Whether buyers see the code input is controlled independently below.",
     "admin.form.noPromo": "No promo",
-    "admin.form.audience": "Current non-members only",
-    "admin.form.audienceHint": "When on, current members see the normal price while eligible signed-in non-members see the activity price.",
-    "admin.form.audienceUnavailable": "This page has no page-level activity price, so the audience is all signed-in users.",
+    "admin.form.audience": "Available to all users",
+    "admin.form.audienceHint": "When on, every signed-in user can use this page's activity price.",
+    "admin.form.audienceRestrictedHint": "When off, the membership restriction applies: active members use the normal price while non-members can still use the activity price.",
+    "admin.form.audienceUnavailable": "This page has no activity price. The switch stays on and cannot be changed.",
     "admin.form.showEntry": "Show promo-code entry",
     "admin.form.showEntryHint": "Controls manual entry only. Codes already supplied by the page or link are still validated and priced when this is off.",
     "admin.form.locked": "Not applicable",
@@ -370,7 +384,7 @@ const I18N = {
     "history.missing": "Promo-code entry setting not configured",
     "history.show": "Entry shown",
     "history.hide": "Entry hidden",
-    "history.memberOnly": "Non-members only",
+    "history.memberOnly": "Membership restriction",
     "history.allUsers": "All users",
     "history.preview": "View this version at checkout",
     "history.current": "Current setting",
@@ -545,6 +559,40 @@ function freshRows() {
         { version: "v2", date: "2026-12-01 11:05", actor: "Linh Nguyen", usePromo: true, showPromo: true, audience: "nonMembers", current: true },
         { version: "v1", date: "2026-11-28 15:20", actor: "Linh Nguyen", usePromo: true, showPromo: true, audience: "all", current: false }
       ]
+    },
+    {
+      id: "LP-SA-ALL-SHOW",
+      name: "Dino Pro – all users",
+      businessLine: "SA",
+      channelType: "销售",
+      channel: "Dino SA",
+      pageType: "payment",
+      skin: "SA_SKIN_B",
+      usePromo: true,
+      showPromo: true,
+      audience: "all",
+      presetCode: "DINOU835",
+      updated: "2026-12-01 11:20",
+      history: [
+        { version: "v1", date: "2026-12-01 11:20", actor: "Linh Nguyen", usePromo: true, showPromo: true, audience: "all", current: true }
+      ]
+    },
+    {
+      id: "LP-SA-MEMBER-HIDE",
+      name: "Dino Pro – members restriction",
+      businessLine: "SA",
+      channelType: "销售",
+      channel: "Dino SA",
+      pageType: "payment",
+      skin: "SA_SKIN_B",
+      usePromo: true,
+      showPromo: false,
+      audience: "nonMembers",
+      presetCode: "DINOU835",
+      updated: "2026-12-01 11:25",
+      history: [
+        { version: "v1", date: "2026-12-01 11:25", actor: "Linh Nguyen", usePromo: true, showPromo: false, audience: "nonMembers", current: true }
+      ]
     }
   ];
 }
@@ -562,7 +610,7 @@ function loadState() {
   const requestedPromo = params.get("promo");
   const requestedViewer = params.get("viewer");
   const surface = ["admin", "checkout", "mobile"].includes(requestedSurface) ? requestedSurface : "admin";
-  const activeLp = rows.some((row) => row.id === requestedLp) ? requestedLp : "LP-VNMAX-SHOW";
+  const activeLp = rows.some((row) => row.id === requestedLp) ? requestedLp : "LP-TCZQVXL535";
   const identity = ["nonmember", "member"].includes(requestedViewer) ? requestedViewer : "nonmember";
 
   return {
@@ -688,7 +736,14 @@ function renderSurfaceBar() {
       </button>
     </nav>
     <div class="surface-meta">
-      <div class="surface-page">${t("surface.current", { name: escapeHtml(config.name) })}</div>
+      <label class="surface-context">
+        <span>${t("surface.landing")}</span>
+        <select id="lp-selector" aria-label="${t("surface.landing")}">
+          ${state.rows.filter((row) => row.pageType === "payment").map((row) => `
+            <option value="${row.id}" title="${escapeHtml(row.name)}" ${row.id === config.id ? "selected" : ""}>${scenarioLabel(row)} · ${businessLineLabel(row.businessLine)}</option>
+          `).join("")}
+        </select>
+      </label>
       <label class="identity-picker" title="${t("identity.label")}">
         <span>${t("identity.label")}</span>
         <select id="identity-selector" aria-label="${t("identity.label")}">
@@ -859,6 +914,14 @@ function businessLineLabel(value) {
   return labels[value] || escapeHtml(value);
 }
 
+function scenarioLabel(row) {
+  if (!row.usePromo) return t("scenario.noPromo");
+  const restricted = row.audience === "nonMembers";
+  const shown = row.showPromo !== false;
+  if (restricted) return t(shown ? "scenario.restrictShow" : "scenario.restrictHide");
+  return t(shown ? "scenario.allShow" : "scenario.allHide");
+}
+
 function filteredRows() {
   const q = state.filters.q.trim().toLowerCase();
   return state.rows.filter((row) => {
@@ -876,7 +939,7 @@ function filteredRows() {
 function renderLandingForm() {
   const draft = state.draft || createDraft();
   const showEntry = draft.showPromo !== false;
-  const audienceRestricted = draft.usePromo && draft.audience === "nonMembers";
+  const allUsers = draft.audience !== "nonMembers";
   const product = productFor(draft);
   return `
     <div class="lp-config-backdrop" data-action="close-lp-form" data-backdrop="true">
@@ -963,10 +1026,10 @@ function renderLandingForm() {
                 <label>8. ${t("admin.form.audience")}</label>
                 <div class="lp-switch-row ${draft.usePromo ? "" : "is-disabled"}">
                   <div>
-                    <strong>${audienceRestricted ? t("history.memberOnly") : t("history.allUsers")}</strong>
-                    <p>${draft.usePromo ? t("admin.form.audienceHint") : t("admin.form.audienceUnavailable")}</p>
+                    <strong>${allUsers ? t("history.allUsers") : t("history.memberOnly")}</strong>
+                    <p>${draft.usePromo ? (allUsers ? t("admin.form.audienceHint") : t("admin.form.audienceRestrictedHint")) : t("admin.form.audienceUnavailable")}</p>
                   </div>
-                  <button class="switch ${audienceRestricted ? "on" : ""}" ${draft.usePromo ? "" : "disabled"} data-action="toggle-audience" role="switch" aria-checked="${audienceRestricted}" aria-label="${t("admin.form.audience")}"></button>
+                  <button class="switch ${allUsers ? "on" : ""}" ${draft.usePromo ? "" : "disabled"} data-action="toggle-audience" role="switch" aria-checked="${allUsers}" aria-label="${t("admin.form.audience")}"></button>
                 </div>
               </div>
               <div class="lp-form-field span2">
@@ -1835,6 +1898,16 @@ document.addEventListener("input", (event) => {
 
 document.addEventListener("change", (event) => {
   const target = event.target;
+  if (target.id === "lp-selector") {
+    state.activeLp = target.value;
+    state.previewOverride = null;
+    state.couponOpen = false;
+    state.appliedCode = "";
+    state.couponInput = "";
+    state.couponError = "";
+    render();
+    return;
+  }
   if (target.id === "identity-selector") {
     state.identity = target.value === "member" ? "member" : "nonmember";
     state.appliedCode = "";
