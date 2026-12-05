@@ -222,7 +222,7 @@
       gap: 10px;
       align-items: end;
     }
-    .compact-filters { display: grid; grid-template-columns: minmax(280px, 1fr) auto; gap: 10px; align-items: end; }
+    .compact-filters { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(170px, .35fr) auto; gap: 10px; align-items: end; }
     .expanded-filters { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
     .filter-toggle { min-height: 36px; }
 
@@ -350,6 +350,9 @@
     .calendar-events button { min-width: 190px; padding: 8px 10px; border: 1px solid #cbdcf4; border-radius: 8px; color: var(--ink); background: #f5f9ff; text-align: left; }
     .calendar-events button strong, .calendar-events button span { display: block; }
     .calendar-events button span { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .calendar-events button em { width: fit-content; margin-top: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-style: normal; font-weight: 650; }
+    .calendar-labels { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .calendar-labels em { margin-top: 0; }
     .calendar-empty { color: #b3bcc8; }
     .muted { color: var(--muted); }
     .table-wrap { overflow: auto; }
@@ -594,6 +597,7 @@
         pageTitle: "销售中心", role: "销售专员", search: "搜索手机号 / 用户 ID / 姓名",
         searchPlaceholder: "输入手机号、用户 ID 或姓名", businessLine: "业务线", allLines: "全部业务线",
         followStage: "当前跟进阶段", allStages: "全部阶段", reset: "重置筛选", refresh: "刷新队列",
+        secondaryStatus: "二级状态", allStatuses: "全部二级状态",
         expandFilters: "展开筛选", collapseFilters: "收起筛选", allFilters: "全部筛选条件",
         publicPool: "公海", myFollowUp: "我的跟进", paidTab: "已付费", callRecords: "通话记录",
         quickQueues: "CC 快捷队列", queueHint: "选择后直接进入对应工作清单，不会重置上方筛选",
@@ -683,6 +687,7 @@
         pageTitle: "Sales Center", role: "Sales Representative", search: "Search phone / user ID / name",
         searchPlaceholder: "Enter phone, user ID, or name", businessLine: "Business Line", allLines: "All business lines",
         followStage: "Current Follow-up Stage", allStages: "All stages", reset: "Reset filters", refresh: "Refresh queues",
+        secondaryStatus: "Secondary status", allStatuses: "All secondary statuses",
         expandFilters: "Show filters", collapseFilters: "Hide filters", allFilters: "All filters",
         publicPool: "Public pool", myFollowUp: "My follow-ups", paidTab: "Paid", callRecords: "Call records",
         quickQueues: "CC quick queues", queueHint: "Select a queue to open its worklist; filters above stay active",
@@ -775,6 +780,40 @@
       p3: { main: "p3", title: "noShow", sub: "p3Sub", reason: "reasonP3", action: "actionP3", cls: "p3" },
       p4: { main: "p4", title: "todayRegistered", sub: "p4Sub", reason: "reasonP4", action: "actionP4", cls: "p4" }
       ,other: { main: "other", title: "otherTypes", sub: "", reason: "otherTypes", action: "followup", cls: "other" }
+    };
+
+    const QUEUE_STYLE = {
+      p0: ["#b42318", "#fee4e2"],
+      p1: ["#b54708", "#ffedd5"],
+      p2: ["#175cd3", "#eff4ff"],
+      p3: ["#6941c6", "#f4f0ff"],
+      p4: ["#0e7490", "#ecfdff"],
+      other: ["#475467", "#f2f4f7"]
+    };
+    const STATUS_STYLE = {
+      p0Unknown: ["#80645f", "#f8f1ef"],
+      p0High: ["#b42318", "#fee4e2"],
+      p0Decision: ["#c45824", "#fff0e8"],
+      p0LinkUnpaid: ["#b54708", "#fff4e5"],
+      p0DepositDue: ["#8f2d56", "#fbeaf1"],
+      trialInProgress: ["#b54708", "#ffedd5"],
+      attendedExited: ["#9a3412", "#ffedd5"],
+      bookedToday: ["#175cd3", "#eff4ff"],
+      bookingMissed: ["#6941c6", "#f4f0ff"],
+      rescheduledNoShow: ["#5925a3", "#efe8ff"],
+      uncontacted: ["#0e7490", "#ecfdff"],
+      notConnected: ["#0f766e", "#e6fffb"],
+      connectedNotBookedToday: ["#115e7a", "#e8f7fb"],
+      clientBookedPending: ["#155e75", "#e9f8fb"],
+      futureBooked: ["#475467", "#f2f4f7"],
+      rescheduledFuture: ["#344054", "#e4e7ec"],
+      historyConnectedUnbooked: ["#475467", "#f2f4f7"],
+      historyNotCalled: ["#596579", "#f4f5f7"],
+      historyNotConnected: ["#3f4b5c", "#eceff3"],
+      paidStatus: ["#667085", "#f2f4f7"],
+      closedStatus: ["#6b7280", "#f2f4f7"],
+      invalidStatus: ["#7a4c4c", "#f6eeee"],
+      dataConflict: ["#6941c6", "#f4f0ff"]
     };
 
     const STAGE_META = {
@@ -910,6 +949,7 @@
       lang: localStorage.getItem("crm-quick-filter-lang") || "zh",
       primaryTab: "myFollowUp",
       queue: "p0",
+      secondaryStatus: "all",
       search: "",
       filtersOpen: false,
       line: "all",
@@ -974,7 +1014,10 @@
     }
 
     function visibleRows() {
-      return baseRows().filter((lead) => queueMatches(lead, state.queue));
+      return baseRows().filter((lead) =>
+        queueMatches(lead, state.queue) &&
+        (state.secondaryStatus === "all" || lead.subStatus === state.secondaryStatus)
+      );
     }
 
     function queueCount(queue) {
@@ -989,10 +1032,11 @@
     function renderQueueChip(key, title) {
       const count = queueCount(key);
       const priority = queuePriority(key);
-      return `<button class="queue-chip ${key === "all" ? "all" : ""} ${state.queue === key ? "active" : ""}" type="button" data-queue="${key}">
+      const [color, background] = QUEUE_STYLE[key] || ["#667085", "#f2f4f7"];
+      return `<button class="queue-chip ${key === "all" ? "all" : ""} ${state.queue === key ? "active" : ""}" style="color:${color};border-bottom-color:${state.queue === key ? color : "transparent"}" type="button" data-queue="${key}">
         <span class="queue-name">${esc(title)}</span>
         ${priority ? `<span class="queue-priority">${priority}</span>` : ""}
-        <span class="queue-count">${count}</span>
+        <span class="queue-count" style="${state.queue === key ? `color:#fff;background:${color}` : `color:${color};background:${background}`}">${count}</span>
       </button>`;
     }
 
@@ -1054,11 +1098,8 @@
     }
 
     function statusPill(lead) {
-      const tone = lead.subStatus === "p0DepositDue" ? "pill-green"
-        : lead.subStatus === "p0LinkUnpaid" || lead.subStatus === "p0High" ? "pill-blue"
-        : lead.subStatus === "attendedExited" || lead.subStatus === "notConnected" ? "pill-red"
-        : "pill-amber";
-      return `<span class="pill ${tone}">${esc(t(lead.subStatus))}</span>`;
+      const [color, background] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
+      return `<span class="pill status-colored" style="color:${color};background:${background}">${esc(t(lead.subStatus))}</span>`;
     }
 
     function profileCell(lead) {
@@ -1102,8 +1143,8 @@
           ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
-      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("queueLabel"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${esc(queueMainLabel(lead.queue))}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
       </tbody></table>`;
     }
 
@@ -1130,7 +1171,11 @@
           const hour = slot.slice(0,2);
           const events = rows.filter((lead) => calendarTime(lead).slice(0,2) === hour);
           return `<div class="calendar-row"><time>${slot}</time><div class="calendar-events">
-            ${events.map((lead) => `<button type="button" data-detail="${lead.id}"><strong>${esc(lead.name)}</strong><span>${esc(queueMainLabel(lead.queue))} · ${esc(calendarTime(lead))}</span></button>`).join("") || `<span class="calendar-empty">—</span>`}
+            ${events.map((lead) => {
+              const [color, background] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
+              const [queueColor, queueBackground] = QUEUE_STYLE[lead.queue] || ["#667085", "#f2f4f7"];
+              return `<button type="button" data-detail="${lead.id}"><strong>${esc(lead.name)}</strong><div class="calendar-labels"><em style="color:${queueColor};background:${queueBackground}">${esc(queueMainLabel(lead.queue))}</em><em style="color:${color};background:${background}">${esc(t(lead.subStatus))}</em></div><span>${esc(calendarTime(lead))}</span></button>`;
+            }).join("") || `<span class="calendar-empty">—</span>`}
           </div></div>`;
         }).join("")}
       </div>`;
@@ -1150,6 +1195,7 @@
       if (state.page > pages) state.page = pages;
       const pageRows = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
       const activeLabel = queueMainLabel(state.queue);
+      const secondaryOptions = [...new Set(baseRows().filter((lead) => queueMatches(lead, state.queue)).map((lead) => lead.subStatus))];
 
       $("#content").innerHTML = `
         ${renderPrimaryTabs()}
@@ -1159,6 +1205,13 @@
             <label>
               <span class="field-label">${esc(t("search"))}</span>
               <input class="input" id="search-input" value="${esc(state.search)}" placeholder="${esc(t("searchPlaceholder"))}">
+            </label>
+            <label>
+              <span class="field-label">${esc(t("secondaryStatus"))}</span>
+              <select class="select" id="secondary-status-filter">
+                <option value="all">${esc(t("allStatuses"))}</option>
+                ${secondaryOptions.map((key) => `<option value="${esc(key)}" ${state.secondaryStatus === key ? "selected" : ""}>${esc(t(key))}</option>`).join("")}
+              </select>
             </label>
             <button class="btn filter-toggle" id="toggle-filters" type="button">${esc(state.filtersOpen ? t("collapseFilters") : t("expandFilters"))}</button>
           </div>
@@ -1223,6 +1276,11 @@
         state.filtersOpen = !state.filtersOpen;
         render();
       });
+      $("#secondary-status-filter")?.addEventListener("change", (event) => {
+        state.secondaryStatus = event.target.value;
+        state.page = 1;
+        render();
+      });
       $("#line-filter")?.addEventListener("change", (event) => {
         state.line = event.target.value;
         state.page = 1;
@@ -1247,7 +1305,8 @@
       document.querySelectorAll("[data-queue]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const next = btn.dataset.queue;
-          state.queue = state.queue === next ? "all" : next;
+          state.queue = next;
+          state.secondaryStatus = "all";
           state.page = 1;
           render();
         });
@@ -1301,6 +1360,7 @@
 
     function resetFilters() {
       state.queue = "p0";
+      state.secondaryStatus = "all";
       state.search = "";
       state.line = "all";
       state.stage = "all";
