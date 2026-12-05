@@ -135,6 +135,23 @@
       border-bottom: 1px solid var(--line);
       background: #fff;
     }
+    .daily-metrics {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      margin-left: auto;
+      padding: 9px 16px;
+      border: 1px solid #dce4ef;
+      border-radius: 14px;
+      color: #687386;
+      background: #fff;
+      white-space: nowrap;
+    }
+    .daily-metrics > strong { color: var(--blue); font-size: 14px; }
+    .daily-metrics span { display: inline-flex; align-items: baseline; gap: 6px; }
+    .daily-metrics small { font-size: 11px; }
+    .daily-metrics b { color: var(--navy); font-size: 20px; }
+    .daily-metrics span:last-child b { color: var(--green); font-size: 16px; }
 
     .crumb { margin-bottom: 3px; color: var(--muted); font-size: 12px; }
     .title { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
@@ -529,6 +546,7 @@
       .sidebar { padding: 18px 10px; }
       .brand-copy, .nav-label, .sidebar-foot, .nav-btn span:last-child { display: none; }
       .brand, .nav-btn { justify-content: center; padding-inline: 0; }
+      .daily-metrics { gap: 10px; padding-inline: 10px; }
     }
 
     @media (max-width: 720px) {
@@ -536,6 +554,7 @@
       .content { padding: 12px; }
       .topbar { display: block; padding: 12px 14px; }
       .top-actions { width: auto; justify-content: flex-start; margin-top: 10px; }
+      .daily-metrics { order: 3; width: 100%; margin: 10px 0 0; overflow-x: auto; }
       .account { display: none; }
       .filters { grid-template-columns: 1fr; }
       .compact-filters { grid-template-columns: 1fr; }
@@ -571,6 +590,14 @@
           <div class="crumb" data-i18n="breadcrumb">销售管理 / 销售中心</div>
           <h1 class="title" data-i18n="pageTitle">销售中心</h1>
         </div>
+        <div class="daily-metrics" aria-label="今日工作情况">
+          <strong data-i18n="todaySummary">今日</strong>
+          <span><small data-i18n="callsToday">外呼</small><b>10</b></span>
+          <span><small data-i18n="connectedToday">接通</small><b>5</b></span>
+          <span><small data-i18n="bookedTodayMetric">预约</small><b>7</b></span>
+          <span><small data-i18n="dealsToday">成交</small><b>2</b></span>
+          <span><small>GMV</small><b>THB 89,999</b></span>
+        </div>
         <div class="top-actions">
           <button class="notification-button" id="notification-toggle" type="button" aria-label="跟进通知">🔔<span id="notification-count"></span></button>
           <div class="lang-switch" aria-label="Language">
@@ -599,6 +626,7 @@
         brandSub: "客户经营工作台", customerOps: "客户经营", salesCenter: "销售中心",
         userCenter: "用户中心", systemOnline: "系统运行正常", breadcrumb: "销售管理 / 销售中心",
         pageTitle: "销售中心", role: "销售专员", search: "搜索手机号 / 用户 ID / 姓名",
+        todaySummary: "今日", callsToday: "外呼", connectedToday: "接通", bookedTodayMetric: "预约", dealsToday: "成交",
         searchPlaceholder: "输入手机号、用户 ID 或姓名", businessLine: "业务线", allLines: "全部业务线",
         followStage: "当前跟进阶段", allStages: "全部阶段", reset: "重置筛选", refresh: "刷新队列",
         secondaryStatus: "二级状态", allStatuses: "全部二级状态",
@@ -690,6 +718,7 @@
         brandSub: "Customer Operations", customerOps: "Customer Operations", salesCenter: "Sales Center",
         userCenter: "User Center", systemOnline: "System operational", breadcrumb: "Sales Management / Sales Center",
         pageTitle: "Sales Center", role: "Sales Representative", search: "Search phone / user ID / name",
+        todaySummary: "Today", callsToday: "Calls", connectedToday: "Connected", bookedTodayMetric: "Booked", dealsToday: "Deals",
         searchPlaceholder: "Enter phone, user ID, or name", businessLine: "Business Line", allLines: "All business lines",
         followStage: "Current Follow-up Stage", allStages: "All stages", reset: "Reset filters", refresh: "Refresh queues",
         secondaryStatus: "Secondary status", allStatuses: "All secondary statuses",
