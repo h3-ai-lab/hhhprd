@@ -608,6 +608,7 @@
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
         appointmentDateTime: "改期预约时间", firstAppointment: "首次预约时间", followupDateTime: "下次跟进时间", description: "描述",
         customerAppointment: "客户预约时间",
+        appointmentReminderHint: "按预约时间前 10 分钟自动生成",
         meetingTopic: "会议主题", meetingDuration: "会议时长", salesOwner: "销售 Owner",
         meetingCreatedTitle: "Lark 会议已创建", copyMeetingLink: "复制会议链接", openMeeting: "打开 Lark 会议",
         minutes: "分钟",
@@ -691,6 +692,7 @@
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
         appointmentDateTime: "Reschedule appointment", firstAppointment: "First appointment", followupDateTime: "Next follow-up", description: "Description",
         customerAppointment: "Customer appointment",
+        appointmentReminderHint: "Automatically set to 10 minutes before the appointment",
         meetingTopic: "Meeting topic", meetingDuration: "Duration", salesOwner: "Sales owner",
         meetingCreatedTitle: "Lark Meeting created", copyMeetingLink: "Copy meeting link", openMeeting: "Open Lark Meeting",
         minutes: "min",
@@ -767,6 +769,14 @@
       malaysia: "lineMalaysia"
     };
 
+    const minusMinutes = (value, minutes) => {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      date.setMinutes(date.getMinutes() - minutes);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
     const bi = (zh, en) => ({ zh, en });
     let leads = [
       ["L-261123-01", "Nguyễn Minh Anh", "vietnam", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 09:20"],
@@ -811,6 +821,15 @@
         : dailyQueue === "p3" ? p3Statuses[index % p3Statuses.length]
         : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
         : otherStatuses[index % otherStatuses.length];
+      const appointmentValue = dailyQueue === "p1"
+        ? `2026-12-05T${13 + index % 6}:00`
+        : dailyQueue === "p2"
+        ? `2026-12-05T${13 + index % 7}:00`
+        : dailyQueue === "p3"
+        ? `2026-12-${String(1 + index % 4).padStart(2, "0")}T15:00`
+        : dailyQueue === "p4" && index % 4 === 3
+        ? "2026-12-05T17:30"
+        : "—";
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
         owner: "Linh Nguyen",
@@ -820,15 +839,7 @@
         phone: `+84 9${String(10000000 + index * 17321).slice(-8)}`,
         parent: ["Minh Anh", "Bảo Châu", "Thu Hà", "Gia Linh"][index % 4],
         subStatus: derivedSubStatus,
-        appointment: dailyQueue === "p1"
-          ? `2026-12-05T${13 + index % 6}:00`
-          : dailyQueue === "p2"
-          ? `2026-12-05T${13 + index % 7}:00`
-          : dailyQueue === "p3"
-          ? `2026-12-${String(1 + index % 4).padStart(2, "0")}T15:00`
-          : dailyQueue === "p4" && index % 4 === 3
-          ? "2026-12-05T17:30"
-          : "—",
+        appointment: appointmentValue,
         rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
         lastOutbound: dailyQueue === "p4" && derivedSubStatus !== "uncontacted" ? bi("今天 09:16", "Today 09:16") : "—",
         registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
@@ -842,7 +853,7 @@
           ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
           : dailyQueue === "other" ? bi("等待后续处理或仅保留历史", "Waiting for follow-up or retained as history")
           : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
-        nextFollowup: dailyQueue === "p0" ? "2026-12-05T12:00" : dailyQueue === "p2" ? "2026-12-05T13:10" : "2026-12-05T16:00",
+        nextFollowup: appointmentValue !== "—" ? minusMinutes(appointmentValue, 10) : "2026-12-05T16:00",
         report: dailyQueue === "p0" ? {
           grade: ["A", "B", "C", "D"][index % 4],
           courseLevel: `Level ${index % 4 + 1}`,
@@ -857,7 +868,7 @@
     const state = {
       lang: localStorage.getItem("crm-quick-filter-lang") || "zh",
       primaryTab: "myFollowUp",
-      queue: "all",
+      queue: "p0",
       search: "",
       filtersOpen: false,
       line: "all",
@@ -960,7 +971,6 @@
     function renderQueueArea() {
       return `<div class="queue-head">
           <div class="queue-strip" role="tablist" aria-label="${esc(t("quickQueues"))}">
-            ${renderQueueChip("all", t("all"))}
             ${renderQueueChip("p0", t("pendingPayment"))}
             ${renderQueueChip("p1", t("unfinishedTrial"))}
             ${renderQueueChip("p2", t("todayAppointment"))}
@@ -1079,7 +1089,7 @@
       const pages = Math.max(1, Math.ceil(rows.length / state.pageSize));
       if (state.page > pages) state.page = pages;
       const pageRows = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
-      const activeLabel = state.queue === "all" ? t("all") : queueMainLabel(state.queue);
+      const activeLabel = queueMainLabel(state.queue);
 
       $("#content").innerHTML = `
         ${renderPrimaryTabs()}
@@ -1224,7 +1234,7 @@
     }
 
     function resetFilters() {
-      state.queue = "all";
+      state.queue = "p0";
       state.search = "";
       state.line = "all";
       state.stage = "all";
@@ -1261,9 +1271,11 @@
         ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}</select></div>
         <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6" ${lead.recommendedPlan === "planPro6" ? "selected" : ""}>${esc(t("planPro6"))}</option><option value="planMax12" ${lead.recommendedPlan === "planMax12" ? "selected" : ""}>${esc(t("planMax12"))}</option></select></div>` : "";
       const canReschedule = queue !== "p1" || lead.subStatus !== "trialInProgress";
-      const appointment = ["p1","p2","p3","p4"].includes(queue) && canReschedule ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>` : "";
+      const appointmentValue = ["p1","p2","p3","p4"].includes(queue) && canReschedule ? inputDateTime(lead.appointment) : "";
+      const appointment = appointmentValue ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(appointmentValue)}"></div>` : "";
       const topAction = queue === "p2" ? `<div class="meeting-action-row"><button class="btn btn-ghost" id="open-meeting" type="button">◉ ${esc(lead.meetingCreated ? t("openMeeting") : t("createLarkMeeting"))}</button></div>` : "";
-      return `${status}${topAction}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(inputDateTime(lead.nextFollowup))}"></div>
+      const nextFollowupValue = appointmentValue ? minusMinutes(appointmentValue, 10) : inputDateTime(lead.nextFollowup);
+      return `${status}${topAction}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(nextFollowupValue)}" ${appointmentValue ? "readonly" : ""}><small class="field-hint">${appointmentValue ? esc(t("appointmentReminderHint")) : ""}</small></div>
         <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>`;
     }
 
@@ -1400,6 +1412,14 @@
         showToast(t("saveSuccess"));
       });
       $("#open-meeting")?.addEventListener("click", () => openMeetingDrawer(lead));
+      const appointmentInput = $("#appointment-time");
+      const followupInput = $("#followup-time");
+      if (appointmentInput && followupInput) {
+        followupInput.readOnly = true;
+        appointmentInput.addEventListener("input", () => {
+          followupInput.value = minusMinutes(appointmentInput.value, 10);
+        });
+      }
       $("#process-form").addEventListener("submit", (event) => {
         event.preventDefault();
         if (state.processing) return;
@@ -1441,6 +1461,7 @@
       if (values.appointment) {
         const appointmentDate = values.appointment.slice(0, 10);
         const today = "2026-12-05";
+        lead.nextFollowup = minusMinutes(values.appointment, 10);
         if (lead.queue === "p4") lead.rescheduleCount = 0;
         else lead.rescheduleCount = Number(lead.rescheduleCount || 0) + 1;
         lead.stage = "booked";
