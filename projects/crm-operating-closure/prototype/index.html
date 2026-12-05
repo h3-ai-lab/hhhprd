@@ -442,6 +442,7 @@
     }
     .overlay.open { display: flex; }
     .drawer {
+      position: relative;
       width: min(530px, 100%);
       height: 100%;
       overflow: auto;
@@ -489,6 +490,10 @@
     .form-field label { display: block; margin-bottom: 6px; color: #475467; font-size: 12px; font-weight: 650; }
     .error { min-height: 17px; margin-top: 5px; color: var(--red); font-size: 12px; }
     .drawer-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .reason-layer { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 18px; background: rgba(16,35,63,.28); }
+    .reason-dialog { width: min(400px, 100%); padding: 20px; display: grid; gap: 14px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .reason-dialog h3 { margin: 0; }
+    .reason-dialog label { display: grid; gap: 6px; color: #475467; font-size: 12px; font-weight: 650; }
     .no-intent-button { margin-right: auto; padding: 6px 4px; border: 0; color: var(--red); background: transparent; font-weight: 650; }
     .meeting-action-row { margin-bottom: 14px; }
     .meeting-success { display: grid; gap: 9px; padding: 14px; border: 1px solid #cfe2fb; border-radius: 10px; background: #f5f9ff; }
@@ -623,6 +628,9 @@
         minutes: "分钟",
         autoFollowup: "自动", notifications: "跟进通知", dueFollowup: "到达下次跟进时间",
         noNotifications: "暂无到期跟进通知",
+        noIntentReason: "无意向原因", reasonNoDemand: "暂无需求", reasonNotConvenient: "暂不方便",
+        reasonBudget: "预算原因", reasonVoicemail: "语音信箱", reasonOther: "其他",
+        otherReason: "补充原因", confirmNoIntent: "确认无意向",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
@@ -709,6 +717,9 @@
         minutes: "min",
         autoFollowup: "Auto", notifications: "Follow-up reminders", dueFollowup: "Follow-up due",
         noNotifications: "No follow-up reminders due",
+        noIntentReason: "Reason", reasonNoDemand: "No current need", reasonNotConvenient: "Not convenient now",
+        reasonBudget: "Budget", reasonVoicemail: "Voicemail", reasonOther: "Other",
+        otherReason: "Additional details", confirmNoIntent: "Confirm not interested",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
@@ -1452,20 +1463,48 @@
       });
     }
 
+    function openNoIntentReason(lead) {
+      const layer = document.createElement("div");
+      layer.className = "reason-layer";
+      layer.innerHTML = `<div class="reason-dialog">
+        <h3>${esc(t("noIntentReason"))}</h3>
+        <label>${esc(t("noIntentReason"))}
+          <select class="select" id="no-intent-reason"><option value="">—</option><option value="noDemand">${esc(t("reasonNoDemand"))}</option><option value="notConvenient">${esc(t("reasonNotConvenient"))}</option><option value="budget">${esc(t("reasonBudget"))}</option><option value="voicemail">${esc(t("reasonVoicemail"))}</option><option value="other">${esc(t("reasonOther"))}</option></select>
+        </label>
+        <label id="other-reason-wrap" hidden>${esc(t("otherReason"))}<textarea class="textarea" id="other-reason" maxlength="300"></textarea></label>
+        <div class="drawer-foot"><button class="btn" type="button" data-reason-cancel>${esc(t("cancel"))}</button><button class="btn btn-primary" type="button" id="confirm-no-intent" disabled>${esc(t("confirmNoIntent"))}</button></div>
+      </div>`;
+      $("#drawer").appendChild(layer);
+      const select = layer.querySelector("#no-intent-reason");
+      const confirm = layer.querySelector("#confirm-no-intent");
+      select.addEventListener("change", () => {
+        layer.querySelector("#other-reason-wrap").hidden = select.value !== "other";
+        confirm.disabled = !select.value;
+      });
+      layer.querySelector("[data-reason-cancel]").addEventListener("click", () => layer.remove());
+      confirm.addEventListener("click", () => {
+        const other = layer.querySelector("#other-reason").value.trim();
+        if (select.value === "other" && !other) return;
+        lead.queue = null;
+        lead.subStatus = "closedStatus";
+        lead.noIntentReason = select.value;
+        lead.noIntentReasonNote = select.value === "other" ? other : "";
+        lead.latestFollowup = bi(`${t("noIntent")}：${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`, `Not interested: ${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`);
+        lead.nextFollowup = "";
+        lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
+        closeDrawer();
+        render();
+        showToast(t("saveSuccess"));
+      });
+    }
+
     function bindDrawer(lead, mode) {
       $("#drawer").querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
       if (mode === "detail") {
         $("#drawer [data-switch-process]")?.addEventListener("click", () => openDrawer("process", lead.id));
         return;
       }
-      $("#mark-no-intent").addEventListener("click", () => {
-        lead.queue = null;
-        lead.subStatus = "closedStatus";
-        lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
-        closeDrawer();
-        render();
-        showToast(t("saveSuccess"));
-      });
+      $("#mark-no-intent").addEventListener("click", () => openNoIntentReason(lead));
       $("#open-meeting")?.addEventListener("click", () => openMeetingDrawer(lead));
       const appointmentInput = $("#appointment-time");
       const followupInput = $("#followup-time");
