@@ -481,6 +481,11 @@
     .form-field label { display: block; margin-bottom: 6px; color: #475467; font-size: 12px; font-weight: 650; }
     .error { min-height: 17px; margin-top: 5px; color: var(--red); font-size: 12px; }
     .drawer-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .no-intent-button { margin-right: auto; padding: 6px 4px; border: 0; color: var(--red); background: transparent; font-weight: 650; }
+    .meeting-action-row { margin-bottom: 14px; }
+    .meeting-success { display: grid; gap: 9px; padding: 14px; border: 1px solid #cfe2fb; border-radius: 10px; background: #f5f9ff; }
+    .meeting-success span { color: var(--muted); font-size: 12px; }
+    .meeting-success code { overflow-wrap: anywhere; color: #245ba8; }
 
     .toast {
       position: fixed;
@@ -603,6 +608,9 @@
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
         appointmentDateTime: "改期预约时间", firstAppointment: "首次预约时间", followupDateTime: "下次跟进时间", description: "描述",
         customerAppointment: "客户预约时间",
+        meetingTopic: "会议主题", meetingDuration: "会议时长", salesOwner: "销售 Owner",
+        meetingCreatedTitle: "Lark 会议已创建", copyMeetingLink: "复制会议链接", openMeeting: "打开 Lark 会议",
+        minutes: "分钟",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
@@ -683,6 +691,9 @@
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
         appointmentDateTime: "Reschedule appointment", firstAppointment: "First appointment", followupDateTime: "Next follow-up", description: "Description",
         customerAppointment: "Customer appointment",
+        meetingTopic: "Meeting topic", meetingDuration: "Duration", salesOwner: "Sales owner",
+        meetingCreatedTitle: "Lark Meeting created", copyMeetingLink: "Copy meeting link", openMeeting: "Open Lark Meeting",
+        minutes: "min",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
@@ -1225,12 +1236,19 @@
       return [
         [t("leadId"), lead.id],
         [t("businessLine"), lineLabel(lead.line)],
+        [t("ageRange"), `${lead.age} · ${lead.city} · ${lead.source}`],
         [t("intent"), intentLabel(lead.intent)],
         [t("leadStatus"), t(lead.status)],
+        [t("userStatus"), t(lead.subStatus)],
         [t("stage"), stageLabel(lead.stage)],
         [t("queueLabel"), queueMainLabel(lead.queue)],
         [t("queueReason"), lead.queue ? t(QUEUE_META[lead.queue].reason) : t("processed")],
         [t("nextAction"), lead.queue ? actionLabel(lead.queue) : t("viewUser")],
+        [t("salesAppointment"), displayDateTime(lead.appointment)],
+        [t("followupDateTime"), displayDateTime(lead.nextFollowup)],
+        [t("description"), lv(lead.latestFollowup) || "—"],
+        [t("recommendedPlan"), lead.recommendedPlan ? t(lead.recommendedPlan) : "—"],
+        [t("meetingCreatedTitle"), lead.meetingCreated ? `${lead.meeting.topic} · ${displayDateTime(lead.meeting.startAt)}` : "—"],
         [t("ownerName"), lead.owner],
         [t("lastAction"), lead.lastAction]
       ];
@@ -1240,14 +1258,13 @@
       const currentStatus = lead.subStatus || "p0Unknown";
       const statusOption = (value, key) => `<option value="${value}" ${currentStatus === value ? "selected" : ""}>${esc(t(key))}</option>`;
       const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
-        ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}${statusOption("noIntent","noIntent")}</select></div>
+        ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}</select></div>
         <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6" ${lead.recommendedPlan === "planPro6" ? "selected" : ""}>${esc(t("planPro6"))}</option><option value="planMax12" ${lead.recommendedPlan === "planMax12" ? "selected" : ""}>${esc(t("planMax12"))}</option></select></div>` : "";
       const canReschedule = queue !== "p1" || lead.subStatus !== "trialInProgress";
       const appointment = ["p1","p2","p3","p4"].includes(queue) && canReschedule ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>` : "";
-      const topAction = queue === "p2" ? `<div class="followup-actions"><label class="action-card"><input type="checkbox" id="create-meeting" ${lead.meetingCreated ? "checked" : ""}><span><b>◉</b>${esc(t("createLarkMeeting"))}</span></label></div>` : "";
-      const bottomAction = ["p2","p3"].includes(queue) ? `<div class="followup-bottom-action"><label class="action-card danger"><input type="checkbox" id="no-intent"><span><b>×</b>${esc(t("noIntent"))}</span></label></div>` : "";
+      const topAction = queue === "p2" ? `<div class="meeting-action-row"><button class="btn btn-ghost" id="open-meeting" type="button">◉ ${esc(lead.meetingCreated ? t("openMeeting") : t("createLarkMeeting"))}</button></div>` : "";
       return `${status}${topAction}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(inputDateTime(lead.nextFollowup))}"></div>
-        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>${bottomAction}`;
+        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>`;
     }
 
     function openReportDrawer(leadId) {
@@ -1316,6 +1333,7 @@
               ${followupFields(lead.queue, lead)}
             </div>
             <div class="drawer-foot">
+              <button class="no-intent-button" type="button" id="mark-no-intent">${esc(t("noIntent"))}</button>
               <button class="btn" type="button" data-close>${esc(t("cancel"))}</button>
               <button class="btn btn-primary" type="submit">${esc(t("save"))}</button>
             </div>
@@ -1326,12 +1344,62 @@
       bindDrawer(lead, mode);
     }
 
+    function showMeetingSuccess(lead, drawer) {
+      drawer.innerHTML = `<div class="drawer-head"><div><h2 id="drawer-title">${esc(t("meetingCreatedTitle"))}</h2><p>${esc(lead.name)}</p></div></div>
+        <div class="drawer-body"><div class="meeting-success"><strong>${esc(lead.meeting.topic)}</strong><span>${esc(displayDateTime(lead.meeting.startAt))} · ${esc(lead.meeting.duration)} ${esc(t("minutes"))} · ${esc(lead.meeting.owner)}</span><code>${esc(lead.meeting.url)}</code></div>
+        <div class="drawer-foot"><button class="btn" type="button" id="copy-meeting">${esc(t("copyMeetingLink"))}</button><button class="btn btn-primary" type="button" id="finish-meeting">${esc(t("close"))}</button></div></div>`;
+      $("#copy-meeting").addEventListener("click", async () => { try { await navigator.clipboard.writeText(lead.meeting.url); showToast(t("copyMeetingLink")); } catch {} });
+      $("#finish-meeting").addEventListener("click", () => { closeDrawer(); render(); showToast(t("saveSuccess")); });
+    }
+
+    function openMeetingDrawer(lead) {
+      const drawer = $("#drawer");
+      if (lead.meeting) {
+        showMeetingSuccess(lead, drawer);
+        return;
+      }
+      const topic = state.lang === "zh" ? `顾问咨询 - ${lead.name}` : `Consultation - ${lead.name}`;
+      drawer.innerHTML = `
+        <div class="drawer-head"><div><h2 id="drawer-title">${esc(t("createLarkMeeting"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div><button class="icon-btn" type="button" data-back>×</button></div>
+        <form class="drawer-body" id="meeting-form">
+          <div class="form-field"><label>${esc(t("meetingTopic"))}</label><input class="input" id="meeting-topic" value="${esc(topic)}"></div>
+          <div class="form-grid">
+            <div class="form-field"><label>${esc(t("appointmentTime"))}</label><input class="input" id="meeting-start" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>
+            <div class="form-field"><label>${esc(t("meetingDuration"))}</label><select class="select" id="meeting-duration"><option value="15">15 ${esc(t("minutes"))}</option><option value="30" selected>30 ${esc(t("minutes"))}</option><option value="45">45 ${esc(t("minutes"))}</option><option value="60">60 ${esc(t("minutes"))}</option></select></div>
+          </div>
+          <div class="form-field"><label>${esc(t("salesOwner"))}</label><input class="input" value="${esc(lead.owner)}" readonly></div>
+          <div class="drawer-foot"><button class="btn" type="button" data-back>${esc(t("cancel"))}</button><button class="btn btn-primary" type="submit">${esc(t("createLarkMeeting"))}</button></div>
+        </form>`;
+      drawer.querySelectorAll("[data-back]").forEach((btn) => btn.addEventListener("click", () => openDrawer("process", lead.id)));
+      $("#meeting-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        lead.meetingCreated = true;
+        lead.meeting = {
+          topic: $("#meeting-topic").value,
+          startAt: $("#meeting-start").value,
+          duration: $("#meeting-duration").value,
+          owner: lead.owner,
+          url: `https://meetings.larksuite.com/m/${Date.now().toString().slice(-6)}`
+        };
+        showMeetingSuccess(lead, drawer);
+      });
+    }
+
     function bindDrawer(lead, mode) {
       $("#drawer").querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
       if (mode === "detail") {
         $("#drawer [data-switch-process]")?.addEventListener("click", () => openDrawer("process", lead.id));
         return;
       }
+      $("#mark-no-intent").addEventListener("click", () => {
+        lead.queue = null;
+        lead.subStatus = "closedStatus";
+        lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
+        closeDrawer();
+        render();
+        showToast(t("saveSuccess"));
+      });
+      $("#open-meeting")?.addEventListener("click", () => openMeetingDrawer(lead));
       $("#process-form").addEventListener("submit", (event) => {
         event.preventDefault();
         if (state.processing) return;
@@ -1342,8 +1410,7 @@
           appointment: $("#appointment-time")?.value || "",
           nextFollowup: $("#followup-time")?.value || "",
           notes: $("#notes")?.value.trim() || "",
-          createMeeting: Boolean($("#create-meeting")?.checked),
-          noIntent: Boolean($("#no-intent")?.checked)
+          createMeeting: Boolean(lead.meetingCreated)
         });
         closeDrawer();
         render();
@@ -1352,28 +1419,26 @@
     }
 
     function applyFollowup(lead, values) {
+      const statusChanged = lead.queue === "p0" && values.status !== (lead.subStatus || "p0Unknown");
+      const canChangeAppointment = lead.queue !== "p1" || lead.subStatus !== "trialInProgress";
       const changed =
-        values.status !== (lead.subStatus || "p0Unknown") ||
+        statusChanged ||
         values.plan !== (lead.recommendedPlan || "") ||
-        values.appointment !== inputDateTime(lead.appointment) ||
+        (canChangeAppointment && values.appointment !== inputDateTime(lead.appointment)) ||
         values.nextFollowup !== inputDateTime(lead.nextFollowup) ||
         values.notes !== String(lv(lead.latestFollowup) || "") ||
-        values.createMeeting !== Boolean(lead.meetingCreated) ||
-        values.noIntent;
+        values.createMeeting !== Boolean(lead.meetingCreated);
       if (!changed) return false;
       lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
       if (values.notes) lead.latestFollowup = values.notes;
       if (values.nextFollowup) lead.nextFollowup = values.nextFollowup;
       if (values.plan) lead.recommendedPlan = values.plan;
       if (values.appointment) lead.appointment = values.appointment;
-      if (values.status === "noIntent" || values.noIntent) {
-        lead.queue = null;
-        lead.subStatus = "closedStatus";
-      } else if (values.status) {
+      if (values.status) {
         lead.subStatus = values.status;
       }
       if (values.createMeeting) lead.meetingCreated = true;
-      if (values.appointment && !values.noIntent) {
+      if (values.appointment) {
         const appointmentDate = values.appointment.slice(0, 10);
         const today = "2026-12-05";
         if (lead.queue === "p4") lead.rescheduleCount = 0;
