@@ -323,6 +323,27 @@
       border-bottom: 1px solid var(--line);
     }
     .panel-title { font-size: 15px; font-weight: 750; }
+    .view-controls { display: flex; align-items: center; gap: 6px; }
+    .view-btn { min-height: 29px; padding: 4px 9px; border: 1px solid #dce3ed; border-radius: 7px; color: #596678; background: #fff; font-size: 11px; }
+    .view-btn.active { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .row-actions-fixed { display: flex; align-items: center; gap: 6px; }
+    .more-wrap { position: relative; }
+    .more-menu { position: absolute; top: 36px; right: 0; z-index: 8; display: none; width: 190px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }
+    .more-menu.open { display: grid; }
+    .more-menu button { padding: 9px 10px; border: 0; border-radius: 6px; color: #344054; background: #fff; text-align: left; font-size: 12px; }
+    .more-menu button:hover { background: #f3f7fd; }
+    .more-menu button.danger { color: var(--red); }
+    .full-table { min-width: 1680px; }
+    .day-calendar { padding: 16px 20px 24px; }
+    .calendar-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 16px; font-weight: 750; }
+    .calendar-title span { padding: 1px 8px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 11px; }
+    .calendar-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 56px; border-top: 1px solid var(--line); }
+    .calendar-row time { padding-top: 12px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .calendar-events { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+    .calendar-events button { min-width: 190px; padding: 8px 10px; border: 1px solid #cbdcf4; border-radius: 8px; color: var(--ink); background: #f5f9ff; text-align: left; }
+    .calendar-events button strong, .calendar-events button span { display: block; }
+    .calendar-events button span { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .calendar-empty { color: #b3bcc8; }
     .muted { color: var(--muted); }
     .table-wrap { overflow: auto; }
     table { width: 100%; min-width: 1020px; border-collapse: collapse; white-space: nowrap; }
@@ -355,6 +376,7 @@
     .grade-c { color: #a86508; background: #fff7e5; }
     .grade-d { color: #c33a3a; background: #fff1f1; }
     .report-level { margin-left: 7px; color: var(--muted); font-size: 11px; }
+    .plan-tag { display: inline-flex; padding: 4px 8px; border: 1px solid #d5e2f5; border-radius: 7px; color: #2c5e9f; background: #f5f9ff; font-size: 11px; font-weight: 650; white-space: nowrap; }
 
     .pill {
       display: inline-flex;
@@ -554,10 +576,22 @@
         pendingPayment: "体验课已完课 · 待付费", unfinishedTrial: "体验课未完成 · 待跟进",
         todayAppointment: "今日预约 · 待到课", noShow: "预约未到课 · 待改期",
         todayRegistered: "今日注册",
+        otherTypes: "其他类型", ageRange: "年龄段", city: "城市", source: "渠道来源",
+        listView: "列表", calendarView: "日历", fullFields: "完整字段", smartFields: "当前队列字段",
+        dial: "外呼", followup: "跟进", more: "更多",
+        modifyTrialLevel: "修改试听课等级", reassignLead: "重新分配线索", addMembership: "添加会员时长",
+        maintainReferral: "维护拉新关系", registerSocial: "登记社媒推荐", createFriendReferral: "新建好友推荐",
+        createPaymentLink: "创建专属支付链接", returnPool: "退回公海",
+        futureBooked: "已预约未来", rescheduledFuture: "改期预约未来",
+        historyConnectedUnbooked: "历史已接通未预约", historyNotCalled: "历史未外呼",
+        historyNotConnected: "历史未接通", paidStatus: "已付费", closedStatus: "已关闭",
+        invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
+        todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
         trialReport: "体验课报告", reportGrade: "报告结果", reportDetail: "查看体验课报告",
+        recommendedPlan: "推荐套餐", planPro6: "6 个月 · Pro", planMax12: "12 个月 · Max",
         courseLevel: "课程等级", learningDuration: "学习时长", learningTasks: "学习任务",
         speakingAttempts: "开口次数", accuracy: "练习正确率", mastery: "知识点掌握",
         dialogueTurns: "有效对话", teacherComment: "老师试听点评",
@@ -618,10 +652,22 @@
         pendingPayment: "Trial completed · Follow payment", unfinishedTrial: "Trial incomplete · Follow up",
         todayAppointment: "Appointment today · Follow attendance", noShow: "No-show · Reschedule",
         todayRegistered: "Registered today",
+        otherTypes: "Other types", ageRange: "Age", city: "City", source: "Source",
+        listView: "List", calendarView: "Calendar", fullFields: "Full fields", smartFields: "Queue fields",
+        dial: "Call", followup: "Follow up", more: "More",
+        modifyTrialLevel: "Change trial level", reassignLead: "Reassign lead", addMembership: "Add membership",
+        maintainReferral: "Manage referral", registerSocial: "Register social referral", createFriendReferral: "Create friend referral",
+        createPaymentLink: "Create payment link", returnPool: "Return to pool",
+        futureBooked: "Future appointment", rescheduledFuture: "Rescheduled future",
+        historyConnectedUnbooked: "Connected, unbooked", historyNotCalled: "History: not called",
+        historyNotConnected: "History: not connected", paidStatus: "Paid", closedStatus: "Closed",
+        invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
+        todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
         trialReport: "Trial report", reportGrade: "Report result", reportDetail: "View trial report",
+        recommendedPlan: "Recommended plan", planPro6: "6 months · Pro", planMax12: "12 months · Max",
         courseLevel: "Course level", learningDuration: "Duration", learningTasks: "Tasks",
         speakingAttempts: "Speaking attempts", accuracy: "Accuracy", mastery: "Knowledge mastery",
         dialogueTurns: "Dialogue turns", teacherComment: "Teacher feedback",
@@ -671,6 +717,7 @@
       p2: { main: "p2", title: "todayAppointment", sub: "p2Sub", reason: "reasonP2", action: "actionP2", cls: "p2" },
       p3: { main: "p3", title: "noShow", sub: "p3Sub", reason: "reasonP3", action: "actionP3", cls: "p3" },
       p4: { main: "p4", title: "todayRegistered", sub: "p4Sub", reason: "reasonP4", action: "actionP4", cls: "p4" }
+      ,other: { main: "other", title: "otherTypes", sub: "", reason: "otherTypes", action: "followup", cls: "other" }
     };
 
     const STAGE_META = {
@@ -722,19 +769,24 @@
       ["L-261123-29", "Tran Nhat Minh", "vietnam", "neutral", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-21 11:20"],
       ["L-261123-30", "Nguyen Thanh Truc", "vietnam", "interested", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-20 16:35"]
     ].map(([id, name, line, intent, status, stage, queue, lastAction], index) => {
-      const dailyQueue = ["p5", "p6"].includes(queue) ? "p4" : queue;
+      const dailyQueue = ["p5", "p6"].includes(queue) ? "other" : queue;
       const p0Statuses = ["p0High", "p0Decision", "p0LinkUnpaid", "p0DepositDue", "p0Unknown"];
       const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday"];
+      const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "paidStatus", "closedStatus", "invalidStatus", "dataConflict"];
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
         owner: "Linh Nguyen",
+        age: ["7-9", "10-12", "13-15", "16-18"][index % 4],
+        city: { vietnam: "Ho Chi Minh", thailand: "Bangkok", malaysia: "Kuala Lumpur" }[line],
+        source: ["TikTok", "Facebook", "Landing Page", "Referral"][index % 4],
         phone: `+84 9${String(10000000 + index * 17321).slice(-8)}`,
         parent: ["Minh Anh", "Bảo Châu", "Thu Hà", "Gia Linh"][index % 4],
         subStatus: dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
           : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
           : dailyQueue === "p2" ? "bookedToday"
           : dailyQueue === "p3" ? "bookingMissed"
-          : p4Statuses[index % p4Statuses.length],
+          : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
+          : otherStatuses[index % otherStatuses.length],
         appointment: dailyQueue === "p2" ? bi("今天 13:30", "Today 13:30") : dailyQueue === "p3" ? bi("昨天 15:00", "Yesterday 15:00") : "—",
         lastOutbound: dailyQueue === "p4" && index % 3 ? bi("今天 09:16", "Today 09:16") : "—",
         registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
@@ -746,6 +798,7 @@
           ? bi("已确认设备与上课时间，等待客户到课", "Device and class time confirmed; waiting for attendance")
           : dailyQueue === "p3"
           ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
+          : dailyQueue === "other" ? bi("等待后续处理或仅保留历史", "Waiting for follow-up or retained as history")
           : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
         nextFollowup: dailyQueue === "p0" ? bi("今天 12:00", "Today 12:00") : dailyQueue === "p2" ? bi("今天 13:10", "Today 13:10") : bi("今天 16:00", "Today 16:00"),
         report: dailyQueue === "p0" ? {
@@ -754,6 +807,8 @@
           duration: "12 min", tasks: 7, speaking: 10, accuracy: "80%", mastery: "50%", dialogue: 9,
           comment: "建议从 Level 4 开始，已能跟随重复练习并主动开口，购物表达完成得很好。"
         } : null
+        ,
+        recommendedPlan: dailyQueue === "p0" ? (index % 2 ? "planMax12" : "planPro6") : null
       };
     });
 
@@ -767,6 +822,9 @@
       stage: "all",
       page: 1,
       pageSize: 8,
+      viewMode: "list",
+      fieldView: "smart",
+      moreLeadId: null,
       selectedLeadId: null,
       processing: false
     };
@@ -858,6 +916,7 @@
             ${renderQueueChip("p2", t("todayAppointment"))}
             ${renderQueueChip("p3", t("noShow"))}
             ${renderQueueChip("p4", t("todayRegistered"))}
+            ${renderQueueChip("other", t("otherTypes"))}
           </div>
           <button class="queue-refresh" id="refresh-queues" type="button" title="${esc(t("refresh"))}" aria-label="${esc(t("refresh"))}">↻</button>
         </div>`;
@@ -887,33 +946,70 @@
     }
 
     function actionCell(lead) {
-      return state.queue === "all"
-        ? `<button class="btn btn-small" type="button" data-detail="${lead.id}">${esc(t("viewUser"))}</button>`
-        : `<button class="btn btn-primary btn-small" type="button" data-process="${lead.id}">${esc(actionLabel(lead.queue))}</button>`;
+      return `<div class="row-actions-fixed">
+        <button class="btn btn-small" type="button" data-call="${lead.id}">${esc(t("dial"))}</button>
+        <button class="btn btn-small" type="button" data-process="${lead.id}">${esc(t("followup"))}</button>
+        <div class="more-wrap">
+          <button class="btn btn-small" type="button" data-more="${lead.id}">${esc(t("more"))} ▾</button>
+          <div class="more-menu ${state.moreLeadId === lead.id ? "open" : ""}">
+            ${["modifyTrialLevel","reassignLead","addMembership","maintainReferral","registerSocial","createFriendReferral","createPaymentLink","returnPool"].map((key) => `<button class="${key === "returnPool" ? "danger" : ""}" type="button" data-more-action="${key}" data-lead="${lead.id}">${esc(t(key))}</button>`).join("")}
+          </div>
+        </div>
+      </div>`;
     }
 
     function renderLeadTable(pageRows) {
       const queue = state.queue;
       if (queue === "p0") {
-        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("trialReport"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${statusPill(lead)}</td>
+        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("city"))}</th><th>${esc(t("source"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("recommendedPlan"))}</th><th>${esc(t("trialReport"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${esc(lead.age)}</td><td>${esc(lead.city)}</td><td>${esc(lead.source)}</td><td>${statusPill(lead)}</td>
+            <td><span class="plan-tag">${esc(t(lead.recommendedPlan))}</span></td>
             <td><button class="report-grade grade-${lead.report.grade.toLowerCase()}" type="button" data-report="${lead.id}">${lead.report.grade}</button><span class="report-level">${esc(lead.report.courseLevel)}</span></td>
             <td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
       if (["p1", "p2", "p3"].includes(queue)) {
-        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("city"))}</th><th>${esc(t("source"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${esc(lead.age)}</td><td>${esc(lead.city)}</td><td>${esc(lead.source)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
       if (queue === "p4") {
-        return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("city"))}</th><th>${esc(t("source"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${esc(lead.age)}</td><td>${esc(lead.city)}</td><td>${esc(lead.source)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
-      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("queueLabel"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${esc(queueMainLabel(lead.queue))}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("city"))}</th><th>${esc(t("source"))}</th><th>${esc(t("queueLabel"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${esc(lead.age)}</td><td>${esc(lead.city)}</td><td>${esc(lead.source)}</td><td>${esc(queueMainLabel(lead.queue))}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
       </tbody></table>`;
+    }
+
+    function renderFullTable(pageRows) {
+      return `<table class="queue-table full-table"><thead><tr>
+        <th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("city"))}</th><th>${esc(t("source"))}</th><th>${esc(t("businessLine"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("recommendedPlan"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("owner"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("lastAction"))}</th><th>${esc(t("action"))}</th>
+      </tr></thead><tbody>${pageRows.map((lead) => `<tr>
+        <td>${customerCell(lead)}</td><td>${esc(lead.age)}</td><td>${esc(lead.city)}</td><td>${esc(lead.source)}</td><td>${esc(lineLabel(lead.line))}</td><td>${statusPill(lead)}</td><td>${lead.recommendedPlan ? esc(t(lead.recommendedPlan)) : "—"}</td><td>${esc(stageLabel(lead.stage))}</td><td>${esc(lead.owner)}</td><td>${esc(lv(lead.appointment))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${esc(lead.lastAction)}</td><td>${actionCell(lead)}</td>
+      </tr>`).join("")}</tbody></table>`;
+    }
+
+    function calendarTime(lead) {
+      const value = lv(lead.appointment) !== "—" ? lv(lead.appointment) : lv(lead.nextFollowup);
+      const match = String(value).match(/(\d{1,2}):(\d{2})/);
+      return match ? `${String(match[1]).padStart(2,"0")}:${match[2]}` : "09:00";
+    }
+
+    function renderCalendar(rows) {
+      const slots = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+      if (!rows.length) return `<div class="empty"><strong>${esc(t("noSchedule"))}</strong></div>`;
+      return `<div class="day-calendar">
+        <div class="calendar-title">${esc(t("todaySchedule"))}<span>${rows.length}</span></div>
+        ${slots.map((slot) => {
+          const hour = slot.slice(0,2);
+          const events = rows.filter((lead) => calendarTime(lead).slice(0,2) === hour);
+          return `<div class="calendar-row"><time>${slot}</time><div class="calendar-events">
+            ${events.map((lead) => `<button type="button" data-detail="${lead.id}"><strong>${esc(lead.name)}</strong><span>${esc(queueMainLabel(lead.queue))} · ${esc(calendarTime(lead))}</span></button>`).join("") || `<span class="calendar-empty">—</span>`}
+          </div></div>`;
+        }).join("")}
+      </div>`;
     }
 
     function render() {
@@ -964,10 +1060,16 @@
         <section class="panel">
           <div class="panel-head">
             <div class="panel-title">${esc(t("currentLeads"))}${state.primaryTab === "myFollowUp" ? ` · ${esc(activeLabel)}` : ""}</div>
-            <span class="muted">${esc(fmt("total", { n: rows.length }))}</span>
+            <div class="view-controls">
+              <button class="view-btn ${state.viewMode === "list" ? "active" : ""}" type="button" data-view="list">${esc(t("listView"))}</button>
+              <button class="view-btn ${state.viewMode === "calendar" ? "active" : ""}" type="button" data-view="calendar">${esc(t("calendarView"))}</button>
+              <button class="view-btn ${state.fieldView === "smart" ? "active" : ""}" type="button" data-fields="smart">${esc(t("smartFields"))}</button>
+              <button class="view-btn ${state.fieldView === "full" ? "active" : ""}" type="button" data-fields="full">${esc(t("fullFields"))}</button>
+              <span class="muted">${esc(fmt("total", { n: rows.length }))}</span>
+            </div>
           </div>
-          ${pageRows.length ? `<div class="table-wrap">
-            ${renderLeadTable(pageRows)}
+          ${state.viewMode === "calendar" ? renderCalendar(baseRows()) : pageRows.length ? `<div class="table-wrap">
+            ${state.fieldView === "full" ? renderFullTable(pageRows) : renderLeadTable(pageRows)}
           </div>
           <div class="pagination">
             <button class="page-btn" id="prev-page" type="button" ${state.page <= 1 ? "disabled" : ""}>‹</button>
@@ -1045,6 +1147,26 @@
           try { await navigator.clipboard.writeText(btn.dataset.copy); showToast(t("copy")); } catch {}
         });
       });
+      document.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => {
+        state.viewMode = btn.dataset.view; render();
+      }));
+      document.querySelectorAll("[data-fields]").forEach((btn) => btn.addEventListener("click", () => {
+        state.fieldView = btn.dataset.fields; state.viewMode = "list"; render();
+      }));
+      document.querySelectorAll("[data-call]").forEach((btn) => btn.addEventListener("click", () => {
+        const lead = leads.find((item) => item.id === btn.dataset.call);
+        showToast(`${t("dial")} · ${lead?.name || ""}`);
+      }));
+      document.querySelectorAll("[data-more]").forEach((btn) => btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        state.moreLeadId = state.moreLeadId === btn.dataset.more ? null : btn.dataset.more;
+        render();
+      }));
+      document.querySelectorAll("[data-more-action]").forEach((btn) => btn.addEventListener("click", () => {
+        state.moreLeadId = null;
+        showToast(`${t(btn.dataset.moreAction)} · ${leads.find((lead) => lead.id === btn.dataset.lead)?.name || ""}`);
+        render();
+      }));
     }
 
     function resetFilters() {
