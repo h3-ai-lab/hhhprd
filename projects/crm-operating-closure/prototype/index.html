@@ -139,6 +139,13 @@
     .crumb { margin-bottom: 3px; color: var(--muted); font-size: 12px; }
     .title { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
+    .notification-button { position: relative; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .notification-button span { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--red); font-size: 10px; line-height: 17px; }
+    .notification-panel { position: fixed; z-index: 40; top: 74px; right: 90px; width: min(390px, calc(100vw - 20px)); max-height: 70vh; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .notification-panel header { display: flex; justify-content: space-between; padding: 4px 6px 10px; font-weight: 750; }
+    .notification-item { width: 100%; padding: 10px; display: grid; gap: 4px; border: 0; border-top: 1px solid var(--line); background: #fff; text-align: left; }
+    .notification-item strong { color: var(--ink); }
+    .notification-item span { color: var(--muted); font-size: 11px; }
 
     .lang-switch {
       display: flex;
@@ -372,6 +379,7 @@
     .p4-table { min-width: 1080px; }
     .followup-cell { display: grid; min-width: 230px; max-width: 340px; white-space: normal; }
     .followup-cell strong { overflow: hidden; color: #26364c; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .followup-cell strong em { padding: 1px 5px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 9px; font-style: normal; font-weight: 600; }
     .followup-cell span { margin-top: 4px; color: var(--muted); font-size: 11px; }
     .report-grade { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid currentColor; border-radius: 8px; background: #fff; font-weight: 800; }
     .grade-a { color: #13895d; background: #eaf9f2; }
@@ -552,6 +560,7 @@
           <h1 class="title" data-i18n="pageTitle">销售中心</h1>
         </div>
         <div class="top-actions">
+          <button class="notification-button" id="notification-toggle" type="button" aria-label="跟进通知">🔔<span id="notification-count"></span></button>
           <div class="lang-switch" aria-label="Language">
             <button class="lang-btn active" type="button" data-lang="zh">中</button>
             <button class="lang-btn" type="button" data-lang="en">EN</button>
@@ -612,6 +621,8 @@
         meetingTopic: "会议主题", meetingDuration: "会议时长", salesOwner: "销售 Owner",
         meetingCreatedTitle: "Lark 会议已创建", copyMeetingLink: "复制会议链接", openMeeting: "打开 Lark 会议",
         minutes: "分钟",
+        autoFollowup: "自动", notifications: "跟进通知", dueFollowup: "到达下次跟进时间",
+        noNotifications: "暂无到期跟进通知",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
@@ -696,6 +707,8 @@
         meetingTopic: "Meeting topic", meetingDuration: "Duration", salesOwner: "Sales owner",
         meetingCreatedTitle: "Lark Meeting created", copyMeetingLink: "Copy meeting link", openMeeting: "Open Lark Meeting",
         minutes: "min",
+        autoFollowup: "Auto", notifications: "Follow-up reminders", dueFollowup: "Follow-up due",
+        noNotifications: "No follow-up reminders due",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
@@ -783,6 +796,7 @@
       ["L-261123-02", "Tran Bao Chau", "thailand", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 10:10"],
       ["L-261123-03", "Le Thu Ha", "vietnam", "neutral", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-22 17:40"],
       ["L-261123-04", "Pham Gia Linh", "malaysia", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-22 16:12"],
+      ["L-261123-31", "Nguyen Bao Tran", "vietnam", "neutral", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 09:05"],
       ["L-261123-05", "Vo Minh Khang", "vietnam", "interested", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-23 08:50"],
       ["L-261123-06", "Do Ngoc Mai", "thailand", "neutral", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-23 09:35"],
       ["L-261123-07", "Bui Anh Tuan", "vietnam", "interested", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-22 18:20"],
@@ -830,6 +844,20 @@
         : dailyQueue === "p4" && index % 4 === 3
         ? "2026-12-05T17:30"
         : "—";
+      const autoFollowup =
+        dailyQueue === "p0" && derivedSubStatus === "p0Unknown"
+          ? { at: "2026-12-05T11:05", next: "2026-12-05T11:10", zh: "已完成体验课，待确认意向", en: "Trial completed; intent confirmation pending" }
+        : dailyQueue === "p0" && derivedSubStatus === "p0LinkUnpaid"
+          ? { at: "2026-12-05T15:20", next: "2026-12-05T15:50", zh: "用户于2026-12-05 15:20 点开支付链接，但至今未支付", en: "Customer opened the payment link at 2026-12-05 15:20 and has not paid" }
+        : dailyQueue === "p1" && derivedSubStatus === "trialInProgress"
+          ? { at: "2026-12-05T18:10", next: "2026-12-05T18:25", zh: "客户于2026-12-05 18:10 进入课堂", en: "Customer entered class at 2026-12-05 18:10" }
+        : dailyQueue === "p1" && derivedSubStatus === "attendedExited"
+          ? { at: "2026-12-05T18:00", next: "2026-12-05T18:00", zh: "客户于2026-12-05 18:00 退出课堂", en: "Customer left class at 2026-12-05 18:00" }
+        : dailyQueue === "p4"
+          ? { at: "2026-12-05T08:20", next: "2026-12-05T08:25", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" }
+        : dailyQueue === "other" && index === 25
+          ? { at: "2026-12-05T19:10", next: "2026-12-05T19:10", zh: "用户于2026-12-05 19:10 打开App", en: "Customer opened the app at 2026-12-05 19:10" }
+        : null;
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
         owner: "Linh Nguyen",
@@ -843,7 +871,7 @@
         rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
         lastOutbound: dailyQueue === "p4" && derivedSubStatus !== "uncontacted" ? bi("今天 09:16", "Today 09:16") : "—",
         registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
-        latestFollowup: dailyQueue === "p0"
+        latestFollowup: autoFollowup ? bi(autoFollowup.zh, autoFollowup.en) : dailyQueue === "p0"
           ? (index % 2 ? bi("已发送 6/12 月方案，等待家长反馈；主要异议为上课时间", "6/12-month plans sent; waiting for feedback; schedule is the main concern") : bi("已完成体验课，待确认付款方式", "Trial completed; payment method pending"))
           : dailyQueue === "p1"
           ? bi("客户进入课堂后提前退出，等待再次进入或确认完课", "Customer left the class early; awaiting re-entry or completion")
@@ -853,7 +881,9 @@
           ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
           : dailyQueue === "other" ? bi("等待后续处理或仅保留历史", "Waiting for follow-up or retained as history")
           : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
-        nextFollowup: appointmentValue !== "—" ? minusMinutes(appointmentValue, 10) : "2026-12-05T16:00",
+        nextFollowup: autoFollowup?.next || (appointmentValue !== "—" ? minusMinutes(appointmentValue, 10) : "2026-12-05T16:00"),
+        followupSource: autoFollowup ? "auto" : "manual",
+        autoEventAt: autoFollowup?.at || null,
         report: dailyQueue === "p0" ? {
           grade: ["A", "B", "C", "D"][index % 4],
           courseLevel: `Level ${index % 4 + 1}`,
@@ -878,6 +908,7 @@
       viewMode: "list",
       fieldView: "smart",
       moreLeadId: null,
+      notificationsOpen: false,
       selectedLeadId: null,
       processing: false
     };
@@ -982,6 +1013,24 @@
         </div>`;
     }
 
+    function dueNotifications() {
+      const now = new Date("2026-12-05T19:50");
+      return leads
+        .filter((lead) => lead.queue && lead.nextFollowup && new Date(lead.nextFollowup) <= now)
+        .sort((a, b) => new Date(b.nextFollowup) - new Date(a.nextFollowup));
+    }
+
+    function renderNotificationPanel() {
+      const rows = dueNotifications();
+      return `<aside class="notification-panel">
+        <header><span>${esc(t("notifications"))} · ${rows.length}</span><button class="icon-btn" type="button" data-close-notifications aria-label="${esc(t("close"))}">×</button></header>
+        ${rows.length ? rows.map((lead) => `<button class="notification-item" type="button" data-detail="${lead.id}">
+          <strong>${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))}</strong>
+          <span>${esc(lv(lead.latestFollowup))} · ${esc(displayDateTime(lead.nextFollowup))}</span>
+        </button>`).join("") : `<div class="empty"><strong>${esc(t("noNotifications"))}</strong></div>`}
+      </aside>`;
+    }
+
     function customerCell(lead) {
       return `<div class="customer-cell">
         <span class="customer-avatar">${esc(lead.name[0])}</span>
@@ -1006,7 +1055,7 @@
     }
 
     function followupCell(lead) {
-      return `<div class="followup-cell"><strong>${esc(lv(lead.latestFollowup))}</strong><span>${esc(t("nextFollow"))} ${esc(displayDateTime(lead.nextFollowup))}</span></div>`;
+      return `<div class="followup-cell"><strong>${esc(lv(lead.latestFollowup))}${lead.followupSource === "auto" ? ` <em>${esc(t("autoFollowup"))}</em>` : ""}</strong><span>${esc(t("nextFollow"))} ${esc(displayDateTime(lead.nextFollowup))}</span></div>`;
     }
 
     function actionCell(lead) {
@@ -1144,7 +1193,10 @@
             <span>${esc(t("emptyBody"))}</span>
             <button class="btn btn-ghost" id="empty-reset" type="button">${esc(t("reset"))}</button>
           </div>`}
-        </section>`;
+        </section>
+        ${state.notificationsOpen ? renderNotificationPanel() : ""}`;
+
+      $("#notification-count").textContent = dueNotifications().length || "";
 
       $("#search-input").addEventListener("input", (event) => {
         state.search = event.target.value;
@@ -1200,6 +1252,9 @@
       document.querySelectorAll("[data-detail]").forEach((btn) => {
         btn.addEventListener("click", () => openDrawer("detail", btn.dataset.detail));
       });
+      document.querySelectorAll("[data-close-notifications]").forEach((btn) => btn.addEventListener("click", () => {
+        state.notificationsOpen = false; render();
+      }));
       document.querySelectorAll("[data-process]").forEach((btn) => {
         btn.addEventListener("click", () => openDrawer("process", btn.dataset.process));
       });
@@ -1450,7 +1505,10 @@
         values.createMeeting !== Boolean(lead.meetingCreated);
       if (!changed) return false;
       lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
-      if (values.notes) lead.latestFollowup = values.notes;
+      if (values.notes) {
+        lead.latestFollowup = values.notes;
+        lead.followupSource = "manual";
+      }
       if (values.nextFollowup) lead.nextFollowup = values.nextFollowup;
       if (values.plan) lead.recommendedPlan = values.plan;
       if (values.appointment) lead.appointment = values.appointment;
@@ -1495,6 +1553,10 @@
         localStorage.setItem("crm-quick-filter-lang", state.lang);
         render();
       });
+    });
+    $("#notification-toggle").addEventListener("click", () => {
+      state.notificationsOpen = !state.notificationsOpen;
+      render();
     });
 
     render();
