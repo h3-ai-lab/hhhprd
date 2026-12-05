@@ -680,6 +680,7 @@
         lastOutbound: "上次外呼时间", registeredAt: "注册时间",
         copy: "复制", uncontacted: "未外呼", notConnected: "未接通",
         connectedNotBookedToday: "已接通未预约", clientBookedPending: "已提预约", trialInProgress: "试听中",
+        todayAssigned: "今日分配", assignmentNotification: "新线索已分配给您",
         attendedExited: "中途退出", bookedToday: "待上课",
         bookingMissed: "未到课", rescheduledNoShow: "改期未到课", p0High: "高意向", p0Decision: "待决策",
         p0LinkUnpaid: "已发链接未付款", p0DepositDue: "已付首款待尾款", p0Unknown: "未知",
@@ -772,6 +773,7 @@
         lastOutbound: "Last outbound", registeredAt: "Registered",
         copy: "Copy", uncontacted: "Not called", notConnected: "Not connected",
         connectedNotBookedToday: "Connected, not booked", clientBookedPending: "Appointment submitted", trialInProgress: "In trial",
+        todayAssigned: "Assigned today", assignmentNotification: "A new lead was assigned to you",
         attendedExited: "Exited mid-session", bookedToday: "Awaiting class",
         bookingMissed: "No-show", rescheduledNoShow: "Missed after reschedule", p0High: "High intent", p0Decision: "Decision pending",
         p0LinkUnpaid: "Link sent, unpaid", p0DepositDue: "First payment paid", p0Unknown: "Unknown",
@@ -840,6 +842,7 @@
       notConnected: ["#0f766e", "#e6fffb"],
       connectedNotBookedToday: ["#115e7a", "#e8f7fb"],
       clientBookedPending: ["#155e75", "#e9f8fb"],
+      todayAssigned: ["#0e7490", "#dff7fb"],
       futureBooked: ["#475467", "#f2f4f7"],
       rescheduledFuture: ["#344054", "#e4e7ec"],
       historyConnectedUnbooked: ["#475467", "#f2f4f7"],
@@ -906,6 +909,7 @@
       ["L-261123-19", "Naphat K.", "thailand", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 08:10"],
       ["L-261123-20", "Tan Wei Ming", "malaysia", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 09:00"],
       ["L-261123-21", "Nguyen Quynh Nhu", "vietnam", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 10:25"],
+      ["L-261123-32", "Hoang Minh Chau", "vietnam", "neutral", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 10:40"],
       ["L-261123-22", "Pham Duc Anh", "vietnam", "neutral", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-20 11:30"],
       ["L-261123-23", "Wanida S.", "thailand", "neutral", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-19 15:45"],
       ["L-261123-24", "Lim Jia Hui", "malaysia", "notInterested", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-18 13:10"],
@@ -921,11 +925,12 @@
       const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday", "clientBookedPending"];
       const p3Statuses = ["bookingMissed", "rescheduledNoShow"];
       const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "paidStatus", "closedStatus", "invalidStatus", "dataConflict"];
+      const isTodayAssigned = id === "L-261123-32";
       const derivedSubStatus = dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
         : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
         : dailyQueue === "p2" ? "bookedToday"
         : dailyQueue === "p3" ? p3Statuses[index % p3Statuses.length]
-        : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
+        : dailyQueue === "p4" ? (isTodayAssigned ? "todayAssigned" : p4Statuses[index % p4Statuses.length])
         : otherStatuses[index % otherStatuses.length];
       const appointmentValue = dailyQueue === "p1"
         ? `2026-12-05T${13 + index % 6}:00`
@@ -946,7 +951,9 @@
         : dailyQueue === "p1" && derivedSubStatus === "attendedExited"
           ? { at: "2026-12-05T10:00:00Z", next: "2026-12-05T10:00:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:00:00Z")} 退出课堂`, en: `Customer left class at ${formatBrowserDateTime("2026-12-05T10:00:00Z")}` }
         : dailyQueue === "p4"
-          ? { at: "2026-12-05T00:20:00Z", next: "2026-12-05T00:25:00Z", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" }
+          ? (isTodayAssigned
+              ? { at: "2026-12-05T02:40:00Z", next: "2026-12-05T02:45:00Z", zh: "今日分配，待跟进", en: "Assigned today; follow-up pending" }
+              : { at: "2026-12-05T00:20:00Z", next: "2026-12-05T00:25:00Z", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" })
         : dailyQueue === "other" && index === 25
           ? { at: "2026-12-05T11:10:00Z", next: "2026-12-05T11:10:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T11:10:00Z")} 打开App`, en: `Customer opened the app at ${formatBrowserDateTime("2026-12-05T11:10:00Z")}` }
         : null;
@@ -962,7 +969,9 @@
         appointment: appointmentValue,
         rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
         lastOutbound: dailyQueue === "p4" && derivedSubStatus !== "uncontacted" ? bi("今天 09:16", "Today 09:16") : "—",
-        registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
+        registeredAt: isTodayAssigned ? "2026-11-28" : dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
+        assignedAt: isTodayAssigned ? "2026-12-05T02:40:00Z" : null,
+        assignmentSource: isTodayAssigned ? "public_pool_claim" : null,
         latestFollowup: autoFollowup ? bi(autoFollowup.zh, autoFollowup.en) : dailyQueue === "p0"
           ? (index % 2 ? bi("已发送 6/12 月方案，等待家长反馈；主要异议为上课时间", "6/12-month plans sent; waiting for feedback; schedule is the main concern") : bi("已完成体验课，待确认付款方式", "Trial completed; payment method pending"))
           : dailyQueue === "p1"
@@ -1120,21 +1129,23 @@
     function dueNotifications() {
       const now = new Date("2026-12-05T19:50");
       return leads
-        .filter((lead) => lead.queue && lead.nextFollowup && new Date(lead.nextFollowup) <= now)
+        .filter((lead) => lead.queue && (lead.assignedAt || (lead.nextFollowup && new Date(lead.nextFollowup) <= now)))
         .map((lead) => {
-          const key = `${lead.id}:${lead.nextFollowup}:${lv(lead.latestFollowup)}`;
-          return { lead, key, read: state.readNotifications.includes(key) };
+          const isAssignment = Boolean(lead.assignedAt);
+          const eventTime = isAssignment ? lead.assignedAt : lead.nextFollowup;
+          const key = `${lead.id}:${isAssignment ? "assignment" : "followup"}:${eventTime}:${lv(lead.latestFollowup)}`;
+          return { lead, key, eventTime, isAssignment, read: state.readNotifications.includes(key) };
         })
-        .sort((a, b) => Number(a.read) - Number(b.read) || new Date(b.lead.nextFollowup) - new Date(a.lead.nextFollowup));
+        .sort((a, b) => Number(a.read) - Number(b.read) || new Date(b.eventTime) - new Date(a.eventTime));
     }
 
     function renderNotificationPanel() {
       const rows = dueNotifications();
       return `<aside class="notification-panel">
         <header><span>${esc(t("notifications"))} · ${rows.length}<small>${esc(t("browserTimezone"))}: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</small></span><button class="icon-btn" type="button" data-close-notifications aria-label="${esc(t("close"))}">×</button></header>
-        ${rows.length ? rows.map(({lead,key,read}) => `<button class="notification-item ${read ? "read" : "unread"}" type="button" data-notification-focus="${lead.id}" data-notification-key="${esc(key)}">
-          <strong>${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))} <em>${esc(t(read ? "read" : "unread"))}</em></strong>
-          <span>${esc(lv(lead.latestFollowup))} · ${esc(displayDateTime(lead.nextFollowup))}</span>
+        ${rows.length ? rows.map(({lead,key,read,eventTime,isAssignment}) => `<button class="notification-item ${read ? "read" : "unread"}" type="button" data-notification-focus="${lead.id}" data-notification-key="${esc(key)}">
+          <strong>${isAssignment ? `${esc(t("assignmentNotification"))} · ` : ""}${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))} <em>${esc(t(read ? "read" : "unread"))}</em></strong>
+          <span>${esc(lv(lead.latestFollowup))} · ${esc(displayDateTime(eventTime))}</span>
         </button>`).join("") : `<div class="empty"><strong>${esc(t("noNotifications"))}</strong></div>`}
       </aside>`;
     }
