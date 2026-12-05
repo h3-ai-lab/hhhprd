@@ -1,6 +1,6 @@
 # CC 快捷工作队列
 
-> 在现有销售中心列表增加 7 个面向 CC 的快捷工作队列，一次点击进入当天应处理的客户集合，不新增页面或独立任务系统。
+> 在现有销售中心列表增加 5 个面向 CC 的快捷工作队列，默认收起复杂筛选，并按队列展示贴合当前工作的默认字段。
 
 | 项目编号 | 状态 |
 |---|---|
@@ -8,8 +8,8 @@
 
 | 入口 | 用途 |
 |---|---|
-| [PRD](https://h3-ai-lab.github.io/hhhprd/prd-crm-operating-closure.html) | 快捷队列条件、优先级、权限和数据规则 |
-| [交互原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/prototype/) | 在现有销售中心内体验快捷筛选和队列处理 |
+| [PRD](https://h3-ai-lab.github.io/hhhprd/prd-crm-operating-closure.html) | 5 个快筛、默认字段、报告、权限和数据规则 |
+| [交互原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/prototype/) | 体验快筛、收起筛选、动态字段和体验课报告 |
 | [CRM经营闭环规划](https://h3-ai-lab.github.io/hhhprd/crm-operating-closure.html) | 独立规划文档，包含管理层汇报、阶段路线和经营闭环说明 |
 | [CRM能力现状及规划](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/dashboard/) | 按售前、售中、售后拆解管理指标、销售功能、字段缺口与智能能力 |
 

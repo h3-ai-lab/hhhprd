@@ -215,6 +215,9 @@
       gap: 10px;
       align-items: end;
     }
+    .compact-filters { display: grid; grid-template-columns: minmax(280px, 1fr) auto; gap: 10px; align-items: end; }
+    .expanded-filters { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .filter-toggle { min-height: 36px; }
 
     .field-label { display: block; margin-bottom: 5px; color: #475467; font-size: 12px; font-weight: 600; }
     .input, .select, .textarea {
@@ -337,6 +340,21 @@
     .user-link { padding: 0; border: 0; color: var(--blue); background: none; font-weight: 700; text-align: left; }
     .user-link:hover { text-decoration: underline; }
     .uid { margin-top: 2px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .customer-cell { display: flex; align-items: center; gap: 12px; min-width: 250px; }
+    .customer-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; color: #175dcc; background: #edf3ff; font-size: 16px; font-weight: 800; }
+    .customer-phone { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: #617089; font-size: 12px; }
+    .copy-phone { padding: 2px 6px; border: 1px solid #cddff8; border-radius: 6px; color: var(--blue); background: #f6f9ff; font-size: 10px; }
+    .queue-table { min-width: 880px; }
+    .p4-table { min-width: 1080px; }
+    .followup-cell { display: grid; min-width: 230px; max-width: 340px; white-space: normal; }
+    .followup-cell strong { overflow: hidden; color: #26364c; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .followup-cell span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .report-grade { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid currentColor; border-radius: 8px; background: #fff; font-weight: 800; }
+    .grade-a { color: #13895d; background: #eaf9f2; }
+    .grade-b { color: #2368d8; background: #edf4ff; }
+    .grade-c { color: #a86508; background: #fff7e5; }
+    .grade-d { color: #c33a3a; background: #fff1f1; }
+    .report-level { margin-left: 7px; color: var(--muted); font-size: 11px; }
 
     .pill {
       display: inline-flex;
@@ -416,6 +434,14 @@
     .detail-grid { display: grid; grid-template-columns: 140px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
     .detail-grid dt, .detail-grid dd { margin: 0; padding: 11px 12px; border-bottom: 1px solid var(--line); }
     .detail-grid dt { color: #667085; background: #fafbfd; }
+    .report-banner { margin-bottom: 14px; padding: 11px 13px; border: 1px solid currentColor; border-radius: 9px; font-weight: 700; }
+    .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--line); }
+    .report-grid > div { min-height: 64px; padding: 10px; background: #fff; }
+    .report-grid dt { color: var(--muted); font-size: 11px; }
+    .report-grid dd { margin: 4px 0 0; font-size: 15px; font-weight: 750; }
+    .teacher-comment { margin-top: 14px; padding: 12px; border-left: 3px solid var(--blue); background: #f5f8fd; }
+    .teacher-comment strong { color: #344054; font-size: 12px; }
+    .teacher-comment p { margin: 5px 0 0; color: #475467; }
     .detail-grid dd:last-child, .detail-grid dt:nth-last-child(2) { border-bottom: 0; }
     .form-grid { display: grid; gap: 14px; }
     .form-field label { display: block; margin-bottom: 6px; color: #475467; font-size: 12px; font-weight: 650; }
@@ -453,6 +479,8 @@
       .top-actions { width: auto; justify-content: flex-start; margin-top: 10px; }
       .account { display: none; }
       .filters { grid-template-columns: 1fr; }
+      .compact-filters { grid-template-columns: 1fr; }
+      .report-grid { grid-template-columns: 1fr 1fr; }
       .queue-head { align-items: flex-start; flex-direction: column; }
       .queue-strip { width: 100%; gap: 16px; }
       .queue-chip { min-height: 37px; padding-bottom: 8px; }
@@ -513,6 +541,7 @@
         pageTitle: "销售中心", role: "销售专员", search: "搜索手机号 / 用户 ID / 姓名",
         searchPlaceholder: "输入手机号、用户 ID 或姓名", businessLine: "业务线", allLines: "全部业务线",
         followStage: "当前跟进阶段", allStages: "全部阶段", reset: "重置筛选", refresh: "刷新队列",
+        expandFilters: "展开筛选", collapseFilters: "收起筛选", allFilters: "全部筛选条件",
         publicPool: "公海", myFollowUp: "我的跟进", paidTab: "已付费", callRecords: "通话记录",
         quickQueues: "CC 快捷队列", queueHint: "选择后直接进入对应工作清单，不会重置上方筛选",
         all: "全部", currentLeads: "当前线索", total: "共 {n} 条", emptyTitle: "当前队列暂无客户",
@@ -524,9 +553,21 @@
         saveSuccess: "处理结果已保存，队列已更新", saveFailed: "保存失败，请重试",
         pendingPayment: "体验课已完课 · 待付费", unfinishedTrial: "体验课未完成 · 待跟进",
         todayAppointment: "今日预约 · 待到课", noShow: "预约未到课 · 待改期",
+        todayRegistered: "今日注册",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
+        trialReport: "体验课报告", reportGrade: "报告结果", reportDetail: "查看体验课报告",
+        courseLevel: "课程等级", learningDuration: "学习时长", learningTasks: "学习任务",
+        speakingAttempts: "开口次数", accuracy: "练习正确率", mastery: "知识点掌握",
+        dialogueTurns: "有效对话", teacherComment: "老师试听点评",
+        latestFollowup: "最新跟进明细", salesAppointment: "销售预约时间",
+        lastOutbound: "上次外呼时间", registeredAt: "注册时间",
+        copy: "复制", uncontacted: "未外呼", notConnected: "未接通",
+        connectedNotBookedToday: "已接通未预约", trialInProgress: "试听中",
+        attendedExited: "已到课，未完成（退出了）", bookedToday: "已预约",
+        bookingMissed: "预约未到课", p0High: "高意向", p0Decision: "待决策",
+        p0LinkUnpaid: "已发链接未付款", p0DepositDue: "已付首款待尾款", p0Unknown: "未知",
         p0Sub: "P0 · 推进成交", p1Sub: "P1 · 补齐原因", p2Sub: "P2 · 当日履约",
         p3Sub: "P3 · 重新预约", p4Sub: "P4 · 首次触达", p6Sub: "P6 · 历史唤回",
         p5Sub: "P5 · 推进预约",
@@ -564,6 +605,7 @@
         pageTitle: "Sales Center", role: "Sales Representative", search: "Search phone / user ID / name",
         searchPlaceholder: "Enter phone, user ID, or name", businessLine: "Business Line", allLines: "All business lines",
         followStage: "Current Follow-up Stage", allStages: "All stages", reset: "Reset filters", refresh: "Refresh queues",
+        expandFilters: "Show filters", collapseFilters: "Hide filters", allFilters: "All filters",
         publicPool: "Public pool", myFollowUp: "My follow-ups", paidTab: "Paid", callRecords: "Call records",
         quickQueues: "CC quick queues", queueHint: "Select a queue to open its worklist; filters above stay active",
         all: "All", currentLeads: "Current leads", total: "{n} records", emptyTitle: "No customers in this queue",
@@ -575,9 +617,21 @@
         saveSuccess: "Result saved and queues updated", saveFailed: "Save failed; try again",
         pendingPayment: "Trial completed · Follow payment", unfinishedTrial: "Trial incomplete · Follow up",
         todayAppointment: "Appointment today · Follow attendance", noShow: "No-show · Reschedule",
+        todayRegistered: "Registered today",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
+        trialReport: "Trial report", reportGrade: "Report result", reportDetail: "View trial report",
+        courseLevel: "Course level", learningDuration: "Duration", learningTasks: "Tasks",
+        speakingAttempts: "Speaking attempts", accuracy: "Accuracy", mastery: "Knowledge mastery",
+        dialogueTurns: "Dialogue turns", teacherComment: "Teacher feedback",
+        latestFollowup: "Latest follow-up", salesAppointment: "Sales appointment",
+        lastOutbound: "Last outbound", registeredAt: "Registered",
+        copy: "Copy", uncontacted: "Not called", notConnected: "Not connected",
+        connectedNotBookedToday: "Connected, not booked", trialInProgress: "In trial",
+        attendedExited: "Attended, unfinished (left)", bookedToday: "Booked",
+        bookingMissed: "Appointment missed", p0High: "High intent", p0Decision: "Decision pending",
+        p0LinkUnpaid: "Link sent, unpaid", p0DepositDue: "First payment paid", p0Unknown: "Unknown",
         p0Sub: "P0 · Drive payment", p1Sub: "P1 · Complete reason", p2Sub: "P2 · Same-day fulfillment",
         p3Sub: "P3 · Rebook", p4Sub: "P4 · First contact", p6Sub: "P6 · Re-engage",
         p5Sub: "P5 · Drive booking",
@@ -616,9 +670,7 @@
       p1: { main: "p1", title: "unfinishedTrial", sub: "p1Sub", reason: "reasonP1", action: "actionP1", cls: "p1" },
       p2: { main: "p2", title: "todayAppointment", sub: "p2Sub", reason: "reasonP2", action: "actionP2", cls: "p2" },
       p3: { main: "p3", title: "noShow", sub: "p3Sub", reason: "reasonP3", action: "actionP3", cls: "p3" },
-      p4: { main: "p4", title: "todayHighIntentPending", sub: "p4Sub", reason: "reasonP4", action: "actionP4", cls: "p4" },
-      p6: { main: "p6", title: "historyUncontactedPending", sub: "p6Sub", reason: "reasonP6", action: "actionP6", cls: "p6" },
-      p5: { main: "p5", title: "connectedUnbooked", sub: "p5Sub", reason: "reasonP5", action: "actionP5", cls: "p5" }
+      p4: { main: "p4", title: "todayRegistered", sub: "p4Sub", reason: "reasonP4", action: "actionP4", cls: "p4" }
     };
 
     const STAGE_META = {
@@ -637,6 +689,7 @@
       malaysia: "lineMalaysia"
     };
 
+    const bi = (zh, en) => ({ zh, en });
     let leads = [
       ["L-261123-01", "Nguyễn Minh Anh", "vietnam", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 09:20"],
       ["L-261123-02", "Tran Bao Chau", "thailand", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 10:10"],
@@ -668,21 +721,48 @@
       ["L-261123-28", "Chong Mei Ling", "malaysia", "interested", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-22 15:10"],
       ["L-261123-29", "Tran Nhat Minh", "vietnam", "neutral", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-21 11:20"],
       ["L-261123-30", "Nguyen Thanh Truc", "vietnam", "interested", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-20 16:35"]
-    ].map(([id, name, line, intent, status, stage, queue, lastAction]) => ({
-      id, name, line, intent, status, stage, queue, lastAction,
-      owner: "Linh Nguyen",
-      phone: "**** " + id.slice(-2),
-      appointment: queue === "p2" ? "今天" : queue === "p3" ? "昨天" : "—",
-      lastResult: queue === "p0" ? "体验课已完成" : queue === "p1" ? "体验课未完成" :
-        queue === "p2" ? "等待到课" : queue === "p3" ? "客户未到课" :
-        queue === "p4" ? "今日新注册 · 高意向" : queue === "p6" ? "历史注册 · 尚未联系" : "已接通，未预约"
-    }));
+    ].map(([id, name, line, intent, status, stage, queue, lastAction], index) => {
+      const dailyQueue = ["p5", "p6"].includes(queue) ? "p4" : queue;
+      const p0Statuses = ["p0High", "p0Decision", "p0LinkUnpaid", "p0DepositDue", "p0Unknown"];
+      const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday"];
+      return {
+        id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
+        owner: "Linh Nguyen",
+        phone: `+84 9${String(10000000 + index * 17321).slice(-8)}`,
+        parent: ["Minh Anh", "Bảo Châu", "Thu Hà", "Gia Linh"][index % 4],
+        subStatus: dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
+          : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
+          : dailyQueue === "p2" ? "bookedToday"
+          : dailyQueue === "p3" ? "bookingMissed"
+          : p4Statuses[index % p4Statuses.length],
+        appointment: dailyQueue === "p2" ? bi("今天 13:30", "Today 13:30") : dailyQueue === "p3" ? bi("昨天 15:00", "Yesterday 15:00") : "—",
+        lastOutbound: dailyQueue === "p4" && index % 3 ? bi("今天 09:16", "Today 09:16") : "—",
+        registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
+        latestFollowup: dailyQueue === "p0"
+          ? (index % 2 ? bi("已发送 6/12 月方案，等待家长反馈；主要异议为上课时间", "6/12-month plans sent; waiting for feedback; schedule is the main concern") : bi("已完成体验课，待确认付款方式", "Trial completed; payment method pending"))
+          : dailyQueue === "p1"
+          ? bi("客户进入课堂后提前退出，等待再次进入或确认完课", "Customer left the class early; awaiting re-entry or completion")
+          : dailyQueue === "p2"
+          ? bi("已确认设备与上课时间，等待客户到课", "Device and class time confirmed; waiting for attendance")
+          : dailyQueue === "p3"
+          ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
+          : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
+        nextFollowup: dailyQueue === "p0" ? bi("今天 12:00", "Today 12:00") : dailyQueue === "p2" ? bi("今天 13:10", "Today 13:10") : bi("今天 16:00", "Today 16:00"),
+        report: dailyQueue === "p0" ? {
+          grade: ["A", "B", "C", "D"][index % 4],
+          courseLevel: `Level ${index % 4 + 1}`,
+          duration: "12 min", tasks: 7, speaking: 10, accuracy: "80%", mastery: "50%", dialogue: 9,
+          comment: "建议从 Level 4 开始，已能跟随重复练习并主动开口，购物表达完成得很好。"
+        } : null
+      };
+    });
 
     const state = {
       lang: localStorage.getItem("crm-quick-filter-lang") || "zh",
       primaryTab: "myFollowUp",
       queue: "all",
       search: "",
+      filtersOpen: false,
       line: "all",
       stage: "all",
       page: 1,
@@ -697,6 +777,7 @@
     }[ch]));
     const t = (key) => I18N[state.lang][key] ?? key;
     const fmt = (key, vars) => t(key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+    const lv = (value) => value && typeof value === "object" ? value[state.lang] : value;
     const intentLabel = (key) => {
       const map = { interested: "intentInterested", neutral: "intentNeutral", notInterested: "intentNotInterested" };
       return t(map[key] || key);
@@ -719,7 +800,7 @@
     function baseRows() {
       const q = state.search.trim().toLowerCase();
       return leads.filter((lead) => {
-        const searchOk = !q || lead.name.toLowerCase().includes(q) || lead.id.toLowerCase().includes(q);
+        const searchOk = !q || lead.name.toLowerCase().includes(q) || lead.id.toLowerCase().includes(q) || lead.phone.toLowerCase().includes(q);
         const lineOk = state.line === "all" || lead.line === state.line;
         const stageOk = state.stage === "all" || lead.stage === state.stage;
         return searchOk && lineOk && stageOk;
@@ -776,12 +857,63 @@
             ${renderQueueChip("p1", t("unfinishedTrial"))}
             ${renderQueueChip("p2", t("todayAppointment"))}
             ${renderQueueChip("p3", t("noShow"))}
-            ${renderQueueChip("p4", t("todayHighIntentPending"))}
-            ${renderQueueChip("p6", t("historyUncontactedPending"))}
-            ${renderQueueChip("p5", t("connectedUnbooked"))}
+            ${renderQueueChip("p4", t("todayRegistered"))}
           </div>
           <button class="queue-refresh" id="refresh-queues" type="button" title="${esc(t("refresh"))}" aria-label="${esc(t("refresh"))}">↻</button>
         </div>`;
+    }
+
+    function customerCell(lead) {
+      return `<div class="customer-cell">
+        <span class="customer-avatar">${esc(lead.name[0])}</span>
+        <div>
+          <button class="user-link" type="button" data-detail="${lead.id}">${esc(lead.name)}</button>
+          <div class="customer-phone">${esc(lead.phone)} <button class="copy-phone" type="button" data-copy="${esc(lead.phone)}">⧉ ${esc(t("copy"))}</button></div>
+          <div class="uid">UID ${esc(lead.id)} · ${esc(lead.parent)}</div>
+        </div>
+      </div>`;
+    }
+
+    function statusPill(lead) {
+      const tone = lead.subStatus === "p0DepositDue" ? "pill-green"
+        : lead.subStatus === "p0LinkUnpaid" || lead.subStatus === "p0High" ? "pill-blue"
+        : lead.subStatus === "attendedExited" || lead.subStatus === "notConnected" ? "pill-red"
+        : "pill-amber";
+      return `<span class="pill ${tone}">${esc(t(lead.subStatus))}</span>`;
+    }
+
+    function followupCell(lead) {
+      return `<div class="followup-cell"><strong>${esc(lv(lead.latestFollowup))}</strong><span>${esc(t("nextFollow"))} ${esc(lv(lead.nextFollowup))}</span></div>`;
+    }
+
+    function actionCell(lead) {
+      return state.queue === "all"
+        ? `<button class="btn btn-small" type="button" data-detail="${lead.id}">${esc(t("viewUser"))}</button>`
+        : `<button class="btn btn-primary btn-small" type="button" data-process="${lead.id}">${esc(actionLabel(lead.queue))}</button>`;
+    }
+
+    function renderLeadTable(pageRows) {
+      const queue = state.queue;
+      if (queue === "p0") {
+        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("trialReport"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${statusPill(lead)}</td>
+            <td><button class="report-grade grade-${lead.report.grade.toLowerCase()}" type="button" data-report="${lead.id}">${lead.report.grade}</button><span class="report-level">${esc(lead.report.courseLevel)}</span></td>
+            <td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      if (["p1", "p2", "p3"].includes(queue)) {
+        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      if (queue === "p4") {
+        return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("queueLabel"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${esc(queueMainLabel(lead.queue))}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+      </tbody></table>`;
     }
 
     function render() {
@@ -803,11 +935,14 @@
         ${renderPrimaryTabs()}
         ${state.primaryTab === "myFollowUp" ? renderQueueArea() : ""}
         <section class="toolbar">
-          <div class="filters">
+          <div class="compact-filters">
             <label>
               <span class="field-label">${esc(t("search"))}</span>
               <input class="input" id="search-input" value="${esc(state.search)}" placeholder="${esc(t("searchPlaceholder"))}">
             </label>
+            <button class="btn filter-toggle" id="toggle-filters" type="button">${esc(state.filtersOpen ? t("collapseFilters") : t("expandFilters"))}</button>
+          </div>
+          ${state.filtersOpen ? `<div class="filters expanded-filters">
             <label>
               <span class="field-label">${esc(t("businessLine"))}</span>
               <select class="select" id="line-filter">
@@ -822,10 +957,8 @@
                 ${Object.keys(STAGE_META).map((key) => `<option value="${key}" ${state.stage === key ? "selected" : ""}>${esc(stageLabel(key))}</option>`).join("")}
               </select>
             </label>
-            <div class="actions">
-              <button class="btn" id="reset-filters" type="button">${esc(t("reset"))}</button>
-            </div>
-          </div>
+            <div class="actions"><button class="btn" id="reset-filters" type="button">${esc(t("reset"))}</button></div>
+          </div>` : ""}
         </section>
 
         <section class="panel">
@@ -834,30 +967,7 @@
             <span class="muted">${esc(fmt("total", { n: rows.length }))}</span>
           </div>
           ${pageRows.length ? `<div class="table-wrap">
-            <table>
-              <thead><tr>
-                <th>${esc(t("user"))}</th><th>${esc(t("businessLine"))}</th><th>${esc(t("intent"))}</th>
-                <th>${esc(t("userStatus"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("owner"))}</th><th>${esc(t("action"))}</th>
-              </tr></thead>
-              <tbody>
-                ${pageRows.map((lead) => `<tr>
-                  <td>
-                    <button class="user-link" type="button" data-detail="${lead.id}">${esc(lead.name)}</button>
-                    <div class="uid">${esc(lead.id)} · ${esc(lead.phone)}</div>
-                  </td>
-                  <td>${esc(lineLabel(lead.line))}</td>
-                  <td>${esc(intentLabel(lead.intent))}</td>
-                  <td>${esc(t(lead.status))}</td>
-                  <td><span class="pill ${STAGE_META[lead.stage]?.cls || "pill-blue"}">${esc(stageLabel(lead.stage))}</span></td>
-                  <td>${esc(lead.owner)}</td>
-                  <td>
-                    ${state.queue === "all"
-                      ? `<button class="btn btn-small" type="button" data-detail="${lead.id}">${esc(t("viewUser"))}</button>`
-                      : `<button class="btn btn-primary btn-small" type="button" data-process="${lead.id}">${esc(actionLabel(lead.queue))}</button>`}
-                  </td>
-                </tr>`).join("")}
-              </tbody>
-            </table>
+            ${renderLeadTable(pageRows)}
           </div>
           <div class="pagination">
             <button class="page-btn" id="prev-page" type="button" ${state.page <= 1 ? "disabled" : ""}>‹</button>
@@ -880,17 +990,21 @@
           input.setSelectionRange(input.value.length, input.value.length);
         });
       });
-      $("#line-filter").addEventListener("change", (event) => {
+      $("#toggle-filters").addEventListener("click", () => {
+        state.filtersOpen = !state.filtersOpen;
+        render();
+      });
+      $("#line-filter")?.addEventListener("change", (event) => {
         state.line = event.target.value;
         state.page = 1;
         render();
       });
-      $("#stage-filter").addEventListener("change", (event) => {
+      $("#stage-filter")?.addEventListener("change", (event) => {
         state.stage = event.target.value;
         state.page = 1;
         render();
       });
-      $("#reset-filters").addEventListener("click", resetFilters);
+      $("#reset-filters")?.addEventListener("click", resetFilters);
       $("#empty-reset")?.addEventListener("click", resetFilters);
       $("#refresh-queues")?.addEventListener("click", () => showToast(t("queueRefreshed")));
       $("#prev-page")?.addEventListener("click", () => {
@@ -922,6 +1036,14 @@
       });
       document.querySelectorAll("[data-process]").forEach((btn) => {
         btn.addEventListener("click", () => openDrawer("process", btn.dataset.process));
+      });
+      document.querySelectorAll("[data-report]").forEach((btn) => {
+        btn.addEventListener("click", () => openReportDrawer(btn.dataset.report));
+      });
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); showToast(t("copy")); } catch {}
+        });
       });
     }
 
@@ -960,6 +1082,35 @@
         p5: ["outcomeBooked", "outcomeRejected"]
       };
       return (map[queue] || []).map((key) => `<option value="${key}">${esc(t(key))}</option>`).join("");
+    }
+
+    function openReportDrawer(leadId) {
+      const lead = leads.find((item) => item.id === leadId);
+      if (!lead?.report) return;
+      state.selectedLeadId = leadId;
+      const drawer = $("#drawer");
+      drawer.innerHTML = `
+        <div class="drawer-head">
+          <div><h2 id="drawer-title">${esc(t("trialReport"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div>
+          <button class="icon-btn" type="button" data-close aria-label="${esc(t("close"))}">×</button>
+        </div>
+        <div class="drawer-body">
+          <div class="report-banner grade-${lead.report.grade.toLowerCase()}">${esc(t("reportGrade"))} ${lead.report.grade} · ${esc(lead.report.courseLevel)}</div>
+          <dl class="report-grid">
+            <div><dt>${esc(t("courseLevel"))}</dt><dd>${esc(lead.report.courseLevel)}</dd></div>
+            <div><dt>${esc(t("learningDuration"))}</dt><dd>${esc(lead.report.duration)}</dd></div>
+            <div><dt>${esc(t("learningTasks"))}</dt><dd>${lead.report.tasks}</dd></div>
+            <div><dt>${esc(t("speakingAttempts"))}</dt><dd>${lead.report.speaking}</dd></div>
+            <div><dt>${esc(t("accuracy"))}</dt><dd>${esc(lead.report.accuracy)}</dd></div>
+            <div><dt>${esc(t("mastery"))}</dt><dd>${esc(lead.report.mastery)}</dd></div>
+            <div><dt>${esc(t("dialogueTurns"))}</dt><dd>${lead.report.dialogue}</dd></div>
+          </dl>
+          <div class="teacher-comment"><strong>${esc(t("teacherComment"))}</strong><p>${esc(state.lang === "zh" ? lead.report.comment : "Recommended to start at Level 4. The student followed repetition drills, spoke proactively, and used shopping expressions well.")}</p></div>
+          <div class="drawer-foot"><button class="btn" type="button" data-close>${esc(t("close"))}</button></div>
+        </div>`;
+      $("#overlay").classList.add("open");
+      $("#overlay").setAttribute("aria-hidden", "false");
+      drawer.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
     }
 
     function openDrawer(mode, leadId) {
