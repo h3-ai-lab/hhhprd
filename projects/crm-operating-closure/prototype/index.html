@@ -143,9 +143,13 @@
     .notification-button span { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--red); font-size: 10px; line-height: 17px; }
     .notification-panel { position: fixed; z-index: 40; top: 74px; right: 90px; width: min(390px, calc(100vw - 20px)); max-height: 70vh; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
     .notification-panel header { display: flex; justify-content: space-between; padding: 4px 6px 10px; font-weight: 750; }
+    .notification-panel header small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; }
     .notification-item { width: 100%; padding: 10px; display: grid; gap: 4px; border: 0; border-top: 1px solid var(--line); background: #fff; text-align: left; }
     .notification-item strong { color: var(--ink); }
     .notification-item span { color: var(--muted); font-size: 11px; }
+    .notification-item strong em { margin-left: 5px; padding: 1px 6px; border-radius: 999px; color: #fff; background: var(--blue); font-size: 9px; font-style: normal; }
+    .notification-item.read { opacity: .68; background: #fafbfd; }
+    .notification-item.read strong em { background: #98a2b3; }
 
     .lang-switch {
       display: flex;
@@ -632,6 +636,7 @@
         minutes: "分钟",
         autoFollowup: "自动", notifications: "跟进通知", dueFollowup: "到达下次跟进时间",
         noNotifications: "暂无到期跟进通知",
+        unread: "未读", read: "已读", browserTimezone: "浏览器时区",
         noIntentReason: "无意向原因", reasonNoDemand: "暂无需求", reasonNotConvenient: "暂不方便",
         reasonBudget: "预算原因", reasonVoicemail: "语音信箱", reasonOther: "其他",
         otherReason: "补充原因", confirmNoIntent: "确认无意向",
@@ -722,6 +727,7 @@
         minutes: "min",
         autoFollowup: "Auto", notifications: "Follow-up reminders", dueFollowup: "Follow-up due",
         noNotifications: "No follow-up reminders due",
+        unread: "Unread", read: "Read", browserTimezone: "Browser timezone",
         noIntentReason: "Reason", reasonNoDemand: "No current need", reasonNotConvenient: "Not convenient now",
         reasonBudget: "Budget", reasonVoicemail: "Voicemail", reasonOther: "Other",
         otherReason: "Additional details", confirmNoIntent: "Confirm not interested",
@@ -832,6 +838,13 @@
       malaysia: "lineMalaysia"
     };
 
+    const isZoneAware = (value) => typeof value === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
+    const formatBrowserDateTime = (value) => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
     const minusMinutes = (value, minutes) => {
       if (!value) return "";
       const date = new Date(value);
@@ -896,17 +909,17 @@
         : "—";
       const autoFollowup =
         dailyQueue === "p0" && derivedSubStatus === "p0Unknown"
-          ? { at: "2026-12-05T11:05", next: "2026-12-05T11:10", zh: "已完成体验课，待确认意向", en: "Trial completed; intent confirmation pending" }
+          ? { at: "2026-12-05T03:05:00Z", next: "2026-12-05T03:10:00Z", zh: "已完成体验课，待确认意向", en: "Trial completed; intent confirmation pending" }
         : dailyQueue === "p0" && derivedSubStatus === "p0LinkUnpaid"
-          ? { at: "2026-12-05T15:20", next: "2026-12-05T15:50", zh: "用户于2026-12-05 15:20 点开支付链接，但至今未支付", en: "Customer opened the payment link at 2026-12-05 15:20 and has not paid" }
+          ? { at: "2026-12-05T07:20:00Z", next: "2026-12-05T07:50:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T07:20:00Z")} 点开支付链接，但至今未支付`, en: `Customer opened the payment link at ${formatBrowserDateTime("2026-12-05T07:20:00Z")} and has not paid` }
         : dailyQueue === "p1" && derivedSubStatus === "trialInProgress"
-          ? { at: "2026-12-05T18:10", next: "2026-12-05T18:25", zh: "客户于2026-12-05 18:10 进入课堂", en: "Customer entered class at 2026-12-05 18:10" }
+          ? { at: "2026-12-05T10:10:00Z", next: "2026-12-05T10:25:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:10:00Z")} 进入课堂`, en: `Customer entered class at ${formatBrowserDateTime("2026-12-05T10:10:00Z")}` }
         : dailyQueue === "p1" && derivedSubStatus === "attendedExited"
-          ? { at: "2026-12-05T18:00", next: "2026-12-05T18:00", zh: "客户于2026-12-05 18:00 退出课堂", en: "Customer left class at 2026-12-05 18:00" }
+          ? { at: "2026-12-05T10:00:00Z", next: "2026-12-05T10:00:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:00:00Z")} 退出课堂`, en: `Customer left class at ${formatBrowserDateTime("2026-12-05T10:00:00Z")}` }
         : dailyQueue === "p4"
-          ? { at: "2026-12-05T08:20", next: "2026-12-05T08:25", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" }
+          ? { at: "2026-12-05T00:20:00Z", next: "2026-12-05T00:25:00Z", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" }
         : dailyQueue === "other" && index === 25
-          ? { at: "2026-12-05T19:10", next: "2026-12-05T19:10", zh: "用户于2026-12-05 19:10 打开App", en: "Customer opened the app at 2026-12-05 19:10" }
+          ? { at: "2026-12-05T11:10:00Z", next: "2026-12-05T11:10:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T11:10:00Z")} 打开App`, en: `Customer opened the app at ${formatBrowserDateTime("2026-12-05T11:10:00Z")}` }
         : null;
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
@@ -960,6 +973,7 @@
       fieldView: "smart",
       moreLeadId: null,
       notificationsOpen: false,
+      readNotifications: [],
       selectedLeadId: null,
       processing: false
     };
@@ -973,10 +987,16 @@
     const lv = (value) => value && typeof value === "object" ? value[state.lang] : value;
     const displayDateTime = (value) => {
       const text = lv(value);
+      if (isZoneAware(text)) return formatBrowserDateTime(text);
       return typeof text === "string" ? text.replace("T", " ") : text;
     };
     const inputDateTime = (value) => {
       const text = lv(value);
+      if (isZoneAware(text)) {
+        const date = new Date(text);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
       return typeof text === "string" && !text.includes("—") ? text.replace(" ", "T").slice(0, 16) : "";
     };
     const intentLabel = (key) => {
@@ -1072,15 +1092,19 @@
       const now = new Date("2026-12-05T19:50");
       return leads
         .filter((lead) => lead.queue && lead.nextFollowup && new Date(lead.nextFollowup) <= now)
-        .sort((a, b) => new Date(b.nextFollowup) - new Date(a.nextFollowup));
+        .map((lead) => {
+          const key = `${lead.id}:${lead.nextFollowup}:${lv(lead.latestFollowup)}`;
+          return { lead, key, read: state.readNotifications.includes(key) };
+        })
+        .sort((a, b) => Number(a.read) - Number(b.read) || new Date(b.lead.nextFollowup) - new Date(a.lead.nextFollowup));
     }
 
     function renderNotificationPanel() {
       const rows = dueNotifications();
       return `<aside class="notification-panel">
-        <header><span>${esc(t("notifications"))} · ${rows.length}</span><button class="icon-btn" type="button" data-close-notifications aria-label="${esc(t("close"))}">×</button></header>
-        ${rows.length ? rows.map((lead) => `<button class="notification-item" type="button" data-detail="${lead.id}">
-          <strong>${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))}</strong>
+        <header><span>${esc(t("notifications"))} · ${rows.length}<small>${esc(t("browserTimezone"))}: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</small></span><button class="icon-btn" type="button" data-close-notifications aria-label="${esc(t("close"))}">×</button></header>
+        ${rows.length ? rows.map(({lead,key,read}) => `<button class="notification-item ${read ? "read" : "unread"}" type="button" data-notification-focus="${lead.id}" data-notification-key="${esc(key)}">
+          <strong>${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))} <em>${esc(t(read ? "read" : "unread"))}</em></strong>
           <span>${esc(lv(lead.latestFollowup))} · ${esc(displayDateTime(lead.nextFollowup))}</span>
         </button>`).join("") : `<div class="empty"><strong>${esc(t("noNotifications"))}</strong></div>`}
       </aside>`;
@@ -1158,6 +1182,10 @@
 
     function calendarTime(lead) {
       const value = lv(lead.appointment) !== "—" ? lv(lead.appointment) : lv(lead.nextFollowup);
+      if (isZoneAware(value)) {
+        const date = new Date(value);
+        return `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;
+      }
       const match = String(value).match(/(\d{1,2}):(\d{2})/);
       return match ? `${String(match[1]).padStart(2,"0")}:${match[2]}` : "09:00";
     }
@@ -1260,7 +1288,7 @@
         </section>
         ${state.notificationsOpen ? renderNotificationPanel() : ""}`;
 
-      $("#notification-count").textContent = dueNotifications().length || "";
+      $("#notification-count").textContent = dueNotifications().filter((item) => !item.read).length || "";
 
       $("#search-input").addEventListener("input", (event) => {
         state.search = event.target.value;
@@ -1324,6 +1352,17 @@
       });
       document.querySelectorAll("[data-close-notifications]").forEach((btn) => btn.addEventListener("click", () => {
         state.notificationsOpen = false; render();
+      }));
+      document.querySelectorAll("[data-notification-focus]").forEach((btn) => btn.addEventListener("click", () => {
+        const lead = leads.find((item) => item.id === btn.dataset.notificationFocus);
+        const key = btn.dataset.notificationKey;
+        if (key && !state.readNotifications.includes(key)) state.readNotifications.push(key);
+        if (lead?.queue) state.queue = lead.queue;
+        state.secondaryStatus = "all";
+        state.search = lead?.id || "";
+        state.notificationsOpen = false;
+        state.page = 1;
+        render();
       }));
       document.querySelectorAll("[data-process]").forEach((btn) => {
         btn.addEventListener("click", () => openDrawer("process", btn.dataset.process));
