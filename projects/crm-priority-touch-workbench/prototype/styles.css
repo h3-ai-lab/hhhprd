@@ -620,12 +620,13 @@ th {
   text-transform: uppercase;
 }
 
-th:nth-child(1) { width: 235px; }
-th:nth-child(2) { width: 180px; }
-th:nth-child(3) { width: 270px; }
-th:nth-child(4) { width: 145px; }
-th:nth-child(5) { width: 80px; }
-th:nth-child(6) { width: 150px; }
+th:nth-child(1) { width: 32px; }
+th:nth-child(2) { width: 235px; }
+th:nth-child(3) { width: 180px; }
+th:nth-child(4) { width: 270px; }
+th:nth-child(5) { width: 145px; }
+th:nth-child(6) { width: 80px; }
+th:nth-child(7) { width: 150px; }
 
 td {
   padding: 10px 11px;
@@ -742,6 +743,62 @@ tbody tr:last-child td {
 .auto {
   color: var(--green);
   background: var(--green-soft);
+}
+
+.pool-tag {
+  min-height: 22px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  color: #7b4b09;
+  background: var(--amber-soft);
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.select-col {
+  text-align: center;
+}
+
+.select-col input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--blue);
+}
+
+.bulk-toolbar {
+  margin: 10px 14px 0;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  border: 1px solid #cad9ee;
+  border-radius: 10px;
+  background: #f4f8ff;
+}
+
+.bulk-toolbar strong {
+  font-size: 9px;
+}
+
+.bulk-toolbar span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.bulk-toolbar button {
+  min-height: 30px;
+}
+
+.link-button {
+  border: 0;
+  color: var(--blue);
+  background: transparent;
+  font-size: 8px;
 }
 
 .detail-cell {
@@ -935,6 +992,12 @@ tbody tr:last-child td {
   background: #ffffff;
   font-size: 8px;
   font-weight: 700;
+}
+
+.danger-button {
+  color: var(--red);
+  border-color: #f0c8c8;
+  background: #fff8f8;
 }
 
 .drawer-status {
@@ -1538,6 +1601,29 @@ tbody tr:last-child td {
   color: #5d6f84;
   background: #f6f9fc;
   font-size: 8.5px;
+}
+
+.assignment-summary {
+  margin-bottom: 11px;
+  padding: 9px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-radius: 8px;
+  background: #f5f8fc;
+}
+
+.assignment-summary span {
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 8px;
+}
+
+.assignment-summary small {
+  color: var(--muted);
+  font-size: 8px;
 }
 
 .toast {

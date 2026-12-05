@@ -498,6 +498,26 @@
       nextFollowupAt: null,
       lastTouchAt: "2026-12-02T18:00:00",
       followupDetail: { zh: "号码无效，停止自动外呼", en: "Invalid number; automatic calling stopped" }
+    },
+    {
+      id: "L020",
+      name: "Lan Nhi",
+      parent: "Bùi Thanh Hà",
+      uid: "077410522",
+      phone: "+84 77 410 522",
+      owner: "",
+      firstOwner: "",
+      source: "Landing",
+      type: "pending_booking",
+      status: "uncalled",
+      intent: 6,
+      assignmentState: "pool",
+      organization: { zh: "越南业务线 / 胡志明 / A 组", en: "Vietnam / Ho Chi Minh / Team A" },
+      poolReason: { zh: "无跟进超时，自动掉库", en: "Automatically returned after no follow-up" },
+      enteredPoolAt: "2026-12-05T10:55:00",
+      nextFollowupAt: "2026-12-05T10:55:00",
+      lastTouchAt: null,
+      followupDetail: { zh: "等待重新分配", en: "Waiting for assignment" }
     }
   ];
 
@@ -517,6 +537,7 @@
     meetingStatusMeta,
     users: users.map((user, index) => ({
       ...user,
+      firstOwner: user.firstOwner || user.owner || null,
       registeredAt:
         user.registeredAt ||
         `2026-11-${String(18 + (index % 12)).padStart(2, "0")}T10:00:00`

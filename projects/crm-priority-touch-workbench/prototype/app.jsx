@@ -52,6 +52,14 @@ function meetingActionLabel(user, L) {
   return hasActiveMeeting(user) ? L("查看 Lark 会议", "View Lark Meeting") : L("创建 Lark 会议", "Create Lark Meeting");
 }
 
+function primaryActionLabel(user, L) {
+  if (user.assignmentState === "pool") return L("分配客户", "Assign customer");
+  const action = statusAction[user.status];
+  if (!action) return L("详情", "Details");
+  if (action === "meeting") return meetingActionLabel(user, L);
+  return tr(actionLabel[action], L("zh", "en"));
+}
+
 function tr(value, lang) {
   if (value && typeof value === "object" && "zh" in value) return value[lang] || value.zh;
   return value;
@@ -126,6 +134,7 @@ function App() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [langOpen, setLangOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
   const notifiedLive = useRef(false);
   const toastTimer = useRef(null);
 
@@ -239,7 +248,8 @@ function App() {
       .join(" ")
       .toLowerCase();
     if (search && !haystack.includes(search.toLowerCase())) return false;
-    if (ownerFilter && user.owner !== ownerFilter) return false;
+    if (ownerFilter === "__pool__" && user.assignmentState !== "pool") return false;
+    if (ownerFilter && ownerFilter !== "__pool__" && user.owner !== ownerFilter) return false;
     if (advancedFilters.source && user.source !== advancedFilters.source) return false;
     if (advancedFilters.minIntent && user.intent < Number(advancedFilters.minIntent)) return false;
     if (statusFilter !== "all" && user.status !== statusFilter) return false;
@@ -265,10 +275,14 @@ function App() {
   const currentStatuses = Object.entries(DATA.statusMeta)
     .filter(([, meta]) => (queue === "all" ? ACTIVE_TYPES.includes(meta.type) : meta.type === queue))
     .map(([key, meta]) => ({ key, ...meta }));
-  const owners = [...new Set(records.map((user) => user.owner))].sort();
+  const owners = [...new Set(records.map((user) => user.owner).filter(Boolean))].sort();
+  const selectableVisible = visible.filter((user) => ACTIVE_TYPES.includes(user.type));
+  const selectedVisible = records.filter((user) => selectedIds.includes(user.id) && ACTIVE_TYPES.includes(user.type));
+  const allVisibleSelected =
+    selectableVisible.length > 0 && selectableVisible.every((user) => selectedIds.includes(user.id));
 
   const notifications = records
-    .filter((user) => ACTIVE_TYPES.includes(user.type))
+    .filter((user) => ACTIVE_TYPES.includes(user.type) && user.assignmentState !== "pool")
     .map((user) => ({ user, label: notificationLabel(user) }))
     .filter((item) => item.label)
     .sort((a, b) => {
@@ -380,6 +394,133 @@ function App() {
     }, 900);
   }
 
+  function toggleUserSelection(id) {
+    setSelectedIds((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id]
+    );
+  }
+
+  function toggleVisibleSelection() {
+    if (allVisibleSelected) {
+      const visibleIds = new Set(selectableVisible.map((user) => user.id));
+      setSelectedIds((current) => current.filter((id) => !visibleIds.has(id)));
+    } else {
+      setSelectedIds((current) => [
+        ...new Set([...current, ...selectableVisible.map((user) => user.id)])
+      ]);
+    }
+  }
+
+  function organizationForOwner(owner) {
+    if (owner === "Linh") return { zh: "越南业务线 / 胡志明 / A 组", en: "Vietnam / Ho Chi Minh / Team A" };
+    if (owner === "Mai") return { zh: "越南业务线 / 胡志明 / B 组", en: "Vietnam / Ho Chi Minh / Team B" };
+    return { zh: "越南业务线 / 待分配池", en: "Vietnam / Unassigned pool" };
+  }
+
+  function assignUsers(users, nextOwner, reason) {
+    const assignableUsers = users.filter((user) => user.owner !== nextOwner);
+    if (!assignableUsers.length) {
+      showToast(L("所选客户已归属于该负责人，无需重复分配", "Selected customers already belong to this owner"));
+      return;
+    }
+    const timestamp = Date.now();
+    setRecords((current) =>
+      current.map((item) => {
+        const target = assignableUsers.find((user) => user.id === item.id);
+        if (!target) return item;
+        const fromPool = item.assignmentState === "pool" || !item.owner;
+        return {
+          ...item,
+          owner: nextOwner,
+          firstOwner: item.firstOwner || nextOwner,
+          assignmentState: "assigned",
+          organization: organizationForOwner(nextOwner),
+          poolReason: null,
+          enteredPoolAt: null,
+          meeting: item.meeting
+            ? {
+                ...item.meeting,
+                owner: ["scheduled", "in_progress"].includes(item.meeting.state) ? nextOwner : item.meeting.owner,
+                handoverRequired: false
+              }
+            : item.meeting,
+          nextFollowupAt: fromPool ? "2026-12-05T12:00:00" : item.nextFollowupAt,
+          followupDetail: fromPool
+            ? { zh: "接手客户，确认上次进度并继续跟进", en: "Take over, confirm prior progress, and continue follow-up" }
+            : item.followupDetail,
+          assignmentHistory: [
+            ...(item.assignmentHistory || []),
+            {
+              id: `ASSIGN-${timestamp}-${item.id}`,
+              fromOwner: item.owner || null,
+              toOwner: nextOwner,
+              fromOrganization: item.organization || null,
+              toOrganization: organizationForOwner(nextOwner),
+              source: item.owner ? "reassign" : "assign",
+              reason,
+              occurredAt: NOW
+            }
+          ]
+        };
+      })
+    );
+    setSelectedIds([]);
+    showToast(
+      assignableUsers.length > 1
+        ? L(`已将 ${assignableUsers.length} 位客户分配给 ${nextOwner}`, `Assigned ${assignableUsers.length} customers to ${nextOwner}`)
+        : L(`客户已分配给 ${nextOwner}`, `Customer assigned to ${nextOwner}`)
+    );
+  }
+
+  function returnUsersToPool(users, reason) {
+    const returnableUsers = users.filter((user) => user.owner);
+    if (!returnableUsers.length) {
+      showToast(L("所选客户已在公海，无需重复退回", "Selected customers are already in the pool"));
+      return;
+    }
+    const timestamp = Date.now();
+    setRecords((current) =>
+      current.map((item) => {
+        const target = returnableUsers.find((user) => user.id === item.id);
+        if (!target) return item;
+        return {
+          ...item,
+          owner: "",
+          assignmentState: "pool",
+          organization: {
+            zh: "越南业务线 / 胡志明 / A 组",
+            en: "Vietnam / Ho Chi Minh / Team A"
+          },
+          poolReason: { zh: reason, en: reason },
+          enteredPoolAt: NOW,
+          nextFollowupAt: null,
+          meeting: item.meeting
+            ? { ...item.meeting, handoverRequired: true }
+            : item.meeting,
+          assignmentHistory: [
+            ...(item.assignmentHistory || []),
+            {
+              id: `POOL-${timestamp}-${item.id}`,
+              fromOwner: item.owner || null,
+              toOwner: null,
+              fromOrganization: item.organization || null,
+              toOrganization: item.organization || organizationForOwner(""),
+              source: "return_pool",
+              reason,
+              occurredAt: NOW
+            }
+          ]
+        };
+      })
+    );
+    setSelectedIds([]);
+    showToast(
+      returnableUsers.length > 1
+        ? L(`已将 ${returnableUsers.length} 位客户退回公海`, `Returned ${returnableUsers.length} customers to the pool`)
+        : L("客户已退回公海", "Customer returned to the pool")
+    );
+  }
+
   function hangUp() {
     const user = records.find((item) => item.id === call?.userId);
     if (!user) return;
@@ -443,6 +584,18 @@ function App() {
       setDialog({ type: "grant_course", user });
       return;
     }
+    if (action === "reassign") {
+      if (user.assignmentState === "pool") {
+        setDialog({ type: "assign", users: [user] });
+      } else {
+        setDialog({ type: "reassign", users: [user] });
+      }
+      return;
+    }
+    if (action === "return_pool") {
+      setDialog({ type: "return_pool", users: [user] });
+      return;
+    }
     if (action === "not_interested") {
       setDialog({ type: "not_interested", user });
       return;
@@ -478,8 +631,18 @@ function App() {
   }
 
   function submitDialog(payload) {
-    const user = dialog?.user;
+    const user = dialog?.user || dialog?.users?.[0];
     if (!user) return;
+    if (dialog.type === "assign" || dialog.type === "reassign") {
+      assignUsers(dialog.users || [user], payload.owner, payload.reason);
+      setDialog(null);
+      return;
+    }
+    if (dialog.type === "return_pool") {
+      returnUsersToPool(dialog.users || [user], payload.reason);
+      setDialog(null);
+      return;
+    }
     if (dialog.type === "schedule") {
       saveUser(
         user,
@@ -761,6 +924,7 @@ function App() {
                   setTimeFilter("all");
                   setDetailId(null);
                   setDetailTab("overview");
+                  setSelectedIds([]);
                 }}
               >
                 <span className="queue-icon"><Icon name={option.icon}></Icon></span>
@@ -792,6 +956,7 @@ function App() {
                 setTimeFilter("all");
                 setDetailId(null);
                 setDetailTab("overview");
+                setSelectedIds([]);
               }}
             >
               <Icon name={icon} size={14}></Icon>{L(zh, en)}<b>{counts[key]}</b>
@@ -815,6 +980,30 @@ function App() {
               </button>
             </div>
           </div>
+
+          {selectedVisible.length > 0 && (
+            <div className="bulk-toolbar">
+              <strong>{L(`已选择 ${selectedVisible.length} 位客户`, `${selectedVisible.length} customers selected`)}</strong>
+              <span>{L("操作会逐条校验负责人、状态和权限。", "Each customer is validated for owner, status, and permission.")}</span>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => setDialog({ type: "assign", users: selectedVisible })}
+              >
+                {L("批量分配", "Assign selected")}
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setDialog({ type: "return_pool", users: selectedVisible })}
+              >
+                {L("退回公海", "Return to pool")}
+              </button>
+              <button type="button" className="link-button" onClick={() => setSelectedIds([])}>
+                {L("取消选择", "Clear selection")}
+              </button>
+            </div>
+          )}
 
           <div className="filters">
             <div className="filter-row">
@@ -847,6 +1036,7 @@ function App() {
               <div className="filter-gap"></div>
               <select value={ownerFilter} onChange={(event) => setOwnerFilter(event.target.value)}>
                 <option value="">{L("全部负责人", "All owners")}</option>
+                <option value="__pool__">{L("待分配池", "Unassigned pool")}</option>
                 {owners.map((owner) => <option key={owner}>{owner}</option>)}
               </select>
               <select value={sort} onChange={(event) => setSort(event.target.value)}>
@@ -860,6 +1050,15 @@ function App() {
             <table>
               <thead>
                 <tr>
+                  <th className="select-col">
+                    <input
+                      type="checkbox"
+                      checked={allVisibleSelected}
+                      disabled={!selectableVisible.length}
+                      onChange={toggleVisibleSelection}
+                      aria-label={L("选择当前全部客户", "Select all visible customers")}
+                    />
+                  </th>
                   <th>{L("客户", "Customer")}</th>
                   <th>{L("阶段与状态", "Stage and status")}</th>
                   <th>{L("跟进明细", "Follow-up detail")}</th>
@@ -871,6 +1070,16 @@ function App() {
               <tbody>
                 {visible.map((user) => (
                   <tr key={user.id} onClick={() => { setDetailId(user.id); setDetailTab("overview"); }}>
+                    <td className="select-col">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(user.id)}
+                        disabled={!ACTIVE_TYPES.includes(user.type)}
+                        onChange={() => toggleUserSelection(user.id)}
+                        onClick={(event) => event.stopPropagation()}
+                        aria-label={L(`选择 ${user.name}`, `Select ${user.name}`)}
+                      />
+                    </td>
                     <td>
                       <div className="customer">
                         <span className="avatar">{user.name[0]}</span>
@@ -902,6 +1111,7 @@ function App() {
                         {["link_sent_unpaid", "deposit_paid_balance_due"].includes(user.status) && (
                           <span className="auto">{L("自动", "Auto")}</span>
                         )}
+                        {user.assignmentState === "pool" && <span className="pool-tag">{L("待分配", "Unassigned")}</span>}
                       </div>
                     </td>
                     <td>
@@ -913,7 +1123,7 @@ function App() {
                       </div>
                     </td>
                     <td>{user.lastTouchAt ? formatDateTime(user.lastTouchAt, lang) : L("尚无触达", "No contact")}</td>
-                    <td>{user.owner}</td>
+                    <td>{user.owner || L("待分配", "Unassigned")}</td>
                     <td>
                       <div className="row-actions">
                         <button
@@ -928,7 +1138,7 @@ function App() {
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation();
-                            const nextAction = statusAction[user.status];
+                            const nextAction = user.assignmentState === "pool" ? "reassign" : statusAction[user.status];
                             if (nextAction) openAction(user, nextAction);
                             else {
                               setDetailId(user.id);
@@ -936,11 +1146,7 @@ function App() {
                             }
                           }}
                         >
-                          {statusAction[user.status]
-                            ? statusAction[user.status] === "meeting"
-                              ? meetingActionLabel(user, L)
-                              : tr(actionLabel[statusAction[user.status]], lang)
-                            : L("详情", "Details")}
+                          {primaryActionLabel(user, L)}
                         </button>
                       </div>
                     </td>
@@ -1063,7 +1269,7 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
     user.status === "in_trial" && enteredAt
       ? Math.max(0, Math.round((new Date(user.verbalAppointmentAt) - new Date(enteredAt)) / 60000))
       : 0;
-  const action = statusAction[user.status];
+  const action = user.assignmentState === "pool" ? "reassign" : statusAction[user.status];
   const meetingStatus = user.meeting ? DATA.meetingStatusMeta[user.meeting.state] : null;
   const attendanceLabel =
     user.courseLiveStatus === "completed"
@@ -1139,7 +1345,9 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
             <>
               <div className="facts">
                 <div><small>{L("手机号", "Phone")}</small><strong>{user.phone || "—"}</strong></div>
-                <div><small>{L("负责人", "Owner")}</small><strong>{user.owner}</strong></div>
+                <div><small>{L("负责人", "Owner")}</small><strong>{user.owner || L("待分配", "Unassigned")}</strong></div>
+                <div><small>{L("首跟 CC", "First CC")}</small><strong>{user.firstOwner || L("历史未知", "Historical unknown")}</strong></div>
+                <div><small>{L("当前业务归属", "Business ownership")}</small><strong>{tr(user.organization || { zh: "越南业务线", en: "Vietnam" }, lang)}</strong></div>
                 <div><small>{L("来源", "Source")}</small><strong>{user.source}</strong></div>
                 <div><small>{L("最近触达", "Last touch")}</small><strong>{user.lastTouchAt ? formatDateTime(user.lastTouchAt, lang) : "—"}</strong></div>
                 <div><small>{L("跟进明细", "Follow-up detail")}</small><strong>{tr(user.followupDetail, lang) || "—"}</strong></div>
@@ -1147,6 +1355,12 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
                 <div><small>{L("口头预约时间", "Verbal appointment")}</small><strong>{formatDateTime(user.verbalAppointmentAt, lang)}</strong></div>
                 <div><small>{L("课堂实时状态", "Live class status")}</small><strong>{courseLiveLabel}</strong></div>
                 <div><small>{L("试听完成时间", "Trial completed")}</small><strong>{formatDateTime(user.trialCompletedAt, lang)}</strong></div>
+                {user.assignmentState === "pool" && (
+                  <>
+                    <div><small>{L("待分配原因", "Pool reason")}</small><strong>{tr(user.poolReason, lang)}</strong></div>
+                    <div><small>{L("进入公海时间", "Entered pool")}</small><strong>{formatDateTime(user.enteredPoolAt, lang)}</strong></div>
+                  </>
+                )}
               </div>
             </>
           )}
@@ -1199,6 +1413,19 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
                 <div><i></i><strong>{L("最近触达", "Last contact")}</strong><span>{formatDateTime(user.lastTouchAt, lang)}</span></div>
                 {user.courseEnteredAt && <div><i></i><strong>{L("进入课程", "Entered class")}</strong><span>{formatDateTime(user.courseEnteredAt, lang)}</span></div>}
                 {user.courseExitedAt && <div><i></i><strong>{L("退出课堂", "Left class")}</strong><span>{formatDateTime(user.courseExitedAt, lang)}</span></div>}
+                {(user.assignmentHistory || []).slice().reverse().map((event) => (
+                  <div key={event.id}>
+                    <i></i>
+                    <strong>
+                      {event.source === "return_pool"
+                        ? L("退回公海", "Returned to pool")
+                        : event.fromOwner
+                        ? L(`从 ${event.fromOwner} 转给 ${event.toOwner}`, `Transferred from ${event.fromOwner} to ${event.toOwner}`)
+                        : L(`分配给 ${event.toOwner}`, `Assigned to ${event.toOwner}`)}
+                    </strong>
+                    <span>{formatDateTime(event.occurredAt, lang)} · {event.reason}</span>
+                  </div>
+                ))}
               </div>
             </section>
           )}
@@ -1221,6 +1448,11 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
                       <div className="meeting-sync-warning">
                         <span>{L("预约已改期，会议时间待同步", "Appointment changed; meeting time needs syncing")}</span>
                         <button type="button" onClick={() => onAction("sync_meeting")}>{L("同步会议时间", "Sync meeting time")}</button>
+                      </div>
+                    )}
+                    {user.meeting.handoverRequired && (
+                      <div className="meeting-sync-warning">
+                        <span>{L("客户已退回公海，会议待交接", "Customer returned to pool; meeting handover required")}</span>
                       </div>
                     )}
                     <div className="meeting-grid">
@@ -1328,12 +1560,26 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
           </button>
           {action && action !== "followup" && (
             <button type="button" className="primary" onClick={() => onAction(action)}>
-              {action === "meeting" ? meetingActionLabel(user, L) : tr(actionLabel[action], lang)}
+              {action === "meeting"
+                ? meetingActionLabel(user, L)
+                : action === "reassign"
+                ? L("分配客户", "Assign customer")
+                : tr(actionLabel[action], lang)}
             </button>
           )}
           {MEETING_ELIGIBLE_STATUSES.includes(user.status) && (
             <button type="button" className="secondary" onClick={() => onAction("reschedule")}>
               {L("改期预约", "Reschedule")}
+            </button>
+          )}
+          {ACTIVE_TYPES.includes(user.type) && user.assignmentState !== "pool" && (
+            <button type="button" className="secondary" onClick={() => onAction("reassign")}>
+              {L("重新分配", "Reassign")}
+            </button>
+          )}
+          {ACTIVE_TYPES.includes(user.type) && user.assignmentState !== "pool" && (
+            <button type="button" className="secondary danger-button" onClick={() => onAction("return_pool")}>
+              {L("退回公海", "Return to pool")}
             </button>
           )}
           {user.type === "paid" && (
@@ -1374,6 +1620,7 @@ function CallDock({ call, user, lang, L, onHangup }) {
 
 function ActionDialog({ dialog, lang, L, onClose, onSubmit }) {
   const user = dialog.user;
+  const targets = dialog.users || (user ? [user] : []);
   const [when, setWhen] = useState("2026-12-06T10:00");
   const [amount, setAmount] = useState("24900");
   const [currency, setCurrency] = useState("THB");
@@ -1381,11 +1628,76 @@ function ActionDialog({ dialog, lang, L, onClose, onSubmit }) {
   const [detail, setDetail] = useState("");
   const [nextAt, setNextAt] = useState("");
   const [reason, setReason] = useState("");
-  const [meetingTopic, setMeetingTopic] = useState(lang === "zh" ? `顾问咨询 - ${user.name}` : `Consultation - ${user.name}`);
-  const [meetingStart, setMeetingStart] = useState((user.verbalAppointmentAt || "2026-12-06T10:00").slice(0, 16));
+  const [meetingTopic, setMeetingTopic] = useState(lang === "zh" ? `顾问咨询 - ${user?.name || ""}` : `Consultation - ${user?.name || ""}`);
+  const [meetingStart, setMeetingStart] = useState((user?.verbalAppointmentAt || "2026-12-06T10:00").slice(0, 16));
   const [meetingDuration, setMeetingDuration] = useState("30");
   const [grantHours, setGrantHours] = useState("2");
   const [grantReason, setGrantReason] = useState("");
+  const [assignmentOwner, setAssignmentOwner] = useState(user?.owner === "Linh" ? "Mai" : "Linh");
+  const [assignmentReason, setAssignmentReason] = useState("");
+
+  if (dialog.type === "assign" || dialog.type === "reassign") {
+    return (
+      <ModalShell
+        title={dialog.type === "assign" ? L("分配客户", "Assign customers") : L("重新分配客户", "Reassign customers")}
+        subtitle={targets.length > 1 ? L(`${targets.length} 位客户`, `${targets.length} customers`) : user?.name}
+        onClose={onClose}
+      >
+        <div className="assignment-summary">
+          {targets.slice(0, 4).map((item) => (
+            <span key={item.id}>{item.name} · {item.owner || L("待分配", "Unassigned")}</span>
+          ))}
+          {targets.length > 4 && <small>{L(`另有 ${targets.length - 4} 位客户`, `${targets.length - 4} more customers`)}</small>}
+        </div>
+        <label className="field">
+          <span>{L("分配给", "Assign to")}</span>
+          <select value={assignmentOwner} onChange={(event) => setAssignmentOwner(event.target.value)}>
+            <option value="Linh">Linh · {L("胡志明 / A 组", "Ho Chi Minh / Team A")}</option>
+            <option value="Mai">Mai · {L("胡志明 / B 组", "Ho Chi Minh / Team B")}</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>{L("分配原因", "Assignment reason")}</span>
+          <textarea value={assignmentReason} onChange={(event) => setAssignmentReason(event.target.value)} placeholder={L("填写转派或分配原因", "Enter the assignment reason")}></textarea>
+        </label>
+        <p className="form-note">{L("分配后当前 CC、业务归属、待办和通知同步切换；首跟 CC 和历史成交不改变。", "Current owner, business ownership, tasks, and notifications move together. First CC and historical outcomes remain unchanged.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" disabled={!assignmentReason.trim()} onClick={() => onSubmit({ owner: assignmentOwner, reason: assignmentReason.trim() })}>
+            {L("确认分配", "Confirm assignment")}
+          </button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "return_pool") {
+    return (
+      <ModalShell
+        title={L("退回公海", "Return to pool")}
+        subtitle={targets.length > 1 ? L(`${targets.length} 位客户`, `${targets.length} customers`) : user?.name}
+        onClose={onClose}
+      >
+        <div className="assignment-summary">
+          {targets.slice(0, 4).map((item) => (
+            <span key={item.id}>{item.name} · {item.owner || L("待分配", "Unassigned")}</span>
+          ))}
+          {targets.length > 4 && <small>{L(`另有 ${targets.length - 4} 位客户`, `${targets.length - 4} more customers`)}</small>}
+        </div>
+        <label className="field">
+          <span>{L("退回原因", "Return reason")}</span>
+          <textarea value={assignmentReason} onChange={(event) => setAssignmentReason(event.target.value)} placeholder={L("必填，用于交接和历史追溯", "Required for handover and audit history")}></textarea>
+        </label>
+        <p className="form-note">{L("客户保留阶段、状态和全部历史事实，当前 CC 清空并回到原组织公海；已付费、关闭和不可触达客户不会执行。", "Stage, status, and history are retained. The current owner is cleared and the lead returns to the original team pool. Paid, closed, and unreachable customers are excluded.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" disabled={!assignmentReason.trim()} onClick={() => onSubmit({ reason: assignmentReason.trim() })}>
+            {L("确认退回", "Confirm return")}
+          </button>
+        </footer>
+      </ModalShell>
+    );
+  }
 
   if (dialog.type === "switch_call") {
     return (

@@ -37,3 +37,13 @@ sources:
     path: ../../../../crm-manual/docs/user/U-01.md
     purpose: 用户中心现有用户操作和低频管理能力的迁移分类
     priority: supporting
+  - id: crm-sales-claim-transfer
+    type: local-document
+    path: ../../../../crm-manual/docs/sales/S-04.md
+    purpose: 现有重新分配、退回公海、30 天未付费回收和权限规则
+    priority: authoritative
+  - id: crm-lead-routing-rules
+    type: local-document
+    path: ../crm-channel-lead-routing/prd/PRD.md
+    purpose: 现有销售权重、掉库设置、待分配池和组织候选规则
+    priority: authoritative
