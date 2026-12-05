@@ -392,8 +392,7 @@
     .user-link { padding: 0; border: 0; color: var(--blue); background: none; font-weight: 700; text-align: left; }
     .user-link:hover { text-decoration: underline; }
     .uid { margin-top: 2px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .customer-cell { display: flex; align-items: center; gap: 12px; min-width: 250px; }
-    .customer-avatar { display: grid; width: 42px; height: 42px; flex: 0 0 42px; place-items: center; border-radius: 12px; color: #175dcc; background: #edf3ff; font-size: 16px; font-weight: 800; }
+    .customer-cell { display: flex; align-items: center; min-width: 250px; }
     .customer-phone { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: #617089; font-size: 12px; }
     .profile-cell { display: grid; gap: 4px; white-space: nowrap; }
     .profile-cell strong { color: #344054; font-size: 12px; }
@@ -1152,7 +1151,6 @@
 
     function customerCell(lead) {
       return `<div class="customer-cell">
-        <span class="customer-avatar">${esc(lead.name[0])}</span>
         <div>
           <button class="user-link" type="button" data-detail="${lead.id}">${esc(lead.name)}</button>
           <div class="customer-phone">${esc(lead.phone)} <button class="copy-phone" type="button" data-copy="${esc(lead.phone)}">⧉ ${esc(t("copy"))}</button></div>
