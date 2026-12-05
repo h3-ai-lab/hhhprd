@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 PROJECTS = {
+    "crm-priority-touch-workbench": "高优触达工作台",
     "referrals-rewards": "Referrals & Rewards",
     "first-contact": "引入首跟节点&首跟看板",
     "first-contact-concise": "引入首跟节点&首跟看板-2",

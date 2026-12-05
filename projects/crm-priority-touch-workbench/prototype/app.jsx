@@ -1,0 +1,1264 @@
+const { useState, useEffect, useMemo, useRef } = React;
+const DATA = window.CRM_DATA;
+const NOW = DATA.now;
+const TODAY = DATA.today;
+const ACTIVE_TYPES = ["pending_booking", "waiting_trial", "tracking_sales"];
+const RESULT_TYPES = ["paid", "closed", "invalid"];
+const MANUAL_TRACKING_STATUSES = ["unknown", "high_intent", "decision"];
+
+const statusAction = {
+  uncalled: "record_contact",
+  multiple_unanswered: "record_contact",
+  connected_not_booked: "schedule",
+  callback_due: "record_contact",
+  rebook_pending: "schedule",
+  booked: "reschedule",
+  in_trial: "view_trial",
+  rescheduled: "reschedule",
+  attended_incomplete: "complete_trial",
+  overdue: "reschedule",
+  unknown: "followup",
+  high_intent: "followup",
+  decision: "followup",
+  link_sent_unpaid: "followup",
+  deposit_paid_balance_due: "followup"
+};
+
+const actionLabel = {
+  record_contact: { zh: "记录联系", en: "Log contact" },
+  schedule: { zh: "预约试听", en: "Book trial" },
+  reschedule: { zh: "改期", en: "Reschedule" },
+  view_trial: { zh: "查看试听", en: "View trial" },
+  complete_trial: { zh: "完成试听", en: "Complete trial" },
+  followup: { zh: "更新跟进", en: "Update follow-up" },
+  call: { zh: "拨打", en: "Call" },
+  more: { zh: "更多", en: "More" },
+  send_link: { zh: "发送专属链接", en: "Send payment link" },
+  not_interested: { zh: "不感兴趣", en: "Not interested" },
+  save: { zh: "保存", en: "Save" },
+  cancel: { zh: "取消", en: "Cancel" },
+  close: { zh: "关闭", en: "Close" },
+  copy: { zh: "复制", en: "Copy" }
+};
+
+function tr(value, lang) {
+  if (value && typeof value === "object" && "zh" in value) return value[lang] || value.zh;
+  return value;
+}
+
+function formatDate(value, lang) {
+  if (!value) return lang === "zh" ? "未安排" : "Not scheduled";
+  const date = new Date(value);
+  return new Intl.DateTimeFormat(lang === "zh" ? "zh-CN" : "en-US", {
+    month: "short",
+    day: "numeric"
+  }).format(date);
+}
+
+function formatTime(value) {
+  if (!value) return "—";
+  return new Date(value).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
+  });
+}
+
+function formatDateTime(value, lang) {
+  if (!value) return lang === "zh" ? "未安排" : "Not scheduled";
+  const date = new Date(value);
+  const today = new Date(NOW);
+  const sameDay =
+    date.getFullYear() === today.getFullYear() &&
+    date.getMonth() === today.getMonth() &&
+    date.getDate() === today.getDate();
+  return `${sameDay ? (lang === "zh" ? "今天" : "Today") : formatDate(value, lang)} ${formatTime(value)}`;
+}
+
+function hoursUntil(value) {
+  return value ? (new Date(value).getTime() - new Date(NOW).getTime()) / 3600000 : Infinity;
+}
+
+function isOverdue(user) {
+  return ACTIVE_TYPES.includes(user.type) && user.nextFollowupAt
+    ? new Date(user.nextFollowupAt).getTime() < new Date(NOW).getTime()
+    : false;
+}
+
+function statusLabel(status, lang) {
+  return tr(DATA.statusMeta[status]?.label || { zh: status, en: status }, lang);
+}
+
+function typeLabel(type, lang) {
+  return tr(DATA.typeMeta[type]?.label || { zh: type, en: type }, lang);
+}
+
+function App() {
+  const [lang, setLang] = useState(() => localStorage.getItem("dino-crm-lang") || "zh");
+  const [records, setRecords] = useState(() => DATA.users);
+  const [metrics, setMetrics] = useState(() => ({ ...DATA.metrics }));
+  const [queue, setQueue] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [timeFilter, setTimeFilter] = useState("all");
+  const [ownerFilter, setOwnerFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("next");
+  const [advancedFilters, setAdvancedFilters] = useState({
+    source: "",
+    minIntent: ""
+  });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [detailId, setDetailId] = useState(null);
+  const [detailTab, setDetailTab] = useState("overview");
+  const [call, setCall] = useState(null);
+  const [dialog, setDialog] = useState(null);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [langOpen, setLangOpen] = useState(false);
+  const notifiedLive = useRef(false);
+  const toastTimer = useRef(null);
+
+  const L = (zh, en) => (lang === "zh" ? zh : en);
+
+  useEffect(() => {
+    localStorage.setItem("dino-crm-lang", lang);
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.title = lang === "zh" ? "Dino CRM · 高优触达" : "Dino CRM · Priority Outreach";
+  }, [lang]);
+
+  useEffect(() => {
+    if (notifiedLive.current) return;
+    const waiting = records.find((user) => user.status === "in_trial");
+    if (!waiting) return;
+    const timer = window.setTimeout(() => {
+      notifiedLive.current = true;
+      setRecords((current) =>
+        current.map((user) =>
+          user.id === waiting.id
+            ? {
+                ...user,
+                status: "attended_incomplete",
+                courseEndsAt: "2026-12-05T11:40:00",
+                nextFollowupAt: "2026-12-05T11:50:00",
+                followupDetail: {
+                  zh: "试听结束，等待回填课堂结果",
+                  en: "Trial ended; waiting for class result"
+                }
+              }
+            : user
+        )
+      );
+      setToast(
+        (localStorage.getItem("dino-crm-lang") || "zh") === "zh"
+          ? "课程系统：客户已结束试听，状态已自动更新"
+          : "Course system: trial ended and status updated automatically"
+      );
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToast(""), 3600);
+    }, 15000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (call?.state !== "connected") return;
+    const timer = window.setInterval(() => {
+      setCall((current) =>
+        current?.state === "connected"
+          ? { ...current, seconds: current.seconds + 1 }
+          : current
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [call?.state]);
+
+  useEffect(() => {
+    if (!toast) return;
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 3200);
+  }, [toast]);
+
+  const counts = {
+    all: records.filter((user) => ACTIVE_TYPES.includes(user.type)).length,
+    pending_booking: records.filter((user) => user.type === "pending_booking").length,
+    waiting_trial: records.filter((user) => user.type === "waiting_trial").length,
+    tracking_sales: records.filter((user) => user.type === "tracking_sales").length,
+    paid: records.filter((user) => user.type === "paid").length,
+    closed: records.filter((user) => user.type === "closed").length,
+    invalid: records.filter((user) => user.type === "invalid").length
+  };
+
+  const queueOptions = [
+    { key: "all", zh: "全部待触达", en: "All active", icon: "grid", tone: "blue" },
+    { key: "pending_booking", zh: "待预约", en: "To book", icon: "phone", tone: "blue" },
+    { key: "waiting_trial", zh: "等待试听课", en: "Trial scheduled", icon: "trial", tone: "teal" },
+    { key: "tracking_sales", zh: "追踪销售", en: "Sales follow-up", icon: "funnel", tone: "violet" }
+  ];
+
+  const queueRows = records.filter((user) => {
+    if (queue === "all") return ACTIVE_TYPES.includes(user.type);
+    return user.type === queue;
+  });
+
+  const visible = queueRows.filter((user) => {
+    const haystack = [user.name, user.uid, user.parent, user.phone, user.owner, user.source]
+      .join(" ")
+      .toLowerCase();
+    if (search && !haystack.includes(search.toLowerCase())) return false;
+    if (ownerFilter && user.owner !== ownerFilter) return false;
+    if (advancedFilters.source && user.source !== advancedFilters.source) return false;
+    if (advancedFilters.minIntent && user.intent < Number(advancedFilters.minIntent)) return false;
+    if (statusFilter !== "all" && user.status !== statusFilter) return false;
+    if (timeFilter === "overdue" && !isOverdue(user)) return false;
+    if (timeFilter === "today") {
+      const value =
+        user.type === "waiting_trial"
+          ? user.verbalAppointmentAt
+          : user.nextFollowupAt;
+      if (!value || value.slice(0, 10) !== TODAY) return false;
+    }
+    return true;
+  }).sort((a, b) => {
+    if (sort === "registered") {
+      return new Date(b.registeredAt || 0).getTime() - new Date(a.registeredAt || 0).getTime();
+    }
+    const aTime = a.nextFollowupAt ? new Date(a.nextFollowupAt).getTime() : Number.MAX_SAFE_INTEGER;
+    const bTime = b.nextFollowupAt ? new Date(b.nextFollowupAt).getTime() : Number.MAX_SAFE_INTEGER;
+    return aTime - bTime;
+  });
+
+  const selected = records.find((user) => user.id === detailId) || null;
+  const currentStatuses = Object.entries(DATA.statusMeta)
+    .filter(([, meta]) => (queue === "all" ? ACTIVE_TYPES.includes(meta.type) : meta.type === queue))
+    .map(([key, meta]) => ({ key, ...meta }));
+  const owners = [...new Set(records.map((user) => user.owner))].sort();
+
+  const notifications = records
+    .filter((user) => ACTIVE_TYPES.includes(user.type))
+    .map((user) => ({ user, label: notificationLabel(user) }))
+    .filter((item) => item.label)
+    .sort((a, b) => {
+      const aInTrial = a.user.status === "in_trial" ? 0 : 1;
+      const bInTrial = b.user.status === "in_trial" ? 0 : 1;
+      return aInTrial - bInTrial;
+    })
+    .slice(0, 6);
+
+  function notificationLabel(user) {
+    if (user.status === "in_trial") {
+      return L("客户已提前进入课堂", "Student entered class early");
+    }
+    if (["uncalled", "callback_due", "multiple_unanswered"].includes(user.status) && isOverdue(user)) {
+      return L("触达任务已到期", "Touch task overdue");
+    }
+    if (user.status === "attended_incomplete") {
+      return L("试听结果待回填", "Trial result pending");
+    }
+    if (user.status === "deposit_paid_balance_due") {
+      return L("尾款待支付", "Balance due");
+    }
+    if (user.status === "link_sent_unpaid" && hoursUntil(user.nextFollowupAt) < 3) {
+      return L("专属链接待支付", "Payment link unpaid");
+    }
+    return "";
+  }
+
+  function showToast(text) {
+    setToast(text);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(""), 3200);
+  }
+
+  async function copyPhone(user) {
+    if (!user.phone) {
+      showToast(L("当前客户没有可拨打号码", "This customer has no callable number"));
+      return;
+    }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(user.phone);
+      else throw new Error("clipboard unavailable");
+    } catch (error) {
+      const input = document.createElement("textarea");
+      input.value = user.phone;
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    showToast(L("手机号已复制", "Phone number copied"));
+  }
+
+  function exportRows() {
+    const header = [
+      L("客户", "Customer"),
+      L("手机号", "Phone"),
+      "UID",
+      L("阶段", "Stage"),
+      L("状态", "Status"),
+      L("跟进明细", "Follow-up detail"),
+      L("下次跟进时间", "Next follow-up"),
+      L("负责人", "Owner")
+    ];
+    const rows = visible.map((user) => [
+      user.name,
+      user.phone,
+      user.uid,
+      typeLabel(user.type, lang),
+      statusLabel(user.status, lang),
+      tr(user.followupDetail, lang),
+      user.nextFollowupAt || "",
+      user.owner
+    ]);
+    const content =
+      "\ufeff" +
+      [header, ...rows]
+        .map((row) => row.map((value) => String(value ?? "").replace(/\t/g, " ")).join("\t"))
+        .join("\n");
+    const blob = new Blob([content], { type: "application/vnd.ms-excel;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "priority-outreach.xls";
+    link.click();
+    URL.revokeObjectURL(url);
+    showToast(L("已导出当前筛选结果", "Current results exported"));
+  }
+
+  function startCall(user) {
+    if (!user.phone) {
+      showToast(L("号码无效或缺失，无法拨打", "No valid phone number available"));
+      return;
+    }
+    if (call && call.userId !== user.id) {
+      setDialog({ type: "switch_call", user });
+      return;
+    }
+    setNotificationsOpen(false);
+    setDetailId(user.id);
+    setDetailTab("overview");
+    setCall({ userId: user.id, phone: user.phone, state: "dialing", seconds: 0 });
+    setMetrics((current) => ({ ...current, calls: current.calls + 1 }));
+    window.setTimeout(() => {
+      setCall((current) => (current?.userId === user.id ? { ...current, state: "connected" } : current));
+      setMetrics((current) => ({ ...current, connected: current.connected + 1 }));
+    }, 900);
+  }
+
+  function hangUp() {
+    const user = records.find((item) => item.id === call?.userId);
+    if (!user) return;
+    setCall(null);
+    setDialog({ type: "call_result", user });
+  }
+
+  function openAction(user, action) {
+    if (action === "call") {
+      startCall(user);
+      return;
+    }
+    if (action === "followup") {
+      setDetailId(user.id);
+      setDetailTab("followup");
+      return;
+    }
+    if (action === "view_trial") {
+      setDetailId(user.id);
+      setDetailTab("activity");
+      return;
+    }
+    if (action === "schedule" || action === "reschedule") {
+      setDialog({ type: "schedule", user, reschedule: action === "reschedule" });
+      return;
+    }
+    if (action === "complete_trial") {
+      setDialog({ type: "complete_trial", user });
+      return;
+    }
+    if (action === "send_link") {
+      setDialog({ type: "payment_link", user });
+      return;
+    }
+    if (action === "not_interested") {
+      setDialog({ type: "not_interested", user });
+      return;
+    }
+    if (action === "record_contact") {
+      setDialog({ type: "call_result", user });
+    }
+  }
+
+  function saveUser(user, patch, toastText) {
+    setRecords((current) =>
+      current.map((item) => (item.id === user.id ? { ...item, ...patch } : item))
+    );
+    showToast(toastText);
+  }
+
+  function completeTrial(user) {
+    saveUser(
+      user,
+      {
+        type: "tracking_sales",
+        status: "unknown",
+        trialCompletedAt: NOW,
+        nextFollowupAt: "2026-12-05T12:20:00",
+        followupDetail: {
+          zh: "查看体验报告并完成首次销售判断",
+          en: "Review trial report and complete first sales assessment"
+        }
+      },
+      L("客户已进入追踪销售，初始状态为未知", "Customer moved to sales follow-up with unknown status")
+    );
+    setDialog(null);
+  }
+
+  function submitDialog(payload) {
+    const user = dialog?.user;
+    if (!user) return;
+    if (dialog.type === "schedule") {
+      saveUser(
+        user,
+        {
+          type: "waiting_trial",
+          status: "rescheduled",
+          verbalAppointmentAt: payload.when,
+          nextFollowupAt: payload.when,
+          followupDetail: {
+            zh: "课前确认设备、登录和课堂入口",
+            en: "Confirm device, login, and classroom access before class"
+          }
+        },
+        L("试听预约已更新", "Trial appointment updated")
+      );
+      setMetrics((current) => ({ ...current, appointments: current.appointments + 1 }));
+    } else if (dialog.type === "complete_trial") {
+      completeTrial(user);
+      return;
+    } else if (dialog.type === "payment_link") {
+      saveUser(
+        user,
+        {
+          status: "link_sent_unpaid",
+          paymentLink: {
+            id: `PAYLINK-${Date.now().toString().slice(-5)}`,
+            total: Number(payload.amount) || 24900,
+            paid: 0,
+            currency: payload.currency,
+            expiresAt: "2026-12-08T23:59:00"
+          },
+          nextFollowupAt: "2026-12-06T12:00:00",
+          followupDetail: {
+            zh: "专属支付链接已发送，等待客户支付",
+            en: "Payment link sent; waiting for payment"
+          }
+        },
+        L("专属支付链接已发送", "Payment link sent")
+      );
+    } else if (dialog.type === "not_interested") {
+      const note = payload.note || L("客户明确表示不感兴趣", "Customer explicitly declined");
+      saveUser(
+        user,
+        {
+          type: "closed",
+          status: "closed",
+          manualStatus: "not_interested",
+          nextFollowupAt: null,
+          followupDetail: {
+            zh: note,
+            en: note
+          }
+        },
+        L("客户已移出追踪销售", "Customer removed from sales follow-up")
+      );
+      setDetailId(null);
+    } else if (dialog.type === "call_result") {
+      const patch =
+        payload.result === "invalid"
+          ? { type: "invalid", status: "invalid", nextFollowupAt: null }
+          : payload.result === "connected"
+            ? {
+                status: ACTIVE_TYPES.includes(user.type) ? "connected_not_booked" : user.status,
+                lastTouchAt: NOW,
+                nextFollowupAt: payload.next || user.nextFollowupAt,
+                followupDetail: { zh: payload.detail, en: payload.detail }
+              }
+            : {
+                status: user.type === "pending_booking" ? "multiple_unanswered" : user.status,
+                lastTouchAt: NOW,
+                nextFollowupAt: payload.next || user.nextFollowupAt,
+                followupDetail: { zh: payload.detail, en: payload.detail }
+              };
+      saveUser(
+        user,
+        patch,
+        L("本轮联系结果已保存", "Call result saved")
+      );
+    } else if (dialog.type === "switch_call") {
+      setCall(null);
+      startCall(user);
+    }
+    setDialog(null);
+  }
+
+  function manualFollowup(user, values) {
+    const autoStatus = ["link_sent_unpaid", "deposit_paid_balance_due"].includes(user.status);
+    const closes = values.status === "not_interested";
+    saveUser(
+      user,
+      {
+        manualStatus: values.status,
+        type: closes ? "closed" : "tracking_sales",
+        status: closes ? "closed" : autoStatus ? user.status : values.status,
+        followupDetail: { zh: values.detail, en: values.detail },
+        nextFollowupAt: closes ? null : values.nextFollowupAt,
+        lastTouchAt: NOW
+      },
+      closes
+        ? L("客户已移出追踪销售", "Customer removed from sales follow-up")
+        : autoStatus
+        ? L("判断已保存，支付链接状态优先", "Assessment saved; payment-link status has priority")
+        : L("跟进已保存", "Follow-up saved")
+    );
+    if (closes) setDetailId(null);
+  }
+
+  const pageTitle = {
+    all: { zh: "高优触达", en: "Priority outreach" },
+    pending_booking: { zh: "待预约", en: "To book" },
+    waiting_trial: { zh: "等待试听课", en: "Trial scheduled" },
+    tracking_sales: { zh: "追踪销售", en: "Sales follow-up" },
+    paid: { zh: "已付费", en: "Paid" },
+    closed: { zh: "已关闭", en: "Closed" },
+    invalid: { zh: "不可触达", en: "Unreachable" }
+  }[queue];
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="brand-mark">D</span>
+          <div><strong>Dino CRM</strong><small>{L("销售工作台", "Sales workspace")}</small></div>
+        </div>
+        <div className="work-pulse">
+          <span>{L("今日", "Today")}</span>
+          <div><small>{L("外呼", "Calls")}</small><b>{metrics.calls}</b></div>
+          <div><small>{L("接通", "Connected")}</small><b>{metrics.connected}</b></div>
+          <div><small>{L("预约", "Booked")}</small><b>{metrics.appointments}</b></div>
+          <div><small>{L("成交", "Deals")}</small><b>{metrics.deals}</b></div>
+          <div><small>GMV</small><b>{metrics.currency} {metrics.gmv.toLocaleString()}</b></div>
+        </div>
+        <div className="top-spacer"></div>
+        <select
+          className="scope-select"
+          value={ownerFilter}
+          onChange={(event) => setOwnerFilter(event.target.value)}
+          aria-label={L("业务线与负责人范围", "Business line and owner scope")}
+        >
+          <option value="">{L("越南 · 全部 CC", "Vietnam · All CC")}</option>
+          <option value="Linh">{L("越南 · Linh", "Vietnam · Linh")}</option>
+          <option value="Mai">{L("越南 · Mai", "Vietnam · Mai")}</option>
+        </select>
+        <label className="search">
+          <Icon name="search" size={17}></Icon>
+          <input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={L("搜索客户、UID 或手机号", "Search customer, UID, or phone")}
+          />
+        </label>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={L("通知", "Notifications")}
+          onClick={() => setNotificationsOpen((value) => !value)}
+        >
+          <Icon name="bell"></Icon><span className="count-badge">{notifications.length || ""}</span>
+        </button>
+        <div className="language-wrap">
+          <button
+            type="button"
+            className="language-button"
+            onClick={() => setLangOpen((value) => !value)}
+          >
+            {lang === "zh" ? "中" : "EN"}
+            <Icon name="chevronDown" size={13}></Icon>
+          </button>
+          {langOpen && (
+            <div className="language-menu">
+              <button type="button" onClick={() => { setLang("zh"); setLangOpen(false); }}>简体中文</button>
+              <button type="button" onClick={() => { setLang("en"); setLangOpen(false); }}>English</button>
+            </div>
+          )}
+        </div>
+        <div className="avatar">H</div>
+      </header>
+
+      <main>
+        <div className="page-heading">
+          <div>
+            <span className="eyebrow">{L("销售管理", "Sales management")}</span>
+            <h1>{tr(pageTitle, lang)}</h1>
+            <p>{L("一个页面完成高优客户识别、拨打、跟进和状态流转。", "Identify, call, follow up, and move priority customers from one workspace.")}</p>
+          </div>
+          <span className="sync-state"><i></i>{L("实时同步中", "Live sync")} · {formatTime(NOW)}</span>
+        </div>
+
+        <section className="queue-grid">
+          {queueOptions.map((option) => {
+            const details = {
+              all: L(
+                `${counts.all} 个活跃客户 · ${records.filter((user) => user.status === "in_trial").length} 个试听中`,
+                `${counts.all} active · ${records.filter((user) => user.status === "in_trial").length} in trial`
+              ),
+              pending_booking: L(
+                `${counts.pending_booking} 个客户 · ${records.filter((user) => user.type === "pending_booking" && isOverdue(user)).length} 个逾期`,
+                `${counts.pending_booking} customers · ${records.filter((user) => user.type === "pending_booking" && isOverdue(user)).length} overdue`
+              ),
+              waiting_trial: L(
+                `${counts.waiting_trial} 个预约 · ${records.filter((user) => user.status === "in_trial").length} 个试听中`,
+                `${counts.waiting_trial} scheduled · ${records.filter((user) => user.status === "in_trial").length} in trial`
+              ),
+              tracking_sales: L(
+                `${counts.tracking_sales} 个跟进 · ${records.filter((user) => user.status === "deposit_paid_balance_due").length} 个待尾款`,
+                `${counts.tracking_sales} follow-ups · ${records.filter((user) => user.status === "deposit_paid_balance_due").length} balance due`
+              )
+            }[option.key];
+            return (
+              <button
+                type="button"
+                key={option.key}
+                className={`queue-card tone-${option.tone} ${queue === option.key ? "active" : ""}`}
+                onClick={() => {
+                  setQueue(option.key);
+                  setStatusFilter("all");
+                  setTimeFilter("all");
+                  setDetailId(null);
+                  setDetailTab("overview");
+                }}
+              >
+                <span className="queue-icon"><Icon name={option.icon}></Icon></span>
+                <span className="queue-copy">
+                  <small>{tr(option, lang)}</small>
+                  <strong>{counts[option.key]}</strong>
+                  <em>{details}</em>
+                </span>
+                <Icon name="chevronRight" size={16}></Icon>
+              </button>
+            );
+          })}
+        </section>
+
+        <div className="result-strip">
+          <span>{L("客户结果", "Customer results")}</span>
+          {[
+            ["paid", "已付费", "Paid", "check", "green"],
+            ["closed", "已关闭", "Closed", "close", "gray"],
+            ["invalid", "不可触达", "Unreachable", "user", "gray"]
+          ].map(([key, zh, en, icon, tone]) => (
+            <button
+              type="button"
+              key={key}
+              className={queue === key ? "active" : ""}
+              onClick={() => {
+                setQueue(key);
+                setStatusFilter("all");
+                setTimeFilter("all");
+                setDetailId(null);
+                setDetailTab("overview");
+              }}
+            >
+              <Icon name={icon} size={14}></Icon>{L(zh, en)}<b>{counts[key]}</b>
+            </button>
+          ))}
+        </div>
+
+        <section className="work-panel">
+          <div className="panel-heading">
+            <div>
+              <small>{tr(pageTitle, lang)}</small>
+              <h2>{tr(pageTitle, lang)} <b>{visible.length}</b></h2>
+            </div>
+            <div className="panel-tools">
+              <span>{L("按下次跟进时间排序", "Sorted by next follow-up time")}</span>
+              <button type="button" onClick={() => setFilterOpen(true)}>
+                <Icon name="filter" size={14}></Icon>{L("更多筛选", "More filters")}
+              </button>
+              <button type="button" onClick={exportRows}>
+                <Icon name="order" size={14}></Icon>{L("导出 .xls", "Export .xls")}
+              </button>
+            </div>
+          </div>
+
+          <div className="filters">
+            <div className="filter-row">
+              <span>{L("状态", "Status")}</span>
+              <button className={statusFilter === "all" ? "active" : ""} onClick={() => setStatusFilter("all")}>
+                {L("全部", "All")} <b>{queueRows.length}</b>
+              </button>
+              {currentStatuses.map((status) => (
+                <button
+                  key={status.key}
+                  className={statusFilter === status.key ? "active" : ""}
+                  onClick={() => setStatusFilter(status.key)}
+                >
+                  <i className={`dot tone-${status.tone}`}></i>{tr(status.label, lang)}
+                  <b>{queueRows.filter((item) => item.status === status.key).length}</b>
+                </button>
+              ))}
+            </div>
+            <div className="filter-row">
+              <span>{L("时间", "Time")}</span>
+              {[
+                ["all", "全部", "All"],
+                ["today", queue === "waiting_trial" ? "今日预约" : "今日到期", queue === "waiting_trial" ? "Today's trials" : "Due today"],
+                ["overdue", "已逾期", "Overdue"]
+              ].map(([key, zh, en]) => (
+                <button key={key} className={timeFilter === key ? "active" : ""} onClick={() => setTimeFilter(key)}>
+                  {L(zh, en)}
+                </button>
+              ))}
+              <div className="filter-gap"></div>
+              <select value={ownerFilter} onChange={(event) => setOwnerFilter(event.target.value)}>
+                <option value="">{L("全部负责人", "All owners")}</option>
+                {owners.map((owner) => <option key={owner}>{owner}</option>)}
+              </select>
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="next">{L("按下次跟进时间", "Next follow-up")}</option>
+                <option value="registered">{L("按注册时间", "Registration time")}</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{L("客户", "Customer")}</th>
+                  <th>{L("阶段与状态", "Stage and status")}</th>
+                  <th>{L("跟进明细", "Follow-up detail")}</th>
+                  <th>{L("最近触达", "Last touch")}</th>
+                  <th>{L("负责人", "Owner")}</th>
+                  <th>{L("操作", "Actions")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((user) => (
+                  <tr key={user.id} onClick={() => { setDetailId(user.id); setDetailTab("overview"); }}>
+                    <td>
+                      <div className="customer">
+                        <span className="avatar">{user.name[0]}</span>
+                        <div>
+                          <strong>{user.name}</strong>
+                          <div className="phone-row">
+                            <span>{user.phone || L("无有效号码", "No valid number")}</span>
+                            {user.phone && (
+                              <button
+                                type="button"
+                                onClick={(event) => { event.stopPropagation(); copyPhone(user); }}
+                                aria-label={L("复制手机号", "Copy phone")}
+                              >
+                                <Icon name="copy" size={12}></Icon>{L("复制", "Copy")}
+                              </button>
+                            )}
+                          </div>
+                          <small>UID {user.uid} · {user.parent}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div className="status-stack">
+                        <span className={`type tone-${DATA.typeMeta[user.type].tone}`}>{typeLabel(user.type, lang)}</span>
+                        <span className={`status tone-${DATA.statusMeta[user.status].tone}`}>
+                          {statusLabel(user.status, lang)}
+                        </span>
+                        {user.status === "in_trial" && <span className="signal">{L("高意向信号", "High-intent signal")}</span>}
+                        {["link_sent_unpaid", "deposit_paid_balance_due"].includes(user.status) && (
+                          <span className="auto">{L("自动", "Auto")}</span>
+                        )}
+                      </div>
+                    </td>
+                    <td>
+                      <div className="detail-cell">
+                        <strong>{tr(user.followupDetail, lang) || L("尚未填写", "Not entered")}</strong>
+                        <small>
+                          {L("下次跟进", "Next")} {formatDateTime(user.nextFollowupAt, lang)}
+                        </small>
+                      </div>
+                    </td>
+                    <td>{user.lastTouchAt ? formatDateTime(user.lastTouchAt, lang) : L("尚无触达", "No contact")}</td>
+                    <td>{user.owner}</td>
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          className="call-button"
+                          disabled={!user.phone}
+                          onClick={(event) => { event.stopPropagation(); startCall(user); }}
+                        >
+                          <Icon name="phone" size={14}></Icon>{L("拨打", "Call")}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            const nextAction = statusAction[user.status];
+                            if (nextAction) openAction(user, nextAction);
+                            else {
+                              setDetailId(user.id);
+                              setDetailTab("overview");
+                            }
+                          }}
+                        >
+                          {statusAction[user.status]
+                            ? tr(actionLabel[statusAction[user.status]], lang)
+                            : L("详情", "Details")}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!visible.length && (
+              <div className="empty">
+                <strong>{L("没有符合条件的客户", "No matching customers")}</strong>
+                <span>{L("调整筛选条件后重试。", "Adjust the filters and try again.")}</span>
+              </div>
+            )}
+          </div>
+        </section>
+      </main>
+
+      {notificationsOpen && (
+        <div className="popover notifications">
+          <div className="popover-head">
+            <strong>{L("需要优先处理", "Needs attention")}</strong>
+            <span>{notifications.length}</span>
+          </div>
+          {notifications.map(({ user, label }) => (
+            <button
+              type="button"
+              key={user.id}
+              onClick={() => {
+                setDetailId(user.id);
+                setNotificationsOpen(false);
+              }}
+            >
+              <i className={`bar tone-${DATA.statusMeta[user.status].tone}`}></i>
+              <span><b>{user.name}</b><small>{label}</small></span>
+              <time>{formatTime(user.nextFollowupAt)}</time>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {selected && (
+        <DetailDrawer
+          user={selected}
+          lang={lang}
+          L={L}
+          tab={detailTab}
+          setTab={setDetailTab}
+          onClose={() => setDetailId(null)}
+          onCall={() => startCall(selected)}
+          onAction={(action) => openAction(selected, action)}
+          onManualFollowup={(values) => manualFollowup(selected, values)}
+        />
+      )}
+
+      {call && <CallDock call={call} user={records.find((user) => user.id === call.userId)} lang={lang} L={L} onHangup={hangUp} />}
+
+      {dialog && (
+        <ActionDialog
+          dialog={dialog}
+          lang={lang}
+          L={L}
+          onClose={() => setDialog(null)}
+          onSubmit={submitDialog}
+        />
+      )}
+
+      {filterOpen && (
+        <FilterDialog
+          lang={lang}
+          L={L}
+          value={advancedFilters}
+          onClose={() => setFilterOpen(false)}
+          onApply={(next) => {
+            setAdvancedFilters(next);
+            setFilterOpen(false);
+          }}
+        />
+      )}
+
+      <div className={`toast ${toast ? "show" : ""}`}>{toast}</div>
+    </div>
+  );
+}
+
+function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, onManualFollowup }) {
+  const [manualStatus, setManualStatus] = useState(user.manualStatus || "unknown");
+  const [detailOverride, setDetailOverride] = useState(null);
+  const [nextAt, setNextAt] = useState(user.nextFollowupAt || "");
+  const [saveState, setSaveState] = useState("idle");
+  const detail = detailOverride ?? (tr(user.followupDetail, lang) || "");
+  useEffect(() => {
+    setManualStatus(user.manualStatus || "unknown");
+    setDetailOverride(null);
+    setNextAt(user.nextFollowupAt || "");
+    setSaveState("idle");
+  }, [user.id]);
+  const tabs = [
+    ["overview", "概览", "Overview"],
+    ["followup", "跟进", "Follow-up"],
+    ["activity", "动态", "Activity"],
+    ...(user.report || user.type === "tracking_sales" ? [["report", "体验报告", "Trial report"]] : []),
+    ...(user.paymentLink ? [["payment", "支付链接", "Payment link"]] : [])
+  ];
+  const enteredAt = user.courseEnteredAt;
+  const earlyMinutes =
+    user.status === "in_trial" && enteredAt
+      ? Math.max(0, Math.round((new Date(user.verbalAppointmentAt) - new Date(enteredAt)) / 60000))
+      : 0;
+  const action = statusAction[user.status];
+
+  return (
+    <div className="drawer-layer">
+      <button type="button" className="drawer-scrim" onClick={onClose} aria-label={L("关闭", "Close")}></button>
+      <aside className="drawer">
+        <header className="drawer-head">
+          <div>
+            <span className="eyebrow">{typeLabel(user.type, lang)}</span>
+            <h2>{user.name}</h2>
+            <p>UID {user.uid} · {user.parent}</p>
+          </div>
+          <button type="button" className="icon-button" onClick={onClose}><Icon name="close"></Icon></button>
+        </header>
+        <div className="drawer-status">
+          <span className={`status tone-${DATA.statusMeta[user.status].tone}`}>{statusLabel(user.status, lang)}</span>
+          <span className="live-dot"></span>{L("实时", "Live")}
+        </div>
+        {user.status === "in_trial" && (
+          <div className="live-banner">
+            <span className="pulse-dot"></span>
+            <div>
+              <strong>{L("客户已在课堂中", "Student is in class")}</strong>
+              <p>
+                {L("课程系统进入时间", "Course entry")} {formatTime(enteredAt)}
+                {earlyMinutes > 0 && ` · ${L(`比口头预约提前 ${earlyMinutes} 分钟`, `${earlyMinutes} min before verbal appointment`)}`}
+              </p>
+            </div>
+            <b>{L("高意向信号", "High-intent")}</b>
+          </div>
+        )}
+        <nav className="drawer-tabs">
+          {tabs.map(([key, zh, en]) => (
+            <button type="button" key={key} className={tab === key ? "active" : ""} onClick={() => setTab(key)}>
+              {L(zh, en)}
+            </button>
+          ))}
+        </nav>
+        <div className="drawer-body">
+          {tab === "overview" && (
+            <>
+              <div className="facts">
+                <div><small>{L("手机号", "Phone")}</small><strong>{user.phone || "—"}</strong></div>
+                <div><small>{L("负责人", "Owner")}</small><strong>{user.owner}</strong></div>
+                <div><small>{L("来源", "Source")}</small><strong>{user.source}</strong></div>
+                <div><small>{L("最近触达", "Last touch")}</small><strong>{user.lastTouchAt ? formatDateTime(user.lastTouchAt, lang) : "—"}</strong></div>
+                <div><small>{L("跟进明细", "Follow-up detail")}</small><strong>{tr(user.followupDetail, lang) || "—"}</strong></div>
+                <div><small>{L("下次跟进", "Next follow-up")}</small><strong>{formatDateTime(user.nextFollowupAt, lang)}</strong></div>
+                <div><small>{L("口头预约时间", "Verbal appointment")}</small><strong>{formatDateTime(user.verbalAppointmentAt, lang)}</strong></div>
+                <div><small>{L("试听完成时间", "Trial completed")}</small><strong>{formatDateTime(user.trialCompletedAt, lang)}</strong></div>
+              </div>
+            </>
+          )}
+          {tab === "followup" && (
+            <section className="drawer-section">
+              <h3>{L("更新跟进", "Update follow-up")}</h3>
+              {user.type === "tracking_sales" ? (
+                <>
+                  <label className="field">
+                    <span>{L("CC 判断", "CC assessment")}</span>
+                    <select value={manualStatus} onChange={(event) => setManualStatus(event.target.value)}>
+                      <option value="unknown">{L("未知", "Unknown")}</option>
+                      <option value="high_intent">{L("高意向", "High intent")}</option>
+                      <option value="decision">{L("待决策", "Decision pending")}</option>
+                      <option value="not_interested">{L("不感兴趣", "Not interested")}</option>
+                    </select>
+                  </label>
+                  <label className="field">
+                    <span>{L("跟进明细", "Follow-up detail")}</span>
+                    <textarea value={detail} onChange={(event) => setDetailOverride(event.target.value)}></textarea>
+                  </label>
+                  <label className="field">
+                    <span>{L("下次跟进时间", "Next follow-up time")}</span>
+                    <input type="datetime-local" value={nextAt.slice(0, 16)} onChange={(event) => setNextAt(event.target.value)} />
+                  </label>
+                  <button
+                    type="button"
+                    className="primary full"
+                    onClick={() => {
+                      onManualFollowup({ status: manualStatus, detail, nextFollowupAt: nextAt || null });
+                      setSaveState("saved");
+                    }}
+                  >
+                    {L("记录本轮工作", "Save this follow-up")}
+                  </button>
+                </>
+              ) : (
+                <div className="empty-panel">
+                  <strong>{L("当前状态不需要人工更新销售判断", "This status does not require a sales assessment")}</strong>
+                  <span>{L("请使用当前状态下提供的操作。", "Use the actions available for this status.")}</span>
+                </div>
+              )}
+            </section>
+          )}
+          {tab === "activity" && (
+            <section className="drawer-section">
+              <h3>{L("客户动态", "Customer activity")}</h3>
+              <div className="timeline">
+                <div><i></i><strong>{L("体验课完成", "Trial completed")}</strong><span>{formatDateTime(user.trialCompletedAt, lang)}</span></div>
+                <div><i></i><strong>{L("最近触达", "Last contact")}</strong><span>{formatDateTime(user.lastTouchAt, lang)}</span></div>
+                {user.courseEnteredAt && <div><i></i><strong>{L("进入课程", "Entered class")}</strong><span>{formatDateTime(user.courseEnteredAt, lang)}</span></div>}
+              </div>
+            </section>
+          )}
+          {tab === "report" && (
+            <section className="drawer-section">
+              <h3>{L("体验课报告", "Trial report")}</h3>
+              {user.report ? (
+                <>
+                  <div className="report-grade">{L("试听 A · 强适配", "Trial A · Strong fit")}</div>
+                  <div className="report-grid">
+                    <div><small>{L("学习时长", "Duration")}</small><strong>12 min</strong></div>
+                    <div><small>{L("学习任务", "Tasks")}</small><strong>7</strong></div>
+                    <div><small>{L("开口次数", "Speaking attempts")}</small><strong>10</strong></div>
+                    <div><small>{L("练习正确率", "Accuracy")}</small><strong>80%</strong></div>
+                    <div><small>{L("知识点掌握", "Mastery")}</small><strong>50%</strong></div>
+                    <div><small>{L("有效对话", "Dialogue turns")}</small><strong>9</strong></div>
+                  </div>
+                  <p className="report-copy">{tr(user.report.teacherComment, lang)}</p>
+                </>
+              ) : (
+                <div className="empty-panel">
+                  <strong>{L("报告待补录", "Report pending")}</strong>
+                  <span>{L("课程系统尚未返回体验课报告。", "The course report has not arrived yet.")}</span>
+                </div>
+              )}
+            </section>
+          )}
+          {tab === "payment" && user.paymentLink && (
+            <section className="drawer-section">
+              <h3>{L("专属支付链接", "Personal payment link")}</h3>
+              <div className="payment-card">
+                <div><small>{L("链接编号", "Link ID")}</small><strong>{user.paymentLink.id}</strong></div>
+                <div><small>{L("应收", "Total")}</small><strong>{user.paymentLink.currency} {user.paymentLink.total.toLocaleString()}</strong></div>
+                <div><small>{L("已付首款", "First payment")}</small><strong>{user.paymentLink.currency} {user.paymentLink.paid.toLocaleString()}</strong></div>
+                <div><small>{L("尾款", "Balance")}</small><strong>{user.paymentLink.currency} {(user.paymentLink.total - user.paymentLink.paid).toLocaleString()}</strong></div>
+              </div>
+            </section>
+          )}
+        </div>
+        <footer className="drawer-actions">
+          <button type="button" className="call wide" disabled={!user.phone} onClick={onCall}>
+            <Icon name="phone" size={15}></Icon>{L("拨打", "Call")}
+          </button>
+          {action && action !== "followup" && (
+            <button type="button" className="primary" onClick={() => onAction(action)}>
+              {tr(actionLabel[action], lang)}
+            </button>
+          )}
+          {user.type === "tracking_sales" && !user.paymentLink && (
+            <button type="button" className="secondary" onClick={() => onAction("send_link")}>
+              {L("发送专属链接", "Send payment link")}
+            </button>
+          )}
+          {user.type === "tracking_sales" && (
+            <button type="button" className="secondary" onClick={() => onAction("not_interested")}>
+              {L("不感兴趣", "Not interested")}
+            </button>
+          )}
+        </footer>
+      </aside>
+    </div>
+  );
+}
+
+function CallDock({ call, user, lang, L, onHangup }) {
+  if (!user) return null;
+  return (
+    <div className="call-dock">
+      <span className="call-icon"><Icon name="phone" size={18}></Icon></span>
+      <div>
+        <strong>{call.state === "connected" ? L("通话中", "In call") : L("正在呼叫", "Calling")}</strong>
+        <span>{user.name} · {call.phone}</span>
+      </div>
+      <b>{Math.floor(call.seconds / 60).toString().padStart(2, "0")}:{(call.seconds % 60).toString().padStart(2, "0")}</b>
+      <button type="button" className="hangup" onClick={onHangup}>{L("挂断", "Hang up")}</button>
+    </div>
+  );
+}
+
+function ActionDialog({ dialog, lang, L, onClose, onSubmit }) {
+  const user = dialog.user;
+  const [when, setWhen] = useState("2026-12-06T10:00");
+  const [amount, setAmount] = useState("24900");
+  const [currency, setCurrency] = useState("THB");
+  const [result, setResult] = useState("connected");
+  const [detail, setDetail] = useState("");
+  const [nextAt, setNextAt] = useState("");
+  const [reason, setReason] = useState("");
+
+  if (dialog.type === "switch_call") {
+    return (
+      <ModalShell title={L("已有通话进行中", "Call already in progress")} onClose={onClose}>
+        <p>{L("结束当前通话并呼叫新客户？", "End the current call and call this customer?")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" onClick={() => onSubmit({})}>{L("结束并拨打", "End and call")}</button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "schedule") {
+    return (
+      <ModalShell title={L("安排试听", "Schedule trial")} subtitle={user.name} onClose={onClose}>
+        <label className="field">
+          <span>{L("口头预约时间", "Verbal appointment")}</span>
+          <input type="datetime-local" value={when} onChange={(event) => setWhen(event.target.value)} />
+        </label>
+        <p className="form-note">{L("该时间仅代表口头约定，真实到课以课程系统记录为准。", "This is a verbal appointment. Actual attendance comes from the course system.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" onClick={() => onSubmit({ when })}>{L("确认预约", "Confirm")}</button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "payment_link") {
+    return (
+      <ModalShell title={L("发送专属销售链接", "Send payment link")} subtitle={user.name} onClose={onClose}>
+        <div className="form-grid">
+          <label className="field"><span>{L("应收金额", "Amount")}</span><input value={amount} onChange={(event) => setAmount(event.target.value)} /></label>
+          <label className="field"><span>{L("币种", "Currency")}</span><select value={currency} onChange={(event) => setCurrency(event.target.value)}><option>THB</option><option>VND</option></select></label>
+        </div>
+        <p className="form-note">{L("链接生效后，系统自动将客户更新为“已发链接未付费”。", "Once active, the customer automatically moves to Link sent, unpaid.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" onClick={() => onSubmit({ amount, currency })}>{L("生成并发送", "Generate and send")}</button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "complete_trial") {
+    return (
+      <ModalShell title={L("完成体验课", "Complete trial")} subtitle={user.name} onClose={onClose}>
+        <p>{L("确认已完成体验课并进入追踪销售？", "Confirm the trial is complete and move to sales follow-up?")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" onClick={() => onSubmit({})}>{L("确认完成", "Confirm")}</button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "not_interested") {
+    return (
+      <ModalShell title={L("标记不感兴趣", "Mark not interested")} subtitle={user.name} onClose={onClose}>
+        <label className="field">
+          <span>{L("跟进明细", "Follow-up detail")}</span>
+          <textarea value={reason} onChange={(event) => setReason(event.target.value)} placeholder={L("记录客户拒绝原因", "Enter the reason")}></textarea>
+        </label>
+        <p className="form-note">{L("保存后客户将移出追踪销售并进入已关闭。", "The customer will leave sales follow-up and move to Closed.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" onClick={() => onSubmit({ note: reason })}>{L("确认并移出", "Confirm and remove")}</button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  return (
+    <ModalShell title={L("记录联系结果", "Log call result")} subtitle={user.name} onClose={onClose}>
+      <label className="field">
+        <span>{L("联系结果", "Result")}</span>
+        <select value={result} onChange={(event) => setResult(event.target.value)}>
+          <option value="connected">{L("已接通", "Connected")}</option>
+          <option value="no_answer">{L("未接通", "No answer")}</option>
+          <option value="invalid">{L("号码无效", "Invalid number")}</option>
+        </select>
+      </label>
+      <label className="field">
+        <span>{L("跟进明细", "Follow-up detail")}</span>
+        <textarea value={detail} onChange={(event) => setDetail(event.target.value)}></textarea>
+      </label>
+      <label className="field">
+        <span>{L("下次跟进时间", "Next follow-up")}</span>
+        <input type="datetime-local" value={nextAt} onChange={(event) => setNextAt(event.target.value)} />
+      </label>
+      <footer>
+        <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+        <button type="button" className="primary" onClick={() => onSubmit({ result, detail, next: nextAt || null })}>{L("保存结果", "Save result")}</button>
+      </footer>
+    </ModalShell>
+  );
+}
+
+function FilterDialog({ lang, L, value, onClose, onApply }) {
+  const [source, setSource] = useState(value.source);
+  const [minIntent, setMinIntent] = useState(value.minIntent);
+  return (
+    <ModalShell title={L("更多筛选", "More filters")} onClose={onClose}>
+      <div className="form-grid">
+        <label className="field">
+          <span>{L("来源", "Source")}</span>
+          <select value={source} onChange={(event) => setSource(event.target.value)}>
+            <option value="">{L("全部来源", "All sources")}</option>
+            {["TikTok", "Meta", "Facebook", "Landing", "Referral"].map((item) => (
+              <option key={item}>{item}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{L("购买意向", "Purchase intent")}</span>
+          <select value={minIntent} onChange={(event) => setMinIntent(event.target.value)}>
+            <option value="">{L("不限", "Any")}</option>
+            <option value="7">{L("≥ 7/10", "≥ 7/10")}</option>
+            <option value="8">{L("≥ 8/10", "≥ 8/10")}</option>
+            <option value="9">{L("≥ 9/10", "≥ 9/10")}</option>
+          </select>
+        </label>
+      </div>
+      <footer>
+        <button type="button" onClick={() => onApply({ source: "", minIntent: "" })}>
+          {L("重置", "Reset")}
+        </button>
+        <button type="button" className="primary" onClick={() => onApply({ source, minIntent })}>
+          {L("应用筛选", "Apply")}
+        </button>
+      </footer>
+    </ModalShell>
+  );
+}
+
+function ModalShell({ title, subtitle, onClose, children }) {
+  return (
+    <div className="modal-layer">
+      <button type="button" className="modal-scrim" onClick={onClose} aria-label="Close"></button>
+      <div className="modal">
+        <header>
+          <div><h2>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
+          <button type="button" className="icon-button" onClick={onClose}><Icon name="close"></Icon></button>
+        </header>
+        <div className="modal-body">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App></App>);

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>高优触达工作台 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/crm-priority-touch-workbench/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>高优触达工作台</h2>
+<blockquote>一句话结论：把待预约、等待试听和追踪销售收敛到一个可实时更新的销售工作台，销售可在每条列表记录上直接拨打，并在通话过程中同步操作统一的客户详情。<br>版本 / 需求 ID：v0.1 / REQ-CC-003<br>需求类型：业务流程<br>补充类型：规则、状态与数据；表单、字段与列表；集成与自动化；权限与审计<br>更新时间：2026-12-05</blockquote>
+<blockquote>📌<br>- <strong>统一工作台</strong>：3 个活跃队列与 3 个结果类型集中在一个页面。<br>- <strong>拨打即详情</strong>：所有列表行提供拨打按钮，起呼时同步打开该客户详情，支持边通话边操作。<br>- <strong>状态统一</strong>：所有客户共用同一详情结构，按状态开放不同操作。<br>- <strong>实时更新</strong>：课程、支付、订单和归属事件发生后，列表、通知及已打开详情同步更新。</blockquote>
+<h3>交互原型</h3>
+<blockquote>交互原型：<a href="https://h3-ai-lab.github.io/hhhprd/projects/crm-priority-touch-workbench/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></blockquote>
+<h3>目标与范围</h3>
+<p><strong>目标</strong></p>
+<ul><li>CC 在一个页面内识别并处理全部高优触达客户。</li><li>减少“拨号后再找客户详情”的切换成本。</li><li>统一不同客户阶段的详情结构和可执行动作。</li><li>课程系统或支付系统的事件到达后，无需刷新即可更新客户状态。</li></ul>
+<p><strong>做</strong></p>
+<ul><li>在同一页面展示“全部待触达、待预约、等待试听课、追踪销售”，并保留已付费、已关闭、不可触达三个结果入口。</li><li>所有列表行均提供拨打，包括各阶段和结果列表。</li><li>拨打时同时启动现有外呼软电话并打开客户详情。</li><li>统一客户详情的页签、字段布局、时间线和操作区域。</li><li>按客户状态提供完整、互斥的动作集合。</li><li>试听、支付链接、订单、归属和生命周期变化实时推送到页面。</li><li>支持简体中文与英文切换，语言切换不重置筛选、表单、弹窗或业务状态。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不修改现有外呼供应商、号码线路、录音和转写能力。</li><li>不允许通过预约时间到达、CC 手工确认或 Lark Meeting 参与推断真实到课。</li><li>不由系统自动决定高意向、待决策或不感兴趣。</li><li>不接入录音和会议妙记的意向提取；本期只定义后续扩展边界。</li><li>不在本期重做订单、课程、支付链接等外部系统。</li></ul>
+<h3>角色与业务对象</h3>
+<table><thead><tr><th>角色</th><th>主要职责</th></tr></thead><tbody><tr><td>CC</td><td>查看授权客户、拨打、记录跟进、更新人工判断、发起试听预约、发送专属支付链接</td></tr><tr><td>销售组长</td><td>查看团队客户、重新分配、处理团队异常</td></tr><tr><td>系统管理员</td><td>维护权限、数据源与同步异常</td></tr></tbody></table>
+<p>核心对象：</p>
+<ul><li><strong>客户</strong>：按稳定 Lead ID 去重。</li><li><strong>当前主任务</strong>：客户此刻唯一的下一步。</li><li><strong>联系事件</strong>：拨号、接通、未接通和结果。</li><li><strong>试听预约与试听轮次</strong>：口头预约时间和课程系统真实到课事实分开记录。</li><li><strong>体验课报告</strong>：课堂表现与老师试听点评。</li><li><strong>专属支付链接</strong>：用户、金额、首款、尾款、有效期和状态。</li><li><strong>订单</strong>：最终支付事实。</li><li><strong>归属事件</strong>：分配、领取、转派和回收。</li></ul>
+<h3>主流程</h3>
+<div class="mermaid">flowchart TD
+    A[有效客户] --&gt; B{是否已有有效试听预约}
+    B --&gt;|否| C[待预约]
+    B --&gt;|是| D[等待试听课]
+    D --&gt; E{课程系统是否记录客户进入课堂}
+    E --&gt;|否| F[已预约未到课或逾期]
+    E --&gt;|是| G[试听中并通知归属CC]
+    G --&gt; H{课程是否结束}
+    H --&gt;|是| I[已到课未完成]
+    I --&gt; J[完成体验课]
+    J --&gt; K[追踪销售 / 未知]
+    K --&gt; L{专属支付链接状态}
+    L --&gt;|生效且未支付| M[已发链接未付费]
+    L --&gt;|已付首款| N[已付首款待尾款]
+    L --&gt;|已付全款| O[已付费]
+    K --&gt; P{CC判断}
+    P --&gt;|高意向| Q[高意向]
+    P --&gt;|待决策| R[待决策]
+    P --&gt;|不感兴趣| S[已关闭]</div>
+<h3>状态与动作矩阵</h3>
+<h4>通用交互</h4>
+<ul><li>所有状态均展示客户名称、手机号、UID、家长、业务线、归属 CC、当前状态、最近触达和详情入口。</li><li>所有列表行均展示拨打按钮；手机号权限不足、号码为空或号码无效时按钮保留但禁用，并显示原因。</li><li>点击拨打后，软电话起呼与客户详情打开同时发生。</li><li>通话中详情保持可操作，可查看历史、编辑跟进明细和继续处理不改变通话状态的动作。</li><li>客户详情采用统一页签：概览、跟进、动态、体验报告、支付链接。</li><li>不适用当前状态的页签隐藏，不改变页签位置和整体布局。</li></ul>
+<h4>待预约</h4>
+<table><thead><tr><th>状态</th><th>数据判定</th><th>列表主操作</th><th>详情可操作</th></tr></thead><tbody><tr><td>今日未联系</td><td>今日注册且无有效外呼记录</td><td>拨打、记录首次联系</td><td>拨打、填写联系结果、安排试听、标记不可触达</td></tr><tr><td>多次未接通</td><td>至少一次外呼、接通次数为 0 且达到重拨条件</td><td>拨打、更新跟进</td><td>拨打、填写跟进、安排下一次联系、安排试听、标记不可触达</td></tr><tr><td>已接通未预约</td><td>至少一次有效接通、无未来预约、未约定回拨</td><td>拨打、安排试听</td><td>拨打、创建试听预约、安排回拨、标记不可触达</td></tr><tr><td>等待回拨</td><td>已约定下一次联系日期或时间</td><td>拨打、完成回拨</td><td>拨打、填写回拨结果、创建试听预约、修改下次跟进</td></tr><tr><td>重约待排期</td><td>原预约取消/改期/未到课，当前无新预约</td><td>拨打、重新预约</td><td>拨打、创建新预约、填写跟进、标记不可触达</td></tr></tbody></table>
+<h4>等待试听课</h4>
+<table><thead><tr><th>状态</th><th>数据判定</th><th>列表主操作</th><th>详情可操作</th></tr></thead><tbody><tr><td>已预约未到课</td><td>有未来有效预约，课程系统尚无到课记录</td><td>拨打、查看详情</td><td>拨打、改期、查看口头预约时间、查看试听历史</td></tr><tr><td>试听中</td><td>课程系统记录用户进入课堂，体验课尚未完成</td><td>查看试听</td><td>拨打、查看课程实时状态、查看到课时间和口头预约时间；到达与结束由课程系统更新</td></tr><tr><td>改期预约</td><td>原预约失效并已有新的未来预约</td><td>拨打、再次改期</td><td>拨打、改期、查看历史预约</td></tr><tr><td>已到课未完成</td><td>已有真实到课，体验课结果尚未完成</td><td>拨打、回填结果</td><td>拨打、填写试听结果、调用“完成体验课”</td></tr><tr><td>逾期</td><td>预约时间超过宽限期且无真实到课记录</td><td>拨打、重新预约</td><td>拨打、记录未到课原因、改期、标记不可触达</td></tr></tbody></table>
+<p>规则：</p>
+<ul><li>口头预约时间只代表 CC 与客户约定的时间。</li><li>到点不会自动进入“试听中”。</li><li>“试听中”只来自课程系统真实进入课堂事件。</li><li>提前进入课堂时，立即置顶通知归属 CC，并展示“高意向信号”。</li><li>课程结束事件到达后，详情中的状态自动更新；CC 未提交的跟进表单内容不得丢失。</li></ul>
+<h4>追踪销售</h4>
+<table><thead><tr><th>状态</th><th>数据判定</th><th>列表主操作</th><th>详情可操作</th></tr></thead><tbody><tr><td>未知</td><td>体验课完成后自动进入，尚无 CC 判断</td><td>拨打、更新跟进</td><td>拨打、选择高意向/待决策/不感兴趣、填写跟进明细、设置下次跟进时间</td></tr><tr><td>高意向</td><td>无自动支付状态且 CC 手动判断</td><td>拨打、更新跟进</td><td>拨打、修改 CC 判断、发送专属链接、填写跟进明细、设置下次跟进时间</td></tr><tr><td>待决策</td><td>无自动支付状态且 CC 手动判断</td><td>拨打、更新跟进</td><td>拨打、修改 CC 判断、发送专属链接、填写跟进明细、设置下次跟进时间</td></tr><tr><td>已发链接未付费</td><td>存在当前用户 ID 的生效中专属支付链接且未支付</td><td>拨打、查看支付</td><td>拨打、查看链接、更新跟进明细、设置下次跟进时间</td></tr><tr><td>已付首款待尾款</td><td>专属支付链接已支付首款、尾款未支付</td><td>拨打、跟进尾款</td><td>拨打、查看首款和尾款、更新跟进明细、设置下次跟进时间</td></tr></tbody></table>
+<p>规则：</p>
+<ul><li>初始状态为“未知”。</li><li>CC 可操作判断只有：高意向、待决策、不感兴趣。</li><li>选择“不感兴趣”后，填写跟进明细并保存，客户立即移出追踪销售，进入已关闭。</li><li>自动支付状态优先于 CC 判断；CC 判断作为辅助信息保留。</li><li>全额支付后自动退出追踪销售并进入已付费。</li></ul>
+<h4>结果类型</h4>
+<table><thead><tr><th>状态</th><th>数据判定</th><th>可选操作</th></tr></thead><tbody><tr><td>已付费</td><td>专属支付链接或订单全额支付</td><td>拨打、查看详情、进入售后服务</td></tr><tr><td>已关闭</td><td>CC 选择不感兴趣，或客户明确拒绝、停止联系</td><td>拨打、查看详情</td></tr><tr><td>不可触达</td><td>无效号码、公共池、重复客户</td><td>查看详情；无有效号码时拨打禁用</td></tr></tbody></table>
+<h3>拨打与客户详情</h3>
+<h4>起呼</h4>
+<pre><code class="text">点击列表行的“拨打”
+→ 调用现有外呼软电话
+→ 同时打开该客户详情
+→ 通话浮窗显示客户、号码、通话状态和计时</code></pre>
+<ul><li>已有通话进行中时再次拨打其他客户，先提示结束当前通话。</li><li>软电话启动失败时，详情仍打开，并提示“外呼启动失败，请重试”。</li><li>通话中的客户被实时事件改变状态时，详情继续可用，状态区更新。</li><li>挂断后打开统一联系结果表单，至少填写结果和跟进明细；需要时填写下次跟进时间。</li><li>联系结果保存后，列表、详情、通知和顶部指标同步更新。</li></ul>
+<h4>统一详情</h4>
+<table><thead><tr><th>区域</th><th>展示内容</th></tr></thead><tbody><tr><td>头部</td><td>客户名称、手机号、复制、UID、家长、业务线、归属 CC、来源</td></tr><tr><td>状态条</td><td>阶段、状态、最后同步时间</td></tr><tr><td>概览</td><td>跟进明细、下次跟进时间、预约或试听完成时间</td></tr><tr><td>联系</td><td>最近触达、最近结果、通话次数、接通次数</td></tr><tr><td>体验报告</td><td>报告等级 A/B/C/D、课堂指标、老师试听点评、原始报告</td></tr><tr><td>支付链接</td><td>链接状态、应收、已付首款、尾款、有效期</td></tr><tr><td>动态</td><td>状态变化、联系、预约、支付和人工操作时间线</td></tr><tr><td>操作区</td><td>拨打及当前状态允许的操作</td></tr></tbody></table>
+<h3>实时更新</h3>
+<h4>事件</h4>
+<table><thead><tr><th>事件</th><th>业务结果</th></tr></thead><tbody><tr><td>客户进入课程系统课堂</td><td>等待试听课变为“试听中”；通知归属 CC；早于口头预约时间时标记“提前进入课堂 / 高意向信号”</td></tr><tr><td>客户退出课堂</td><td>保留真实到课事实；等待体验课完成结果</td></tr><tr><td>体验课完成</td><td>自动进入追踪销售，初始状态“未知”</td></tr><tr><td>支付链接生效</td><td>追踪销售变为“已发链接未付费”</td></tr><tr><td>首款到账</td><td>追踪销售变为“已付首款待尾款”</td></tr><tr><td>全额支付</td><td>变为“已付费”并退出追踪销售</td></tr><tr><td>客户关闭或停止联系</td><td>进入对应结果类型并退出活跃队列</td></tr><tr><td>负责人变更</td><td>更新详情、列表、通知接收人和操作权限</td></tr></tbody></table>
+<h4>页面实时行为</h4>
+<ul><li>页面建立实时订阅，断线时自动重连。</li><li>事件到达时，顶部指标、队列数量、状态筛选数量、当前列表和已打开详情同步更新。</li><li>详情打开期间发生状态变化时，页面保留当前页签、滚动位置和未提交表单内容。</li><li>状态更新后显示轻量提示，例如“客户已进入课堂”“试听已完成”。</li><li>推送中断时展示最近同步时间；重新连接后补拉最新状态。</li><li>重复事件按业务事件 ID 幂等，不重复通知或叠加次数。</li><li>乱序事件根据当前有效事实重新计算状态，不使用旧事件覆盖新事实。</li></ul>
+<h3>指标口径</h3>
+<p>统计范围为当前业务线和当前账号授权范围，日期按业务线时区计算。</p>
+<table><thead><tr><th>指标</th><th>分子/统计值</th><th>分母</th><th>单位</th><th>去重与零值</th></tr></thead><tbody><tr><td>今日外呼次数</td><td>今日已发起的真实外呼事件数</td><td>—</td><td>通</td><td>按 Call ID 去重；无记录为 0</td></tr><tr><td>今日接通次数</td><td>今日已接通的真实外呼事件数</td><td>—</td><td>通</td><td>按 Call ID 去重；不得超过外呼次数</td></tr><tr><td>今日预约数</td><td>今日新建的有效试听预约对应 Lead 数</td><td>—</td><td>人</td><td>按 Lead ID 去重；无记录为 0</td></tr><tr><td>今日成交数</td><td>今日首次出现有效支付的 Lead 数</td><td>—</td><td>人</td><td>按 Lead ID 去重；无记录为 0</td></tr><tr><td>今日 GMV</td><td>今日有效支付金额合计</td><td>—</td><td>币种</td><td>按币种分别展示；不跨币种相加</td></tr><tr><td>待触达客户数</td><td>当前主阶段属于三个活跃队列的去重 Lead 数</td><td>—</td><td>人</td><td>按 Lead ID 去重</td></tr></tbody></table>
+<h3>字段与排序</h3>
+<p>当前 CRM 销售中心默认列顺序：</p>
+<p><code>用户ID → 学生姓名 → 购买意向 → 用户状态 → 支付时间 → 用户咨询预约 → 用户预约时间 → 用户类型 → 年龄段 → 课程等级 → 登录账号 → 渠道来源-落地页 → 广告渠道 → 活动 → 广告组 → 广告 → 首跟 CC → 当前 CC → 当前跟进阶段 → 首次分配时间 → 首次外呼时间 → 首次接通时间 → 外呼次数 → 外呼接通次数 → 渠道 code → 渠道来源-App → 国家 → 预约外呼 → 注册时间 → 销售预约时间 → 最新备注 → 最后跟进时间 → 操作</code>。</p>
+<p>目标列表只保留高频识别与行动字段：</p>
+<table><thead><tr><th>现状字段/位置</th><th>目标字段/位置</th><th>处理</th></tr></thead><tbody><tr><td>学生姓名、用户ID、登录账号</td><td>客户：姓名、手机号、复制、UID、家长</td><td>合并精简</td></tr><tr><td>当前跟进阶段</td><td>阶段与状态</td><td>由单一宽字段改为阶段和状态两个明确标签</td></tr><tr><td>最新备注</td><td>跟进明细</td><td>改为结构化字段</td></tr><tr><td>最后跟进时间</td><td>最近触达</td><td>保留并简化展示</td></tr><tr><td>当前 CC</td><td>负责人</td><td>保留</td></tr><tr><td>—</td><td>下次跟进时间</td><td>新增</td></tr><tr><td>—</td><td>体验报告等级</td><td>新增，追踪销售展示</td></tr><tr><td>—</td><td>拨打</td><td>新增到所有行操作</td></tr><tr><td>购买意向</td><td>移除出主列表</td><td>保留在详情和高级筛选，不占主表</td></tr><tr><td>外呼次数、接通次数</td><td>移入详情</td><td>主列表不再展示</td></tr></tbody></table>
+<p>排序：</p>
+<table><thead><tr><th>字段</th><th>排序结论</th><th>规则</th></tr></thead><tbody><tr><td>下次跟进时间</td><td>支持排序</td><td>默认升序；空值在后</td></tr><tr><td>最近触达</td><td>条件排序</td><td>仅在追踪销售页签可选降序</td></tr><tr><td>注册时间</td><td>支持排序</td><td>在今日工作及待预约页签可选降序</td></tr><tr><td>姓名、手机号、UID</td><td>不支持排序</td><td>用于识别和搜索</td></tr><tr><td>阶段、状态、来源、负责人</td><td>不支持排序</td><td>通过筛选定位，不按文本排序</td></tr><tr><td>体验报告等级</td><td>条件排序</td><td>追踪销售页签支持 A–D 业务顺序</td></tr></tbody></table>
+<h3>列表、筛选与导出</h3>
+<h4>列表</h4>
+<ul><li>默认按下次跟进时间升序。</li><li>客户名称、手机号、UID、家长名称可搜索。</li><li>每行固定显示拨打、当前状态主操作和更多。</li><li>状态筛选与时间筛选可组合。</li><li>分页默认每页 20 条，切换分页保留筛选、排序和语言。</li><li>筛选无结果与列表为空分别提示。</li></ul>
+<h4>快捷筛选</h4>
+<ul><li>客户类型：全部待触达、待预约、等待试听课、追踪销售。</li><li>结果类型：已付费、已关闭、不可触达。</li><li>状态：当前客户类型下的全量状态。</li><li>时间：全部、今日到期、已逾期；等待试听增加今日预约。</li><li>负责人：当前数据范围内的 CC。</li></ul>
+<h4>高级筛选</h4>
+<p>保留当前 CRM 的字段及顺序，并置于“更多筛选”中：</p>
+<p><code>业务线 → 购买意向 → 首跟 CC → CC → 当前跟进阶段 → 年龄段 → 课程等级 → 渠道来源-落地页 → 渠道来源-App → 广告渠道 → 活动 → 广告组 → 广告 → 用户状态 → 销售咨询预约 → 用户咨询预约 → 预约外呼 → 注册时间 → 首次外呼状态 → 首次接通状态 → 外呼次数 → 外呼接通次数</code></p>
+<h4>导出</h4>
+<ul><li>普通数据导出为 <code>.xls</code>。</li><li>使用当前筛选、当前排序和权限范围，不受分页限制。</li><li>导出字段与当前列表、详情共享同一业务定义。</li><li>手机号导出受现有手机号查看与导出权限控制。</li></ul>
+<h3>页面</h3>
+<h4>高优触达工作台</h4>
+<p>入口：<code>销售管理 → 高优触达</code>。</p>
+<ul><li>顶栏展示当前业务线、CC 范围、搜索、通知和语言切换。</li><li>顶部展示今日外呼、接通、预约、成交和 GMV。</li><li>客户类型以横向卡片展示，替代独立菜单跳转。</li><li>表格展示客户、状态、跟进明细、下次跟进时间、最近触达、负责人和操作。</li><li>点击客户、更多或状态相关操作打开同一详情抽屉。</li><li>拨打同时打开详情并启动通话浮窗。</li></ul>
+<h4>客户详情</h4>
+<ul><li>每个客户类型共用同一容器、头部和页签结构。</li><li>页签顺序保持“概览 → 跟进 → 动态 → 体验报告 → 支付链接”。</li><li>不适用页签隐藏，但不得把其他内容移动到不同位置。</li><li>同一页签内的字段顺序在所有状态下保持一致。</li><li>详情状态实时更新；只更新变化字段和状态条，不重置未提交表单。</li></ul>
+<h4>通知</h4>
+<ul><li>客户真实进入课程：最高优先，立即通知归属 CC。</li><li>客户进入课程早于口头预约时间：显示“提前进入课堂 / 高意向信号”。</li><li>试听结束未回填：通知归属 CC。</li><li>课程完成：自动进入追踪销售并通知。</li><li>首款到账、尾款到期、全额支付：通知归属 CC。</li><li>跟进到期及逾期：按现有任务规则通知。</li><li>点击通知打开对应客户详情；事件消失后通知标记已读。</li></ul>
+<h3>RBAC 权限数据</h3>
+<h4>功能权限</h4>
+<table><thead><tr><th>页面/资源</th><th>操作</th><th>业务含义</th><th>默认角色</th><th>数据范围</th><th>审计</th></tr></thead><tbody><tr><td>高优触达工作台</td><td>查看</td><td>进入工作台并查看客户</td><td>CC、销售组长、系统管理员</td><td>见三档数据范围</td><td>权限变更记录审计</td></tr><tr><td>销售中心</td><td>外呼</td><td>发起拨打</td><td>CC、销售组长</td><td>有手机号查看权和当前行操作权</td><td>记录起呼、结束和结果</td></tr><tr><td>销售中心</td><td>更新跟进</td><td>保存判断、明细和下次跟进</td><td>CC、销售组长</td><td>当前可操作客户</td><td>记录前后状态、明细和时间</td></tr><tr><td>高优触达工作台</td><td>查看体验报告</td><td>查看课程报告</td><td>有销售中心查看权限的角色</td><td>当前客户范围</td><td>不单独记录普通查看</td></tr><tr><td>高优触达工作台</td><td>发送专属链接</td><td>生成或发送支付链接</td><td>有外呼及跟进权限的 CC、销售组长</td><td>当前可操作客户</td><td>记录链接、金额、操作人和时间</td></tr><tr><td>高优触达工作台</td><td>导出</td><td>导出当前结果</td><td>有现有导出权限的角色</td><td>与查看权限交集</td><td>记录筛选、行数、字段和时间</td></tr><tr><td>高优触达工作台</td><td>重新分配</td><td>更换负责人</td><td>销售组长、系统管理员</td><td>授权组织节点及下级</td><td>记录原/新负责人和原因</td></tr></tbody></table>
+<h4>字段与数据权限</h4>
+<table><thead><tr><th>字段组/列表</th><th>可见角色</th><th>编辑角色</th><th>脱敏/隐藏</th><th>可导出</th><th>候选范围限制</th></tr></thead><tbody><tr><td>客户名称、UID、家长</td><td>有销售中心查看权限</td><td>不允许直接编辑</td><td>按现有规则</td><td>需导出权限</td><td>仅当前数据范围</td></tr><tr><td>手机号、复制</td><td>有查看用户手机号权限</td><td>不适用</td><td>无权限时隐藏并禁止复制/拨打</td><td>需手机号导出权限</td><td>仅当前数据范围</td></tr><tr><td>阶段、状态、跟进明细、下次跟进</td><td>有工作台查看权限</td><td>CC、销售组长</td><td>无</td><td>需导出权限</td><td>仅当前可操作客户</td></tr><tr><td>体验报告、老师点评</td><td>有销售中心查看权限</td><td>只读</td><td>外部同步失败显示最近快照</td><td>需现有导出权限</td><td>仅当前客户</td></tr><tr><td>专属支付链接与金额</td><td>CC、销售组长、财务授权角色</td><td>不允许直接改金额</td><td>无权限时不可见</td><td>需订单导出权限</td><td>仅当前客户</td></tr><tr><td>操作日志</td><td>当前客户可见角色</td><td>不可编辑</td><td>敏感信息按现有策略</td><td>不提供批量导出</td><td>仅当前客户</td></tr></tbody></table>
+<h4>三档数据范围与操作归属</h4>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见数据</td><td>本人当前负责的客户及按客户继承的预约、报告和支付链接</td><td>获授权组织节点及全部下级中的客户</td><td>当前账号获授权的全部业务线和节点，不等同全公司</td></tr><tr><td>筛选候选</td><td>本人可见 CC、状态和来源</td><td>授权节点内成员与数据</td><td>全部授权节点内候选</td></tr><tr><td>详情与下钻</td><td>本人负责客户详情</td><td>授权节点客户详情</td><td>全部授权范围内客户详情</td></tr><tr><td>可执行动作</td><td>本人负责且未终止客户的拨打、更新跟进、发链接</td><td>授权范围内查看；转派仅组长</td><td>与授权动作权限交集</td></tr><tr><td>可导出范围</td><td>本人可见结果</td><td>授权组织子树结果</td><td>全部授权节点结果</td></tr><tr><td>操作后归属</td><td>普通编辑保持原 CC；转派后归新 CC</td><td>操作人记录为真实账号，组织快照保留</td><td>仍受目标成员主组织与组织权限约束</td></tr></tbody></table>
+<h4>权限数据变更</h4>
+<table><thead><tr><th>变更类型</th><th>权限层级</th><th>权限项</th><th>业务说明</th><th>默认角色/数据范围</th><th>是否新增审计</th></tr></thead><tbody><tr><td>新增</td><td>菜单/页面</td><td><code>销售管理 → 高优触达</code> 查看</td><td>进入单页工作台</td><td>CC、销售组长、系统管理员</td><td>是</td></tr><tr><td>复用</td><td>动作</td><td>现有“外呼”</td><td>所有列表拨打</td><td>沿用现有外呼权限</td><td>是</td></tr><tr><td>复用</td><td>动作</td><td>现有“更新跟进”</td><td>更新人工判断、明细和下次跟进</td><td>沿用现有权限</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td>高优触达发送专属链接</td><td>生成或发送当前客户链接</td><td>CC、销售组长</td><td>是</td></tr><tr><td>复用</td><td>导出</td><td>现有“下载数据”</td><td>导出当前筛选结果</td><td>沿用现有导出权限</td><td>是</td></tr><tr><td>复用</td><td>字段</td><td>现有“查看用户手机号”</td><td>手机号展示、复制和拨打</td><td>沿用现有字段权限</td><td>是</td></tr></tbody></table>
+<h3>数据依赖与异常</h3>
+<table><thead><tr><th>数据/场景</th><th>处理</th></tr></thead><tbody><tr><td>课程系统进入课堂事件</td><td>到达后自动切换“试听中”，立即通知归属 CC；事件迟到仍按实际进入时间展示</td></tr><tr><td>课程结束事件</td><td>更新到课状态，保留实际进入和结束时间</td></tr><tr><td>体验课报告</td><td>延迟时显示“报告同步中”，不默认判为 A 级</td></tr><tr><td>支付链接生效、首款、尾款、全额支付</td><td>按当前有效链接事实重新计算状态；重复事件幂等</td></tr><tr><td>负责人变更</td><td>立即更新详情、通知接收人与操作权限；历史归属保留</td></tr><tr><td>推送中断</td><td>保留最近状态，显示同步时间并自动重连；恢复后补拉最新事实</td></tr><tr><td>并发操作</td><td>人工保存携带版本校验；状态已被外部事件更新时重新拉取，不覆盖新事实</td></tr><tr><td>拨打失败</td><td>显示失败原因并保留详情；不自动生成成功联系记录</td></tr><tr><td>无手机号或号码无效</td><td>拨打按钮禁用并显示原因；仍可查看详情</td></tr><tr><td>历史缺字段</td><td>显示“— / 历史未知”，不使用推断值补齐</td></tr></tbody></table></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

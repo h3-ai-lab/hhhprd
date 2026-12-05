@@ -1,0 +1,29 @@
+version: 1
+sources:
+  - id: live-crm-sales-center
+    type: live-page
+    url: https://test-crm.mydinoai.com/dino-omnicenter/sales/sales-center
+    purpose: 当前销售中心列表字段、筛选顺序、拨号和跟进入口
+    captured_at: 2026-12-05
+    priority: authoritative
+  - id: reference-crm-followup
+    type: live-page
+    url: https://crmteamfluke.vercel.app/spaces/4b116287-669f-49a5-82c1-539ae256b9d8/followup
+    purpose: 追踪销售统一详情、CRM 状态和记录本轮工作的交互基线
+    captured_at: 2026-12-05
+    priority: reference
+  - id: crm-module-data-source
+    type: local-document
+    path: ../../../../crm-workbench-redesign/CRM模块数据来源与指标口径.md
+    purpose: 客户阶段、任务、预约、订单和指标口径
+    priority: high
+  - id: trial-report-sample
+    type: live-page
+    purpose: 体验课报告字段与老师试听点评样本
+    captured_at: 2026-12-05
+    priority: high
+  - id: outbound-prd
+    type: local-document
+    path: ../outbound-capability/prd/PRD.md
+    purpose: 现有外呼、通话记录、录音及权限基线
+    priority: high

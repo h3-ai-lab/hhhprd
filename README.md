@@ -1,7 +1,7 @@
 # Dino 产品需求与原型库
 
 > 本地主稿、飞书归档。按“公共能力 + 项目空间”组织需求、原型与知识资料。
-> 更新时间：2026-12-01
+> 更新时间：2026-12-05
 
 ## 先看这里
 
@@ -16,6 +16,7 @@
 
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
+| 高优触达工作台 | 待上传 | [PRD](projects/crm-priority-touch-workbench/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-priority-touch-workbench/prototype/) |
 | CRM 整体产品体系 | 持续维护 | [整体框架](shared/memory/product-framework.md) | — |
 | 用户中心线索领取 | 待上传 | [PRD](projects/user-center-lead-claim/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/) |
 | CRM导入线索按CC邮箱分配 | 待上传 | [PRD](projects/crm-lead-import-cc-assignment/prd/PRD.md) | — |
@@ -65,6 +66,8 @@
 ## GitHub Pages
 
 - 项目入口：<https://h3-ai-lab.github.io/hhhprd/>
+- 高优触达工作台 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-priority-touch-workbench.html>
+- 高优触达工作台原型：<https://h3-ai-lab.github.io/hhhprd/projects/crm-priority-touch-workbench/prototype/>
 - 用户中心线索领取 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-user-center-lead-claim.html>
 - 用户中心线索领取原型：<https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/>
 - CRM导入线索按CC邮箱分配 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-lead-import-cc-assignment.html>
