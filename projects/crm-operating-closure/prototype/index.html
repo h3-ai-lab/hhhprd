@@ -469,6 +469,14 @@
     .teacher-comment p { margin: 5px 0 0; color: #475467; }
     .detail-grid dd:last-child, .detail-grid dt:nth-last-child(2) { border-bottom: 0; }
     .form-grid { display: grid; gap: 14px; }
+    .followup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .action-card { cursor: pointer; }
+    .action-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .action-card span { min-height: 52px; padding: 10px 12px; display: flex; align-items: center; gap: 9px; border: 1px solid #cdddf3; border-radius: 9px; color: #245ba8; background: #f6f9ff; font-weight: 700; }
+    .action-card span b { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #fff; }
+    .action-card input:checked + span { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .action-card.danger span { color: var(--red); border-color: #f0cece; background: #fff7f7; }
+    .action-card.danger input:checked + span { color: #fff; border-color: var(--red); background: var(--red); }
     .form-field label { display: block; margin-bottom: 6px; color: #475467; font-size: 12px; font-weight: 650; }
     .error { min-height: 17px; margin-top: 5px; color: var(--red); font-size: 12px; }
     .drawer-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
@@ -591,7 +599,7 @@
         invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
         todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
-        appointmentDateTime: "改期预约时间", followupDateTime: "下次跟进时间", description: "描述",
+        appointmentDateTime: "改期预约时间", firstAppointment: "首次预约时间", followupDateTime: "下次跟进时间", description: "描述",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
@@ -669,7 +677,7 @@
         invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
         todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
-        appointmentDateTime: "New appointment", followupDateTime: "Next follow-up", description: "Description",
+        appointmentDateTime: "Reschedule appointment", firstAppointment: "First appointment", followupDateTime: "Next follow-up", description: "Description",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
@@ -804,6 +812,7 @@
           : dailyQueue === "p4" && index % 4 === 3
           ? bi("2026-12-05 17:30", "2026-12-05 17:30")
           : "—",
+        rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
         lastOutbound: dailyQueue === "p4" && index % 3 ? bi("今天 09:16", "Today 09:16") : "—",
         registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
         latestFollowup: dailyQueue === "p0"
@@ -1215,10 +1224,13 @@
 
     function followupFields(queue) {
       const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
-        <option value="">—</option><option value="p0Unknown">${esc(t("p0Unknown"))}</option><option value="p0High">${esc(t("p0High"))}</option><option value="p0Decision">${esc(t("p0Decision"))}</option><option value="noIntent">${esc(t("noIntent"))}</option></select></div>
+        <option value="p0Unknown">${esc(t("p0Unknown"))}</option><option value="p0High">${esc(t("p0High"))}</option><option value="p0Decision">${esc(t("p0Decision"))}</option><option value="noIntent">${esc(t("noIntent"))}</option></select></div>
         <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6">${esc(t("planPro6"))}</option><option value="planMax12">${esc(t("planMax12"))}</option></select></div>` : "";
-      const appointment = ["p1","p2","p3","p4"].includes(queue) ? `<div class="form-field"><label>${esc(t("appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local"></div>` : "";
-      const actions = queue === "p2" ? `<div class="followup-checks"><label><input type="checkbox" id="create-meeting"> ${esc(t("createLarkMeeting"))}</label><label><input type="checkbox" id="no-intent"> ${esc(t("noIntent"))}</label></div>` : "";
+      const appointment = ["p1","p2","p3","p4"].includes(queue) ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local"></div>` : "";
+      const actions = ["p2","p3"].includes(queue) ? `<div class="followup-actions">
+        ${queue === "p2" ? `<label class="action-card"><input type="checkbox" id="create-meeting"><span><b>◉</b>${esc(t("createLarkMeeting"))}</span></label>` : ""}
+        <label class="action-card danger"><input type="checkbox" id="no-intent"><span><b>×</b>${esc(t("noIntent"))}</span></label>
+      </div>` : "";
       return `${status}${actions}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local"></div>
         <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}"></textarea></div>`;
     }
@@ -1337,14 +1349,19 @@
         lead.subStatus = values.status;
       }
       if (values.createMeeting) lead.meetingCreated = true;
-      if (lead.queue === "p3" && values.appointment) {
-        lead.queue = "p2";
-        lead.subStatus = "bookedToday";
+      if (values.appointment && !values.noIntent) {
+        const appointmentDate = values.appointment.slice(0, 10);
+        const today = "2026-12-05";
+        if (lead.queue === "p4") lead.rescheduleCount = 0;
+        else lead.rescheduleCount = Number(lead.rescheduleCount || 0) + 1;
         lead.stage = "booked";
-      } else if (lead.queue === "p4" && values.appointment) {
-        lead.queue = "p2";
         lead.subStatus = "bookedToday";
-        lead.stage = "booked";
+        if (appointmentDate === today) {
+          lead.queue = "p2";
+        } else {
+          lead.queue = "other";
+          lead.subStatus = lead.rescheduleCount > 0 ? "rescheduledFuture" : "futureBooked";
+        }
       }
     }
 
