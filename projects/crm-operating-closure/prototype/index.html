@@ -590,6 +590,8 @@
         historyNotConnected: "历史未接通", paidStatus: "已付费", closedStatus: "已关闭",
         invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
         todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
+        changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
+        appointmentDateTime: "改期预约时间", followupDateTime: "下次跟进时间", description: "描述",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
@@ -666,6 +668,8 @@
         historyNotConnected: "History: not connected", paidStatus: "Paid", closedStatus: "Closed",
         invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
         todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
+        changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
+        appointmentDateTime: "New appointment", followupDateTime: "Next follow-up", description: "Description",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
@@ -1209,17 +1213,14 @@
       ];
     }
 
-    function outcomeOptions(queue) {
-      const map = {
-        p0: ["outcomePaid", "outcomeNotPaid"],
-        p1: ["outcomeTrialCompleted"],
-        p2: ["outcomeAttended", "outcomeNoShow", "outcomeReschedule"],
-        p3: ["outcomeReschedule"],
-        p4: ["outcomeConnected", "outcomeUnconnected"],
-        p6: ["outcomeConnected", "outcomeUnconnected"],
-        p5: ["outcomeBooked", "outcomeRejected"]
-      };
-      return (map[queue] || []).map((key) => `<option value="${key}">${esc(t(key))}</option>`).join("");
+    function followupFields(queue) {
+      const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
+        <option value="">—</option><option value="p0Unknown">${esc(t("p0Unknown"))}</option><option value="p0High">${esc(t("p0High"))}</option><option value="p0Decision">${esc(t("p0Decision"))}</option><option value="noIntent">${esc(t("noIntent"))}</option></select></div>
+        <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6">${esc(t("planPro6"))}</option><option value="planMax12">${esc(t("planMax12"))}</option></select></div>` : "";
+      const appointment = ["p1","p2","p3","p4"].includes(queue) ? `<div class="form-field"><label>${esc(t("appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local"></div>` : "";
+      const actions = queue === "p2" ? `<div class="followup-checks"><label><input type="checkbox" id="create-meeting"> ${esc(t("createLarkMeeting"))}</label><label><input type="checkbox" id="no-intent"> ${esc(t("noIntent"))}</label></div>` : "";
+      return `${status}${actions}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local"></div>
+        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}"></textarea></div>`;
     }
 
     function openReportDrawer(leadId) {
@@ -1285,16 +1286,7 @@
               <dt>${esc(t("nextAction"))}</dt><dd>${esc(actionLabel(lead.queue))}</dd>
             </div>
             <div class="form-grid">
-              <div class="form-field">
-                <label for="outcome">${esc(t("result"))}</label>
-                <select class="select" id="outcome" required><option value="">${esc(t("result"))}</option>${outcomeOptions(lead.queue)}</select>
-                <div class="error" id="outcome-error"></div>
-              </div>
-              ${["p3", "p5"].includes(lead.queue) ? `<div class="form-field"><label for="next-time">${esc(t("appointmentTime"))}</label><input class="input" id="next-time" type="datetime-local"></div>` : ""}
-              <div class="form-field">
-                <label for="notes">${esc(t("notes"))}</label>
-                <textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("notes"))}"></textarea>
-              </div>
+              ${followupFields(lead.queue)}
             </div>
             <div class="drawer-foot">
               <button class="btn" type="button" data-close>${esc(t("cancel"))}</button>
@@ -1316,48 +1308,43 @@
       $("#process-form").addEventListener("submit", (event) => {
         event.preventDefault();
         if (state.processing) return;
-        const outcome = $("#outcome").value;
-        if (!outcome) {
-          $("#outcome-error").textContent = t("required");
-          return;
-        }
         state.processing = true;
-        applyOutcome(lead, outcome);
+        applyFollowup(lead, {
+          status: $("#user-status")?.value || "",
+          plan: $("#recommended-plan")?.value || "",
+          appointment: $("#appointment-time")?.value || "",
+          nextFollowup: $("#followup-time")?.value || "",
+          notes: $("#notes")?.value.trim() || "",
+          createMeeting: Boolean($("#create-meeting")?.checked),
+          noIntent: Boolean($("#no-intent")?.checked)
+        });
         closeDrawer();
         render();
         showToast(t("saveSuccess"));
       });
     }
 
-    function applyOutcome(lead, outcome) {
-      const nextQueue = {
-        outcomePaid: null,
-        outcomeNotPaid: "p0",
-        outcomeTrialCompleted: "p0",
-        outcomeAttended: "p1",
-        outcomeNoShow: "p3",
-        outcomeReschedule: "p2",
-        outcomeConnected: "p5",
-        outcomeUnconnected: lead.queue === "p4" ? "p4" : "p6",
-        outcomeBooked: "p2",
-        outcomeRejected: null
-      }[outcome];
-      lead.queue = nextQueue;
+    function applyFollowup(lead, values) {
       lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
-      if (outcome === "outcomeTrialCompleted") {
-        lead.stage = "done_unpaid";
-        lead.status = "statusUnpaidTrialDone";
-      } else if (outcome === "outcomeAttended") {
-        lead.stage = "trial_incomplete";
-        lead.status = "statusTrialIncomplete";
-      } else if (outcome === "outcomeNoShow") {
-        lead.stage = "absent";
-      } else if (outcome === "outcomeReschedule" || outcome === "outcomeBooked") {
+      if (values.notes) lead.latestFollowup = values.notes;
+      if (values.nextFollowup) lead.nextFollowup = values.nextFollowup;
+      if (values.plan) lead.recommendedPlan = values.plan;
+      if (values.appointment) lead.appointment = values.appointment;
+      if (values.status === "noIntent" || values.noIntent) {
+        lead.queue = null;
+        lead.subStatus = "closedStatus";
+      } else if (values.status) {
+        lead.subStatus = values.status;
+      }
+      if (values.createMeeting) lead.meetingCreated = true;
+      if (lead.queue === "p3" && values.appointment) {
+        lead.queue = "p2";
+        lead.subStatus = "bookedToday";
         lead.stage = "booked";
-      } else if (outcome === "outcomeConnected") {
-        lead.stage = "connected_unbooked";
-      } else if (outcome === "outcomeUnconnected") {
-        lead.stage = "not_connected";
+      } else if (lead.queue === "p4" && values.appointment) {
+        lead.queue = "p2";
+        lead.subStatus = "bookedToday";
+        lead.stage = "booked";
       }
     }
 
