@@ -104,6 +104,21 @@ function isOverdue(user) {
     : false;
 }
 
+function workCluster(user) {
+  if (
+    user.assignmentState === "pool" ||
+    user.meeting?.handoverRequired ||
+    user.meeting?.timeSyncState === "pending"
+  ) return "handoff";
+  if (user.status === "in_trial" || user.status === "overdue") return "now";
+  if (user.status === "attended_incomplete") return "result";
+  if (user.nextFollowupAt?.slice(0, 10) === TODAY) return "today";
+  if (
+    ["booked", "rescheduled", "link_sent_unpaid", "deposit_paid_balance_due"].includes(user.status)
+  ) return "waiting";
+  return "normal";
+}
+
 function statusLabel(status, lang) {
   return tr(DATA.statusMeta[status]?.label || { zh: status, en: status }, lang);
 }
@@ -116,7 +131,8 @@ function App() {
   const [lang, setLang] = useState(() => localStorage.getItem("dino-crm-lang") || "zh");
   const [records, setRecords] = useState(() => DATA.users);
   const [metrics, setMetrics] = useState(() => ({ ...DATA.metrics }));
-  const [queue, setQueue] = useState("all");
+  const [queue, setQueue] = useState("pending_booking");
+  const [clusterFilter, setClusterFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [timeFilter, setTimeFilter] = useState("all");
   const [ownerFilter, setOwnerFilter] = useState("");
@@ -232,10 +248,12 @@ function App() {
   };
 
   const queueOptions = [
-    { key: "all", zh: "全部待触达", en: "All active", icon: "grid", tone: "blue" },
     { key: "pending_booking", zh: "待预约", en: "To book", icon: "phone", tone: "blue" },
     { key: "waiting_trial", zh: "等待试听课", en: "Trial scheduled", icon: "trial", tone: "teal" },
-    { key: "tracking_sales", zh: "追踪销售", en: "Sales follow-up", icon: "funnel", tone: "violet" }
+    { key: "tracking_sales", zh: "追踪销售", en: "Sales follow-up", icon: "funnel", tone: "violet" },
+    { key: "paid", zh: "已付费", en: "Paid", icon: "check", tone: "green" },
+    { key: "closed", zh: "已关闭", en: "Closed", icon: "close", tone: "gray" },
+    { key: "invalid", zh: "不可触达", en: "Unreachable", icon: "user", tone: "gray" }
   ];
 
   const queueRows = records.filter((user) => {
@@ -253,6 +271,7 @@ function App() {
     if (advancedFilters.source && user.source !== advancedFilters.source) return false;
     if (advancedFilters.minIntent && user.intent < Number(advancedFilters.minIntent)) return false;
     if (statusFilter !== "all" && user.status !== statusFilter) return false;
+    if (clusterFilter !== "all" && workCluster(user) !== clusterFilter) return false;
     if (timeFilter === "overdue" && !isOverdue(user)) return false;
     if (timeFilter === "today") {
       const value =
@@ -280,6 +299,20 @@ function App() {
   const selectedVisible = records.filter((user) => selectedIds.includes(user.id) && ACTIVE_TYPES.includes(user.type));
   const allVisibleSelected =
     selectableVisible.length > 0 && selectableVisible.every((user) => selectedIds.includes(user.id));
+  const clusterOptions = [
+    ["all", "全部", "All"],
+    ["now", "需立即处理", "Act now"],
+    ["today", "今日待跟进", "Due today"],
+    ["waiting", "等待客户", "Waiting"],
+    ["result", "待补结果", "Result pending"],
+    ["handoff", "待分配/交接", "Assignment/handover"]
+  ];
+  const clusterCounts = Object.fromEntries(
+    clusterOptions.map(([key]) => [
+      key,
+      key === "all" ? queueRows.length : queueRows.filter((user) => workCluster(user) === key).length
+    ])
+  );
 
   const notifications = records
     .filter((user) => ACTIVE_TYPES.includes(user.type) && user.assignmentState !== "pool")
@@ -293,14 +326,23 @@ function App() {
     .slice(0, 6);
 
   function notificationLabel(user) {
+    if (user.assignmentState === "pool") {
+      return L("客户已进入待分配池", "Customer moved to the assignment pool");
+    }
     if (user.status === "in_trial") {
       return L("客户已提前进入课堂", "Student entered class early");
     }
     if (["uncalled", "callback_due", "multiple_unanswered"].includes(user.status) && isOverdue(user)) {
       return L("触达任务已到期", "Touch task overdue");
     }
+    if (user.status === "booked" && hoursUntil(user.verbalAppointmentAt) <= 2) {
+      return L("试听将在 2 小时内开始", "Trial starts within 2 hours");
+    }
     if (user.status === "attended_incomplete") {
       return L("试听结果待回填", "Trial result pending");
+    }
+    if (user.meeting?.handoverRequired) {
+      return L("客户转派后，会议待交接", "Meeting handover pending after reassignment");
     }
     if (user.status === "deposit_paid_balance_due") {
       return L("尾款待支付", "Balance due");
@@ -888,7 +930,7 @@ function App() {
           <div>
             <span className="eyebrow">{L("销售管理", "Sales management")}</span>
             <h1>{tr(pageTitle, lang)}</h1>
-            <p>{L("一个页面完成高优客户识别、拨打、跟进和状态流转。", "Identify, call, follow up, and move priority customers from one workspace.")}</p>
+            <p>{L("按客户阶段和当前工作聚类处理跟进，原有能力保持不变。", "Work by customer stage and current work cluster while keeping existing workflows.")}</p>
           </div>
           <span className="sync-state"><i></i>{L("实时同步中", "Live sync")} · {formatTime(NOW)}</span>
         </div>
@@ -911,7 +953,10 @@ function App() {
               tracking_sales: L(
                 `${counts.tracking_sales} 个跟进 · ${records.filter((user) => user.status === "deposit_paid_balance_due").length} 个待尾款`,
                 `${counts.tracking_sales} follow-ups · ${records.filter((user) => user.status === "deposit_paid_balance_due").length} balance due`
-              )
+              ),
+              paid: L("已完成支付的客户", "Customers with completed payment"),
+              closed: L("已明确关闭或停止联系", "Closed or stopped following up"),
+              invalid: L("无效号码或重复客户", "Invalid numbers or duplicate customers")
             }[option.key];
             return (
               <button
@@ -922,6 +967,7 @@ function App() {
                   setQueue(option.key);
                   setStatusFilter("all");
                   setTimeFilter("all");
+                  setClusterFilter("all");
                   setDetailId(null);
                   setDetailTab("overview");
                   setSelectedIds([]);
@@ -939,27 +985,16 @@ function App() {
           })}
         </section>
 
-        <div className="result-strip">
-          <span>{L("客户结果", "Customer results")}</span>
-          {[
-            ["paid", "已付费", "Paid", "check", "green"],
-            ["closed", "已关闭", "Closed", "close", "gray"],
-            ["invalid", "不可触达", "Unreachable", "user", "gray"]
-          ].map(([key, zh, en, icon, tone]) => (
+        <div className="cluster-strip">
+          <span>{L("工作聚类", "Work clusters")}</span>
+          {clusterOptions.map(([key, zh, en]) => (
             <button
               type="button"
               key={key}
-              className={queue === key ? "active" : ""}
-              onClick={() => {
-                setQueue(key);
-                setStatusFilter("all");
-                setTimeFilter("all");
-                setDetailId(null);
-                setDetailTab("overview");
-                setSelectedIds([]);
-              }}
+              className={clusterFilter === key ? "active" : ""}
+              onClick={() => setClusterFilter(key)}
             >
-              <Icon name={icon} size={14}></Icon>{L(zh, en)}<b>{counts[key]}</b>
+              {L(zh, en)}<b>{clusterCounts[key]}</b>
             </button>
           ))}
         </div>
