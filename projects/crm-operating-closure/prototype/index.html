@@ -470,6 +470,7 @@
     .detail-grid dd:last-child, .detail-grid dt:nth-last-child(2) { border-bottom: 0; }
     .form-grid { display: grid; gap: 14px; }
     .followup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .followup-bottom-action { margin-top: 16px; max-width: 260px; }
     .action-card { cursor: pointer; }
     .action-card input { position: absolute; opacity: 0; pointer-events: none; }
     .action-card span { min-height: 52px; padding: 10px 12px; display: flex; align-items: center; gap: 9px; border: 1px solid #cdddf3; border-radius: 9px; color: #245ba8; background: #f6f9ff; font-weight: 700; }
@@ -601,6 +602,7 @@
         todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
         appointmentDateTime: "改期预约时间", firstAppointment: "首次预约时间", followupDateTime: "下次跟进时间", description: "描述",
+        customerAppointment: "客户预约时间",
         todayHighIntentPending: "今日新注册高意向 · 待到接通",
         historyUncontactedPending: "历史未联系线索 · 待到接通",
         connectedUnbooked: "已接通 · 未预约",
@@ -680,6 +682,7 @@
         todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
         appointmentDateTime: "Reschedule appointment", firstAppointment: "First appointment", followupDateTime: "Next follow-up", description: "Description",
+        customerAppointment: "Customer appointment",
         todayHighIntentPending: "New high-intent today · Pending connection",
         historyUncontactedPending: "Previously uncontacted · Pending connection",
         connectedUnbooked: "Connected · Not booked",
@@ -791,6 +794,12 @@
       const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday", "clientBookedPending"];
       const p3Statuses = ["bookingMissed", "pendingRebook", "rescheduledNoShow"];
       const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "paidStatus", "closedStatus", "invalidStatus", "dataConflict"];
+      const derivedSubStatus = dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
+        : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
+        : dailyQueue === "p2" ? "bookedToday"
+        : dailyQueue === "p3" ? p3Statuses[index % p3Statuses.length]
+        : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
+        : otherStatuses[index % otherStatuses.length];
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
         owner: "Linh Nguyen",
@@ -799,12 +808,7 @@
         source: ["TikTok", "Facebook", "Landing Page", "Referral"][index % 4],
         phone: `+84 9${String(10000000 + index * 17321).slice(-8)}`,
         parent: ["Minh Anh", "Bảo Châu", "Thu Hà", "Gia Linh"][index % 4],
-        subStatus: dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
-          : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
-          : dailyQueue === "p2" ? "bookedToday"
-          : dailyQueue === "p3" ? p3Statuses[index % p3Statuses.length]
-          : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
-          : otherStatuses[index % otherStatuses.length],
+        subStatus: derivedSubStatus,
         appointment: dailyQueue === "p1"
           ? `2026-12-05T${13 + index % 6}:00`
           : dailyQueue === "p2"
@@ -815,7 +819,7 @@
           ? "2026-12-05T17:30"
           : "—",
         rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
-        lastOutbound: dailyQueue === "p4" && index % 3 ? bi("今天 09:16", "Today 09:16") : "—",
+        lastOutbound: dailyQueue === "p4" && derivedSubStatus !== "uncontacted" ? bi("今天 09:16", "Today 09:16") : "—",
         registeredAt: dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
         latestFollowup: dailyQueue === "p0"
           ? (index % 2 ? bi("已发送 6/12 月方案，等待家长反馈；主要异议为上课时间", "6/12-month plans sent; waiting for feedback; schedule is the main concern") : bi("已完成体验课，待确认付款方式", "Trial completed; payment method pending"))
@@ -1013,7 +1017,7 @@
         </tbody></table>`;
       }
       if (queue === "p4") {
-        return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+        return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("customerAppointment"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
           ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
@@ -1238,13 +1242,12 @@
       const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
         ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}${statusOption("noIntent","noIntent")}</select></div>
         <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6" ${lead.recommendedPlan === "planPro6" ? "selected" : ""}>${esc(t("planPro6"))}</option><option value="planMax12" ${lead.recommendedPlan === "planMax12" ? "selected" : ""}>${esc(t("planMax12"))}</option></select></div>` : "";
-      const appointment = ["p1","p2","p3","p4"].includes(queue) ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>` : "";
-      const actions = ["p2","p3"].includes(queue) ? `<div class="followup-actions">
-        ${queue === "p2" ? `<label class="action-card"><input type="checkbox" id="create-meeting" ${lead.meetingCreated ? "checked" : ""}><span><b>◉</b>${esc(t("createLarkMeeting"))}</span></label>` : ""}
-        <label class="action-card danger"><input type="checkbox" id="no-intent"><span><b>×</b>${esc(t("noIntent"))}</span></label>
-      </div>` : "";
-      return `${status}${actions}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(inputDateTime(lead.nextFollowup))}"></div>
-        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>`;
+      const canReschedule = queue !== "p1" || lead.subStatus !== "trialInProgress";
+      const appointment = ["p1","p2","p3","p4"].includes(queue) && canReschedule ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>` : "";
+      const topAction = queue === "p2" ? `<div class="followup-actions"><label class="action-card"><input type="checkbox" id="create-meeting" ${lead.meetingCreated ? "checked" : ""}><span><b>◉</b>${esc(t("createLarkMeeting"))}</span></label></div>` : "";
+      const bottomAction = ["p2","p3"].includes(queue) ? `<div class="followup-bottom-action"><label class="action-card danger"><input type="checkbox" id="no-intent"><span><b>×</b>${esc(t("noIntent"))}</span></label></div>` : "";
+      return `${status}${topAction}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(inputDateTime(lead.nextFollowup))}"></div>
+        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>${bottomAction}`;
     }
 
     function openReportDrawer(leadId) {
