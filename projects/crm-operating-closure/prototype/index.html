@@ -584,6 +584,7 @@
         page: "第 {page} / {pages} 页", required: "请选择处理结果",
         queueRefreshed: "队列已刷新",
         saveSuccess: "处理结果已保存，队列已更新", saveFailed: "保存失败，请重试",
+        noChanges: "内容未变化，未生成重复跟进",
         pendingPayment: "待付费", unfinishedTrial: "待完课",
         todayAppointment: "今日试听", noShow: "待改期",
         todayRegistered: "今日新客",
@@ -662,6 +663,7 @@
         page: "Page {page} of {pages}", required: "Select an outcome",
         queueRefreshed: "Queues refreshed",
         saveSuccess: "Result saved and queues updated", saveFailed: "Save failed; try again",
+        noChanges: "No changes detected; no duplicate follow-up created",
         pendingPayment: "Payment due", unfinishedTrial: "Trial completion",
         todayAppointment: "Trial today", noShow: "Reschedule",
         todayRegistered: "New today",
@@ -804,13 +806,13 @@
           : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
           : otherStatuses[index % otherStatuses.length],
         appointment: dailyQueue === "p1"
-          ? bi(`2026-12-05 ${13 + index % 6}:00`, `2026-12-05 ${13 + index % 6}:00`)
+          ? `2026-12-05T${13 + index % 6}:00`
           : dailyQueue === "p2"
-          ? bi(`2026-12-05 ${13 + index % 7}:00`, `2026-12-05 ${13 + index % 7}:00`)
+          ? `2026-12-05T${13 + index % 7}:00`
           : dailyQueue === "p3"
-          ? bi(`2026-12-${String(1 + index % 4).padStart(2, "0")} 15:00`, `2026-12-${String(1 + index % 4).padStart(2, "0")} 15:00`)
+          ? `2026-12-${String(1 + index % 4).padStart(2, "0")}T15:00`
           : dailyQueue === "p4" && index % 4 === 3
-          ? bi("2026-12-05 17:30", "2026-12-05 17:30")
+          ? "2026-12-05T17:30"
           : "—",
         rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
         lastOutbound: dailyQueue === "p4" && index % 3 ? bi("今天 09:16", "Today 09:16") : "—",
@@ -825,7 +827,7 @@
           ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
           : dailyQueue === "other" ? bi("等待后续处理或仅保留历史", "Waiting for follow-up or retained as history")
           : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
-        nextFollowup: dailyQueue === "p0" ? bi("今天 12:00", "Today 12:00") : dailyQueue === "p2" ? bi("今天 13:10", "Today 13:10") : bi("今天 16:00", "Today 16:00"),
+        nextFollowup: dailyQueue === "p0" ? "2026-12-05T12:00" : dailyQueue === "p2" ? "2026-12-05T13:10" : "2026-12-05T16:00",
         report: dailyQueue === "p0" ? {
           grade: ["A", "B", "C", "D"][index % 4],
           courseLevel: `Level ${index % 4 + 1}`,
@@ -861,6 +863,14 @@
     const t = (key) => I18N[state.lang][key] ?? key;
     const fmt = (key, vars) => t(key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
     const lv = (value) => value && typeof value === "object" ? value[state.lang] : value;
+    const displayDateTime = (value) => {
+      const text = lv(value);
+      return typeof text === "string" ? text.replace("T", " ") : text;
+    };
+    const inputDateTime = (value) => {
+      const text = lv(value);
+      return typeof text === "string" && !text.includes("—") ? text.replace(" ", "T").slice(0, 16) : "";
+    };
     const intentLabel = (key) => {
       const map = { interested: "intentInterested", neutral: "intentNeutral", notInterested: "intentNotInterested" };
       return t(map[key] || key);
@@ -971,7 +981,7 @@
     }
 
     function followupCell(lead) {
-      return `<div class="followup-cell"><strong>${esc(lv(lead.latestFollowup))}</strong><span>${esc(t("nextFollow"))} ${esc(lv(lead.nextFollowup))}</span></div>`;
+      return `<div class="followup-cell"><strong>${esc(lv(lead.latestFollowup))}</strong><span>${esc(t("nextFollow"))} ${esc(displayDateTime(lead.nextFollowup))}</span></div>`;
     }
 
     function actionCell(lead) {
@@ -999,12 +1009,12 @@
       }
       if (["p1", "p2", "p3"].includes(queue)) {
         return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
       if (queue === "p4") {
         return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.appointment))}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
       return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("queueLabel"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
@@ -1016,7 +1026,7 @@
       return `<table class="queue-table full-table"><thead><tr>
         <th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("businessLine"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("recommendedPlan"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("owner"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("lastAction"))}</th><th>${esc(t("action"))}</th>
       </tr></thead><tbody>${pageRows.map((lead) => `<tr>
-        <td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${esc(lineLabel(lead.line))}</td><td>${statusPill(lead)}</td><td>${lead.recommendedPlan ? esc(t(lead.recommendedPlan)) : "—"}</td><td>${esc(stageLabel(lead.stage))}</td><td>${esc(lead.owner)}</td><td>${esc(lv(lead.appointment))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${esc(lead.lastAction)}</td><td>${actionCell(lead)}</td>
+        <td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${esc(lineLabel(lead.line))}</td><td>${statusPill(lead)}</td><td>${lead.recommendedPlan ? esc(t(lead.recommendedPlan)) : "—"}</td><td>${esc(stageLabel(lead.stage))}</td><td>${esc(lead.owner)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${esc(lead.lastAction)}</td><td>${actionCell(lead)}</td>
       </tr>`).join("")}</tbody></table>`;
     }
 
@@ -1222,17 +1232,19 @@
       ];
     }
 
-    function followupFields(queue) {
+    function followupFields(queue, lead) {
+      const currentStatus = lead.subStatus || "p0Unknown";
+      const statusOption = (value, key) => `<option value="${value}" ${currentStatus === value ? "selected" : ""}>${esc(t(key))}</option>`;
       const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
-        <option value="p0Unknown">${esc(t("p0Unknown"))}</option><option value="p0High">${esc(t("p0High"))}</option><option value="p0Decision">${esc(t("p0Decision"))}</option><option value="noIntent">${esc(t("noIntent"))}</option></select></div>
-        <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6">${esc(t("planPro6"))}</option><option value="planMax12">${esc(t("planMax12"))}</option></select></div>` : "";
-      const appointment = ["p1","p2","p3","p4"].includes(queue) ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local"></div>` : "";
+        ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}${statusOption("noIntent","noIntent")}</select></div>
+        <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6" ${lead.recommendedPlan === "planPro6" ? "selected" : ""}>${esc(t("planPro6"))}</option><option value="planMax12" ${lead.recommendedPlan === "planMax12" ? "selected" : ""}>${esc(t("planMax12"))}</option></select></div>` : "";
+      const appointment = ["p1","p2","p3","p4"].includes(queue) ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>` : "";
       const actions = ["p2","p3"].includes(queue) ? `<div class="followup-actions">
-        ${queue === "p2" ? `<label class="action-card"><input type="checkbox" id="create-meeting"><span><b>◉</b>${esc(t("createLarkMeeting"))}</span></label>` : ""}
+        ${queue === "p2" ? `<label class="action-card"><input type="checkbox" id="create-meeting" ${lead.meetingCreated ? "checked" : ""}><span><b>◉</b>${esc(t("createLarkMeeting"))}</span></label>` : ""}
         <label class="action-card danger"><input type="checkbox" id="no-intent"><span><b>×</b>${esc(t("noIntent"))}</span></label>
       </div>` : "";
-      return `${status}${actions}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local"></div>
-        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}"></textarea></div>`;
+      return `${status}${actions}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(inputDateTime(lead.nextFollowup))}"></div>
+        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>`;
     }
 
     function openReportDrawer(leadId) {
@@ -1298,7 +1310,7 @@
               <dt>${esc(t("nextAction"))}</dt><dd>${esc(actionLabel(lead.queue))}</dd>
             </div>
             <div class="form-grid">
-              ${followupFields(lead.queue)}
+              ${followupFields(lead.queue, lead)}
             </div>
             <div class="drawer-foot">
               <button class="btn" type="button" data-close>${esc(t("cancel"))}</button>
@@ -1321,7 +1333,7 @@
         event.preventDefault();
         if (state.processing) return;
         state.processing = true;
-        applyFollowup(lead, {
+        const changed = applyFollowup(lead, {
           status: $("#user-status")?.value || "",
           plan: $("#recommended-plan")?.value || "",
           appointment: $("#appointment-time")?.value || "",
@@ -1332,11 +1344,20 @@
         });
         closeDrawer();
         render();
-        showToast(t("saveSuccess"));
+        showToast(t(changed ? "saveSuccess" : "noChanges"));
       });
     }
 
     function applyFollowup(lead, values) {
+      const changed =
+        values.status !== (lead.subStatus || "p0Unknown") ||
+        values.plan !== (lead.recommendedPlan || "") ||
+        values.appointment !== inputDateTime(lead.appointment) ||
+        values.nextFollowup !== inputDateTime(lead.nextFollowup) ||
+        values.notes !== String(lv(lead.latestFollowup) || "") ||
+        values.createMeeting !== Boolean(lead.meetingCreated) ||
+        values.noIntent;
+      if (!changed) return false;
       lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
       if (values.notes) lead.latestFollowup = values.notes;
       if (values.nextFollowup) lead.nextFollowup = values.nextFollowup;
@@ -1363,6 +1384,7 @@
           lead.subStatus = lead.rescheduleCount > 0 ? "rescheduledFuture" : "futureBooked";
         }
       }
+      return true;
     }
 
     function closeDrawer() {
