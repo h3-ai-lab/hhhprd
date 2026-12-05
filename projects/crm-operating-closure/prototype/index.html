@@ -601,9 +601,9 @@
         latestFollowup: "最新跟进明细", salesAppointment: "销售预约时间",
         lastOutbound: "上次外呼时间", registeredAt: "注册时间",
         copy: "复制", uncontacted: "未外呼", notConnected: "未接通",
-        connectedNotBookedToday: "已接通未预约", clientBookedPending: "客户端已提预约待确认", trialInProgress: "试听中",
-        attendedExited: "已到课，未完成（退出了）", bookedToday: "已预约",
-        bookingMissed: "预约未到课", p0High: "高意向", p0Decision: "待决策",
+        connectedNotBookedToday: "已接通未预约", clientBookedPending: "已提预约", trialInProgress: "试听中",
+        attendedExited: "中途退出", bookedToday: "已预约",
+        bookingMissed: "未到课待确认", pendingRebook: "待重约", rescheduledNoShow: "改期未到课", p0High: "高意向", p0Decision: "待决策",
         p0LinkUnpaid: "已发链接未付款", p0DepositDue: "已付首款待尾款", p0Unknown: "未知",
         p0Sub: "P0 · 推进成交", p1Sub: "P1 · 补齐原因", p2Sub: "P2 · 当日履约",
         p3Sub: "P3 · 重新预约", p4Sub: "P4 · 首次触达", p6Sub: "P6 · 历史唤回",
@@ -677,9 +677,9 @@
         latestFollowup: "Latest follow-up", salesAppointment: "Sales appointment",
         lastOutbound: "Last outbound", registeredAt: "Registered",
         copy: "Copy", uncontacted: "Not called", notConnected: "Not connected",
-        connectedNotBookedToday: "Connected, not booked", clientBookedPending: "Client booked, pending confirmation", trialInProgress: "In trial",
-        attendedExited: "Attended, unfinished (left)", bookedToday: "Booked",
-        bookingMissed: "Appointment missed", p0High: "High intent", p0Decision: "Decision pending",
+        connectedNotBookedToday: "Connected, not booked", clientBookedPending: "Appointment submitted", trialInProgress: "In trial",
+        attendedExited: "Exited mid-session", bookedToday: "Booked",
+        bookingMissed: "No-show to confirm", pendingRebook: "Rebook pending", rescheduledNoShow: "Missed after reschedule", p0High: "High intent", p0Decision: "Decision pending",
         p0LinkUnpaid: "Link sent, unpaid", p0DepositDue: "First payment paid", p0Unknown: "Unknown",
         p0Sub: "P0 · Drive payment", p1Sub: "P1 · Complete reason", p2Sub: "P2 · Same-day fulfillment",
         p3Sub: "P3 · Rebook", p4Sub: "P4 · First contact", p6Sub: "P6 · Re-engage",
@@ -775,6 +775,7 @@
       const dailyQueue = ["p5", "p6"].includes(queue) ? "other" : queue;
       const p0Statuses = ["p0High", "p0Decision", "p0LinkUnpaid", "p0DepositDue", "p0Unknown"];
       const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday", "clientBookedPending"];
+      const p3Statuses = ["bookingMissed", "pendingRebook", "rescheduledNoShow"];
       const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "paidStatus", "closedStatus", "invalidStatus", "dataConflict"];
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
@@ -787,7 +788,7 @@
         subStatus: dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
           : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
           : dailyQueue === "p2" ? "bookedToday"
-          : dailyQueue === "p3" ? "bookingMissed"
+          : dailyQueue === "p3" ? p3Statuses[index % p3Statuses.length]
           : dailyQueue === "p4" ? p4Statuses[index % p4Statuses.length]
           : otherStatuses[index % otherStatuses.length],
         appointment: dailyQueue === "p1"
