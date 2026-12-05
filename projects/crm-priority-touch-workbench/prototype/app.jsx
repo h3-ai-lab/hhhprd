@@ -130,7 +130,27 @@ function App() {
     if (notifiedLive.current) return;
     const waiting = records.find((user) => user.status === "in_trial");
     if (!waiting) return;
-    const timer = window.setTimeout(() => {
+    const exitTimer = window.setTimeout(() => {
+      setRecords((current) =>
+        current.map((user) =>
+          user.id === waiting.id
+            ? {
+                ...user,
+                courseLiveStatus: "exited",
+                courseExitedAt: "2026-12-05T11:28:00"
+              }
+            : user
+        )
+      );
+      setToast(
+        (localStorage.getItem("dino-crm-lang") || "zh") === "zh"
+          ? "课程系统：客户已退出课堂，真实到课事实已保留"
+          : "Course system: student left class; attendance is retained"
+      );
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      toastTimer.current = window.setTimeout(() => setToast(""), 3600);
+    }, 6000);
+    const completionTimer = window.setTimeout(() => {
       notifiedLive.current = true;
       setRecords((current) =>
         current.map((user) =>
@@ -138,6 +158,7 @@ function App() {
             ? {
                 ...user,
                 status: "attended_incomplete",
+                courseLiveStatus: "completed",
                 courseEndsAt: "2026-12-05T11:40:00",
                 nextFollowupAt: "2026-12-05T11:50:00",
                 followupDetail: {
@@ -156,7 +177,10 @@ function App() {
       if (toastTimer.current) clearTimeout(toastTimer.current);
       toastTimer.current = window.setTimeout(() => setToast(""), 3600);
     }, 15000);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(exitTimer);
+      clearTimeout(completionTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -917,6 +941,15 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
     ...(user.paymentLink ? [["payment", "支付链接", "Payment link"]] : [])
   ];
   const enteredAt = user.courseEnteredAt;
+  const courseLiveStatus =
+    user.courseLiveStatus ||
+    (user.status === "in_trial" ? "in_class" : user.status === "attended_incomplete" ? "completed" : null);
+  const courseLiveLabel = {
+    not_entered: L("未进入", "Not entered"),
+    in_class: L("课堂中", "In class"),
+    exited: L("已退出", "Left class"),
+    completed: L("已完课", "Completed")
+  }[courseLiveStatus] || L("未进入", "Not entered");
   const earlyMinutes =
     user.status === "in_trial" && enteredAt
       ? Math.max(0, Math.round((new Date(user.verbalAppointmentAt) - new Date(enteredAt)) / 60000))
@@ -943,9 +976,14 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
           <div className="live-banner">
             <span className="pulse-dot"></span>
             <div>
-              <strong>{L("客户已在课堂中", "Student is in class")}</strong>
+              <strong>
+                {courseLiveStatus === "exited"
+                  ? L("客户已退出课堂", "Student left class")
+                  : L("客户已在课堂中", "Student is in class")}
+              </strong>
               <p>
                 {L("课程系统进入时间", "Course entry")} {formatTime(enteredAt)}
+                {user.courseExitedAt && ` · ${L("退出时间", "Exit")} ${formatTime(user.courseExitedAt)}`}
                 {earlyMinutes > 0 && ` · ${L(`比口头预约提前 ${earlyMinutes} 分钟`, `${earlyMinutes} min before verbal appointment`)}`}
               </p>
             </div>
@@ -970,6 +1008,7 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
                 <div><small>{L("跟进明细", "Follow-up detail")}</small><strong>{tr(user.followupDetail, lang) || "—"}</strong></div>
                 <div><small>{L("下次跟进", "Next follow-up")}</small><strong>{formatDateTime(user.nextFollowupAt, lang)}</strong></div>
                 <div><small>{L("口头预约时间", "Verbal appointment")}</small><strong>{formatDateTime(user.verbalAppointmentAt, lang)}</strong></div>
+                <div><small>{L("课堂实时状态", "Live class status")}</small><strong>{courseLiveLabel}</strong></div>
                 <div><small>{L("试听完成时间", "Trial completed")}</small><strong>{formatDateTime(user.trialCompletedAt, lang)}</strong></div>
               </div>
             </>
@@ -982,7 +1021,7 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
                   <label className="field">
                     <span>{L("CC 判断", "CC assessment")}</span>
                     <select value={manualStatus} onChange={(event) => setManualStatus(event.target.value)}>
-                      <option value="unknown">{L("未知", "Unknown")}</option>
+                      <option value="unknown" disabled>{L("未知（待判断）", "Unknown (pending)")}</option>
                       <option value="high_intent">{L("高意向", "High intent")}</option>
                       <option value="decision">{L("待决策", "Decision pending")}</option>
                       <option value="not_interested">{L("不感兴趣", "Not interested")}</option>
@@ -1022,6 +1061,7 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
                 <div><i></i><strong>{L("体验课完成", "Trial completed")}</strong><span>{formatDateTime(user.trialCompletedAt, lang)}</span></div>
                 <div><i></i><strong>{L("最近触达", "Last contact")}</strong><span>{formatDateTime(user.lastTouchAt, lang)}</span></div>
                 {user.courseEnteredAt && <div><i></i><strong>{L("进入课程", "Entered class")}</strong><span>{formatDateTime(user.courseEnteredAt, lang)}</span></div>}
+                {user.courseExitedAt && <div><i></i><strong>{L("退出课堂", "Left class")}</strong><span>{formatDateTime(user.courseExitedAt, lang)}</span></div>}
               </div>
             </section>
           )}

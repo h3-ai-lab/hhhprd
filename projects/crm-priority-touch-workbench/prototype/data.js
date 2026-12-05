@@ -258,6 +258,7 @@
       intent: 8,
       verbalAppointmentAt: "2026-12-05T13:30:00",
       courseEnteredAt: "2026-12-05T11:04:00",
+      courseLiveStatus: "in_class",
       courseEndsAt: "2026-12-05T11:40:00",
       nextFollowupAt: "2026-12-05T11:40:00",
       lastTouchAt: "2026-12-05T10:52:00",
