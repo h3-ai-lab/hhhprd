@@ -15,7 +15,7 @@ sources:
   - id: crm-module-data-source
     type: local-document
     path: ../../../../crm-workbench-redesign/CRM模块数据来源与指标口径.md
-    purpose: 客户阶段、任务、预约、订单和指标口径
+    purpose: 客户阶段、任务、预约、订单、指标口径及新老工作台迁移边界
     priority: high
   - id: trial-report-sample
     type: live-page
@@ -27,3 +27,13 @@ sources:
     path: ../outbound-capability/prd/PRD.md
     purpose: 现有外呼、通话记录、录音及权限基线
     priority: high
+  - id: lark-consultation-meeting-prd
+    type: local-document
+    path: ../crm-consultation-meeting/prd/PRD.md
+    purpose: 6.2 Lark 会议创建、会议字段、状态和权限基线
+    priority: authoritative
+  - id: crm-user-center-manual
+    type: local-document
+    path: ../../../../crm-manual/docs/user/U-01.md
+    purpose: 用户中心现有用户操作和低频管理能力的迁移分类
+    priority: supporting

@@ -919,6 +919,24 @@ tbody tr:last-child td {
   font-size: 9px;
 }
 
+.drawer-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.drawer-language {
+  min-width: 38px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--ink-soft);
+  background: #ffffff;
+  font-size: 8px;
+  font-weight: 700;
+}
+
 .drawer-status {
   padding: 12px 18px;
   display: flex;
@@ -976,7 +994,9 @@ tbody tr:last-child td {
   padding: 0 18px;
   display: flex;
   gap: 15px;
+  overflow-x: auto;
   border-bottom: 1px solid var(--line);
+  white-space: nowrap;
 }
 
 .drawer-tabs button {
@@ -1208,6 +1228,164 @@ tbody tr:last-child td {
 
 .payment-card strong {
   font-size: 10px;
+}
+
+.meeting-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.meeting-card-head {
+  padding: 11px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.meeting-card-head > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.meeting-card-head small,
+.meeting-grid small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.meeting-card-head strong {
+  font-size: 11px;
+}
+
+.meeting-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--line);
+}
+
+.meeting-grid div {
+  min-height: 52px;
+  padding: 9px;
+  display: grid;
+  align-content: center;
+  background: #ffffff;
+}
+
+.meeting-grid strong {
+  font-size: 9.5px;
+}
+
+.meeting-sync-warning {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #7b4b09;
+  background: var(--amber-soft);
+  font-size: 8.5px;
+}
+
+.meeting-sync-warning button {
+  min-height: 27px;
+  padding: 0 8px;
+  border: 1px solid #e0bd79;
+  border-radius: 6px;
+  color: #6d4309;
+  background: #ffffff;
+  font-size: 8px;
+}
+
+.meeting-link {
+  margin-top: 9px;
+  padding: 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8faff;
+}
+
+.meeting-link span {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meeting-link button,
+.meeting-link a {
+  min-height: 28px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #c8d7ec;
+  border-radius: 6px;
+  color: var(--blue);
+  background: #ffffff;
+  font-size: 8px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.entitlement-list {
+  margin-top: 10px;
+  display: grid;
+  gap: 7px;
+}
+
+.entitlement-list > div {
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.entitlement-list > div > div {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+
+.entitlement-list > div > div:first-child {
+  text-align: left;
+}
+
+.entitlement-list strong {
+  font-size: 9px;
+}
+
+.entitlement-list span,
+.entitlement-list small {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.source-tag {
+  justify-self: end;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--blue) !important;
+  background: var(--blue-soft);
+}
+
+.source-tag.legacy {
+  color: #7b4b09 !important;
+  background: var(--amber-soft);
 }
 
 .drawer-actions {
@@ -1473,6 +1651,24 @@ tbody tr:last-child td {
   .report-grid,
   .payment-card {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .meeting-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .entitlement-list > div {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .entitlement-list > div > div {
+    width: 100%;
+    text-align: left;
+  }
+
+  .source-tag {
+    justify-self: start;
   }
 
   .call-dock {

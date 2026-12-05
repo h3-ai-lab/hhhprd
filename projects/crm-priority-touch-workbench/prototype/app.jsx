@@ -5,6 +5,8 @@ const TODAY = DATA.today;
 const ACTIVE_TYPES = ["pending_booking", "waiting_trial", "tracking_sales"];
 const RESULT_TYPES = ["paid", "closed", "invalid"];
 const MANUAL_TRACKING_STATUSES = ["unknown", "high_intent", "decision"];
+const MEETING_ELIGIBLE_STATUSES = ["booked", "rescheduled"];
+const ACTIVE_MEETING_STATES = ["scheduled", "in_progress", "ended_pending", "sync_failed"];
 
 const statusAction = {
   uncalled: "record_contact",
@@ -12,9 +14,9 @@ const statusAction = {
   connected_not_booked: "schedule",
   callback_due: "record_contact",
   rebook_pending: "schedule",
-  booked: "reschedule",
+  booked: "meeting",
   in_trial: "view_trial",
-  rescheduled: "reschedule",
+  rescheduled: "meeting",
   attended_incomplete: "complete_trial",
   overdue: "reschedule",
   unknown: "followup",
@@ -31,6 +33,7 @@ const actionLabel = {
   view_trial: { zh: "查看试听", en: "View trial" },
   complete_trial: { zh: "完成试听", en: "Complete trial" },
   followup: { zh: "更新跟进", en: "Update follow-up" },
+  meeting: { zh: "创建 Lark 会议", en: "Create Lark Meeting" },
   call: { zh: "拨打", en: "Call" },
   more: { zh: "更多", en: "More" },
   send_link: { zh: "发送专属链接", en: "Send payment link" },
@@ -40,6 +43,14 @@ const actionLabel = {
   close: { zh: "关闭", en: "Close" },
   copy: { zh: "复制", en: "Copy" }
 };
+
+function hasActiveMeeting(user) {
+  return user.meeting && ACTIVE_MEETING_STATES.includes(user.meeting.state);
+}
+
+function meetingActionLabel(user, L) {
+  return hasActiveMeeting(user) ? L("查看 Lark 会议", "View Lark Meeting") : L("创建 Lark 会议", "Create Lark Meeting");
+}
 
 function tr(value, lang) {
   if (value && typeof value === "object" && "zh" in value) return value[lang] || value.zh;
@@ -386,6 +397,31 @@ function App() {
       setDetailTab("followup");
       return;
     }
+    if (action === "meeting") {
+      setDetailId(user.id);
+      if (hasActiveMeeting(user)) {
+        setDetailTab("meeting");
+      } else {
+        setDialog({ type: "meeting", user });
+      }
+      return;
+    }
+    if (action === "sync_meeting" && user.meeting) {
+      saveUser(
+        user,
+        {
+          meeting: {
+            ...user.meeting,
+            startAt: user.verbalAppointmentAt,
+            appointmentAt: user.verbalAppointmentAt,
+            timeSyncState: "synced"
+          }
+        },
+        L("Lark 会议时间已同步到最新预约", "Lark Meeting time synced to the latest appointment")
+      );
+      setDetailTab("meeting");
+      return;
+    }
     if (action === "view_trial") {
       setDetailId(user.id);
       setDetailTab("activity");
@@ -401,6 +437,10 @@ function App() {
     }
     if (action === "send_link") {
       setDialog({ type: "payment_link", user });
+      return;
+    }
+    if (action === "grant_course") {
+      setDialog({ type: "grant_course", user });
       return;
     }
     if (action === "not_interested") {
@@ -448,6 +488,13 @@ function App() {
           status: "rescheduled",
           verbalAppointmentAt: payload.when,
           nextFollowupAt: payload.when,
+          meeting: user.meeting
+            ? {
+                ...user.meeting,
+                appointmentAt: payload.when,
+                timeSyncState: "pending"
+              }
+            : null,
           followupDetail: {
             zh: "课前确认设备、登录和课堂入口",
             en: "Confirm device, login, and classroom access before class"
@@ -479,6 +526,61 @@ function App() {
         },
         L("专属支付链接已发送", "Payment link sent")
       );
+    } else if (dialog.type === "meeting") {
+      const meetingId = `MTG-${Date.now().toString().slice(-5)}`;
+      const joinUrl = `https://meetings.larksuite.com/m/${meetingId.slice(-4)}`;
+      saveUser(
+        user,
+        {
+          meeting: {
+            id: meetingId,
+            calendarEventId: `EVT-${Date.now().toString().slice(-5)}`,
+            topic: payload.topic,
+            startAt: payload.startAt,
+            duration: Number(payload.duration),
+            owner: payload.owner,
+            state: "scheduled",
+            joinUrl,
+            appointmentAt: user.verbalAppointmentAt,
+            timeSyncState: "synced"
+          }
+        },
+        L("Lark 会议已创建，会议链接已复制", "Lark Meeting created and link copied")
+      );
+      navigator.clipboard?.writeText(joinUrl).catch(() => {});
+      setDetailTab("meeting");
+    } else if (dialog.type === "grant_course") {
+      const amount = Number(payload.hours) || 0;
+      const previous = user.courseEntitlements || {
+        courseName: "Level 4",
+        remainingHours: 0,
+        totalHours: 0,
+        records: []
+      };
+      saveUser(
+        user,
+        {
+          courseEntitlements: {
+            ...previous,
+            remainingHours: previous.remainingHours + amount,
+            totalHours: previous.totalHours + amount,
+            records: [
+              {
+                id: `GRANT-${Date.now().toString().slice(-6)}`,
+                type: { zh: "赠送课时", en: "Course hours granted" },
+                amount,
+                reason: { zh: payload.reason, en: payload.reason },
+                operator: user.owner,
+                occurredAt: NOW,
+                source: "current"
+              },
+              ...previous.records
+            ]
+          }
+        },
+        L("赠送课时已到账，权益记录已更新", "Course hours granted and entitlement history updated")
+      );
+      setDetailTab("course");
     } else if (dialog.type === "not_interested") {
       const note = payload.note || L("客户明确表示不感兴趣", "Customer explicitly declined");
       saveUser(
@@ -835,7 +937,9 @@ function App() {
                           }}
                         >
                           {statusAction[user.status]
-                            ? tr(actionLabel[statusAction[user.status]], lang)
+                            ? statusAction[user.status] === "meeting"
+                              ? meetingActionLabel(user, L)
+                              : tr(actionLabel[statusAction[user.status]], lang)
                             : L("详情", "Details")}
                         </button>
                       </div>
@@ -888,6 +992,7 @@ function App() {
           onCall={() => startCall(selected)}
           onAction={(action) => openAction(selected, action)}
           onManualFollowup={(values) => manualFollowup(selected, values)}
+          onLangChange={setLang}
         />
       )}
 
@@ -921,22 +1026,26 @@ function App() {
   );
 }
 
-function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, onManualFollowup }) {
+function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, onManualFollowup, onLangChange }) {
   const [manualStatus, setManualStatus] = useState(user.manualStatus || "unknown");
   const [detailOverride, setDetailOverride] = useState(null);
   const [nextAt, setNextAt] = useState(user.nextFollowupAt || "");
   const [saveState, setSaveState] = useState("idle");
+  const [copied, setCopied] = useState(false);
   const detail = detailOverride ?? (tr(user.followupDetail, lang) || "");
   useEffect(() => {
     setManualStatus(user.manualStatus || "unknown");
     setDetailOverride(null);
     setNextAt(user.nextFollowupAt || "");
     setSaveState("idle");
+    setCopied(false);
   }, [user.id]);
   const tabs = [
     ["overview", "概览", "Overview"],
     ["followup", "跟进", "Follow-up"],
     ["activity", "动态", "Activity"],
+    ...(user.type === "waiting_trial" || user.meeting ? [["meeting", "会议", "Meeting"]] : []),
+    ...(user.type === "paid" || user.courseEntitlements ? [["course", "课程权益", "Course entitlement"]] : []),
     ...(user.report || user.type === "tracking_sales" ? [["report", "体验报告", "Trial report"]] : []),
     ...(user.paymentLink ? [["payment", "支付链接", "Payment link"]] : [])
   ];
@@ -955,6 +1064,24 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
       ? Math.max(0, Math.round((new Date(user.verbalAppointmentAt) - new Date(enteredAt)) / 60000))
       : 0;
   const action = statusAction[user.status];
+  const meetingStatus = user.meeting ? DATA.meetingStatusMeta[user.meeting.state] : null;
+  const attendanceLabel =
+    user.courseLiveStatus === "completed"
+      ? L("已完课", "Completed")
+      : user.courseLiveStatus === "exited"
+      ? L("已退出", "Left class")
+      : user.courseLiveStatus === "in_class"
+      ? L("课堂中", "In class")
+      : L("尚未到课", "Not attended");
+  async function copyMeetingLink() {
+    if (!user.meeting?.joinUrl) return;
+    try {
+      await navigator.clipboard.writeText(user.meeting.joinUrl);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   return (
     <div className="drawer-layer">
@@ -966,7 +1093,17 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
             <h2>{user.name}</h2>
             <p>UID {user.uid} · {user.parent}</p>
           </div>
-          <button type="button" className="icon-button" onClick={onClose}><Icon name="close"></Icon></button>
+          <div className="drawer-head-actions">
+            <button
+              type="button"
+              className="drawer-language"
+              onClick={() => onLangChange(lang === "zh" ? "en" : "zh")}
+              aria-label={L("切换语言", "Switch language")}
+            >
+              {lang === "zh" ? "EN" : "中"}
+            </button>
+            <button type="button" className="icon-button" onClick={onClose}><Icon name="close"></Icon></button>
+          </div>
         </header>
         <div className="drawer-status">
           <span className={`status tone-${DATA.statusMeta[user.status].tone}`}>{statusLabel(user.status, lang)}</span>
@@ -1065,6 +1202,90 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
               </div>
             </section>
           )}
+          {tab === "meeting" && (
+            <section className="drawer-section">
+              <h3>{L("Lark 会议", "Lark Meeting")}</h3>
+              {user.meeting ? (
+                <>
+                  <div className="meeting-card">
+                    <div className="meeting-card-head">
+                      <div>
+                        <small>{L("会议主题", "Meeting topic")}</small>
+                        <strong>{tr(user.meeting.topic, lang)}</strong>
+                      </div>
+                      <span className={`status tone-${meetingStatus?.tone || "gray"}`}>
+                        {tr(meetingStatus?.zh ? meetingStatus : { zh: user.meeting.state, en: user.meeting.state }, lang)}
+                      </span>
+                    </div>
+                    {user.meeting.timeSyncState === "pending" && (
+                      <div className="meeting-sync-warning">
+                        <span>{L("预约已改期，会议时间待同步", "Appointment changed; meeting time needs syncing")}</span>
+                        <button type="button" onClick={() => onAction("sync_meeting")}>{L("同步会议时间", "Sync meeting time")}</button>
+                      </div>
+                    )}
+                    <div className="meeting-grid">
+                      <div><small>{L("开始时间", "Starts")}</small><strong>{formatDateTime(user.meeting.startAt, lang)}</strong></div>
+                      <div><small>{L("时长", "Duration")}</small><strong>{user.meeting.duration} {L("分钟", "min")}</strong></div>
+                      <div><small>{L("销售 Owner", "Sales owner")}</small><strong>{user.meeting.owner}</strong></div>
+                      <div><small>{L("关联预约", "Linked appointment")}</small><strong>{formatDateTime(user.meeting.appointmentAt || user.verbalAppointmentAt, lang)}</strong></div>
+                      <div><small>{L("会议参与结果", "Meeting participation")}</small><strong>{tr(meetingStatus || { zh: user.meeting.state, en: user.meeting.state }, lang)}</strong></div>
+                      <div><small>{L("真实到课结果", "Course attendance")}</small><strong>{attendanceLabel} · {L("课程系统", "Course system")}</strong></div>
+                    </div>
+                  </div>
+                  <div className="meeting-link">
+                    <span>{user.meeting.joinUrl}</span>
+                    <button type="button" onClick={copyMeetingLink}>{copied ? L("已复制", "Copied") : L("复制链接", "Copy link")}</button>
+                    <a href={user.meeting.joinUrl} target="_blank" rel="noopener">{L("打开 Lark 会议", "Open Lark Meeting")}</a>
+                  </div>
+                  <p className="form-note">{L("会议参与结果不代表体验课真实到课；真实到课只取课程系统记录。", "Meeting participation does not determine trial attendance. Attendance comes only from the course system.")}</p>
+                </>
+              ) : (
+                <div className="empty-panel">
+                  <strong>{L("尚未创建 Lark 会议", "No Lark Meeting yet")}</strong>
+                  <span>{L("当前预约可创建会议并由销售复制链接触达客户。", "Create a meeting for this appointment, then copy the link to the customer.")}</span>
+                  <button type="button" className="primary" onClick={() => onAction("meeting")}>{L("创建 Lark 会议", "Create Lark Meeting")}</button>
+                </div>
+              )}
+            </section>
+          )}
+          {tab === "course" && (
+            <section className="drawer-section">
+              <h3>{L("课程权益", "Course entitlement")}</h3>
+              {user.courseEntitlements ? (
+                <>
+                  <div className="payment-card">
+                    <div><small>{L("当前课程", "Current course")}</small><strong>{user.courseEntitlements.courseName}</strong></div>
+                    <div><small>{L("剩余课时", "Remaining hours")}</small><strong>{user.courseEntitlements.remainingHours} / {user.courseEntitlements.totalHours}</strong></div>
+                  </div>
+                  <div className="entitlement-list">
+                    {user.courseEntitlements.records.map((record) => (
+                      <div key={record.id}>
+                        <div>
+                          <strong>{tr(record.type, lang)} · {record.amount > 0 ? "+" : ""}{record.amount}</strong>
+                          <span>{tr(record.reason, lang)}</span>
+                        </div>
+                        <div>
+                          <small>{formatDateTime(record.occurredAt, lang)} · {record.operator === "系统" ? L("系统", "System") : record.operator}</small>
+                          <span className={`source-tag ${record.source === "migration" ? "legacy" : ""}`}>
+                            {record.source === "migration"
+                              ? L("历史迁移", "Migrated")
+                              : record.source === "legacy"
+                              ? L("历史记录", "Historical")
+                              : L("新工作台", "New workspace")}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <div className="empty-panel">
+                  <strong>{L("暂无课程权益记录", "No course entitlement records")}</strong>
+                  <span>{L("具备原操作权限时可赠送课程或调整课时。", "Users with the existing permission can grant courses or adjust hours.")}</span>
+                </div>
+              )}
+            </section>
+          )}
           {tab === "report" && (
             <section className="drawer-section">
               <h3>{L("体验课报告", "Trial report")}</h3>
@@ -1107,7 +1328,17 @@ function DetailDrawer({ user, lang, L, tab, setTab, onClose, onCall, onAction, o
           </button>
           {action && action !== "followup" && (
             <button type="button" className="primary" onClick={() => onAction(action)}>
-              {tr(actionLabel[action], lang)}
+              {action === "meeting" ? meetingActionLabel(user, L) : tr(actionLabel[action], lang)}
+            </button>
+          )}
+          {MEETING_ELIGIBLE_STATUSES.includes(user.status) && (
+            <button type="button" className="secondary" onClick={() => onAction("reschedule")}>
+              {L("改期预约", "Reschedule")}
+            </button>
+          )}
+          {user.type === "paid" && (
+            <button type="button" className="secondary" onClick={() => onAction("grant_course")}>
+              {L("赠送课程", "Grant course")}
             </button>
           )}
           {user.type === "tracking_sales" && !user.paymentLink && (
@@ -1150,6 +1381,11 @@ function ActionDialog({ dialog, lang, L, onClose, onSubmit }) {
   const [detail, setDetail] = useState("");
   const [nextAt, setNextAt] = useState("");
   const [reason, setReason] = useState("");
+  const [meetingTopic, setMeetingTopic] = useState(lang === "zh" ? `顾问咨询 - ${user.name}` : `Consultation - ${user.name}`);
+  const [meetingStart, setMeetingStart] = useState((user.verbalAppointmentAt || "2026-12-06T10:00").slice(0, 16));
+  const [meetingDuration, setMeetingDuration] = useState("30");
+  const [grantHours, setGrantHours] = useState("2");
+  const [grantReason, setGrantReason] = useState("");
 
   if (dialog.type === "switch_call") {
     return (
@@ -1190,6 +1426,75 @@ function ActionDialog({ dialog, lang, L, onClose, onSubmit }) {
         <footer>
           <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
           <button type="button" className="primary" onClick={() => onSubmit({ amount, currency })}>{L("生成并发送", "Generate and send")}</button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "meeting") {
+    return (
+      <ModalShell title={L("创建 Lark 会议", "Create Lark Meeting")} subtitle={user.name} onClose={onClose}>
+        <label className="field">
+          <span>{L("会议主题", "Meeting topic")}</span>
+          <input value={meetingTopic} onChange={(event) => setMeetingTopic(event.target.value)} />
+        </label>
+        <div className="form-grid">
+          <label className="field">
+            <span>{L("开始时间", "Start time")}</span>
+            <input type="datetime-local" value={meetingStart} min={NOW.slice(0, 16)} onChange={(event) => setMeetingStart(event.target.value)} />
+          </label>
+          <label className="field">
+            <span>{L("时长", "Duration")}</span>
+            <select value={meetingDuration} onChange={(event) => setMeetingDuration(event.target.value)}>
+              <option value="15">15 {L("分钟", "min")}</option>
+              <option value="30">30 {L("分钟", "min")}</option>
+              <option value="45">45 {L("分钟", "min")}</option>
+              <option value="60">60 {L("分钟", "min")}</option>
+            </select>
+          </label>
+        </div>
+        <div className="form-grid">
+          <label className="field"><span>{L("关联预约", "Linked appointment")}</span><input value={formatDateTime(user.verbalAppointmentAt, lang)} readOnly /></label>
+          <label className="field"><span>{L("销售 Owner", "Sales owner")}</span><input value={user.owner} readOnly /></label>
+        </div>
+        <p className="form-note">{L("会议链接用于邀约沟通；真实到课仍以课程系统进入课堂为准。", "The meeting link supports scheduling and communication. Actual attendance still comes from the course system.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button
+            type="button"
+            className="primary"
+            disabled={!meetingTopic.trim() || !meetingStart}
+            onClick={() => onSubmit({
+              topic: meetingTopic.trim(),
+              startAt: meetingStart,
+              duration: meetingDuration,
+              owner: user.owner
+            })}
+          >
+            {L("创建并复制链接", "Create and copy link")}
+          </button>
+        </footer>
+      </ModalShell>
+    );
+  }
+
+  if (dialog.type === "grant_course") {
+    return (
+      <ModalShell title={L("赠送课程", "Grant course")} subtitle={`${user.name} · ${user.courseEntitlements?.courseName || "Level 4"}`} onClose={onClose}>
+        <div className="form-grid">
+          <label className="field"><span>{L("当前课程", "Current course")}</span><input value={user.courseEntitlements?.courseName || "Level 4"} readOnly /></label>
+          <label className="field"><span>{L("赠送课时", "Course hours")}</span><input type="number" min="1" max="24" value={grantHours} onChange={(event) => setGrantHours(event.target.value)} /></label>
+        </div>
+        <label className="field">
+          <span>{L("赠送原因", "Grant reason")}</span>
+          <textarea value={grantReason} onChange={(event) => setGrantReason(event.target.value)} placeholder={L("填写本次赠送原因", "Enter the reason for this grant")}></textarea>
+        </label>
+        <p className="form-note">{L("沿用现有课程权益规则、额度和操作权限；提交成功后立即刷新余额与历史记录。", "Existing course rules, limits, and permissions apply. Balance and history refresh after submission.")}</p>
+        <footer>
+          <button type="button" onClick={onClose}>{L("取消", "Cancel")}</button>
+          <button type="button" className="primary" disabled={!grantReason.trim() || Number(grantHours) <= 0} onClick={() => onSubmit({ hours: grantHours, reason: grantReason.trim() })}>
+            {L("确认赠送", "Confirm grant")}
+          </button>
         </footer>
       </ModalShell>
     );

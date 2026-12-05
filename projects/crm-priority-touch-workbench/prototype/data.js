@@ -121,6 +121,17 @@
     }
   };
 
+  const meetingStatusMeta = {
+    scheduled: { zh: "待开始", en: "Scheduled", tone: "blue" },
+    in_progress: { zh: "进行中", en: "In progress", tone: "green" },
+    ended_pending: { zh: "已结束待判断", en: "Ended, pending review", tone: "amber" },
+    attended: { zh: "已出勤", en: "Attended", tone: "green" },
+    no_show: { zh: "未出勤", en: "No show", tone: "red" },
+    cancelled: { zh: "已取消", en: "Cancelled", tone: "gray" },
+    deleted: { zh: "已删除", en: "Deleted", tone: "gray" },
+    sync_failed: { zh: "同步失败", en: "Sync failed", tone: "red" }
+  };
+
   const trialReport = {
     level: "Level 4 · Trial Lesson",
     lesson: "Magic Shop",
@@ -278,6 +289,16 @@
       verbalAppointmentAt: "2026-12-06T10:30:00",
       nextFollowupAt: "2026-12-06T10:10:00",
       lastTouchAt: "2026-12-04T20:25:00",
+      meeting: {
+        id: "MTG-0926",
+        calendarEventId: "EVT-0209",
+        topic: { zh: "顾问咨询 - Hoàng Yến", en: "Consultation - Hoàng Yến" },
+        startAt: "2026-12-06T10:30:00",
+        duration: 30,
+        owner: "Mai",
+        state: "scheduled",
+        joinUrl: "https://meetings.larksuite.com/m/0926"
+      },
       followupDetail: { zh: "明天课前再次确认", en: "Confirm again before tomorrow's class" }
     },
     {
@@ -421,6 +442,31 @@
       intent: 10,
       nextFollowupAt: null,
       lastTouchAt: "2026-12-05T09:30:00",
+      courseEntitlements: {
+        courseName: "Level 4",
+        remainingHours: 18,
+        totalHours: 24,
+        records: [
+          {
+            id: "LEGACY-GRANT-2118",
+            type: { zh: "赠送课时", en: "Course hours granted" },
+            amount: 2,
+            reason: { zh: "迁移前活动赠课", en: "Pre-migration campaign grant" },
+            operator: "Mai",
+            occurredAt: "2026-11-26T16:20:00",
+            source: "migration"
+          },
+          {
+            id: "ORDER-20261118-071",
+            type: { zh: "订单开通", en: "Order activated" },
+            amount: 22,
+            reason: { zh: "12 个月正式课", en: "12-month formal course" },
+            operator: "系统",
+            occurredAt: "2026-11-18T10:00:00",
+            source: "legacy"
+          }
+        ]
+      },
       followupDetail: { zh: "已支付，进入售后服务", en: "Paid; moved to after-sales service" }
     },
     {
@@ -468,6 +514,7 @@
     },
     typeMeta,
     statusMeta,
+    meetingStatusMeta,
     users: users.map((user, index) => ({
       ...user,
       registeredAt:
