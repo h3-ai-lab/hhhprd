@@ -49,19 +49,19 @@ const I18N = {
     "editor.noVideo": "尚未选择视频文件",
     "editor.clearVideo": "移除",
     "editor.cover": "封面",
-    "editor.coverDesc": "运营封面优先；没有上传时使用 YouTube 自动缩略图。",
-    "editor.autoThumb": "没有自定义封面时使用 YouTube 缩略图",
+    "editor.coverDesc": "沿用现有运营封面上传方式。",
     "editor.uploadCover": "上传封面",
     "editor.removeCover": "移除封面",
     "editor.mode": "播放方式",
-    "editor.modeDesc": "决定用户点击封面后的播放位置。新皮肤默认点击原位播放。",
+    "editor.modeDesc": "MP4 可静音循环；YouTube 可选择点击原位播放或弹层播放。",
     "editor.loop": "静音循环",
-    "editor.loopDesc": "MP4 保持自动静音循环；YouTube 改为点击原位播放。",
+    "editor.loopDesc": "MP4 保持现有静音循环；YouTube 改为点击原位播放。",
     "editor.inline": "点击原位播放",
     "editor.inlineDesc": "封面留在当前位置，点击后直接播放，带声音和全屏。",
     "editor.lightbox": "弹层播放",
-    "editor.lightboxDesc": "点击封面后打开大屏播放层，适合窄卡片。",
-    "editor.youtubeLoopNote": "YouTube 不支持稳定的静音自动循环。保存为静音循环时，落地页会按点击原位播放呈现。",
+    "editor.lightboxDesc": "点击封面后在现有弹层中播放，适合窄卡片。",
+    "editor.youtubeOnlyClick": "YouTube 静音循环将按点击原位播放呈现。",
+    "editor.youtubeLoopNote": "YouTube 不使用静音循环。当前配置在 C 端按点击原位播放呈现。",
     "editor.preview": "视频预览",
     "editor.previewDesc": "使用当前编辑内容，保存前也可查看。",
     "editor.compactPreview": "小窗口位置",
@@ -176,19 +176,19 @@ const I18N = {
     "editor.noVideo": "No video file selected",
     "editor.clearVideo": "Remove",
     "editor.cover": "Cover",
-    "editor.coverDesc": "An uploaded cover takes priority; otherwise the YouTube thumbnail is used.",
-    "editor.autoThumb": "Use the YouTube thumbnail when no custom cover exists",
+    "editor.coverDesc": "Continues to use the existing cover upload flow.",
     "editor.uploadCover": "Upload cover",
     "editor.removeCover": "Remove cover",
     "editor.mode": "Playback",
-    "editor.modeDesc": "Choose where the video plays after the visitor clicks. New skins default to in-place playback.",
+    "editor.modeDesc": "MP4 can keep its silent loop; YouTube can play in place or in the lightbox after a click.",
     "editor.loop": "Silent loop",
-    "editor.loopDesc": "MP4 keeps its silent autoplay loop; YouTube switches to click-to-play in place.",
+    "editor.loopDesc": "MP4 keeps its existing silent loop; YouTube switches to click-to-play in place.",
     "editor.inline": "Play in place",
     "editor.inlineDesc": "The cover stays in position; clicking plays with sound and fullscreen controls.",
     "editor.lightbox": "Play in lightbox",
-    "editor.lightboxDesc": "Open a larger player for narrow cards or focused viewing.",
-    "editor.youtubeLoopNote": "YouTube cannot reliably autoplay a silent loop. When saved as Silent loop, the landing page uses click-to-play in place.",
+    "editor.lightboxDesc": "Open the existing lightbox after the cover is clicked; suitable for narrow cards.",
+    "editor.youtubeOnlyClick": "YouTube silent-loop settings are presented as click-to-play in place.",
+    "editor.youtubeLoopNote": "YouTube does not use silent autoplay. This configuration renders as click-to-play in place.",
     "editor.preview": "Video preview",
     "editor.previewDesc": "Uses the current draft, including unsaved changes.",
     "editor.compactPreview": "Compact placement",
@@ -265,9 +265,8 @@ const DEFAULT_SKINS = [
     nameZh: "skin.jp",
     nameEn: "skin.jp",
     sourceType: "link",
-    source: "https://www.youtube.com/shorts/M7lc1UVf-VE",
+    source: "https://youtu.be/m_rDIzj6DRE",
     mode: "inline",
-    autoThumb: true,
     cover: "",
     uploadName: "",
     uploadUrl: "",
@@ -283,7 +282,6 @@ const DEFAULT_SKINS = [
     sourceType: "upload",
     source: "",
     mode: "loop",
-    autoThumb: false,
     cover: "",
     uploadName: "dino-max-loop.mp4",
     uploadUrl: SAMPLE_MP4,
@@ -297,9 +295,8 @@ const DEFAULT_SKINS = [
     nameZh: "skin.vn",
     nameEn: "skin.vn",
     sourceType: "link",
-    source: "https://youtu.be/aqz-KE-bpKQ?t=12",
+    source: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
     mode: "lightbox",
-    autoThumb: true,
     cover: "",
     uploadName: "",
     uploadUrl: "",
@@ -396,7 +393,7 @@ function parseYouTube(source) {
   if (host === "youtu.be") {
     id = parts[0] || "";
     format = "short";
-  } else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+  } else if (host === "youtube.com" || host === "m.youtube.com") {
     if (parts[0] === "watch") {
       id = url.searchParams.get("v") || "";
       format = "watch";
@@ -434,7 +431,6 @@ function inspectSource(skin) {
       valid: true,
       kind: "upload",
       url: skin.uploadUrl,
-      portrait: false,
       message: t("validation.upload", { name: skin.uploadName || "MP4" })
     };
   }
@@ -447,7 +443,7 @@ function inspectSource(skin) {
     };
   }
   if (parsed.kind === "direct") {
-    return { ...parsed, valid: true, portrait: false, message: t("validation.direct") };
+    return { ...parsed, valid: true, message: t("validation.direct") };
   }
   if (parsed.kind === "invalid-youtube") {
     return { valid: false, kind: parsed.kind, message: t("validation.badYoutube") };
@@ -473,7 +469,7 @@ function effectiveMode(skin, info = inspectSource(skin)) {
 
 function normalizedPosterUrl(skin, info) {
   if (skin.cover) return skin.cover;
-  if (skin.autoThumb && info.kind === "youtube") return info.thumbnail;
+  if (info.kind === "youtube") return info.thumbnail;
   return "";
 }
 
@@ -641,7 +637,7 @@ function renderSkinList() {
   return skins.map((skin) => `
     <button class="skin-item ${skin.id === state.draft?.id ? "active" : ""}" data-action="select-skin" data-id="${esc(skin.id)}">
       <strong>${esc(skinName(skin))}</strong>
-      <span class="mode-pill ${modeClass(skin.mode)}">${esc(modeLabel(skin.mode))}</span>
+      <span class="mode-pill ${modeClass(effectiveMode(skin))}">${esc(modeLabel(effectiveMode(skin)))}</span>
       <span>${esc(t("admin.updated", { time: skin.updated }))}</span>
       <span class="mode-pill ${skin.sourceType === "link" && /youtu/i.test(skin.source) ? "youtube" : ""}">${skin.sourceType === "link" && /youtu/i.test(skin.source) ? "YouTube" : "MP4"}</span>
     </button>`).join("");
@@ -651,6 +647,7 @@ function renderEditor() {
   if (!state.draft) return `<div class="empty-list">${esc(t("admin.empty"))}</div>`;
   const skin = state.draft;
   const info = inspectSource(skin);
+  const effective = effectiveMode(skin, info);
   const readOnly = state.role === "viewer";
   const disabled = readOnly ? "disabled" : "";
   return `
@@ -659,7 +656,7 @@ function renderEditor() {
         <h2 class="editor-title">${esc(skinName(skin))}</h2>
         <div class="editor-meta">${esc(t("editor.meta", { name: actorName(skin), time: skin.updated }))}</div>
       </div>
-      <span class="mode-pill ${modeClass(skin.mode)}">${esc(modeLabel(skin.mode))}</span>
+      <span class="mode-pill ${modeClass(effective)}">${esc(modeLabel(effective))}</span>
     </div>
     <div class="editor-body">
       <section class="config-card">
@@ -676,7 +673,7 @@ function renderEditor() {
           </div>
           <div class="field">
             <span class="field-label">${esc(t("editor.mode"))}</span>
-            <div class="input" aria-readonly="true">${esc(modeLabel(skin.mode))}</div>
+            <div class="input" id="effective-mode-display" aria-readonly="true">${esc(modeLabel(effective))}</div>
           </div>
         </div>
         <div class="segmented" role="group" aria-label="${esc(t("editor.source"))}">
@@ -705,10 +702,6 @@ function renderEditor() {
         <p class="config-desc">${esc(t("editor.coverDesc"))}</p>
         <div class="cover-grid">
           <div>
-            <label class="check-row">
-              <input type="checkbox" data-control="auto-thumb" ${skin.autoThumb ? "checked" : ""} ${disabled}>
-              <span>${esc(t("editor.autoThumb"))}</span>
-            </label>
             <div class="cover-actions">
               <button class="btn btn-secondary" data-action="choose-cover" ${disabled}>${icon("image", 15)}${esc(t("editor.uploadCover"))}</button>
               ${skin.cover ? `<button class="btn btn-danger" data-action="clear-cover" ${disabled}>${esc(t("editor.removeCover"))}</button>` : ""}
@@ -725,9 +718,9 @@ function renderEditor() {
         <h3 class="config-title">${esc(t("editor.mode"))}</h3>
         <p class="config-desc">${esc(t("editor.modeDesc"))}</p>
         <div class="mode-grid" role="radiogroup" aria-label="${esc(t("editor.mode"))}">
-          ${renderModeOption(skin, "loop", "volume", "editor.loop", "editor.loopDesc", readOnly)}
-          ${renderModeOption(skin, "inline", "play", "editor.inline", "editor.inlineDesc", readOnly)}
-          ${renderModeOption(skin, "lightbox", "frame", "editor.lightbox", "editor.lightboxDesc", readOnly)}
+          ${renderModeOption(skin, effective, "loop", "volume", "editor.loop", "editor.loopDesc", readOnly || info.kind === "youtube")}
+          ${renderModeOption(skin, effective, "inline", "play", "editor.inline", "editor.inlineDesc", readOnly)}
+          ${renderModeOption(skin, effective, "lightbox", "frame", "editor.lightbox", "editor.lightboxDesc", readOnly)}
         </div>
         ${info.kind === "youtube" && skin.mode === "loop" ? `<div class="note">${icon("shield", 14)}<span>${esc(t("editor.youtubeLoopNote"))}</span></div>` : ""}
       </section>
@@ -764,9 +757,9 @@ function renderValidation(info) {
   return `<div class="validation ${className}" id="source-validation-content">${stateIcon}<span>${esc(info.message)}</span></div>`;
 }
 
-function renderModeOption(skin, mode, iconName, titleKey, descKey, readOnly) {
+function renderModeOption(skin, activeMode, mode, iconName, titleKey, descKey, disabled) {
   return `
-    <button class="mode-option ${skin.mode === mode ? "active" : ""}" data-action="pick-mode" data-mode="${mode}" role="radio" aria-checked="${skin.mode === mode}" ${readOnly ? "disabled" : ""}>
+    <button class="mode-option ${activeMode === mode ? "active" : ""}" data-action="pick-mode" data-mode="${mode}" role="radio" aria-checked="${activeMode === mode}" ${disabled ? "disabled" : ""}>
       <strong><span class="mode-icon">${icon(iconName, 14)}</span>${esc(t(titleKey))}</strong>
       <span>${esc(t(descKey))}</span>
     </button>`;
@@ -819,9 +812,9 @@ function renderMedia(skin, info, inModal) {
     </div>`;
   }
   if (info.kind === "youtube") {
-    const iframeUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(info.id)}?autoplay=1&playsinline=1&rel=0`;
+    const iframeUrl = `https://www.youtube.com/embed/${encodeURIComponent(info.id)}?autoplay=1&playsinline=1`;
     return `<div class="player-loading"><div><div class="spinner"></div>${esc(t("video.loading"))}</div></div>
-      <iframe class="media-iframe" src="${esc(iframeUrl)}" title="${esc(t("video.player"))}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+      <iframe class="media-iframe" src="${esc(iframeUrl)}" title="${esc(t("video.player"))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
   }
   return `<video class="media-video" controls autoplay playsinline preload="metadata" src="${esc(info.url)}"></video>`;
 }
@@ -993,7 +986,6 @@ function newSkin() {
     sourceType: "link",
     source: "",
     mode: "inline",
-    autoThumb: true,
     cover: "",
     uploadName: "",
     uploadUrl: "",
@@ -1021,6 +1013,9 @@ function saveSkin() {
     state.saveError = t("editor.saveError");
     renderApp();
     return;
+  }
+  if (info.kind === "youtube" && state.draft.mode === "loop") {
+    state.draft.mode = "inline";
   }
   state.draft.updated = new Date().toLocaleString(state.lang === "en" ? "en-GB" : "zh-CN", { hour12: false }).replaceAll("/", "-");
   state.draft.actorZh = "运营管理员";
@@ -1050,6 +1045,10 @@ function setLanguage(lang) {
 function updateDraftAndSource() {
   if (!state.draft) return;
   const info = inspectSource(state.draft);
+  if (info.kind === "youtube" && state.draft.mode === "loop") {
+    state.draft.mode = "inline";
+  }
+  const effective = effectiveMode(state.draft, info);
   const validation = document.getElementById("source-validation");
   if (validation) validation.innerHTML = renderValidation(info);
   const fileLabel = document.getElementById("source-validation-file");
@@ -1061,6 +1060,35 @@ function updateDraftAndSource() {
     const small = compactStage.querySelector("small");
     compactStage.innerHTML = `${renderVideoCard(state.draft, info, { context: "compact", compact: true })}<small>${esc(t("editor.compactHint"))}</small>`;
     if (small) compactStage.querySelector("small").textContent = t("editor.compactHint");
+  }
+  document.querySelectorAll(".mode-option[data-mode]").forEach((option) => {
+    const active = option.dataset.mode === effective;
+    option.classList.toggle("active", active);
+    option.setAttribute("aria-checked", String(active));
+    if (option.dataset.mode === "loop") {
+      option.disabled = state.role === "viewer" || info.kind === "youtube";
+    }
+  });
+  const modeDisplay = document.getElementById("effective-mode-display");
+  if (modeDisplay) modeDisplay.textContent = modeLabel(effective);
+  const headerMode = document.querySelector(".editor-head .mode-pill");
+  if (headerMode) {
+    headerMode.className = `mode-pill ${modeClass(effective)}`;
+    headerMode.textContent = modeLabel(effective);
+  }
+  const modeGrid = document.querySelector(".mode-grid");
+  const modeCard = modeGrid?.closest(".config-card");
+  let note = modeCard?.querySelector(".note");
+  if (info.kind === "youtube" && state.draft.mode === "loop") {
+    if (!note && modeGrid) {
+      note = document.createElement("div");
+      note.className = "note";
+      note.innerHTML = `${icon("shield", 14)}<span></span>`;
+      modeGrid.insertAdjacentElement("afterend", note);
+    }
+    if (note) note.querySelector("span").textContent = t("editor.youtubeLoopNote");
+  } else if (note) {
+    note.remove();
   }
   hydrateMedia();
 }
@@ -1091,6 +1119,11 @@ document.addEventListener("click", (event) => {
     renderApp();
   } else if (action === "pick-mode") {
     if (state.role === "viewer" || !state.draft) return;
+    const info = inspectSource(state.draft);
+    if (target.dataset.mode === "loop" && info.kind === "youtube") {
+      showToast(t("editor.youtubeOnlyClick"), true);
+      return;
+    }
     state.draft.mode = target.dataset.mode;
     state.saveError = "";
     renderApp();
@@ -1154,10 +1187,6 @@ document.addEventListener("change", (event) => {
     state.blockedRetried = false;
     state.inlinePlaying = "";
     renderApp();
-  } else if (target.dataset.control === "auto-thumb") {
-    if (!state.draft || state.role === "viewer") return;
-    state.draft.autoThumb = target.checked;
-    renderApp();
   } else if (target.id === "video-file-input" && target.files?.[0]) {
     if (!state.draft || state.role === "viewer") return;
     const file = target.files[0];
@@ -1169,7 +1198,6 @@ document.addEventListener("change", (event) => {
     const reader = new FileReader();
     reader.onload = () => {
       state.draft.cover = String(reader.result || "");
-      state.draft.autoThumb = false;
       renderApp();
     };
     reader.readAsDataURL(target.files[0]);
