@@ -1082,17 +1082,11 @@
       return baseRows().filter((lead) => queueMatches(lead, queue)).length;
     }
 
-    function queuePriority(key) {
-      return ({ p0: "P0", p1: "P1", p2: "P2", p3: "P3", p4: "P4", p6: "P6", p5: "P5" })[key] || "";
-    }
-
     function renderQueueChip(key, title) {
       const count = queueCount(key);
-      const priority = queuePriority(key);
       const [color, background] = QUEUE_STYLE[key] || ["#667085", "#f2f4f7"];
       return `<button class="queue-chip ${key === "all" ? "all" : ""} ${state.queue === key ? "active" : ""}" style="color:${color};border-bottom-color:${state.queue === key ? color : "transparent"}" type="button" data-queue="${key}">
         <span class="queue-name">${esc(title)}</span>
-        ${priority ? `<span class="queue-priority">${priority}</span>` : ""}
         <span class="queue-count" style="${state.queue === key ? `color:#fff;background:${color}` : `color:${color};background:${background}`}">${count}</span>
       </button>`;
     }
