@@ -2103,32 +2103,6 @@ html&gt;body{padding:0}&lt;/style&gt;
       overflow-wrap: anywhere;
     }
     .zd-kpi-note { margin-top: 2px; color: var(--z-muted); font-size: 9px; line-height: 1.3; }
-    .zd-global-filter {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 7px 8px;
-      border: 1px solid var(--z-line);
-      border-radius: 8px;
-      background: var(--z-soft);
-    }
-    .zd-custom-range {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-    }
-    .zd-custom-range[hidden] { display: none; }
-    .zd-date-input {
-      height: 28px;
-      border: 1px solid var(--z-line);
-      border-radius: 6px;
-      background: var(--z-panel);
-      color: var(--z-text);
-      padding: 0 6px;
-      font: inherit;
-      font-size: 10px;
-    }
     .zd-deal-panel {
       display: grid;
       gap: 0;
@@ -2138,6 +2112,57 @@ html&gt;body{padding:0}&lt;/style&gt;
       overflow: hidden;
     }
     .zd-deal-panel[hidden] { display: none; }
+    .zd-intent-scale {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .zd-intent-scale[hidden] { display: none; }
+    .zd-intent-step {
+      min-width: 0;
+      border: 1px solid var(--z-line);
+      border-radius: 7px;
+      background: var(--z-soft);
+      padding: 7px 8px;
+    }
+    .zd-intent-step.level-100 { background: var(--z-green-soft); }
+    .zd-intent-step.level-80 { background: var(--z-amber-soft); }
+    .zd-intent-step.level-50 { background: var(--z-blue-soft); }
+    .zd-intent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .zd-intent-level { font-size: 15px; font-weight: 600; }
+    .zd-intent-level.level-100 { color: var(--z-green); }
+    .zd-intent-level.level-80 { color: var(--z-amber); }
+    .zd-intent-level.level-50 { color: var(--z-blue); }
+    .zd-intent-count {
+      border-radius: 999px;
+      background: var(--z-panel);
+      padding: 2px 6px;
+      color: var(--z-muted);
+      font-size: 9px;
+      white-space: nowrap;
+    }
+    .zd-intent-label { font-size: 11px; font-weight: 500; }
+    .zd-intent-rule {
+      margin-top: 3px;
+      color: var(--z-muted);
+      font-size: 9px;
+      line-height: 1.45;
+    }
+    .zd-intent-note {
+      grid-column: 1 / -1;
+      padding: 5px 7px;
+      border-radius: 6px;
+      background: var(--z-panel);
+      color: var(--z-muted);
+      font-size: 9px;
+      line-height: 1.45;
+    }
     .zd-deal-toolbar {
       display: flex;
       align-items: flex-end;
@@ -2262,72 +2287,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       font-weight: 500;
     }
     .zd-mini-head span { color: var(--z-muted); font-size: 9px; font-weight: 400; }
-    .zd-chart-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-    .zd-chart-switch {
-      display: flex;
-      gap: 2px;
-      padding: 2px;
-      border: 1px solid var(--z-line);
-      border-radius: 6px;
-      background: var(--z-panel);
-    }
-    .zd-chart-tab {
-      border: 0;
-      border-radius: 4px;
-      background: transparent;
-      color: var(--z-muted);
-      padding: 2px 6px;
-      font: inherit;
-      font-size: 9px;
-      cursor: pointer;
-    }
-    .zd-chart-tab[aria-pressed=&quot;true&quot;] {
-      background: var(--z-blue-soft);
-      color: var(--z-blue);
-      font-weight: 500;
-    }
     .zd-bars { display: grid; gap: 5px; }
-    .zd-line-chart {
-      display: block;
-      width: 100%;
-      min-height: 150px;
-      overflow: visible;
-    }
-    .zd-line-grid { stroke: color-mix(in srgb, var(--z-line) 78%, transparent); stroke-width: 1; }
-    .zd-line-axis { stroke: var(--z-line-strong); stroke-width: 1; }
-    .zd-line-area { fill: color-mix(in srgb, var(--z-blue) 11%, transparent); }
-    .zd-line-path { fill: none; stroke: var(--z-blue); stroke-width: 2; }
-    .zd-line-point { fill: var(--z-blue); stroke: var(--z-panel); stroke-width: 2; }
-    .zd-line-label { fill: var(--z-muted); font-size: 10px; }
-    .zd-line-value { fill: var(--z-text); font-size: 10px; font-weight: 500; }
-    .zd-chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 10px;
-      margin-bottom: 6px;
-      color: var(--z-muted);
-      font-size: 9px;
-    }
-    .zd-legend-item { display: inline-flex; align-items: center; gap: 4px; }
-    .zd-legend-dot { width: 7px; height: 7px; border-radius: 99px; background: currentColor; }
-    .zd-grouped-chart { display: block; width: 100%; min-height: 180px; overflow: visible; }
-    .zd-group-bar-label { fill: var(--z-muted); font-size: 10px; }
-    .zd-group-bar-value { fill: var(--z-text); font-size: 9px; font-weight: 500; }
-    .zd-detail-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10px;
-      line-height: 1.35;
-    }
-    .zd-detail-table th,
-    .zd-detail-table td {
-      padding: 5px 7px;
-      border-bottom: 1px solid var(--z-line);
-      text-align: left;
-    }
-    .zd-detail-table th { color: var(--z-muted); font-weight: 500; }
-    .zd-detail-table td:not(:first-child),
-    .zd-detail-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
     .zd-funnel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
     .zd-funnel-step {
       min-width: 0;
@@ -2426,6 +2386,15 @@ html&gt;body{padding:0}&lt;/style&gt;
       line-height: 1.5;
     }
     .zd-catalog { padding: 0 9px 7px; display: grid; }
+    .zd-rule {
+      margin: 7px 0 2px;
+      padding: 6px 7px;
+      border-radius: 6px;
+      background: var(--z-blue-soft);
+      color: var(--z-blue);
+      font-size: 9px;
+      line-height: 1.45;
+    }
     .zd-metric {
       display: grid;
       grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.42fr);
@@ -2578,10 +2547,11 @@ html&gt;body{padding:0}&lt;/style&gt;
       .zd-ai-step:last-child { border-bottom: 0; }
       .zd-deal-toolbar { align-items: stretch; flex-direction: column; }
       .zd-deal-basis { max-width: none; text-align: left; }
-      .zd-global-filter { align-items: stretch; flex-direction: column; }
       .zd-target-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .zd-target-metric:nth-child(2) { border-right: 0; }
       .zd-funnel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .zd-intent-scale { grid-template-columns: 1fr; }
+      .zd-intent-note { grid-column: auto; }
     }
     @media (max-width: 520px) {
       .zd-head { align-items: flex-start; }
@@ -2591,8 +2561,6 @@ html&gt;body{padding:0}&lt;/style&gt;
       .zd-kpis { grid-template-columns: 1fr; }
       .zd-metric { grid-template-columns: 1fr; }
       .zd-deal-controls { align-items: stretch; flex-direction: column; }
-      .zd-custom-range { display: grid; grid-template-columns: 1fr 1fr; }
-      .zd-custom-range[hidden] { display: none; }
       .zd-deal-select { width: 100%; }
       .zd-periods { display: grid; grid-template-columns: repeat(3, 1fr); }
       .zd-target-summary { grid-template-columns: 1fr; }
@@ -2639,17 +2607,18 @@ html&gt;body{padding:0}&lt;/style&gt;
     .zd-target-progress span,
     .zd-target-footer { font-size: 11px; }
     .zd-deal-select,
-    .zd-period,
-    .zd-date-input { font-size: 12px; }
+    .zd-period { font-size: 12px; }
     .zd-target-value { font-size: 16px; }
     .zd-target-table { font-size: 11px; }
     .zd-funnel-step span { font-size: 11px; }
     .zd-funnel-step strong { font-size: 14px; }
     .zd-funnel-step small { font-size: 10px; }
+    .zd-intent-label { font-size: 12px; }
+    .zd-intent-count,
+    .zd-intent-rule,
+    .zd-intent-note { font-size: 11px; }
     .zd-mini-head { font-size: 13px; }
     .zd-mini-head span { font-size: 11px; }
-    .zd-chart-tab,
-    .zd-detail-table { font-size: 11px; }
     .zd-bar-row,
     .zd-list-item { font-size: 12px; }
     .zd-cc-head { font-size: 13px; }
@@ -2662,6 +2631,7 @@ html&gt;body{padding:0}&lt;/style&gt;
     .zd-unit,
     .zd-field-line,
     .zd-foot-cell { font-size: 12px; }
+    .zd-rule { font-size: 12px; }
     .zd-ai-role-head { font-size: 12px; }
     .zd-ai-role-head span,
     .zd-ai-capability strong,
@@ -2698,44 +2668,28 @@ html&gt;body{padding:0}&lt;/style&gt;
             &lt;/div&gt;
           &lt;/div&gt;
           &lt;div class=&quot;zd-canvas&quot;&gt;
-            &lt;section class=&quot;zd-global-filter&quot; aria-label=&quot;看板筛选口径&quot;&gt;
-              &lt;div class=&quot;zd-deal-controls&quot;&gt;
-                &lt;div class=&quot;zd-deal-control&quot;&gt;
-                  &lt;label for=&quot;zd-level-select&quot;&gt;查看层级&lt;/label&gt;
-                  &lt;select class=&quot;zd-deal-select&quot; id=&quot;zd-level-select&quot;&gt;
-                    &lt;option value=&quot;大盘&quot;&gt;大盘&lt;/option&gt;
-                    &lt;option value=&quot;团队&quot;&gt;团队&lt;/option&gt;
-                    &lt;option value=&quot;个人&quot;&gt;个人&lt;/option&gt;
-                  &lt;/select&gt;
-                &lt;/div&gt;
-                &lt;div class=&quot;zd-deal-control&quot; id=&quot;zd-entity-control&quot; hidden&gt;
-                  &lt;label for=&quot;zd-entity-select&quot; id=&quot;zd-entity-label&quot;&gt;查看对象&lt;/label&gt;
-                  &lt;select class=&quot;zd-deal-select&quot; id=&quot;zd-entity-select&quot;&gt;&lt;/select&gt;
-                &lt;/div&gt;
-                &lt;div class=&quot;zd-deal-control&quot;&gt;
-                  &lt;label&gt;时间范围&lt;/label&gt;
-                  &lt;div class=&quot;zd-periods&quot; role=&quot;group&quot; aria-label=&quot;时间范围&quot;&gt;
-                    &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;月&quot; aria-pressed=&quot;true&quot;&gt;月&lt;/button&gt;
-                    &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;周&quot; aria-pressed=&quot;false&quot;&gt;周&lt;/button&gt;
-                    &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;日&quot; aria-pressed=&quot;false&quot;&gt;日&lt;/button&gt;
-                    &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;自定义&quot; aria-pressed=&quot;false&quot;&gt;自定义&lt;/button&gt;
-                  &lt;/div&gt;
-                &lt;/div&gt;
-                &lt;div class=&quot;zd-custom-range&quot; id=&quot;zd-custom-range&quot; hidden&gt;
-                  &lt;div class=&quot;zd-deal-control&quot;&gt;
-                    &lt;label for=&quot;zd-start-date&quot;&gt;开始日期&lt;/label&gt;
-                    &lt;input class=&quot;zd-date-input&quot; id=&quot;zd-start-date&quot; type=&quot;date&quot;&gt;
-                  &lt;/div&gt;
-                  &lt;div class=&quot;zd-deal-control&quot;&gt;
-                    &lt;label for=&quot;zd-end-date&quot;&gt;结束日期&lt;/label&gt;
-                    &lt;input class=&quot;zd-date-input&quot; id=&quot;zd-end-date&quot; type=&quot;date&quot;&gt;
-                  &lt;/div&gt;
-                &lt;/div&gt;
-              &lt;/div&gt;
-              &lt;div class=&quot;zd-deal-basis&quot; id=&quot;zd-filter-context&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
-            &lt;/section&gt;
             &lt;div class=&quot;zd-kpis&quot; id=&quot;zd-kpis&quot;&gt;&lt;/div&gt;
             &lt;section class=&quot;zd-deal-panel&quot; id=&quot;zd-deal-panel&quot; aria-label=&quot;成交目标与差距&quot; hidden&gt;
+              &lt;div class=&quot;zd-deal-toolbar&quot;&gt;
+                &lt;div class=&quot;zd-deal-controls&quot;&gt;
+                  &lt;div class=&quot;zd-deal-control&quot;&gt;
+                    &lt;label for=&quot;zd-scope-select&quot;&gt;查看范围&lt;/label&gt;
+                    &lt;select class=&quot;zd-deal-select&quot; id=&quot;zd-scope-select&quot;&gt;
+                      &lt;option value=&quot;团队&quot;&gt;团队&lt;/option&gt;
+                      &lt;option value=&quot;销售顾问&quot;&gt;销售顾问&lt;/option&gt;
+                    &lt;/select&gt;
+                  &lt;/div&gt;
+                  &lt;div class=&quot;zd-deal-control&quot;&gt;
+                    &lt;label&gt;目标周期&lt;/label&gt;
+                    &lt;div class=&quot;zd-periods&quot; role=&quot;group&quot; aria-label=&quot;目标周期&quot;&gt;
+                      &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;月&quot; aria-pressed=&quot;true&quot;&gt;月&lt;/button&gt;
+                      &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;周&quot; aria-pressed=&quot;false&quot;&gt;周&lt;/button&gt;
+                      &lt;button type=&quot;button&quot; class=&quot;zd-period&quot; data-period=&quot;日&quot; aria-pressed=&quot;false&quot;&gt;日&lt;/button&gt;
+                    &lt;/div&gt;
+                  &lt;/div&gt;
+                &lt;/div&gt;
+                &lt;div class=&quot;zd-deal-basis&quot;&gt;成交为一级经营结果，剩余应付只作为回款漏斗。团队月目标沿用经营目标；周目标按冲刺计划；组与个人拆分目标为试算，待正式目标对象上线后替换。&lt;/div&gt;
+              &lt;/div&gt;
               &lt;div class=&quot;zd-target-summary&quot; id=&quot;zd-target-summary&quot; aria-live=&quot;polite&quot;&gt;&lt;/div&gt;
               &lt;div class=&quot;zd-target-progress&quot;&gt;
                 &lt;span&gt;0&lt;/span&gt;
@@ -2752,19 +2706,27 @@ html&gt;body{padding:0}&lt;/style&gt;
               &lt;/div&gt;
               &lt;div class=&quot;zd-target-footer&quot; id=&quot;zd-target-footer&quot;&gt;&lt;/div&gt;
             &lt;/section&gt;
+            &lt;section class=&quot;zd-intent-scale&quot; id=&quot;zd-intent-scale&quot; aria-label=&quot;支付意向分级口径&quot; hidden&gt;
+              &lt;div class=&quot;zd-intent-step level-100&quot;&gt;
+                &lt;div class=&quot;zd-intent-head&quot;&gt;&lt;span class=&quot;zd-intent-level level-100&quot;&gt;100%&lt;/span&gt;&lt;span class=&quot;zd-intent-count&quot;&gt;业务表 14 条&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;zd-intent-label&quot;&gt;已决定购买 · 定金级&lt;/div&gt;
+                &lt;div class=&quot;zd-intent-rule&quot;&gt;已明确决定购买，套餐、价格、付款方式和付款日期已确认，关键决策人同意，无未解决实质异议；对应“PL 100% (Deposit)”。&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;zd-intent-step level-80&quot;&gt;
+                &lt;div class=&quot;zd-intent-head&quot;&gt;&lt;span class=&quot;zd-intent-level level-80&quot;&gt;80%&lt;/span&gt;&lt;span class=&quot;zd-intent-count&quot;&gt;业务表 10 条&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;zd-intent-label&quot;&gt;购买方向已定 · 强意向&lt;/div&gt;
+                &lt;div class=&quot;zd-intent-rule&quot;&gt;套餐与价格基本认可，仅剩一个关键条件待确认，如家庭成员同意、具体班次或付款日；已有明确下一步动作和时间。&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;zd-intent-step level-50&quot;&gt;
+                &lt;div class=&quot;zd-intent-head&quot;&gt;&lt;span class=&quot;zd-intent-level level-50&quot;&gt;50%&lt;/span&gt;&lt;span class=&quot;zd-intent-count&quot;&gt;业务表 65 条&lt;/span&gt;&lt;/div&gt;
+                &lt;div class=&quot;zd-intent-label&quot;&gt;需求匹配 · 待解决异议&lt;/div&gt;
+                &lt;div class=&quot;zd-intent-rule&quot;&gt;需求与产品匹配且愿意继续沟通，但价格、套餐选择、决策人或付款方式至少一项未解决，尚未形成购买或付款承诺。&lt;/div&gt;
+              &lt;/div&gt;
+              &lt;div class=&quot;zd-intent-note&quot;&gt;判定取每条线索最新一条有效意向记录：成交后统一归为“已支付”，拒绝后不再保留原高意向；无明确客户证据时归为“待定”，不能仅凭跟进次数或销售主观判断升级。持续跟进是独立状态，不等同于 50%。&lt;/div&gt;
+            &lt;/section&gt;
             &lt;div class=&quot;zd-chart-row&quot;&gt;
               &lt;div class=&quot;zd-mini&quot;&gt;
-                &lt;div class=&quot;zd-mini-head&quot;&gt;
-                  &lt;strong id=&quot;zd-chart-title&quot;&gt;&lt;/strong&gt;
-                  &lt;div class=&quot;zd-chart-tools&quot;&gt;
-                    &lt;span id=&quot;zd-chart-unit&quot;&gt;&lt;/span&gt;
-                    &lt;div class=&quot;zd-chart-switch&quot; role=&quot;group&quot; aria-label=&quot;图表视图&quot;&gt;
-                      &lt;button type=&quot;button&quot; class=&quot;zd-chart-tab&quot; data-chart-view=&quot;分布&quot; aria-pressed=&quot;true&quot;&gt;分布&lt;/button&gt;
-                      &lt;button type=&quot;button&quot; class=&quot;zd-chart-tab&quot; data-chart-view=&quot;趋势&quot; aria-pressed=&quot;false&quot;&gt;趋势&lt;/button&gt;
-                      &lt;button type=&quot;button&quot; class=&quot;zd-chart-tab&quot; data-chart-view=&quot;明细&quot; aria-pressed=&quot;false&quot;&gt;明细&lt;/button&gt;
-                    &lt;/div&gt;
-                  &lt;/div&gt;
-                &lt;/div&gt;
+                &lt;div class=&quot;zd-mini-head&quot;&gt;&lt;strong id=&quot;zd-chart-title&quot;&gt;&lt;/strong&gt;&lt;span id=&quot;zd-chart-unit&quot;&gt;&lt;/span&gt;&lt;/div&gt;
                 &lt;div class=&quot;zd-bars&quot; id=&quot;zd-bars&quot;&gt;&lt;/div&gt;
               &lt;/div&gt;
               &lt;div class=&quot;zd-mini&quot;&gt;
@@ -2823,6 +2785,7 @@ html&gt;body{padding:0}&lt;/style&gt;
             &lt;div class=&quot;zd-source&quot;&gt;✅ 已有 · ❌ 缺失&lt;/div&gt;
           &lt;/div&gt;
           &lt;div class=&quot;zd-catalog&quot;&gt;
+            &lt;div class=&quot;zd-rule&quot;&gt;迁移原则：业务表仅作为现状字段来源；新增字段、派生字段和后续数据维护统一落入客户管理系统，不继续扩展业务表。公共口径按业务线当地自然日统计，线索与订单分别按业务编号去重。&lt;/div&gt;
             &lt;div id=&quot;zd-metrics&quot;&gt;&lt;/div&gt;
           &lt;/div&gt;
         &lt;/aside&gt;
@@ -3001,18 +2964,16 @@ html&gt;body{padding:0}&lt;/style&gt;
           bars: [[&quot;持续跟进&quot;, 455, &quot;455&quot;], [&quot;已拒绝&quot;, 272, &quot;272&quot;], [&quot;已支付&quot;, 172, &quot;172&quot;], [&quot;50%意向&quot;, 65, &quot;65&quot;], [&quot;80%或100%&quot;, 24, &quot;24&quot;]],
           attention: [[&quot;预算过高&quot;, &quot;80&quot;, &quot;warn&quot;], [&quot;无法联系&quot;, &quot;60&quot;, &quot;bad&quot;], [&quot;需家庭决策&quot;, &quot;42&quot;, &quot;warn&quot;]],
           metrics: [
-            { name: &quot;支付意向层级分布&quot;, definition: &quot;按每条线索最新有效状态统计：100%为客户已实际支付定金；80%为客户已承诺付款，且付款时间、付款套餐、付款方式三项信息齐全；50%为客户仍有顾虑但未拒绝、仍在继续处理；Pending为多次联系始终无人接听。&quot;, unit: &quot;线索；按线索编号去重&quot;, business: [&quot;支付意向状态 ✅&quot;, &quot;定金金额 ✅&quot;, &quot;定金日期 ✅&quot;, &quot;付款日期 ✅&quot;, &quot;付款套餐 ✅&quot;, &quot;付款方式 ❌&quot;], crm: [&quot;结构化支付意向 ❌&quot;], design: [&quot;支付意向等级&quot;, &quot;状态变更时间&quot;, &quot;状态变更人&quot;, &quot;定金支付状态&quot;, &quot;定金支付时间&quot;, &quot;关联定金单&quot;, &quot;承诺付款时间&quot;, &quot;承诺付款套餐&quot;, &quot;承诺付款方式&quot;, &quot;顾虑分类&quot;, &quot;顾虑备注&quot;, &quot;下一次跟进时间&quot;] },
+            { name: &quot;支付意向层级分布&quot;, definition: &quot;按每条线索最新有效状态统计：100%已决定购买且套餐、价格、付款方式与日期明确；80%购买方向确认但仅剩一项关键条件；50%需求匹配但仍有多项成交异议，尚未形成购买或付款承诺。&quot;, unit: &quot;线索；按线索编号去重&quot;, business: [&quot;支付意向状态 ✅&quot;], crm: [&quot;结构化支付意向 ❌&quot;], design: [&quot;支付意向等级&quot;, &quot;意向变更时间&quot;, &quot;意向变更人&quot;] },
             { name: &quot;高意向转支付率&quot;, definition: &quot;意向等级为80%或100%且最终支付的去重线索数 ÷ 同期高意向去重线索数。&quot;, unit: &quot;线索；按线索编号去重&quot;, business: [&quot;支付意向 ✅&quot;, &quot;订单 ✅&quot;], crm: [&quot;支付意向 ❌&quot;, &quot;订单 ✅&quot;], design: [&quot;支付意向等级&quot;, &quot;意向变更时间&quot;, &quot;支付成功时间&quot;] },
-            { name: &quot;高意向停滞数&quot;, definition: &quot;意向等级为80%、超过已记录的承诺付款时间仍未支付定金或形成有效成交订单的线索数；100%已支付定金，后续尾款风险归入成交与回款阶段。&quot;, unit: &quot;线索；取最新承诺付款时间&quot;, business: [&quot;支付意向 ✅&quot;, &quot;付款日期 ✅&quot;, &quot;付款方式 ❌&quot;], crm: [&quot;支付意向 ❌&quot;, &quot;承诺付款时间 ❌&quot;, &quot;下次跟进 ✅&quot;], design: [&quot;支付意向等级&quot;, &quot;承诺付款时间&quot;, &quot;承诺付款套餐&quot;, &quot;承诺付款方式&quot;, &quot;下一次跟进时间&quot;] },
+            { name: &quot;高意向停滞数&quot;, definition: &quot;意向等级为80%或100%、超过承诺付款日期仍未预约、定金或支付的线索数。&quot;, unit: &quot;线索；取最新承诺日期&quot;, business: [&quot;支付意向 ✅&quot;, &quot;承诺日期 ❌&quot;], crm: [&quot;支付意向 ❌&quot;, &quot;下次跟进 ✅&quot;], design: [&quot;支付意向等级&quot;, &quot;承诺付款日期&quot;, &quot;承诺付款方式&quot;, &quot;下一次跟进时间&quot;] },
             { name: &quot;拒绝原因分布&quot;, definition: &quot;按最新拒绝或犹豫原因对线索分组计数，每条线索只归入一个主原因。&quot;, unit: &quot;线索；按线索编号去重&quot;, business: [&quot;拒绝原因 ✅&quot;], crm: [&quot;原因枚举 ❌&quot;], design: [&quot;异议原因分类&quot;, &quot;异议记录时间&quot;, &quot;下一次跟进时间&quot;] }
           ],
           functions: [
             [&quot;基础购买意向标记&quot;, true, &quot;销售中心已有购买意向&quot;, &quot;一期&quot;],
-            [&quot;支付意向100%、80%、50%分级与历史&quot;, false, &quot;需新增状态变更历史&quot;, &quot;一期&quot;],
-            [&quot;价格、产品、家庭决策等顾虑标签&quot;, false, &quot;需新增顾虑分类与备注&quot;, &quot;一期&quot;],
-            [&quot;承诺付款时间、套餐、方式三要素校验&quot;, false, &quot;缺任一项不得升级为80%&quot;, &quot;一期&quot;],
-            [&quot;定金支付后自动更新为100%&quot;, false, &quot;需联动定金支付事件&quot;, &quot;一期&quot;],
-            [&quot;顾虑客户的下一次跟进任务&quot;, false, &quot;需新增时限任务&quot;, &quot;一期&quot;],
+            [&quot;支付意向100%、80%、50%分级&quot;, false, &quot;需新增支付意向历史&quot;, &quot;一期&quot;],
+            [&quot;价格、产品、家庭决策等异议标签&quot;, false, &quot;需新增异议原因枚举&quot;, &quot;一期&quot;],
+            [&quot;承诺付款日期和下一次跟进任务&quot;, false, &quot;需新增承诺与时限&quot;, &quot;一期&quot;],
             [&quot;高意向停滞队列与主管升级&quot;, false, &quot;需新增停滞规则&quot;, &quot;二期&quot;]
           ],
           smartSales: [
@@ -3025,9 +2986,9 @@ html&gt;body{padding:0}&lt;/style&gt;
             [&quot;停滞客户解释&quot;, &quot;解释高意向客户停滞主要卡在价格、信任还是付款方式。&quot;, &quot;四期&quot;],
             [&quot;自定义支付意向报表&quot;, &quot;按国家、团队、销售顾问和原因组合意向转化指标。&quot;, &quot;五期&quot;]
           ],
-          business: &quot;支付意向状态、定金金额、定金日期和付款套餐可用；缺少结构化付款方式与顾虑明细。&quot;,
-          crm: &quot;尚未结构化沉淀支付意向历史、承诺付款信息和顾虑。&quot;,
-          build: &quot;支付意向历史、定金支付联动、承诺付款三要素、顾虑标签、停滞队列与升级。&quot;
+          business: &quot;支付意向和拒绝原因字段成熟。&quot;,
+          crm: &quot;尚未结构化沉淀支付意向和异议。&quot;,
+          build: &quot;支付意向历史、异议标签、承诺付款日、停滞队列与升级。&quot;
         },
         {
           id: &quot;deposit&quot;, phase: &quot;sale&quot;, name: &quot;成交与回款&quot;, icon: &quot;badge-check&quot;, priority: &quot;高优先级&quot;,
@@ -3287,46 +3248,14 @@ html&gt;body{padding:0}&lt;/style&gt;
         }
       };
 
-      const plStatusCompare = {
-        labels: [&quot;已支付&quot;, &quot;Pending&quot;, &quot;已拒绝&quot;, &quot;持续跟进&quot;, &quot;100% 定金&quot;, &quot;80%&quot;, &quot;50%&quot;],
-        teams: [
-          { name: &quot;麦西团队&quot;, values: [79, 9, 169, 178, 8, 2, 23] },
-          { name: &quot;杜伊团队&quot;, values: [57, 1, 35, 200, 3, 6, 30] },
-          { name: &quot;专案组&quot;, values: [36, 2, 68, 77, 3, 2, 12] }
-        ]
-      };
-
-      const teamOptions = [&quot;全部团队&quot;, &quot;麦西团队&quot;, &quot;杜伊团队&quot;, &quot;专案组&quot;];
-      const salesOptions = [
-        &quot;Vy Nguyễn&quot;, &quot;Thùy Dung&quot;, &quot;Mia&quot;, &quot;Trúc&quot;, &quot;Thảo (Lia)&quot;,
-        &quot;Finn&quot;, &quot;Vy Phạm&quot;, &quot;Linh&quot;, &quot;Anna&quot;, &quot;Lucy&quot;
-      ];
-      const dealPeriodRange = {
-        月: &quot;11月1日至23日&quot;,
-        周: &quot;11月16日至22日&quot;,
-        日: &quot;11月23日&quot;
-      };
-
-      let state = {
-        stage: &quot;assign&quot;,
-        scope: &quot;大盘&quot;,
-        entity: &quot;全部团队&quot;,
-        period: &quot;月&quot;,
-        startDate: &quot;2026-11-16&quot;,
-        endDate: &quot;2026-11-22&quot;,
-        chartView: &quot;分布&quot;
-      };
+      let state = { stage: &quot;assign&quot;, scope: &quot;团队&quot;, period: &quot;月&quot; };
       try {
         const saved = window.openai?.widgetState;
         if (saved &amp;&amp; stages.some(item =&gt; item.id === saved.stage)) {
           state.stage = saved.stage;
         }
-        if ([&quot;大盘&quot;, &quot;团队&quot;, &quot;个人&quot;].includes(saved?.scope)) state.scope = saved.scope;
-        if (typeof saved?.entity === &quot;string&quot;) state.entity = saved.entity;
-        if (saved?.period === &quot;自定义&quot; || dealTargets[saved?.period]) state.period = saved.period;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(saved?.startDate || &quot;&quot;)) state.startDate = saved.startDate;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(saved?.endDate || &quot;&quot;)) state.endDate = saved.endDate;
-        if ([&quot;分布&quot;, &quot;趋势&quot;, &quot;明细&quot;].includes(saved?.chartView)) state.chartView = saved.chartView;
+        if (saved?.scope === &quot;团队&quot; || saved?.scope === &quot;销售顾问&quot;) state.scope = saved.scope;
+        if (saved?.period &amp;&amp; dealTargets[saved.period]) state.period = saved.period;
       } catch (_) {}
 
       const selected = () =&gt; stages.find(item =&gt; item.id === state.stage);
@@ -3347,15 +3276,7 @@ html&gt;body{padding:0}&lt;/style&gt;
       function save() {
         try {
           window.openai?.setWidgetState?.({
-            modelContent: {
-              stage: state.stage,
-              scope: state.scope,
-              entity: state.entity,
-              period: state.period,
-              startDate: state.startDate,
-              endDate: state.endDate,
-              chartView: state.chartView
-            },
+            modelContent: { stage: state.stage, scope: state.scope, period: state.period },
             privateContent: state
           })?.catch?.(() =&gt; {});
         } catch (_) {}
@@ -3364,330 +3285,18 @@ html&gt;body{padding:0}&lt;/style&gt;
       const numberFormat = new Intl.NumberFormat(&quot;zh-CN&quot;);
       const money = value =&gt; `$${numberFormat.format(Math.round(value))}`;
       const percent = value =&gt; `${value.toFixed(1)}%`;
-      const dateLabel = value =&gt; {
-        const [, month, day] = value.split(&quot;-&quot;).map(Number);
-        return `${month}月${day}日`;
-      };
-      const resolveDataPeriod = () =&gt; {
-        if (state.period !== &quot;自定义&quot;) return state.period;
-        const days = Math.floor((new Date(`${state.endDate}T00:00:00Z`) - new Date(`${state.startDate}T00:00:00Z`)) / 86400000) + 1;
-        return days &lt;= 1 ? &quot;日&quot; : days &lt;= 7 ? &quot;周&quot; : &quot;月&quot;;
-      };
-      const periodRangeLabel = () =&gt; state.period === &quot;自定义&quot;
-        ? `${dateLabel(state.startDate)}至${dateLabel(state.endDate)}`
-        : dealPeriodRange[state.period];
-      const stableNumber = text =&gt; {
-        let value = 0;
-        for (const char of text) value = (value * 31 + char.charCodeAt(0)) % 100000;
-        return value;
-      };
-      const selectedPeriodFactor = () =&gt; {
-        if (state.period === &quot;月&quot;) return 1;
-        if (state.period === &quot;周&quot;) return 7 / 23;
-        if (state.period === &quot;日&quot;) return 1 / 23;
-        const days = Math.max(1, Math.min(30, Math.floor((new Date(`${state.endDate}T00:00:00Z`) - new Date(`${state.startDate}T00:00:00Z`)) / 86400000) + 1));
-        return days / 23;
-      };
-      const selectedScopeFactor = () =&gt; {
-        if (state.scope === &quot;大盘&quot;) return 1;
-        if (state.scope === &quot;团队&quot;) {
-          if (state.entity === &quot;全部团队&quot;) return 1;
-          return { 麦西团队: 0.57, 杜伊团队: 0.40, 专案组: 0.03 }[state.entity] || 0;
-        }
-        return 0.035 + (stableNumber(`${state.entity}-${state.stage}`) % 36) / 1000;
-      };
-      const stageFilterFactor = item =&gt; {
-        if (state.scope === &quot;大盘&quot; &amp;&amp; state.period === &quot;月&quot;) return 1;
-        const jitter = 0.94 + (stableNumber(`${item.id}-${state.scope}-${state.entity}-${state.period}`) % 13) / 100;
-        return Math.max(0.01, Math.min(1.12, selectedScopeFactor() * selectedPeriodFactor() * jitter));
-      };
-      const scaleNumber = (value, factor, rate = false) =&gt; rate
-        ? Math.max(0, Math.min(100, value * (1 + (factor - 1) * 0.12)))
-        : value * factor;
-      const scaleText = (text, factor) =&gt; {
-        if (text === &quot;—&quot; || !/\d/.test(text)) return text;
-        return text.replace(/(-?\d[\d,]*(?:\.\d+)?)(\s*%)?/, (match, number, suffix) =&gt; {
-          const numeric = Number(number.replace(/,/g, &quot;&quot;));
-          const scaled = scaleNumber(numeric, factor, Boolean(suffix));
-          const decimals = number.includes(&quot;.&quot;) ? Math.min(2, number.split(&quot;.&quot;)[1].length) : 0;
-          return `${scaled.toLocaleString(&quot;zh-CN&quot;, { maximumFractionDigits: decimals, minimumFractionDigits: decimals })}${suffix || &quot;&quot;}`;
-        });
-      };
 
-      function trendLabels() {
-        if (state.period === &quot;周&quot;) return [&quot;11/16&quot;, &quot;11/17&quot;, &quot;11/18&quot;, &quot;11/19&quot;, &quot;11/20&quot;, &quot;11/21&quot;, &quot;11/22&quot;];
-        if (state.period === &quot;日&quot;) return [&quot;08:00&quot;, &quot;10:00&quot;, &quot;12:00&quot;, &quot;14:00&quot;, &quot;16:00&quot;, &quot;18:00&quot;, &quot;20:00&quot;];
-        if (state.period === &quot;月&quot;) return [&quot;11/1&quot;, &quot;11/5&quot;, &quot;11/9&quot;, &quot;11/13&quot;, &quot;11/17&quot;, &quot;11/21&quot;, &quot;11/23&quot;];
-        const start = new Date(`${state.startDate}T00:00:00Z`);
-        const end = new Date(`${state.endDate}T00:00:00Z`);
-        if (start.getTime() === end.getTime()) {
-          return [&quot;08:00&quot;, &quot;10:00&quot;, &quot;12:00&quot;, &quot;14:00&quot;, &quot;16:00&quot;, &quot;18:00&quot;, &quot;20:00&quot;];
-        }
-        const days = Math.max(1, Math.floor((end - start) / 86400000));
-        return Array.from({ length: 7 }, (_, index) =&gt; {
-          const date = new Date(start.getTime() + Math.round(days * index / 6) * 86400000);
-          return `${date.getUTCMonth() + 1}/${date.getUTCDate()}`;
-        });
-      }
-
-      function trendValues(item, filteredBars, periodData, isDeal) {
-        const labels = trendLabels();
-        const rates = item.chartUnit.includes(&quot;百分比&quot;) || filteredBars.some(row =&gt; String(row[2]).includes(&quot;%&quot;));
-        if (isDeal) {
-          if (rates) return [];
-          const total = periodData.actual;
-          const raw = labels.map((_, index) =&gt; 0.45 + (stableNumber(`${item.id}-${state.scope}-${state.entity}-${state.period}-${index}`) % 101) / 100);
-          const sum = raw.reduce((value, current) =&gt; value + current, 0);
-          return { labels, values: raw.map(value =&gt; total * value / sum), rates: false };
-        }
-        if (!filteredBars.length) return { labels: [], values: [], rates };
-        const base = rates
-          ? filteredBars.reduce((sum, row) =&gt; sum + row[1], 0) / filteredBars.length
-          : filteredBars.reduce((sum, row) =&gt; sum + row[1], 0);
-        const raw = labels.map((_, index) =&gt; 0.50 + (stableNumber(`${item.id}-${state.scope}-${state.entity}-${state.period}-${index}`) % 101) / 100);
-        const sum = raw.reduce((value, current) =&gt; value + current, 0);
-        return {
-          labels,
-          values: raw.map(value =&gt; rates ? Math.min(100, base * value / (sum / labels.length)) : base * value / sum),
-          rates
-        };
-      }
-
-      function lineChartSvg(item, labels, values, rates) {
-        if (!values.length) {
-          return `&lt;div class=&quot;zd-empty&quot;&gt;当前口径暂无可生成的趋势数据&lt;/div&gt;`;
-        }
-        const width = 620;
-        const height = 170;
-        const left = 38;
-        const right = 14;
-        const top = 22;
-        const bottom = 30;
-        const plotWidth = width - left - right;
-        const plotHeight = height - top - bottom;
-        const max = Math.max(...values, 1);
-        const points = values.map((value, index) =&gt; ({
-          x: left + (labels.length === 1 ? plotWidth / 2 : plotWidth * index / (labels.length - 1)),
-          y: top + plotHeight - value / max * plotHeight,
-          value
-        }));
-        const line = points.map((point, index) =&gt; `${index ? &quot;L&quot; : &quot;M&quot;}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(&quot; &quot;);
-        const area = `${line} L${points[points.length - 1].x.toFixed(1)},${(top + plotHeight).toFixed(1)} L${points[0].x.toFixed(1)},${(top + plotHeight).toFixed(1)} Z`;
-        const format = value =&gt; rates
-          ? `${value.toFixed(1)}%`
-          : Math.round(value).toLocaleString(&quot;zh-CN&quot;);
-        return `
-          &lt;svg class=&quot;zd-line-chart&quot; viewBox=&quot;0 0 ${width} ${height}&quot; role=&quot;img&quot; aria-label=&quot;${item.name}按时间趋势&quot;&gt;
-            &lt;title&gt;${item.name}按时间趋势&lt;/title&gt;
-            &lt;desc&gt;${labels.map((label, index) =&gt; `${label} ${format(values[index])}`).join(&quot;，&quot;)}&lt;/desc&gt;
-            ${[0, 0.5, 1].map(ratio =&gt; {
-              const y = top + plotHeight * ratio;
-              return `&lt;line class=&quot;zd-line-grid&quot; x1=&quot;${left}&quot; y1=&quot;${y.toFixed(1)}&quot; x2=&quot;${width - right}&quot; y2=&quot;${y.toFixed(1)}&quot;&gt;&lt;/line&gt;
-                &lt;text class=&quot;zd-line-label&quot; x=&quot;${left - 7}&quot; y=&quot;${(y + 3).toFixed(1)}&quot; text-anchor=&quot;end&quot;&gt;${format(max * (1 - ratio))}&lt;/text&gt;`;
-            }).join(&quot;&quot;)}
-            &lt;line class=&quot;zd-line-axis&quot; x1=&quot;${left}&quot; y1=&quot;${top}&quot; x2=&quot;${left}&quot; y2=&quot;${top + plotHeight}&quot;&gt;&lt;/line&gt;
-            &lt;line class=&quot;zd-line-axis&quot; x1=&quot;${left}&quot; y1=&quot;${top + plotHeight}&quot; x2=&quot;${width - right}&quot; y2=&quot;${top + plotHeight}&quot;&gt;&lt;/line&gt;
-            &lt;path class=&quot;zd-line-area&quot; d=&quot;${area}&quot;&gt;&lt;/path&gt;
-            &lt;path class=&quot;zd-line-path&quot; d=&quot;${line}&quot;&gt;&lt;/path&gt;
-            ${points.map((point, index) =&gt; `
-              &lt;circle class=&quot;zd-line-point&quot; cx=&quot;${point.x.toFixed(1)}&quot; cy=&quot;${point.y.toFixed(1)}&quot; r=&quot;3.5&quot;&gt;&lt;/circle&gt;
-              &lt;text class=&quot;zd-line-value&quot; x=&quot;${point.x.toFixed(1)}&quot; y=&quot;${(point.y - 8).toFixed(1)}&quot; text-anchor=&quot;middle&quot;&gt;${format(point.value)}&lt;/text&gt;
-              &lt;text class=&quot;zd-line-label&quot; x=&quot;${point.x.toFixed(1)}&quot; y=&quot;${height - 9}&quot; text-anchor=&quot;middle&quot;&gt;${labels[index]}&lt;/text&gt;
-            `).join(&quot;&quot;)}
-          &lt;/svg&gt;`;
-      }
-
-      function detailTable(rows, isDeal, total) {
-        const body = isDeal
-          ? [
-              [&quot;成交金额&quot;, money(total.actual)],
-              [&quot;成交订单&quot;, numberFormat.format(total.orders)],
-              [&quot;目标金额&quot;, money(total.target)],
-              [&quot;距目标&quot;, total.target &gt;= total.actual ? `差 ${money(total.target - total.actual)}` : `超 ${money(total.actual - total.target)}`]
-            ]
-          : rows.map(row =&gt; [row[0], row[2]]);
-        if (!body.length) return `&lt;div class=&quot;zd-empty&quot;&gt;当前口径暂无可展示的明细&lt;/div&gt;`;
-        return `&lt;table class=&quot;zd-detail-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;对象&lt;/th&gt;&lt;th&gt;数值&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${body.map(row =&gt; `&lt;tr&gt;&lt;td&gt;${row[0]}&lt;/td&gt;&lt;td&gt;${row[1]}&lt;/td&gt;&lt;/tr&gt;`).join(&quot;&quot;)}&lt;/tbody&gt;&lt;/table&gt;`;
-      }
-
-      const compareTeams = [
-        { name: &quot;麦西团队&quot;, color: &quot;var(--z-blue)&quot;, weight: 0.468 },
-        { name: &quot;杜伊团队&quot;, color: &quot;var(--z-purple)&quot;, weight: 0.332 },
-        { name: &quot;专案组&quot;, color: &quot;var(--z-green)&quot;, weight: 0.200 }
-      ];
-
-      function teamComparisonData(item, filteredBars) {
-        if (item.id === &quot;pl&quot;) {
-          const factor = selectedPeriodFactor();
-          return {
-            labels: plStatusCompare.labels,
-            series: plStatusCompare.teams.map((team, teamIndex) =&gt; ({
-              name: team.name,
-              color: compareTeams[teamIndex].color,
-              values: team.values.map((value, index) =&gt; Math.round(value * factor * (0.96 + (stableNumber(`${team.name}-${index}-${state.period}`) % 9) / 100)))
-            }))
-          };
-        }
-        const labels = filteredBars.map(row =&gt; row[0]);
-        const values = filteredBars.map(row =&gt; row[1]);
-        return {
-          labels,
-          series: compareTeams.map(team =&gt; ({
-            name: team.name,
-            color: team.color,
-            values: values.map((value, index) =&gt; value * team.weight * (0.94 + (stableNumber(`${team.name}-${item.id}-${index}-${state.period}`) % 13) / 100))
-          }))
-        };
-      }
-
-      function chartLegend(series) {
-        return `&lt;div class=&quot;zd-chart-legend&quot;&gt;${series.map(team =&gt; `&lt;span class=&quot;zd-legend-item&quot;&gt;&lt;span class=&quot;zd-legend-dot&quot; style=&quot;color:${team.color}&quot;&gt;&lt;/span&gt;${team.name}&lt;/span&gt;`).join(&quot;&quot;)}&lt;/div&gt;`;
-      }
-
-      function groupedBarSvg(labels, series) {
-        if (!labels.length || !series.length) return `&lt;div class=&quot;zd-empty&quot;&gt;当前口径暂无可对比数据&lt;/div&gt;`;
-        const width = 620;
-        const height = 220;
-        const left = 35;
-        const right = 12;
-        const top = 18;
-        const bottom = 38;
-        const plotWidth = width - left - right;
-        const plotHeight = height - top - bottom;
-        const max = Math.max(...series.flatMap(team =&gt; team.values), 1);
-        const groupWidth = plotWidth / labels.length;
-        const barWidth = Math.min(18, groupWidth * 0.58 / series.length);
-        return `${chartLegend(series)}
-          &lt;svg class=&quot;zd-grouped-chart&quot; viewBox=&quot;0 0 ${width} ${height}&quot; role=&quot;img&quot; aria-label=&quot;${labels.join(&quot;、&quot;)}的团队对比&quot;&gt;
-            &lt;title&gt;团队指标对比&lt;/title&gt;
-            ${[0, 0.5, 1].map(ratio =&gt; {
-              const y = top + plotHeight * ratio;
-              return `&lt;line class=&quot;zd-line-grid&quot; x1=&quot;${left}&quot; y1=&quot;${y.toFixed(1)}&quot; x2=&quot;${width - right}&quot; y2=&quot;${y.toFixed(1)}&quot;&gt;&lt;/line&gt;
-                &lt;text class=&quot;zd-line-label&quot; x=&quot;${left - 7}&quot; y=&quot;${(y + 3).toFixed(1)}&quot; text-anchor=&quot;end&quot;&gt;${Math.round(max * (1 - ratio))}&lt;/text&gt;`;
-            }).join(&quot;&quot;)}
-            &lt;line class=&quot;zd-line-axis&quot; x1=&quot;${left}&quot; y1=&quot;${top}&quot; x2=&quot;${left}&quot; y2=&quot;${top + plotHeight}&quot;&gt;&lt;/line&gt;
-            &lt;line class=&quot;zd-line-axis&quot; x1=&quot;${left}&quot; y1=&quot;${top + plotHeight}&quot; x2=&quot;${width - right}&quot; y2=&quot;${top + plotHeight}&quot;&gt;&lt;/line&gt;
-            ${labels.map((label, labelIndex) =&gt; {
-              const groupCenter = left + groupWidth * (labelIndex + 0.5);
-              const startX = groupCenter - barWidth * series.length / 2 - 1.5 * (series.length - 1);
-              return `${series.map((team, seriesIndex) =&gt; {
-                const value = team.values[labelIndex] || 0;
-                const barHeight = value / max * plotHeight;
-                const x = startX + seriesIndex * (barWidth + 3);
-                return `&lt;rect x=&quot;${x.toFixed(1)}&quot; y=&quot;${(top + plotHeight - barHeight).toFixed(1)}&quot; width=&quot;${barWidth.toFixed(1)}&quot; height=&quot;${Math.max(0.5, barHeight).toFixed(1)}&quot; rx=&quot;2&quot; fill=&quot;${team.color}&quot;&gt;&lt;/rect&gt;
-                  &lt;text class=&quot;zd-group-bar-value&quot; x=&quot;${(x + barWidth / 2).toFixed(1)}&quot; y=&quot;${(top + plotHeight - barHeight - 4).toFixed(1)}&quot; text-anchor=&quot;middle&quot;&gt;${Math.round(value)}&lt;/text&gt;`;
-              }).join(&quot;&quot;)}
-              &lt;text class=&quot;zd-group-bar-label&quot; x=&quot;${groupCenter.toFixed(1)}&quot; y=&quot;${height - 10}&quot; text-anchor=&quot;middle&quot;&gt;${label}&lt;/text&gt;`;
-            }).join(&quot;&quot;)}
-          &lt;/svg&gt;`;
-      }
-
-      function multiLineChartSvg(labels, series) {
-        if (!labels.length || !series.length) return `&lt;div class=&quot;zd-empty&quot;&gt;当前口径暂无可生成趋势的数据&lt;/div&gt;`;
-        const width = 620;
-        const height = 190;
-        const left = 36;
-        const right = 12;
-        const top = 20;
-        const bottom = 28;
-        const plotWidth = width - left - right;
-        const plotHeight = height - top - bottom;
-        const max = Math.max(...series.flatMap(team =&gt; team.values), 1);
-        const format = value =&gt; Math.round(value).toLocaleString(&quot;zh-CN&quot;);
-        return `${chartLegend(series)}
-          &lt;svg class=&quot;zd-line-chart&quot; viewBox=&quot;0 0 ${width} ${height}&quot; role=&quot;img&quot; aria-label=&quot;团队趋势对比&quot;&gt;
-            &lt;title&gt;团队趋势对比&lt;/title&gt;
-            ${[0, 0.5, 1].map(ratio =&gt; {
-              const y = top + plotHeight * ratio;
-              return `&lt;line class=&quot;zd-line-grid&quot; x1=&quot;${left}&quot; y1=&quot;${y.toFixed(1)}&quot; x2=&quot;${width - right}&quot; y2=&quot;${y.toFixed(1)}&quot;&gt;&lt;/line&gt;
-                &lt;text class=&quot;zd-line-label&quot; x=&quot;${left - 7}&quot; y=&quot;${(y + 3).toFixed(1)}&quot; text-anchor=&quot;end&quot;&gt;${format(max * (1 - ratio))}&lt;/text&gt;`;
-            }).join(&quot;&quot;)}
-            &lt;line class=&quot;zd-line-axis&quot; x1=&quot;${left}&quot; y1=&quot;${top}&quot; x2=&quot;${left}&quot; y2=&quot;${top + plotHeight}&quot;&gt;&lt;/line&gt;
-            &lt;line class=&quot;zd-line-axis&quot; x1=&quot;${left}&quot; y1=&quot;${top + plotHeight}&quot; x2=&quot;${width - right}&quot; y2=&quot;${top + plotHeight}&quot;&gt;&lt;/line&gt;
-            ${series.map(team =&gt; {
-              const line = team.values.map((value, index) =&gt; `${index ? &quot;L&quot; : &quot;M&quot;}${(left + plotWidth * index / (labels.length - 1)).toFixed(1)},${(top + plotHeight - value / max * plotHeight).toFixed(1)}`).join(&quot; &quot;);
-              return `&lt;path class=&quot;zd-line-path&quot; d=&quot;${line}&quot; style=&quot;stroke:${team.color}&quot;&gt;&lt;/path&gt;
-                ${team.values.map((value, index) =&gt; `&lt;circle class=&quot;zd-line-point&quot; cx=&quot;${(left + plotWidth * index / (labels.length - 1)).toFixed(1)}&quot; cy=&quot;${(top + plotHeight - value / max * plotHeight).toFixed(1)}&quot; r=&quot;3&quot; style=&quot;fill:${team.color}&quot;&gt;&lt;/circle&gt;`).join(&quot;&quot;)}`;
-            }).join(&quot;&quot;)}
-            ${labels.map((label, index) =&gt; `&lt;text class=&quot;zd-line-label&quot; x=&quot;${(left + plotWidth * index / (labels.length - 1)).toFixed(1)}&quot; y=&quot;${height - 8}&quot; text-anchor=&quot;middle&quot;&gt;${label}&lt;/text&gt;`).join(&quot;&quot;)}
-          &lt;/svg&gt;`;
-      }
-
-      function comparisonTrendData(item, filteredBars, periodData, isDeal) {
-        const labels = trendLabels();
-        let totals;
-        if (isDeal) {
-          totals = dealTargets[resolveDataPeriod()].teams.map(team =&gt; team.actual);
-        } else if (item.id === &quot;pl&quot;) {
-          totals = plStatusCompare.teams.map(team =&gt; team.values.reduce((sum, value) =&gt; sum + value, 0) * selectedPeriodFactor());
-        } else {
-          const total = filteredBars.reduce((sum, row) =&gt; sum + row[1], 0);
-          totals = compareTeams.map(team =&gt; total * team.weight);
-        }
-        return labels.length &amp;&amp; totals.length ? {
-          labels,
-          series: compareTeams.map((team, teamIndex) =&gt; {
-            const raw = labels.map((_, index) =&gt; 0.35 + (stableNumber(`${item.id}-${team.name}-${state.period}-${index}`) % 141) / 100);
-            const sum = raw.reduce((value, current) =&gt; value + current, 0);
-            return {
-              name: team.name,
-              color: team.color,
-              values: raw.map(value =&gt; totals[teamIndex] * value / sum)
-            };
-          })
-        } : { labels: [], series: [] };
-      }
-
-      function comparisonTable(labels, series) {
-        return `&lt;table class=&quot;zd-detail-table&quot;&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;对象&lt;/th&gt;${series.map(team =&gt; `&lt;th&gt;${team.name}&lt;/th&gt;`).join(&quot;&quot;)}&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${labels.map((label, index) =&gt; `&lt;tr&gt;&lt;td&gt;${label}&lt;/td&gt;${series.map(team =&gt; `&lt;td&gt;${Math.round(team.values[index] || 0).toLocaleString(&quot;zh-CN&quot;)}&lt;/td&gt;`).join(&quot;&quot;)}&lt;/tr&gt;`).join(&quot;&quot;)}&lt;/tbody&gt;&lt;/table&gt;`;
-      }
-
-      function renderFilterControls() {
-        const levelSelect = document.getElementById(&quot;zd-level-select&quot;);
-        const entityControl = document.getElementById(&quot;zd-entity-control&quot;);
-        const entitySelect = document.getElementById(&quot;zd-entity-select&quot;);
-        const entityLabel = document.getElementById(&quot;zd-entity-label&quot;);
-        const customRange = document.getElementById(&quot;zd-custom-range&quot;);
-        levelSelect.value = state.scope;
-        entityControl.hidden = state.scope === &quot;大盘&quot;;
-        entityLabel.textContent = state.scope === &quot;团队&quot; ? &quot;查看团队&quot; : &quot;查看销售&quot;;
-        const options = state.scope === &quot;团队&quot;
-          ? teamOptions
-          : dealTargets[resolveDataPeriod()].sales.map(row =&gt; row.name);
-        if (!options.includes(state.entity)) state.entity = options[0];
-        entitySelect.innerHTML = options.map(name =&gt; `&lt;option value=&quot;${name}&quot;&gt;${name}&lt;/option&gt;`).join(&quot;&quot;);
-        entitySelect.value = state.entity;
-        customRange.hidden = state.period !== &quot;自定义&quot;;
-        document.getElementById(&quot;zd-start-date&quot;).value = state.startDate;
-        document.getElementById(&quot;zd-end-date&quot;).value = state.endDate;
+      function renderDealTargets() {
+        const data = dealTargets[state.period];
+        const total = data.total;
+        const gap = total.target - total.actual;
+        const attainment = total.target ? total.actual / total.target * 100 : 0;
+        const detailRows = state.scope === &quot;团队&quot; ? [total, ...data.teams] : data.sales;
+        const periodNames = { 月: &quot;月&quot;, 周: &quot;周&quot;, 日: &quot;日&quot; };
+        document.getElementById(&quot;zd-scope-select&quot;).value = state.scope;
         document.querySelectorAll(&quot;[data-period]&quot;).forEach(button =&gt; {
           button.setAttribute(&quot;aria-pressed&quot;, String(button.dataset.period === state.period));
         });
-        const scopeText = state.scope === &quot;大盘&quot; ? &quot;大盘&quot; : `${state.scope} · ${state.entity}`;
-        document.getElementById(&quot;zd-filter-context&quot;).textContent = `当前口径：${scopeText} · ${periodRangeLabel()}`;
-      }
-
-      function selectedDealAggregate(data) {
-        if (state.scope === &quot;大盘&quot;) return data.total;
-        if (state.scope === &quot;团队&quot;) {
-          if (state.entity === &quot;全部团队&quot;) return data.total;
-          return data.teams.find(row =&gt; row.name === state.entity) || { name: state.entity, target: 0, actual: 0, orders: 0 };
-        }
-        return data.sales.find(row =&gt; row.name.replace(/\s+/g, &quot;&quot;) === state.entity.replace(/\s+/g, &quot;&quot;)) || {
-          name: state.entity,
-          target: 0,
-          actual: 0,
-          orders: 0
-        };
-      }
-
-      function renderDealTargets() {
-        const data = dealTargets[resolveDataPeriod()];
-        const total = selectedDealAggregate(data);
-        const gap = total.target - total.actual;
-        const attainment = total.target ? total.actual / total.target * 100 : 0;
-        const detailRows = state.scope === &quot;个人&quot; ? data.sales : [data.total, ...data.teams];
-        const periodNames = { 月: &quot;月&quot;, 周: &quot;周&quot;, 日: &quot;日&quot;, 自定义: &quot;时段&quot; };
         document.getElementById(&quot;zd-target-summary&quot;).innerHTML = `
           &lt;div class=&quot;zd-target-metric&quot;&gt;&lt;div class=&quot;zd-target-label&quot;&gt;${periodNames[state.period]}目标&lt;/div&gt;&lt;div class=&quot;zd-target-value&quot;&gt;${money(total.target)}&lt;/div&gt;&lt;/div&gt;
           &lt;div class=&quot;zd-target-metric&quot;&gt;&lt;div class=&quot;zd-target-label&quot;&gt;实际成交&lt;/div&gt;&lt;div class=&quot;zd-target-value&quot;&gt;${money(total.actual)}&lt;/div&gt;&lt;/div&gt;
@@ -3711,10 +3320,7 @@ html&gt;body{padding:0}&lt;/style&gt;
               &lt;td&gt;${percent(rowRate)}&lt;/td&gt;
             &lt;/tr&gt;`;
         }).join(&quot;&quot;);
-        const scopeNote = state.scope === &quot;个人&quot;
-          ? &quot;个人视图展示当前周期成交前五名；个人目标为试算口径。&quot;
-          : &quot;团队视图保留团队横向对比；团队及个人目标为试算口径。&quot;;
-        document.getElementById(&quot;zd-target-footer&quot;).textContent = `${scopeNote} 当前口径：${state.scope === &quot;大盘&quot; ? &quot;大盘&quot; : state.entity} · ${periodRangeLabel()}。`;
+        document.getElementById(&quot;zd-target-footer&quot;).textContent = `${data.scopeNote} 明细范围：${state.scope}；月目标为团队合计口径，团队日目标按当前冲刺计划折算。`;
       }
 
       function renderStages() {
@@ -3741,25 +3347,17 @@ html&gt;body{padding:0}&lt;/style&gt;
       function renderDashboard() {
         const item = selected();
         const isDeal = item.id === &quot;deposit&quot;;
-        const baseData = isDeal ? dealTargets[resolveDataPeriod()] : null;
-        const periodData = isDeal ? selectedDealAggregate(baseData) : null;
-        const filterFactor = isDeal ? 1 : stageFilterFactor(item);
-        const isTeamComparison = state.scope === &quot;团队&quot; &amp;&amp; state.entity === &quot;全部团队&quot; &amp;&amp; !isDeal;
-        const filteredBars = item.bars.map(([label, value, display]) =&gt; {
-          const rate = display.includes(&quot;%&quot;) || item.chartUnit.includes(&quot;百分比&quot;);
-          const nextValue = scaleNumber(value, filterFactor, rate);
-          return [label, nextValue, scaleText(display, filterFactor)];
-        });
-        const comparisonData = isTeamComparison ? teamComparisonData(item, filteredBars) : null;
-        renderFilterControls();
+        const periodData = isDeal ? dealTargets[state.period].total : null;
+        const periodRange = { 月: &quot;11月1日至23日&quot;, 周: &quot;11月16日至22日&quot;, 日: &quot;11月23日&quot; };
         document.getElementById(&quot;zd-dashboard-name&quot;).textContent = `管理需求 · ${item.name} · ${item.priority}`;
         document.getElementById(&quot;zd-deal-panel&quot;).hidden = !isDeal;
+        document.getElementById(&quot;zd-intent-scale&quot;).hidden = item.id !== &quot;pl&quot;;
         if (isDeal) {
           const gap = periodData.target - periodData.actual;
           const attainment = periodData.actual / periodData.target * 100;
           const averageOrder = periodData.actual / periodData.orders;
           document.getElementById(&quot;zd-kpis&quot;).innerHTML = [
-            [&quot;成交金额&quot;, money(periodData.actual), `${periodData.orders} 单 · ${periodRangeLabel()}`],
+            [&quot;成交金额&quot;, money(periodData.actual), `${periodData.orders} 单 · ${periodRange[state.period]}`],
             [&quot;成交订单&quot;, numberFormat.format(periodData.orders), `客单价 ${money(averageOrder)}`],
             [&quot;目标完成率&quot;, percent(attainment), `${state.period}目标差 ${money(gap)}`]
           ].map(([label, value, note]) =&gt; `
@@ -3773,49 +3371,25 @@ html&gt;body{padding:0}&lt;/style&gt;
           document.getElementById(&quot;zd-kpis&quot;).innerHTML = item.kpis.map(([label, value, note]) =&gt; `
           &lt;div class=&quot;zd-kpi&quot;&gt;
             &lt;div class=&quot;zd-kpi-name&quot;&gt;${label}&lt;/div&gt;
-            &lt;div class=&quot;zd-kpi-value&quot;&gt;${scaleText(value, filterFactor)}&lt;/div&gt;
-            &lt;div class=&quot;zd-kpi-note&quot;&gt;${scaleText(note, filterFactor)}&lt;/div&gt;
+            &lt;div class=&quot;zd-kpi-value&quot;&gt;${value}&lt;/div&gt;
+            &lt;div class=&quot;zd-kpi-note&quot;&gt;${note}&lt;/div&gt;
           &lt;/div&gt;`).join(&quot;&quot;);
         }
-        document.querySelectorAll(&quot;[data-chart-view]&quot;).forEach(button =&gt; {
-          button.setAttribute(&quot;aria-pressed&quot;, String(button.dataset.chartView === state.chartView));
-        });
-        document.getElementById(&quot;zd-chart-title&quot;).textContent = state.chartView === &quot;趋势&quot;
-          ? `${item.name}${isTeamComparison ? &quot;团队趋势&quot; : &quot;趋势&quot;}`
-          : state.chartView === &quot;明细&quot;
-            ? `${item.name}${isTeamComparison ? &quot;团队明细&quot; : &quot;明细&quot;}`
-            : isTeamComparison ? `团队对比 · ${item.chartTitle}` : item.chartTitle;
-        document.getElementById(&quot;zd-chart-unit&quot;).textContent = state.chartView === &quot;分布&quot;
-          ? isTeamComparison ? &quot;团队 · 同口径对比&quot; : item.chartUnit
-          : state.chartView === &quot;趋势&quot; ? `${periodRangeLabel()} · 趋势` : &quot;按当前筛选口径&quot;;
-        if (state.chartView === &quot;趋势&quot;) {
-          if (isTeamComparison) {
-            const trend = comparisonTrendData(item, filteredBars, periodData, isDeal);
-            document.getElementById(&quot;zd-bars&quot;).innerHTML = multiLineChartSvg(trend.labels, trend.series);
-          } else {
-            const trend = trendValues(item, filteredBars, periodData, isDeal);
-            document.getElementById(&quot;zd-bars&quot;).innerHTML = lineChartSvg(item, trend.labels, trend.values, trend.rates);
-          }
-        } else if (state.chartView === &quot;明细&quot;) {
-          document.getElementById(&quot;zd-bars&quot;).innerHTML = isTeamComparison
-            ? comparisonTable(comparisonData.labels, comparisonData.series)
-            : detailTable(filteredBars, isDeal, periodData);
-        } else if (isTeamComparison) {
-          document.getElementById(&quot;zd-bars&quot;).innerHTML = groupedBarSvg(comparisonData.labels, comparisonData.series);
-        } else if (isDeal) {
-          const funnelFactor = Math.max(0.02, periodData.actual / dealTargets.月.total.actual);
+        document.getElementById(&quot;zd-chart-title&quot;).textContent = item.chartTitle;
+        document.getElementById(&quot;zd-chart-unit&quot;).textContent = item.chartUnit;
+        if (isDeal) {
           document.getElementById(&quot;zd-bars&quot;).innerHTML = `
             &lt;div class=&quot;zd-funnel&quot; aria-label=&quot;成交与回款漏斗&quot;&gt;
-              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;高意向&lt;/span&gt;&lt;strong&gt;${Math.max(1, Math.round(24 * funnelFactor))} 人&lt;/strong&gt;&lt;small&gt;80% 或 100% 意向&lt;/small&gt;&lt;/div&gt;
-              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;定金成交&lt;/span&gt;&lt;strong&gt;${Math.max(1, Math.round(41 * funnelFactor))} 单&lt;/strong&gt;&lt;small&gt;已收 ${scaleText(&quot;5,233.5万&quot;, funnelFactor)} VND&lt;/small&gt;&lt;/div&gt;
-              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;支付入账&lt;/span&gt;&lt;strong&gt;${periodData.orders} 单&lt;/strong&gt;&lt;small&gt;成交 ${money(periodData.actual)}&lt;/small&gt;&lt;/div&gt;
-              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;剩余应付清收&lt;/span&gt;&lt;strong&gt;${scaleText(&quot;13,332万&quot;, funnelFactor)} VND&lt;/strong&gt;&lt;small&gt;所选范围待收余额&lt;/small&gt;&lt;/div&gt;
+              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;高意向&lt;/span&gt;&lt;strong&gt;24 人&lt;/strong&gt;&lt;small&gt;80% 或 100% 意向&lt;/small&gt;&lt;/div&gt;
+              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;定金成交&lt;/span&gt;&lt;strong&gt;41 单&lt;/strong&gt;&lt;small&gt;已收 5,233.5万 VND&lt;/small&gt;&lt;/div&gt;
+              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;支付入账&lt;/span&gt;&lt;strong&gt;181 单&lt;/strong&gt;&lt;small&gt;成交 $33,270&lt;/small&gt;&lt;/div&gt;
+              &lt;div class=&quot;zd-funnel-step&quot;&gt;&lt;span&gt;剩余应付清收&lt;/span&gt;&lt;strong&gt;13,332万 VND&lt;/strong&gt;&lt;small&gt;全部成交待收余额&lt;/small&gt;&lt;/div&gt;
             &lt;/div&gt;`;
-        } else if (!filteredBars.length) {
+        } else if (!item.bars.length) {
           document.getElementById(&quot;zd-bars&quot;).innerHTML = `&lt;div class=&quot;zd-empty&quot;&gt;❌ 当前缺少可生成图表的数据字段&lt;br&gt;接入后可自动生成趋势与分布&lt;/div&gt;`;
         } else {
-          const max = Math.max(...filteredBars.map(row =&gt; row[1]), 1);
-          document.getElementById(&quot;zd-bars&quot;).innerHTML = filteredBars.map(([label, value, display]) =&gt; `
+          const max = Math.max(...item.bars.map(row =&gt; row[1]), 1);
+          document.getElementById(&quot;zd-bars&quot;).innerHTML = item.bars.map(([label, value, display]) =&gt; `
             &lt;div class=&quot;zd-bar-row&quot; aria-label=&quot;${label} ${display}&quot;&gt;
               &lt;span class=&quot;zd-bar-label&quot;&gt;${label}&lt;/span&gt;
               &lt;span class=&quot;zd-track&quot;&gt;&lt;span class=&quot;zd-fill&quot; style=&quot;width:${value === 0 ? 0 : Math.max(2, value / max * 100)}%&quot;&gt;&lt;/span&gt;&lt;/span&gt;
@@ -3826,7 +3400,7 @@ html&gt;body{padding:0}&lt;/style&gt;
         document.getElementById(&quot;zd-attention&quot;).innerHTML = item.attention.map(([label, value, tone]) =&gt; `
           &lt;div class=&quot;zd-list-item&quot;&gt;
             &lt;strong&gt;${tone === &quot;bad&quot; ? &quot;❌&quot; : tone === &quot;good&quot; ? &quot;✅&quot; : &quot;!&quot;} ${label}&lt;/strong&gt;
-            &lt;span&gt;${scaleText(value, filterFactor)}&lt;/span&gt;
+            &lt;span&gt;${value}&lt;/span&gt;
           &lt;/div&gt;`).join(&quot;&quot;);
         const available = item.functions.filter(fn =&gt; fn[1]).length;
         document.getElementById(&quot;zd-function-count&quot;).textContent = `已具备 ${available} 项 / 共 ${item.functions.length} 项`;
@@ -3881,39 +3455,14 @@ html&gt;body{padding:0}&lt;/style&gt;
         if (globalThis.lucide) lucide.createIcons({ attrs: { width: 13, height: 13 } });
       }
 
-      document.getElementById(&quot;zd-level-select&quot;).addEventListener(&quot;change&quot;, event =&gt; {
+      document.getElementById(&quot;zd-scope-select&quot;).addEventListener(&quot;change&quot;, event =&gt; {
         state.scope = event.target.value;
-        state.entity = state.scope === &quot;团队&quot; ? teamOptions[0] : salesOptions[0];
-        renderDashboard();
-        save();
-      });
-      document.getElementById(&quot;zd-entity-select&quot;).addEventListener(&quot;change&quot;, event =&gt; {
-        state.entity = event.target.value;
         renderDashboard();
         save();
       });
       document.querySelectorAll(&quot;[data-period]&quot;).forEach(button =&gt; {
         button.addEventListener(&quot;click&quot;, () =&gt; {
           state.period = button.dataset.period;
-          renderDashboard();
-          save();
-        });
-      });
-      document.getElementById(&quot;zd-start-date&quot;).addEventListener(&quot;change&quot;, event =&gt; {
-        state.startDate = event.target.value;
-        if (state.startDate &gt; state.endDate) state.endDate = state.startDate;
-        renderDashboard();
-        save();
-      });
-      document.getElementById(&quot;zd-end-date&quot;).addEventListener(&quot;change&quot;, event =&gt; {
-        state.endDate = event.target.value;
-        if (state.endDate &lt; state.startDate) state.startDate = state.endDate;
-        renderDashboard();
-        save();
-      });
-      document.querySelectorAll(&quot;[data-chart-view]&quot;).forEach(button =&gt; {
-        button.addEventListener(&quot;click&quot;, () =&gt; {
-          state.chartView = button.dataset.chartView;
           renderDashboard();
           save();
         });

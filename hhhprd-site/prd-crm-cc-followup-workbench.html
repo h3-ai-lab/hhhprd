@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CC 跟进工作台 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/crm-cc-followup-workbench/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>CC 跟进工作台</h2>
+<blockquote>一句话结论：在现有销售中心内使用“工作分组 + 用户状态”两层模型组织线索，默认收起复杂筛选，按分组展示必要字段，并保留原客户详情和业务操作。<br>版本 / 需求 ID：v1.0 / REQ-CC-004<br>状态：待上传｜更新时间：2026-12-07</blockquote>
+<blockquote>📌<br>- 使用“工作分组 + 用户状态”两层模型。<br>- 工作分组为：待付费、待完课、今日试听、待改期、今日新客、其他。<br>- 年龄、城市、渠道来源合并为客户画像；预约类分组展示具体销售预约时间。<br>- 今日新客支持“已提预约”和“今日分配”。<br>- 每行操作固定为“外呼、跟进、更多”；客户详情继续使用原有页面。</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-followup-workbench/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<h3>目标与范围</h3>
+<p><strong>做</strong></p>
+<ul><li>在“我的跟进”内展示 6 个工作分组：待付费、待完课、今日试听、待改期、今日新客、其他。</li><li>默认只展示手机号、用户 ID、姓名搜索；其他筛选收起，可展开。</li><li>每个分组展示该工作所需的默认字段。</li><li>体验课已完课且待付费展示推荐套餐和体验课报告。</li><li>支持当前分组字段、原 CRM 完整字段和今日日历三种视图。</li><li>保留原有行操作和客户详情，不重做跟进表单。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不新增持久化状态字段或独立任务系统。</li><li>不再使用三级状态。</li><li>不改变分配、调库、预约、到课、订单、会议和送课规则。</li><li>不重写客户详情和现有操作。</li></ul>
+<h3>两层状态模型</h3>
+<table><thead><tr><th>一级状态</th><th>一级状态口径</th><th>二级状态</th><th>二级状态口径</th></tr></thead><tbody><tr><td>待付费</td><td>体验课已完课、无有效付费订单、未关闭</td><td>未知</td><td>CC 未选择，或 CC 主动选择未知</td></tr><tr><td>待付费</td><td>体验课已完课、无有效付费订单、未关闭</td><td>高意向</td><td>CC 主动选择高意向</td></tr><tr><td>待付费</td><td>体验课已完课、无有效付费订单、未关闭</td><td>待决策</td><td>CC 主动选择待决策</td></tr><tr><td>待付费</td><td>体验课已完课、无有效付费订单、未关闭</td><td>已发链接未付款</td><td>当前用户存在生效中专属支付链接且未支付</td></tr><tr><td>待付费</td><td>体验课已完课、无有效付费订单、未关闭</td><td>已付首款待尾款</td><td>专属链接已支付首款、尾款未支付</td></tr><tr><td>待完课</td><td>客户已发生课堂行为，但体验课尚未完成</td><td>试听中</td><td>课程系统已记录进入课堂，尚未退出或结束</td></tr><tr><td>待完课</td><td>客户已发生课堂行为，但体验课尚未完成</td><td>中途退出</td><td>有真实进入记录，随后退出或结束但无完课结果</td></tr><tr><td>今日试听</td><td>销售预约在业务线当地今天，预约有效且尚无有效到课结果</td><td>待上课</td><td>预约有效，课程系统尚无进入课堂记录</td></tr><tr><td>待改期</td><td>预约时间已过，无有效到课结果，也未取消</td><td>未到课</td><td>预约时间已过且无有效到课结果</td></tr><tr><td>待改期</td><td>预约时间已过，无有效到课结果，也未取消</td><td>改期未到课</td><td>已至少改期一次，新的预约时间再次超过且仍无有效到课</td></tr><tr><td>今日新客</td><td>今天首次注册，或今天首次分配/领取给本人，尚未形成销售确认预约</td><td>未外呼</td><td>今日注册、无外呼记录、未预约</td></tr><tr><td>今日新客</td><td>今天首次注册，或今天首次分配/领取给本人，尚未形成销售确认预约</td><td>未接通</td><td>今日注册、有外呼但无接通、未预约</td></tr><tr><td>今日新客</td><td>今天首次注册，或今天首次分配/领取给本人，尚未形成销售确认预约</td><td>已接通未预约</td><td>今日注册、至少一次接通、未预约</td></tr><tr><td>今日新客</td><td>今天首次注册，或今天首次分配/领取给本人，尚未形成销售确认预约</td><td>已提预约</td><td>客户已在客户端提交预约时间</td></tr><tr><td>今日新客</td><td>今天首次注册，或今天首次分配/领取给本人，尚未形成销售确认预约</td><td>今日分配</td><td>客户今天首次归属本人，来源包括公海领取、自动分配、管理者分配和他人转派</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>未来已预约</td><td>有效预约在明天或更晚，课程系统尚未到课</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>未来改期</td><td>原预约失效并形成新的未来预约</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>历史已接通未预约</td><td>非今日注册、至少一次接通、当前无有效预约</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>历史未外呼</td><td>今日之前注册，无外呼记录、无预约</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>历史未接通</td><td>今日之前注册，有外呼但无接通、无预约</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>等待回拨</td><td>已约定未来联系时间</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>已付费</td><td>专属链接全款支付或有效订单支付成功</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>明确拒绝</td><td>客户明确拒绝购买</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>主动关闭</td><td>CC 或客户请求停止联系</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>无效号码</td><td>手机号为空、格式无效或外呼明确返回空号</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>重复客户</td><td>与已有 Lead 对应同一有效客户，待合并</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>状态冲突</td><td>预约、到课、支付或关闭事实相互矛盾</td></tr><tr><td>其他</td><td>我的客户中未命中以上分组，或已进入其他生命周期</td><td>关键时间缺失</td><td>缺少注册、预约或跟进时间，无法进入其他分组</td></tr></tbody></table>
+<p>同一线索只命中一个工作分组。分组用于筛选，用户状态用于表达当前业务事实。</p>
+<h4>状态颜色</h4>
+<p>每个一级状态使用一个固定主色，二级状态使用主色体系内的不同深浅。颜色随一级状态优先级从红、橙、蓝、紫、青到中性灰变化。</p>
+<table><thead><tr><th>一级状态</th><th>主色</th><th>背景色</th><th>二级状态色号规则</th></tr></thead><tbody><tr><td>待付费</td><td><code>#b42318</code></td><td><code>#fee4e2</code></td><td>未知、待决策、已发链接、首款待尾款使用同色系深浅</td></tr><tr><td>待完课</td><td><code>#b54708</code></td><td><code>#ffedd5</code></td><td>试听中、中途退出使用橙色系深浅</td></tr><tr><td>今日试听</td><td><code>#175cd3</code></td><td><code>#eff4ff</code></td><td>待上课使用蓝色主色</td></tr><tr><td>待改期</td><td><code>#6941c6</code></td><td><code>#f4f0ff</code></td><td>未到课、改期未到课使用紫色系深浅</td></tr><tr><td>今日新客</td><td><code>#0e7490</code></td><td><code>#ecfdff</code></td><td>未外呼、未接通、已接通未预约、已提预约使用青色系深浅</td></tr><tr><td>其他</td><td><code>#475467</code></td><td><code>#f2f4f7</code></td><td>所有其他二级状态使用中性灰/蓝灰系深浅</td></tr></tbody></table>
+<p>二级状态不得使用脱离一级状态主色体系的颜色。列表、通知和日历必须共用同一色号。</p>
+<h3>搜索、筛选与视图</h3>
+<ul><li>默认只展示统一搜索，支持手机号、用户 ID、姓名。</li><li>搜索框右侧增加“二级状态”筛选，选项来自当前一级状态下实际存在的二级状态。</li><li>展开后显示原业务线、当前跟进阶段和重置筛选。</li><li>收起筛选不清空条件。</li><li>工作分组与展开后的筛选按 AND 组合。</li><li>不提供“全部”分组；待付费、待完课、今日试听、待改期、今日新客和其他已经完整覆盖当前 CC 的全部线索。</li><li>支持当前分组字段、原 CRM 完整字段两种列表视图。</li><li>日历视图展示当前账号全部可访问客户的预约、跟进和注册时间，用于查看今日工作安排。</li></ul>
+<h4>今日工作概览</h4>
+<p>销售中心顶栏展示今日外呼、接通、预约、成交和 GMV，用于快速判断当前工作量与结果。</p>
+<table><thead><tr><th>指标</th><th>分子/统计值</th><th>单位</th><th>时间与去重</th></tr></thead><tbody><tr><td>今日外呼</td><td>今日真实发起的外呼事件数</td><td>通</td><td>按呼叫 ID 去重，使用浏览器时区自然日</td></tr><tr><td>今日接通</td><td>今日状态为有效接通的外呼事件数</td><td>通</td><td>按呼叫 ID 去重，使用浏览器时区自然日</td></tr><tr><td>今日预约</td><td>今日首次形成有效预约的去重 Lead 数</td><td>人</td><td>按 Lead ID 去重</td></tr><tr><td>今日成交</td><td>今日首次形成有效支付的去重 Lead 数</td><td>人</td><td>按 Lead ID 去重</td></tr><tr><td>今日 GMV</td><td>今日有效支付金额</td><td>币种</td><td>按支付 ID 去重，按币种分别展示，不跨币种相加</td></tr></tbody></table>
+<p>所有指标使用当前账号当前数据权限和当前业务线范围。</p>
+<h3>分组默认字段</h3>
+<h4>待付费</h4>
+<p>字段：<code>用户 → 客户画像 → 用户状态 → 推荐套餐 → 体验课报告 → 最新跟进明细 → 操作</code>。</p>
+<ul><li>客户画像合并展示年龄段、城市、渠道来源。</li><li>用户状态为未知、高意向、待决策、已发链接未付款、已付首款待尾款。</li><li>推荐套餐来自销售配置，按业务线、课程等级和购买意向匹配；配置缺失显示 <code>—</code>。</li><li>体验课报告展示 A–D 和课程等级；点击打开报告详情，补充课程等级、学习时长、学习任务、开口次数、正确率、掌握度、有效对话和老师点评。</li></ul>
+<h4>待完课、今日试听、待改期</h4>
+<p>字段：<code>用户 → 客户画像 → 用户状态 → 销售预约时间 → 最新跟进明细 → 操作</code>。</p>
+<ul><li>所有记录必须展示具体销售预约日期和时间，不使用“昨天”“前天”等相对描述。</li><li>所有首次预约和改期预约保存后，下次跟进时间统一自动设为预约时间前 10 分钟，不单独手工维护。</li><li>今日试听和待改期使用同一字段顺序。</li></ul>
+<h4>今日新客</h4>
+<p>字段：<code>用户 → 客户画像 → 用户状态 → 销售预约时间 → 上次外呼时间 → 注册时间 → 最新跟进明细 → 操作</code>。</p>
+<ul><li>如果客户端已提交预约时间，用户状态显示“已提预约”，预约时间展示客户提交的具体时间。</li><li>销售完成确认后进入“今日试听”或“其他·未来已预约”。</li></ul>
+<h4>其他</h4>
+<p>字段：<code>用户 → 客户画像 → 用户状态 → 最新跟进明细 → 操作</code>。工作分组已由当前标签页表达，不再重复展示队列列。</p>
+<h3>操作与客户详情</h3>
+<ul><li>每行固定操作：<code>外呼 → 跟进 → 更多</code>。</li><li>客户没有真实头像，所有列表均不展示首字母头像或占位头像，仅展示姓名、手机号、UID 和客户画像。</li><li>“更多”包含：修改试听课等级、重新分配线索、添加会员时长、维护拉新关系、登记社媒推荐、新建好友推荐、创建专属支付链接、退回公海。</li><li>“更新跟进”不再出现在更多菜单中，固定为行内“跟进”按钮。</li><li>点击客户进入原有客户详情，本版不改变详情结构。</li><li>后续按用户状态配置可执行的跟进项，状态是跟进项配置的唯一挂载点。</li><li>日历事件必须展示二级状态，并使用该状态对应的固定颜色。</li></ul>
+<h4>跟进项</h4>
+<table><thead><tr><th>工作分组</th><th>可跟进项</th><th>必填</th></tr></thead><tbody><tr><td>待付费</td><td>变更用户状态（未知、高意向、待决策）、推荐套餐、下次跟进时间、描述；表单底部提供无意向</td><td>均非必填</td></tr><tr><td>待完课</td><td>改期预约时间、下次跟进时间、描述</td><td>均非必填</td></tr><tr><td>今日试听</td><td>创建 Lark 会议、无意向、改期预约时间、下次跟进时间、描述</td><td>均非必填；会议在表单上方，无意向固定放表单底部</td></tr><tr><td>待改期</td><td>无意向、改期预约时间、下次跟进时间、描述</td><td>均非必填</td></tr><tr><td>今日新客</td><td>首次预约时间、下次跟进时间、描述</td><td>均非必填；不得称为改期</td></tr><tr><td>其他</td><td>本期暂不定义，另行补充</td><td>—</td></tr></tbody></table>
+<ul><li>保存空表单只记录一次跟进操作，不改变用户状态、预约时间或归属。</li><li>跟进弹窗必须回显当前用户状态、推荐套餐、预约时间、下次跟进时间、描述和已创建会议状态。</li><li>保存前比较表单与当前数据；没有变化时不生成重复跟进，也不刷新业务时间。</li><li>所有工作分组的表单底部统一提供“无意向”文字按钮；点击后先选择无意向原因，确认后退出当前列表、标记为无意向并保留历史。</li><li>无意向原因必填，枚举沿用历史暂停原因：暂无需求、暂不方便、预算原因、语音信箱、其他；选择“其他”时补充原因必填。</li><li>今日试听通过独立“创建 Lark 会议”按钮进入 6.2 创建流程：会议主题、开始时间、15/30/45/60 分钟时长、当前销售 Owner；成功后展示会议链接并支持复制。</li><li>待完课的“试听中”状态不允许修改预约时间，只有“中途退出”允许改期。</li><li>今日新客的预约时间列统一命名为“客户预约时间”，避免与销售预约混淆。</li><li>未外呼记录的上次外呼时间必须为 <code>—</code>，不能同时存在外呼时间。</li><li>待改期或今日新客填写新的预约时间后，进入“今日试听”或“其他·未来已预约”，具体取决于新预约日期。</li><li>待完课填写改期预约时间后必须立即离开“待完课”，按新预约日期进入“今日试听”或“其他·未来改期”。</li><li>今日新客首次预约写入 <code>rescheduleCount=0</code>；待完课和待改期保存预约时累计改期次数。只有已至少改期一次且再次未到课的记录，才进入“改期未到课”。</li></ul>
+<h4>自动跟进记录</h4>
+<table><thead><tr><th>触发事件</th><th>自动跟进描述</th><th>下次跟进时间</th></tr></thead><tbody><tr><td>完成体验课</td><td>已完成体验课，待确认意向</td><td>完成时间 + 5 分钟</td></tr><tr><td>点开专属支付链接</td><td>用户于 yyyy-mm-dd hh:mm 点开支付链接，但至今未支付</td><td>点开时间 + 30 分钟</td></tr><tr><td>用户状态变更为试听中</td><td>客户于 yyyy-mm-dd hh:mm 进入课堂</td><td>进入时间 + 15 分钟</td></tr><tr><td>用户状态变更为中途退出</td><td>客户于 yyyy-mm-dd hh:mm 退出课堂</td><td>退出时间</td></tr><tr><td>今日注册用户分配给我</td><td>今日注册，待跟进</td><td>分配时间 + 5 分钟</td></tr><tr><td>今日分配用户进入本人名下</td><td>今日分配，待跟进</td><td>分配/领取时间 + 5 分钟</td></tr><tr><td>其他分组用户打开 App</td><td>用户于 yyyy-mm-dd hh:mm 打开 App</td><td>打开 App 时间</td></tr></tbody></table>
+<ul><li>自动跟进描述写入该客户的最新跟进描述，并标记来源为“自动”。</li><li>“点开专属支付链接”事件到达时立即生成自动跟进；不是等待 30 分钟后才生成。30 分钟仅用于生成该自动跟进的下次跟进提醒时间。</li><li>同一业务事件只生成一次自动跟进；重复事件不重复写入或通知。</li><li>人工跟进填写描述后，最新跟进描述和来源更新为人工，通知切换到新的下次跟进时间。</li><li>自动跟进事件的存储时间保留时区信息，统一转换后按浏览器当前时区展示；界面明确标注浏览器时区。</li></ul>
+<h4>跟进到期通知</h4>
+<ul><li>到达 <code>next_followup_at</code> 时，系统通知当前负责人。</li><li>通知内容固定包含：线索 ID、一级状态、二级状态、最新跟进描述。</li><li>通知使用“线索 ID + 当前跟进记录 ID + 下次跟进时间”作为去重依据；多个线索分别通知。</li><li>同一跟进记录只通知一次；下次跟进时间或最新跟进描述变化后，形成新的通知任务。</li><li>人工跟进、自动跟进、分配、掉库或状态变化导致不再需要跟进时，原通知任务取消。</li><li>今日分配、公海领取、管理者分配或他人转派成功时，立即向接收人新增“新线索已分配给您”通知；内容包含线索 ID、今日新客、今日分配和自动跟进描述。</li><li>打开通知进入原客户详情；已读不改变客户状态或跟进记录。</li><li>通知按“未读优先、已读在后”排序；相同阅读状态下按下一次跟进时间倒序。</li><li>点击通知中的用户后，切换到该用户所属一级状态、清除二级状态筛选，并以用户 ID 搜索该客户；该通知同时标记为已读。</li><li>已读记录仍保留在通知中心，直到对应跟进记录不再有效。</li></ul>
+<h3>RBAC 与数据范围</h3>
+<table><thead><tr><th>项目</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见数据</td><td>本人当前负责客户</td><td>授权组织及全部下级客户</td><td>当前账号授权的全部业务线和节点</td></tr><tr><td>分组和搜索候选</td><td>本人可访问客户</td><td>授权组织子树客户</td><td>全部授权节点客户</td></tr><tr><td>报告、推荐套餐、详情和导出</td><td>沿用原字段权限</td><td>授权组织内同左</td><td>全部授权范围内同左</td></tr><tr><td>操作</td><td>沿用本人原动作权限</td><td>沿用组织范围原动作权限</td><td>沿用全部授权范围动作权限</td></tr></tbody></table>
+<p>推荐套餐只读；报告、手机号、城市、来源和完整字段受原销售中心字段权限控制。查看权限不自动包含导出、分配、送课或会议权限。</p>
+<h3>数据与异常</h3>
+<ul><li>所有分组、数量、列表和日历使用同一数据范围。</li><li>今日判断使用客户所属业务线时区。</li><li>预约时间统一展示具体日期和时间，缺失显示 <code>—</code>。</li><li>客户端提交预约后，优先展示客户提交时间；未与销售确认前状态为“已提预约”。</li><li>数据源不可用时数量显示 <code>—</code>，列表保留最近成功结果并提示重试。</li><li>报告缺失时显示“报告待生成”，不推测等级。</li><li>历史数据直接读取现有事实，不迁移、不补造。</li></ul></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

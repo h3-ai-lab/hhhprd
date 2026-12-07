@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-05
-source: "新增高优触达工作台项目"
+updated_at: 2026-12-07
+source: "新增 CC 跟进工作台项目"
 projects:
+  - id: REQ-CC-004
+    slug: crm-cc-followup-workbench
+    name: CC 跟进工作台
+    status: 待上传
+    lark_url: null
   - id: REQ-CC-003
     slug: crm-priority-touch-workbench
     name: 高优触达工作台

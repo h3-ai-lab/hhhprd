@@ -77,6 +77,7 @@ jobs:
           cp hhhprd-site/system-architecture.html public/system-architecture.html
           cp hhhprd-site/call-center-self-built-roadmap.html public/call-center-self-built-roadmap.html
           cp hhhprd-site/crm-operating-closure.html public/crm-operating-closure.html
+          cp hhhprd-site/prd-crm-cc-followup-workbench.html public/prd-crm-cc-followup-workbench.html
           cp hhhprd-site/assets/dino-system-architecture.png public/assets/dino-system-architecture.png
           cp hhhprd-site/prd-referrals-rewards.html public/prd-referrals-rewards.html
           cp hhhprd-site/prd-first-contact.html public/prd-first-contact.html

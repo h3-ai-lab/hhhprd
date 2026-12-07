@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dino CRM · 销售中心</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --navy: #10233f;
+      --blue: #2368d8;
+      --blue-soft: #eaf2ff;
+      --ink: #1d2939;
+      --muted: #667085;
+      --line: #e4e9f1;
+      --bg: #f3f6fa;
+      --white: #fff;
+      --green: #16865b;
+      --green-soft: #e9f8f1;
+      --amber: #a86508;
+      --amber-soft: #fff6df;
+      --red: #c33a3a;
+      --red-soft: #fff0f0;
+      --violet: #6e56b5;
+      --violet-soft: #f1edff;
+      --shadow: 0 18px 50px rgba(16, 35, 63, .18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      color: var(--ink);
+      background: var(--bg);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgba(35, 104, 216, .18);
+      outline-offset: 1px;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 23px;
+      padding: 22px 14px;
+      color: #dce7f7;
+      background: var(--navy);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 8px;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 10px;
+      color: #fff;
+      background: #3577e4;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .brand strong { display: block; color: #fff; font-size: 16px; }
+    .brand span { display: block; color: #9fb2cd; font-size: 11px; }
+
+    .nav-label {
+      margin: 0 10px 7px;
+      color: #8196b4;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 5px;
+      padding: 10px 12px;
+      border: 0;
+      border-radius: 9px;
+      color: #dce7f7;
+      background: transparent;
+      text-align: left;
+    }
+
+    .nav-btn:hover { background: rgba(255,255,255,.07); }
+    .nav-btn.active { color: #fff; background: #2d70df; }
+    .nav-icon { width: 18px; text-align: center; }
+
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 12px;
+      color: #9fb2cd;
+      font-size: 12px;
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 7px;
+      border-radius: 50%;
+      background: #54d49a;
+    }
+
+    .workspace { min-width: 0; overflow: hidden; }
+
+    .topbar {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .daily-metrics {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+      margin-left: auto;
+      padding: 9px 16px;
+      border: 1px solid #dce4ef;
+      border-radius: 14px;
+      color: #687386;
+      background: #fff;
+      white-space: nowrap;
+    }
+    .daily-metrics > strong { color: var(--blue); font-size: 14px; }
+    .daily-metrics span { display: inline-flex; align-items: baseline; gap: 6px; }
+    .daily-metrics small { font-size: 11px; }
+    .daily-metrics b { color: var(--navy); font-size: 20px; }
+    .daily-metrics span:last-child b { color: var(--green); font-size: 16px; }
+
+    .crumb { margin-bottom: 3px; color: var(--muted); font-size: 12px; }
+    .title { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .notification-button { position: relative; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .notification-button span { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--red); font-size: 10px; line-height: 17px; }
+    .notification-panel { position: fixed; z-index: 40; top: 74px; right: 90px; width: min(390px, calc(100vw - 20px)); max-height: 70vh; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .notification-panel header { display: flex; justify-content: space-between; padding: 4px 6px 10px; font-weight: 750; }
+    .notification-panel header small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; }
+    .notification-item { width: 100%; padding: 10px; display: grid; gap: 4px; border: 0; border-top: 1px solid var(--line); background: #fff; text-align: left; }
+    .notification-item strong { color: var(--ink); }
+    .notification-item span { color: var(--muted); font-size: 11px; }
+    .notification-item strong em { margin-left: 5px; padding: 1px 6px; border-radius: 999px; color: #fff; background: var(--blue); font-size: 9px; font-style: normal; }
+    .notification-item.read { opacity: .68; background: #fafbfd; }
+    .notification-item.read strong em { background: #98a2b3; }
+
+    .lang-switch {
+      display: flex;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .lang-btn { padding: 6px 10px; border: 0; color: var(--muted); background: #fff; }
+    .lang-btn.active { color: #fff; background: var(--blue); }
+    .account { display: flex; align-items: center; gap: 9px; }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--blue);
+      background: var(--blue-soft);
+      font-weight: 800;
+    }
+    .account strong { display: block; font-size: 13px; }
+    .account span { display: block; color: var(--muted); font-size: 11px; }
+
+    .content { padding: 18px 22px 40px; }
+    .panel, .toolbar {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(23, 43, 77, .03);
+    }
+
+    .primary-tabs {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      margin-bottom: 0;
+      padding: 0 2px;
+      border-bottom: 1px solid #dfe3eb;
+      background: transparent;
+    }
+
+    .primary-tab {
+      position: relative;
+      min-height: 43px;
+      padding: 0 0 12px;
+      border: 0;
+      color: #5e6979;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .primary-tab.active { color: #1f2329; font-weight: 700; }
+    .primary-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: #1677ff;
+    }
+
+    .primary-tab .tab-count { color: #7d8795; font-weight: 400; }
+    .primary-tab.active .tab-count { color: #475467; }
+
+    .toolbar { margin-bottom: 14px; padding: 14px 16px; }
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) minmax(150px, .7fr) minmax(150px, .7fr) auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .compact-filters { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(170px, .35fr) auto; gap: 10px; align-items: end; }
+    .expanded-filters { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .filter-toggle { min-height: 36px; }
+
+    .field-label { display: block; margin-bottom: 5px; color: #475467; font-size: 12px; font-weight: 600; }
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 10px;
+      border: 1px solid #d9e0ea;
+      border-radius: 7px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .textarea { min-height: 92px; resize: vertical; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--blue); }
+    .actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: var(--ink);
+      background: #fff;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: #bac7d8; }
+    .btn-primary { color: #fff; border-color: var(--blue); background: var(--blue); font-weight: 650; }
+    .btn-primary:hover { background: #195dc5; }
+    .btn-small { min-height: 29px; padding: 4px 9px; font-size: 12px; }
+    .btn-ghost { color: var(--blue); border-color: #cee0ff; background: #f6f9ff; }
+
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      border-bottom: 1px solid #e7eaf0;
+    }
+
+    .queue-strip {
+      display: flex;
+      min-width: 0;
+      gap: 22px;
+      overflow-x: auto;
+      padding: 0;
+      scrollbar-width: thin;
+    }
+
+    .queue-chip {
+      position: relative;
+      flex: 0 0 auto;
+      min-height: 43px;
+      padding: 0 0 11px;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: #667085;
+      background: transparent;
+      font-size: 12px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .queue-chip:hover { color: #255fc4; }
+    .queue-chip.active { color: #1666d8; border-bottom-color: #1677ff; font-weight: 700; }
+    .queue-chip.all { min-width: 48px; }
+
+    .queue-name { display: inline; }
+    .queue-priority { margin-left: 3px; color: #9aa3af; font-size: 9px; font-weight: 500; }
+    .queue-count {
+      display: inline-flex;
+      min-width: 18px;
+      min-height: 18px;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 999px;
+      color: #596678;
+      background: #f0f2f5;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .queue-chip.active .queue-count { color: #fff; background: #1677ff; }
+    .queue-refresh {
+      flex: 0 0 auto;
+      padding: 5px 7px;
+      border: 0;
+      border-radius: 6px;
+      color: #7f8997;
+      background: transparent;
+      font-size: 13px;
+    }
+    .queue-refresh:hover { color: #245fc7; background: #f2f5fa; }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-title { font-size: 15px; font-weight: 750; }
+    .view-controls { display: flex; align-items: center; gap: 6px; }
+    .view-btn { min-height: 29px; padding: 4px 9px; border: 1px solid #dce3ed; border-radius: 7px; color: #596678; background: #fff; font-size: 11px; }
+    .view-btn.active { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .row-actions-fixed { display: flex; align-items: center; gap: 6px; }
+    .more-wrap { position: relative; }
+    .more-menu { position: absolute; top: 36px; right: 0; z-index: 8; display: none; width: 190px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }
+    .more-menu.open { display: grid; }
+    .more-menu button { padding: 9px 10px; border: 0; border-radius: 6px; color: #344054; background: #fff; text-align: left; font-size: 12px; }
+    .more-menu button:hover { background: #f3f7fd; }
+    .more-menu button.danger { color: var(--red); }
+    .full-table { min-width: 1680px; }
+    .day-calendar { padding: 16px 20px 24px; }
+    .calendar-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 16px; font-weight: 750; }
+    .calendar-title span { padding: 1px 8px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 11px; }
+    .calendar-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 56px; border-top: 1px solid var(--line); }
+    .calendar-row time { padding-top: 12px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .calendar-events { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
+    .calendar-events button { min-width: 190px; padding: 8px 10px; border: 1px solid #cbdcf4; border-radius: 8px; color: var(--ink); background: #f5f9ff; text-align: left; }
+    .calendar-events button strong, .calendar-events button span { display: block; }
+    .calendar-events button span { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .calendar-events button em { width: fit-content; margin-top: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-style: normal; font-weight: 650; }
+    .calendar-labels { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .calendar-labels em { margin-top: 0; }
+    .calendar-empty { color: #b3bcc8; }
+    .muted { color: var(--muted); }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; min-width: 1020px; border-collapse: collapse; white-space: nowrap; }
+    th {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      color: #475467;
+      background: #f8fafc;
+      font-size: 12px;
+      text-align: left;
+    }
+    td { padding: 12px; border-bottom: 1px solid #edf1f6; vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover td { background: #fbfdff; }
+    .user-link { padding: 0; border: 0; color: var(--blue); background: none; font-weight: 700; text-align: left; }
+    .user-link:hover { text-decoration: underline; }
+    .uid { margin-top: 2px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .customer-cell { display: flex; align-items: center; min-width: 250px; }
+    .customer-phone { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: #617089; font-size: 12px; }
+    .profile-cell { display: grid; gap: 4px; white-space: nowrap; }
+    .profile-cell strong { color: #344054; font-size: 12px; }
+    .profile-cell span { color: var(--muted); font-size: 11px; }
+    .copy-phone { padding: 2px 6px; border: 1px solid #cddff8; border-radius: 6px; color: var(--blue); background: #f6f9ff; font-size: 10px; }
+    .queue-table { min-width: 880px; }
+    .p4-table { min-width: 1080px; }
+    .followup-cell { display: grid; min-width: 230px; max-width: 340px; white-space: normal; }
+    .followup-cell strong { overflow: hidden; color: #26364c; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .followup-cell strong em { padding: 1px 5px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 9px; font-style: normal; font-weight: 600; }
+    .followup-cell span { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .report-grade { display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid currentColor; border-radius: 8px; background: #fff; font-weight: 800; }
+    .grade-a { color: #13895d; background: #eaf9f2; }
+    .grade-b { color: #2368d8; background: #edf4ff; }
+    .grade-c { color: #a86508; background: #fff7e5; }
+    .grade-d { color: #c33a3a; background: #fff1f1; }
+    .report-level { margin-left: 7px; color: var(--muted); font-size: 11px; }
+    .plan-tag { display: inline-flex; padding: 4px 8px; border: 1px solid #d5e2f5; border-radius: 7px; color: #2c5e9f; background: #f5f9ff; font-size: 11px; font-weight: 650; white-space: nowrap; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .pill-blue { color: var(--blue); background: var(--blue-soft); }
+    .pill-green { color: var(--green); background: var(--green-soft); }
+    .pill-amber { color: var(--amber); background: var(--amber-soft); }
+    .pill-red { color: var(--red); background: var(--red-soft); }
+    .pill-violet { color: var(--violet); background: var(--violet-soft); }
+
+    .empty {
+      display: grid;
+      justify-items: center;
+      gap: 9px;
+      padding: 58px 20px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .empty strong { color: #344054; font-size: 15px; }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 7px;
+      padding: 13px 16px;
+      border-top: 1px solid var(--line);
+    }
+    .page-btn {
+      min-width: 31px;
+      height: 31px;
+      border: 1px solid #dce3ed;
+      border-radius: 7px;
+      color: #536174;
+      background: #fff;
+    }
+    .page-btn.active { color: #fff; border-color: var(--blue); background: var(--blue); }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+      background: rgba(11, 25, 47, .38);
+    }
+    .overlay.open { display: flex; }
+    .drawer {
+      position: relative;
+      width: min(530px, 100%);
+      height: 100%;
+      overflow: auto;
+      background: #fff;
+      box-shadow: -18px 0 55px rgba(9, 26, 51, .2);
+    }
+    .drawer-head {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .drawer-head h2 { margin: 0; font-size: 19px; }
+    .drawer-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .icon-btn { padding: 3px 8px; border: 0; color: #6b7280; background: transparent; font-size: 24px; }
+    .drawer-body { padding: 20px; }
+    .detail-grid { display: grid; grid-template-columns: 140px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+    .detail-grid dt, .detail-grid dd { margin: 0; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+    .detail-grid dt { color: #667085; background: #fafbfd; }
+    .report-banner { margin-bottom: 14px; padding: 11px 13px; border: 1px solid currentColor; border-radius: 9px; font-weight: 700; }
+    .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--line); }
+    .report-grid > div { min-height: 64px; padding: 10px; background: #fff; }
+    .report-grid dt { color: var(--muted); font-size: 11px; }
+    .report-grid dd { margin: 4px 0 0; font-size: 15px; font-weight: 750; }
+    .teacher-comment { margin-top: 14px; padding: 12px; border-left: 3px solid var(--blue); background: #f5f8fd; }
+    .teacher-comment strong { color: #344054; font-size: 12px; }
+    .teacher-comment p { margin: 5px 0 0; color: #475467; }
+    .detail-grid dd:last-child, .detail-grid dt:nth-last-child(2) { border-bottom: 0; }
+    .form-grid { display: grid; gap: 14px; }
+    .followup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .followup-bottom-action { margin-top: 16px; max-width: 260px; }
+    .action-card { cursor: pointer; }
+    .action-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .action-card span { min-height: 52px; padding: 10px 12px; display: flex; align-items: center; gap: 9px; border: 1px solid #cdddf3; border-radius: 9px; color: #245ba8; background: #f6f9ff; font-weight: 700; }
+    .action-card span b { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #fff; }
+    .action-card input:checked + span { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .action-card.danger span { color: var(--red); border-color: #f0cece; background: #fff7f7; }
+    .action-card.danger input:checked + span { color: #fff; border-color: var(--red); background: var(--red); }
+    .form-field label { display: block; margin-bottom: 6px; color: #475467; font-size: 12px; font-weight: 650; }
+    .error { min-height: 17px; margin-top: 5px; color: var(--red); font-size: 12px; }
+    .drawer-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .reason-layer { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 18px; background: rgba(16,35,63,.28); }
+    .reason-dialog { width: min(400px, 100%); padding: 20px; display: grid; gap: 14px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .reason-dialog h3 { margin: 0; }
+    .reason-dialog label { display: grid; gap: 6px; color: #475467; font-size: 12px; font-weight: 650; }
+    .no-intent-button { margin-right: auto; padding: 6px 4px; border: 0; color: var(--red); background: transparent; font-weight: 650; }
+    .meeting-action-row { margin-bottom: 14px; }
+    .meeting-success { display: grid; gap: 9px; padding: 14px; border: 1px solid #cfe2fb; border-radius: 10px; background: #f5f9ff; }
+    .meeting-success span { color: var(--muted); font-size: 12px; }
+    .meeting-success code { overflow-wrap: anywhere; color: #245ba8; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 100;
+      padding: 9px 14px;
+      border-radius: 8px;
+      color: #fff;
+      background: #15273f;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 18px);
+      transition: .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 72px minmax(0, 1fr); }
+      .sidebar { padding: 18px 10px; }
+      .brand-copy, .nav-label, .sidebar-foot, .nav-btn span:last-child { display: none; }
+      .brand, .nav-btn { justify-content: center; padding-inline: 0; }
+      .daily-metrics { gap: 10px; padding-inline: 10px; }
+    }
+
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 60px minmax(0, 1fr); }
+      .content { padding: 12px; }
+      .topbar { display: block; padding: 12px 14px; }
+      .top-actions { width: auto; justify-content: flex-start; margin-top: 10px; }
+      .daily-metrics { order: 3; width: 100%; margin: 10px 0 0; overflow-x: auto; }
+      .account { display: none; }
+      .filters { grid-template-columns: 1fr; }
+      .compact-filters { grid-template-columns: 1fr; }
+      .report-grid { grid-template-columns: 1fr 1fr; }
+      .queue-head { align-items: flex-start; flex-direction: column; }
+      .queue-strip { width: 100%; gap: 16px; }
+      .queue-chip { min-height: 37px; padding-bottom: 8px; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div class="brand-copy">
+          <strong>Dino CRM</strong>
+          <span data-i18n="brandSub">客户经营工作台</span>
+        </div>
+      </div>
+      <nav>
+        <div class="nav-label" data-i18n="customerOps">客户经营</div>
+        <button class="nav-btn active" type="button"><span class="nav-icon">▦</span><span data-i18n="salesCenter">销售中心</span></button>
+      </nav>
+      <div class="sidebar-foot"><span class="status-dot"></span><span data-i18n="systemOnline">系统运行正常</span></div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="crumb" data-i18n="breadcrumb">销售管理 / 销售中心</div>
+          <h1 class="title" data-i18n="pageTitle">销售中心</h1>
+        </div>
+        <div class="daily-metrics" aria-label="今日工作情况">
+          <strong data-i18n="todaySummary">今日</strong>
+          <span><small data-i18n="callsToday">外呼</small><b>10</b></span>
+          <span><small data-i18n="connectedToday">接通</small><b>5</b></span>
+          <span><small data-i18n="bookedTodayMetric">预约</small><b>7</b></span>
+          <span><small data-i18n="dealsToday">成交</small><b>2</b></span>
+          <span><small>GMV</small><b>THB 89,999</b></span>
+        </div>
+        <div class="top-actions">
+          <button class="notification-button" id="notification-toggle" type="button" aria-label="跟进通知">🔔<span id="notification-count"></span></button>
+          <div class="lang-switch" aria-label="Language">
+            <button class="lang-btn active" type="button" data-lang="zh">中</button>
+            <button class="lang-btn" type="button" data-lang="en">EN</button>
+          </div>
+          <div class="account">
+            <div class="avatar">L</div>
+            <div class="account-copy"><strong>Linh Nguyen</strong><span data-i18n="role">销售专员</span></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content"></main>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"></section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const I18N = {
+      zh: {
+        brandSub: "客户经营工作台", customerOps: "客户经营", salesCenter: "销售中心",
+        userCenter: "用户中心", systemOnline: "系统运行正常", breadcrumb: "销售管理 / 销售中心",
+        pageTitle: "销售中心", role: "销售专员", search: "搜索手机号 / 用户 ID / 姓名",
+        todaySummary: "今日", callsToday: "外呼", connectedToday: "接通", bookedTodayMetric: "预约", dealsToday: "成交",
+        searchPlaceholder: "输入手机号、用户 ID 或姓名", businessLine: "业务线", allLines: "全部业务线",
+        followStage: "当前跟进阶段", allStages: "全部阶段", reset: "重置筛选", refresh: "刷新队列",
+        secondaryStatus: "二级状态", allStatuses: "全部二级状态",
+        expandFilters: "展开筛选", collapseFilters: "收起筛选", allFilters: "全部筛选条件",
+        publicPool: "公海", myFollowUp: "我的跟进", paidTab: "已付费", callRecords: "通话记录",
+        quickQueues: "CC 快捷队列", queueHint: "选择后直接进入对应工作清单，不会重置上方筛选",
+        all: "全部", currentLeads: "当前线索", total: "共 {n} 条", emptyTitle: "当前队列暂无客户",
+        emptyBody: "可切换其他队列，或调整搜索和筛选条件。", noPermission: "无查看权限",
+        user: "用户", intent: "购买意向", userStatus: "用户状态", stage: "跟进阶段",
+        owner: "当前 CC", action: "操作", viewUser: "查看用户", previous: "上一页", next: "下一页",
+        page: "第 {page} / {pages} 页", required: "请选择处理结果",
+        queueRefreshed: "队列已刷新",
+        saveSuccess: "处理结果已保存，队列已更新", saveFailed: "保存失败，请重试",
+        noChanges: "内容未变化，未生成重复跟进",
+        pendingPayment: "待付费", unfinishedTrial: "待完课",
+        todayAppointment: "今日试听", noShow: "待改期",
+        todayRegistered: "今日新客",
+        otherTypes: "其他", ageRange: "客户画像", city: "城市", source: "渠道来源",
+        listView: "列表", calendarView: "日历", fullFields: "完整字段", smartFields: "当前队列字段",
+        dial: "外呼", followup: "跟进", more: "更多",
+        modifyTrialLevel: "修改试听课等级", reassignLead: "重新分配线索", addMembership: "添加会员时长",
+        maintainReferral: "维护拉新关系", registerSocial: "登记社媒推荐", createFriendReferral: "新建好友推荐",
+        createPaymentLink: "创建专属支付链接", returnPool: "退回公海",
+        futureBooked: "已预约未来", rescheduledFuture: "改期预约未来",
+        historyConnectedUnbooked: "历史已接通未预约", historyNotCalled: "历史未外呼",
+        historyNotConnected: "历史未接通", paidStatus: "已付费", closedStatus: "已关闭",
+        invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
+        todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
+        changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
+        appointmentDateTime: "改期预约时间", firstAppointment: "首次预约时间", followupDateTime: "下次跟进时间", description: "描述",
+        customerAppointment: "客户预约时间",
+        appointmentReminderHint: "按预约时间前 10 分钟自动生成",
+        meetingTopic: "会议主题", meetingDuration: "会议时长", salesOwner: "销售 Owner",
+        meetingCreatedTitle: "Lark 会议已创建", copyMeetingLink: "复制会议链接", openMeeting: "打开 Lark 会议",
+        minutes: "分钟",
+        autoFollowup: "自动", notifications: "跟进通知", dueFollowup: "到达下次跟进时间",
+        noNotifications: "暂无到期跟进通知",
+        unread: "未读", read: "已读", browserTimezone: "浏览器时区",
+        noIntentReason: "无意向原因", reasonNoDemand: "暂无需求", reasonNotConvenient: "暂不方便",
+        reasonBudget: "预算原因", reasonVoicemail: "语音信箱", reasonOther: "其他",
+        otherReason: "补充原因", confirmNoIntent: "确认无意向",
+        todayHighIntentPending: "今日新注册高意向 · 待到接通",
+        historyUncontactedPending: "历史未联系线索 · 待到接通",
+        connectedUnbooked: "已接通 · 未预约",
+        trialReport: "体验课报告", reportGrade: "报告结果", reportDetail: "查看体验课报告",
+        recommendedPlan: "推荐套餐", planPro6: "6 个月 · Pro", planMax12: "12 个月 · Max",
+        courseLevel: "课程等级", learningDuration: "学习时长", learningTasks: "学习任务",
+        speakingAttempts: "开口次数", accuracy: "练习正确率", mastery: "知识点掌握",
+        dialogueTurns: "有效对话", teacherComment: "老师试听点评",
+        latestFollowup: "最新跟进明细", salesAppointment: "销售预约时间",
+        lastOutbound: "上次外呼时间", registeredAt: "注册时间",
+        copy: "复制", uncontacted: "未外呼", notConnected: "未接通",
+        connectedNotBookedToday: "已接通未预约", clientBookedPending: "已提预约", trialInProgress: "试听中",
+        todayAssigned: "今日分配", assignmentNotification: "新线索已分配给您",
+        attendedExited: "中途退出", bookedToday: "待上课",
+        bookingMissed: "未到课", rescheduledNoShow: "改期未到课", p0High: "高意向", p0Decision: "待决策",
+        p0LinkUnpaid: "已发链接未付款", p0DepositDue: "已付首款待尾款", p0Unknown: "未知",
+        p0Sub: "P0 · 推进成交", p1Sub: "P1 · 补齐原因", p2Sub: "P2 · 当日履约",
+        p3Sub: "P3 · 重新预约", p4Sub: "P4 · 首次触达", p6Sub: "P6 · 历史唤回",
+        p5Sub: "P5 · 推进预约",
+        detailTitle: "用户详情", processTitle: "处理客户", close: "关闭", cancel: "取消", save: "保存",
+        basicInfo: "基本信息", queueReason: "进入当前队列", nextAction: "建议下一步",
+        result: "处理结果", notes: "跟进说明", nextFollow: "下次跟进时间",
+        appointmentTime: "预约时间", reason: "原因", callResult: "外呼结果",
+        outcomePaid: "已付款", outcomeNotPaid: "仍未付款", outcomeTrialCompleted: "已完成体验课",
+        outcomeAttended: "已到课", outcomeNoShow: "未到课", outcomeReschedule: "已改期",
+        outcomeConnected: "已接通", outcomeUnconnected: "未接通", outcomeBooked: "已预约",
+        outcomeRejected: "明确拒绝", statusUnpaidTrialDone: "未付费 · 已体验",
+        statusUnpaidTrialPending: "未付费 · 未体验", statusTrialIncomplete: "未付费 · 体验课未完成",
+        intentInterested: "高意向", intentNeutral: "待确认", intentNotInterested: "无意向",
+        lineVietnam: "越南业务线", lineThailand: "泰国业务线", lineMalaysia: "马来西亚业务线",
+        stageDoneUnpaid: "咨询已完成 · 待支付", stageTrialIncomplete: "体验课未完成",
+        stageBooked: "已预约", stageAbsent: "未出勤", stageCallPending: "待外呼",
+        stageNotConnected: "未接通", stageConnectedUnbooked: "已接通 · 待预约",
+        queueLabel: "队列", ownerName: "负责人", leadStatus: "客户状态", leadId: "用户 ID",
+        lastAction: "最近处理", processed: "本期队列已处理",
+        reasonP0: "体验课已完成，尚未形成有效付款",
+        reasonP1: "已到课，但体验课程尚未完成",
+        reasonP2: "预约日期为今天，尚未产生有效到课结果",
+        reasonP3: "预约时间已过，客户未到课，需要重新预约",
+        reasonP4: "今天首次注册、购买意向高，注册后尚未有效外呼",
+        reasonP5: "客户已接通，但还没有有效预约",
+        reasonP6: "此前已注册，历史上尚未建立有效联系",
+        actionP0: "跟进付费", actionP1: "跟进完课", actionP2: "跟到课",
+        actionP3: "去改期", actionP4: "首次外呼", actionP5: "推进预约", actionP6: "联系客户",
+        backendError: "队列服务暂时不可用，请稍后重试", retry: "重试",
+        demoNotice: ""
+      },
+      en: {
+        brandSub: "Customer Operations", customerOps: "Customer Operations", salesCenter: "Sales Center",
+        userCenter: "User Center", systemOnline: "System operational", breadcrumb: "Sales Management / Sales Center",
+        pageTitle: "Sales Center", role: "Sales Representative", search: "Search phone / user ID / name",
+        todaySummary: "Today", callsToday: "Calls", connectedToday: "Connected", bookedTodayMetric: "Booked", dealsToday: "Deals",
+        searchPlaceholder: "Enter phone, user ID, or name", businessLine: "Business Line", allLines: "All business lines",
+        followStage: "Current Follow-up Stage", allStages: "All stages", reset: "Reset filters", refresh: "Refresh queues",
+        secondaryStatus: "Secondary status", allStatuses: "All secondary statuses",
+        expandFilters: "Show filters", collapseFilters: "Hide filters", allFilters: "All filters",
+        publicPool: "Public pool", myFollowUp: "My follow-ups", paidTab: "Paid", callRecords: "Call records",
+        quickQueues: "CC quick queues", queueHint: "Select a queue to open its worklist; filters above stay active",
+        all: "All", currentLeads: "Current leads", total: "{n} records", emptyTitle: "No customers in this queue",
+        emptyBody: "Switch to another queue or adjust search and filters.", noPermission: "No access",
+        user: "User", intent: "Purchase Intent", userStatus: "User Status", stage: "Follow-up Stage",
+        owner: "Current CC", action: "Actions", viewUser: "View user", previous: "Previous", next: "Next",
+        page: "Page {page} of {pages}", required: "Select an outcome",
+        queueRefreshed: "Queues refreshed",
+        saveSuccess: "Result saved and queues updated", saveFailed: "Save failed; try again",
+        noChanges: "No changes detected; no duplicate follow-up created",
+        pendingPayment: "Payment due", unfinishedTrial: "Trial completion",
+        todayAppointment: "Trial today", noShow: "Reschedule",
+        todayRegistered: "New today",
+        otherTypes: "Other", ageRange: "Customer profile", city: "City", source: "Source",
+        listView: "List", calendarView: "Calendar", fullFields: "Full fields", smartFields: "Queue fields",
+        dial: "Call", followup: "Follow up", more: "More",
+        modifyTrialLevel: "Change trial level", reassignLead: "Reassign lead", addMembership: "Add membership",
+        maintainReferral: "Manage referral", registerSocial: "Register social referral", createFriendReferral: "Create friend referral",
+        createPaymentLink: "Create payment link", returnPool: "Return to pool",
+        futureBooked: "Future appointment", rescheduledFuture: "Rescheduled future",
+        historyConnectedUnbooked: "Connected, unbooked", historyNotCalled: "History: not called",
+        historyNotConnected: "History: not connected", paidStatus: "Paid", closedStatus: "Closed",
+        invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
+        todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
+        changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
+        appointmentDateTime: "Reschedule appointment", firstAppointment: "First appointment", followupDateTime: "Next follow-up", description: "Description",
+        customerAppointment: "Customer appointment",
+        appointmentReminderHint: "Automatically set to 10 minutes before the appointment",
+        meetingTopic: "Meeting topic", meetingDuration: "Duration", salesOwner: "Sales owner",
+        meetingCreatedTitle: "Lark Meeting created", copyMeetingLink: "Copy meeting link", openMeeting: "Open Lark Meeting",
+        minutes: "min",
+        autoFollowup: "Auto", notifications: "Follow-up reminders", dueFollowup: "Follow-up due",
+        noNotifications: "No follow-up reminders due",
+        unread: "Unread", read: "Read", browserTimezone: "Browser timezone",
+        noIntentReason: "Reason", reasonNoDemand: "No current need", reasonNotConvenient: "Not convenient now",
+        reasonBudget: "Budget", reasonVoicemail: "Voicemail", reasonOther: "Other",
+        otherReason: "Additional details", confirmNoIntent: "Confirm not interested",
+        todayHighIntentPending: "New high-intent today · Pending connection",
+        historyUncontactedPending: "Previously uncontacted · Pending connection",
+        connectedUnbooked: "Connected · Not booked",
+        trialReport: "Trial report", reportGrade: "Report result", reportDetail: "View trial report",
+        recommendedPlan: "Recommended plan", planPro6: "6 months · Pro", planMax12: "12 months · Max",
+        courseLevel: "Course level", learningDuration: "Duration", learningTasks: "Tasks",
+        speakingAttempts: "Speaking attempts", accuracy: "Accuracy", mastery: "Knowledge mastery",
+        dialogueTurns: "Dialogue turns", teacherComment: "Teacher feedback",
+        latestFollowup: "Latest follow-up", salesAppointment: "Sales appointment",
+        lastOutbound: "Last outbound", registeredAt: "Registered",
+        copy: "Copy", uncontacted: "Not called", notConnected: "Not connected",
+        connectedNotBookedToday: "Connected, not booked", clientBookedPending: "Appointment submitted", trialInProgress: "In trial",
+        todayAssigned: "Assigned today", assignmentNotification: "A new lead was assigned to you",
+        attendedExited: "Exited mid-session", bookedToday: "Awaiting class",
+        bookingMissed: "No-show", rescheduledNoShow: "Missed after reschedule", p0High: "High intent", p0Decision: "Decision pending",
+        p0LinkUnpaid: "Link sent, unpaid", p0DepositDue: "First payment paid", p0Unknown: "Unknown",
+        p0Sub: "P0 · Drive payment", p1Sub: "P1 · Complete reason", p2Sub: "P2 · Same-day fulfillment",
+        p3Sub: "P3 · Rebook", p4Sub: "P4 · First contact", p6Sub: "P6 · Re-engage",
+        p5Sub: "P5 · Drive booking",
+        detailTitle: "User details", processTitle: "Process customer", close: "Close", cancel: "Cancel", save: "Save",
+        basicInfo: "Basic information", queueReason: "Why this queue", nextAction: "Recommended next action",
+        result: "Outcome", notes: "Follow-up notes", nextFollow: "Next follow-up time",
+        appointmentTime: "Appointment time", reason: "Reason", callResult: "Call result",
+        outcomePaid: "Paid", outcomeNotPaid: "Still unpaid", outcomeTrialCompleted: "Trial completed",
+        outcomeAttended: "Attended", outcomeNoShow: "No-show", outcomeReschedule: "Rescheduled",
+        outcomeConnected: "Connected", outcomeUnconnected: "Not connected", outcomeBooked: "Booked",
+        outcomeRejected: "Rejected", statusUnpaidTrialDone: "Unpaid · Trial completed",
+        statusUnpaidTrialPending: "Unpaid · No trial yet", statusTrialIncomplete: "Unpaid · Trial course incomplete",
+        intentInterested: "High intent", intentNeutral: "Pending", intentNotInterested: "Not interested",
+        lineVietnam: "Vietnam Business Line", lineThailand: "Thailand Business Line",
+        lineMalaysia: "Malaysia Business Line", stageDoneUnpaid: "Consultation completed · Unpaid",
+        stageTrialIncomplete: "Trial course incomplete", stageBooked: "Booked", stageAbsent: "No-show",
+        stageCallPending: "Call pending", stageNotConnected: "Not connected",
+        stageConnectedUnbooked: "Connected · Not booked", queueLabel: "Queue", ownerName: "Owner",
+        leadStatus: "Lead status", leadId: "User ID", lastAction: "Last action", processed: "Queue handled in this release",
+        reasonP0: "Trial completed without an effective payment",
+        reasonP1: "Customer attended, but has not completed the trial course",
+        reasonP2: "Appointment is today and attendance has not been recorded",
+        reasonP3: "Appointment time has passed without attendance; rebooking is needed",
+        reasonP4: "Newly registered today with high intent; no effective outbound after registration",
+        reasonP5: "Customer has connected, but no active appointment exists",
+        reasonP6: "Previously registered without any effective contact",
+        actionP0: "Follow payment", actionP1: "Complete trial", actionP2: "Follow attendance",
+        actionP3: "Reschedule", actionP4: "First outbound", actionP5: "Drive booking", actionP6: "Contact lead",
+        backendError: "Queue service is unavailable; try again later", retry: "Retry",
+        demoNotice: ""
+      }
+    };
+
+    const QUEUE_META = {
+      p0: { main: "p0", title: "pendingPayment", sub: "p0Sub", reason: "reasonP0", action: "actionP0", cls: "p0" },
+      p1: { main: "p1", title: "unfinishedTrial", sub: "p1Sub", reason: "reasonP1", action: "actionP1", cls: "p1" },
+      p2: { main: "p2", title: "todayAppointment", sub: "p2Sub", reason: "reasonP2", action: "actionP2", cls: "p2" },
+      p3: { main: "p3", title: "noShow", sub: "p3Sub", reason: "reasonP3", action: "actionP3", cls: "p3" },
+      p4: { main: "p4", title: "todayRegistered", sub: "p4Sub", reason: "reasonP4", action: "actionP4", cls: "p4" }
+      ,other: { main: "other", title: "otherTypes", sub: "", reason: "otherTypes", action: "followup", cls: "other" }
+    };
+
+    const QUEUE_STYLE = {
+      p0: ["#b42318", "#fee4e2"],
+      p1: ["#b54708", "#ffedd5"],
+      p2: ["#175cd3", "#eff4ff"],
+      p3: ["#6941c6", "#f4f0ff"],
+      p4: ["#0e7490", "#ecfdff"],
+      other: ["#475467", "#f2f4f7"]
+    };
+    const STATUS_STYLE = {
+      p0Unknown: ["#80645f", "#f8f1ef"],
+      p0High: ["#b42318", "#fee4e2"],
+      p0Decision: ["#c45824", "#fff0e8"],
+      p0LinkUnpaid: ["#b54708", "#fff4e5"],
+      p0DepositDue: ["#8f2d56", "#fbeaf1"],
+      trialInProgress: ["#b54708", "#ffedd5"],
+      attendedExited: ["#9a3412", "#ffedd5"],
+      bookedToday: ["#175cd3", "#eff4ff"],
+      bookingMissed: ["#6941c6", "#f4f0ff"],
+      rescheduledNoShow: ["#5925a3", "#efe8ff"],
+      uncontacted: ["#0e7490", "#ecfdff"],
+      notConnected: ["#0f766e", "#e6fffb"],
+      connectedNotBookedToday: ["#115e7a", "#e8f7fb"],
+      clientBookedPending: ["#155e75", "#e9f8fb"],
+      todayAssigned: ["#0e7490", "#dff7fb"],
+      futureBooked: ["#475467", "#f2f4f7"],
+      rescheduledFuture: ["#344054", "#e4e7ec"],
+      historyConnectedUnbooked: ["#475467", "#f2f4f7"],
+      historyNotCalled: ["#596579", "#f4f5f7"],
+      historyNotConnected: ["#3f4b5c", "#eceff3"],
+      paidStatus: ["#667085", "#f2f4f7"],
+      closedStatus: ["#6b7280", "#f2f4f7"],
+      invalidStatus: ["#7a4c4c", "#f6eeee"],
+      dataConflict: ["#6941c6", "#f4f0ff"]
+    };
+
+    const STAGE_META = {
+      done_unpaid: { key: "stageDoneUnpaid", cls: "pill-green" },
+      trial_incomplete: { key: "stageTrialIncomplete", cls: "pill-amber" },
+      booked: { key: "stageBooked", cls: "pill-blue" },
+      absent: { key: "stageAbsent", cls: "pill-violet" },
+      call_pending: { key: "stageCallPending", cls: "pill-amber" },
+      not_connected: { key: "stageNotConnected", cls: "pill-red" },
+      connected_unbooked: { key: "stageConnectedUnbooked", cls: "pill-blue" }
+    };
+
+    const BL_META = {
+      vietnam: "lineVietnam",
+      thailand: "lineThailand",
+      malaysia: "lineMalaysia"
+    };
+
+    const isZoneAware = (value) => typeof value === "string" && /(?:Z|[+-]\d{2}:\d{2})$/.test(value);
+    const formatBrowserDateTime = (value) => {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+    const minusMinutes = (value, minutes) => {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      date.setMinutes(date.getMinutes() - minutes);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+    const bi = (zh, en) => ({ zh, en });
+    let leads = [
+      ["L-261123-01", "Nguyễn Minh Anh", "vietnam", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 09:20"],
+      ["L-261123-02", "Tran Bao Chau", "thailand", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 10:10"],
+      ["L-261123-03", "Le Thu Ha", "vietnam", "neutral", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-22 17:40"],
+      ["L-261123-04", "Pham Gia Linh", "malaysia", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-22 16:12"],
+      ["L-261123-31", "Nguyen Bao Tran", "vietnam", "neutral", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 09:05"],
+      ["L-261123-05", "Vo Minh Khang", "vietnam", "interested", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-23 08:50"],
+      ["L-261123-06", "Do Ngoc Mai", "thailand", "neutral", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-23 09:35"],
+      ["L-261123-07", "Bui Anh Tuan", "vietnam", "interested", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-22 18:20"],
+      ["L-261123-08", "Trần Khánh Vy", "malaysia", "neutral", "statusTrialIncomplete", "trial_incomplete", "p1", "2026-11-22 14:50"],
+      ["L-261123-09", "Nguyen Mai Chi", "vietnam", "interested", "statusUnpaidTrialPending", "booked", "p2", "2026-11-23 13:30"],
+      ["L-261123-10", "Phan Minh Quan", "vietnam", "neutral", "statusUnpaidTrialPending", "booked", "p2", "2026-11-23 16:00"],
+      ["L-261123-11", "Kanya S.", "thailand", "interested", "statusUnpaidTrialPending", "booked", "p2", "2026-11-23 19:00"],
+      ["L-261123-12", "Nur Aisyah", "malaysia", "interested", "statusUnpaidTrialPending", "booked", "p2", "2026-11-23 20:30"],
+      ["L-261123-13", "Hoang Bao Ngan", "vietnam", "neutral", "statusUnpaidTrialPending", "booked", "p2", "2026-11-23 21:00"],
+      ["L-261123-14", "Nguyen Thu Phuong", "vietnam", "neutral", "statusUnpaidTrialPending", "absent", "p3", "2026-11-22 15:00"],
+      ["L-261123-15", "Siriporn P.", "thailand", "interested", "statusUnpaidTrialPending", "absent", "p3", "2026-11-22 18:00"],
+      ["L-261123-16", "Ahmad Hakim", "malaysia", "neutral", "statusUnpaidTrialPending", "absent", "p3", "2026-11-21 16:00"],
+      ["L-261123-17", "Dang Hoai An", "vietnam", "notInterested", "statusUnpaidTrialPending", "absent", "p3", "2026-11-20 14:00"],
+      ["L-261123-18", "Le Gia Huy", "vietnam", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 07:40"],
+      ["L-261123-19", "Naphat K.", "thailand", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 08:10"],
+      ["L-261123-20", "Tan Wei Ming", "malaysia", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 09:00"],
+      ["L-261123-21", "Nguyen Quynh Nhu", "vietnam", "interested", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 10:25"],
+      ["L-261123-32", "Hoang Minh Chau", "vietnam", "neutral", "statusUnpaidTrialPending", "call_pending", "p4", "2026-11-23 10:40"],
+      ["L-261123-22", "Pham Duc Anh", "vietnam", "neutral", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-20 11:30"],
+      ["L-261123-23", "Wanida S.", "thailand", "neutral", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-19 15:45"],
+      ["L-261123-24", "Lim Jia Hui", "malaysia", "notInterested", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-18 13:10"],
+      ["L-261123-25", "Truong My Linh", "vietnam", "interested", "statusUnpaidTrialPending", "not_connected", "p6", "2026-11-17 17:55"],
+      ["L-261123-26", "Nguyen Hoai Nam", "vietnam", "interested", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-23 08:10"],
+      ["L-261123-27", "Pornpan A.", "thailand", "neutral", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-22 19:20"],
+      ["L-261123-28", "Chong Mei Ling", "malaysia", "interested", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-22 15:10"],
+      ["L-261123-29", "Tran Nhat Minh", "vietnam", "neutral", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-21 11:20"],
+      ["L-261123-30", "Nguyen Thanh Truc", "vietnam", "interested", "statusUnpaidTrialPending", "connected_unbooked", "p5", "2026-11-20 16:35"]
+    ].map(([id, name, line, intent, status, stage, queue, lastAction], index) => {
+      const dailyQueue = ["p5", "p6"].includes(queue) ? "other" : queue;
+      const p0Statuses = ["p0High", "p0Decision", "p0LinkUnpaid", "p0DepositDue", "p0Unknown"];
+      const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday", "clientBookedPending"];
+      const p3Statuses = ["bookingMissed", "rescheduledNoShow"];
+      const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "paidStatus", "closedStatus", "invalidStatus", "dataConflict"];
+      const isTodayAssigned = id === "L-261123-32";
+      const derivedSubStatus = dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
+        : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
+        : dailyQueue === "p2" ? "bookedToday"
+        : dailyQueue === "p3" ? p3Statuses[index % p3Statuses.length]
+        : dailyQueue === "p4" ? (isTodayAssigned ? "todayAssigned" : p4Statuses[index % p4Statuses.length])
+        : otherStatuses[index % otherStatuses.length];
+      const appointmentValue = dailyQueue === "p1"
+        ? `2026-12-05T${13 + index % 6}:00`
+        : dailyQueue === "p2"
+        ? `2026-12-05T${13 + index % 7}:00`
+        : dailyQueue === "p3"
+        ? `2026-12-${String(1 + index % 4).padStart(2, "0")}T15:00`
+        : dailyQueue === "p4" && index % 4 === 3
+        ? "2026-12-05T17:30"
+        : "—";
+      const autoFollowup =
+        dailyQueue === "p0" && derivedSubStatus === "p0Unknown"
+          ? { at: "2026-12-05T03:05:00Z", next: "2026-12-05T03:10:00Z", zh: "已完成体验课，待确认意向", en: "Trial completed; intent confirmation pending" }
+        : dailyQueue === "p0" && derivedSubStatus === "p0LinkUnpaid"
+          ? { at: "2026-12-05T07:20:00Z", next: "2026-12-05T07:50:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T07:20:00Z")} 点开支付链接，但至今未支付`, en: `Customer opened the payment link at ${formatBrowserDateTime("2026-12-05T07:20:00Z")} and has not paid` }
+        : dailyQueue === "p1" && derivedSubStatus === "trialInProgress"
+          ? { at: "2026-12-05T10:10:00Z", next: "2026-12-05T10:25:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:10:00Z")} 进入课堂`, en: `Customer entered class at ${formatBrowserDateTime("2026-12-05T10:10:00Z")}` }
+        : dailyQueue === "p1" && derivedSubStatus === "attendedExited"
+          ? { at: "2026-12-05T10:00:00Z", next: "2026-12-05T10:00:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:00:00Z")} 退出课堂`, en: `Customer left class at ${formatBrowserDateTime("2026-12-05T10:00:00Z")}` }
+        : dailyQueue === "p4"
+          ? (isTodayAssigned
+              ? { at: "2026-12-05T02:40:00Z", next: "2026-12-05T02:45:00Z", zh: "今日分配，待跟进", en: "Assigned today; follow-up pending" }
+              : { at: "2026-12-05T00:20:00Z", next: "2026-12-05T00:25:00Z", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" })
+        : dailyQueue === "other" && index === 25
+          ? { at: "2026-12-05T11:10:00Z", next: "2026-12-05T11:10:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T11:10:00Z")} 打开App`, en: `Customer opened the app at ${formatBrowserDateTime("2026-12-05T11:10:00Z")}` }
+        : null;
+      return {
+        id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
+        owner: "Linh Nguyen",
+        age: ["7-9", "10-12", "13-15", "16-18"][index % 4],
+        city: { vietnam: "Ho Chi Minh", thailand: "Bangkok", malaysia: "Kuala Lumpur" }[line],
+        source: ["TikTok", "Facebook", "Landing Page", "Referral"][index % 4],
+        phone: `+84 9${String(10000000 + index * 17321).slice(-8)}`,
+        parent: ["Minh Anh", "Bảo Châu", "Thu Hà", "Gia Linh"][index % 4],
+        subStatus: derivedSubStatus,
+        appointment: appointmentValue,
+        rescheduleCount: dailyQueue === "p3" && p3Statuses[index % p3Statuses.length] === "rescheduledNoShow" ? 1 : 0,
+        lastOutbound: dailyQueue === "p4" && derivedSubStatus !== "uncontacted" ? bi("今天 09:16", "Today 09:16") : "—",
+        registeredAt: isTodayAssigned ? "2026-11-28" : dailyQueue === "p4" ? bi("今天 08:20", "Today 08:20") : "2026-11-20",
+        assignedAt: isTodayAssigned ? "2026-12-05T02:40:00Z" : null,
+        assignmentSource: isTodayAssigned ? "public_pool_claim" : null,
+        latestFollowup: autoFollowup ? bi(autoFollowup.zh, autoFollowup.en) : dailyQueue === "p0"
+          ? (index % 2 ? bi("已发送 6/12 月方案，等待家长反馈；主要异议为上课时间", "6/12-month plans sent; waiting for feedback; schedule is the main concern") : bi("已完成体验课，待确认付款方式", "Trial completed; payment method pending"))
+          : dailyQueue === "p1"
+          ? bi("客户进入课堂后提前退出，等待再次进入或确认完课", "Customer left the class early; awaiting re-entry or completion")
+          : dailyQueue === "p2"
+          ? bi("已确认设备与上课时间，等待客户到课", "Device and class time confirmed; waiting for attendance")
+          : dailyQueue === "p3"
+          ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
+          : dailyQueue === "other" ? bi("等待后续处理或仅保留历史", "Waiting for follow-up or retained as history")
+          : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
+        nextFollowup: autoFollowup?.next || (appointmentValue !== "—" ? minusMinutes(appointmentValue, 10) : "2026-12-05T16:00"),
+        followupSource: autoFollowup ? "auto" : "manual",
+        autoEventAt: autoFollowup?.at || null,
+        report: dailyQueue === "p0" ? {
+          grade: ["A", "B", "C", "D"][index % 4],
+          courseLevel: `Level ${index % 4 + 1}`,
+          duration: "12 min", tasks: 7, speaking: 10, accuracy: "80%", mastery: "50%", dialogue: 9,
+          comment: "建议从 Level 4 开始，已能跟随重复练习并主动开口，购物表达完成得很好。"
+        } : null
+        ,
+        recommendedPlan: dailyQueue === "p0" ? (index % 2 ? "planMax12" : "planPro6") : null
+      };
+    });
+
+    const state = {
+      lang: localStorage.getItem("crm-quick-filter-lang") || "zh",
+      primaryTab: "myFollowUp",
+      queue: "p0",
+      secondaryStatus: "all",
+      search: "",
+      filtersOpen: false,
+      line: "all",
+      stage: "all",
+      page: 1,
+      pageSize: 8,
+      viewMode: "list",
+      fieldView: "smart",
+      moreLeadId: null,
+      notificationsOpen: false,
+      readNotifications: [],
+      selectedLeadId: null,
+      processing: false
+    };
+
+    const $ = (selector, parent = document) => parent.querySelector(selector);
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[ch]));
+    const t = (key) => I18N[state.lang][key] ?? key;
+    const fmt = (key, vars) => t(key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+    const lv = (value) => value && typeof value === "object" ? value[state.lang] : value;
+    const displayDateTime = (value) => {
+      const text = lv(value);
+      if (isZoneAware(text)) return formatBrowserDateTime(text);
+      return typeof text === "string" ? text.replace("T", " ") : text;
+    };
+    const inputDateTime = (value) => {
+      const text = lv(value);
+      if (isZoneAware(text)) {
+        const date = new Date(text);
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+      }
+      return typeof text === "string" && !text.includes("—") ? text.replace(" ", "T").slice(0, 16) : "";
+    };
+    const intentLabel = (key) => {
+      const map = { interested: "intentInterested", neutral: "intentNeutral", notInterested: "intentNotInterested" };
+      return t(map[key] || key);
+    };
+    const stageLabel = (key) => t(STAGE_META[key]?.key || key);
+    const lineLabel = (key) => t(BL_META[key] || key);
+    const queueMainLabel = (queue) => {
+      if (!queue) return t("processed");
+      return t(QUEUE_META[queue]?.title || queue);
+    };
+    const actionLabel = (queue) => t(QUEUE_META[queue]?.action || "viewUser");
+    const showToast = (message) => {
+      const toast = $("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    };
+
+    function baseRows() {
+      const q = state.search.trim().toLowerCase();
+      return leads.filter((lead) => {
+        const searchOk = !q || lead.name.toLowerCase().includes(q) || lead.id.toLowerCase().includes(q) || lead.phone.toLowerCase().includes(q);
+        const lineOk = state.line === "all" || lead.line === state.line;
+        const stageOk = state.stage === "all" || lead.stage === state.stage;
+        return searchOk && lineOk && stageOk;
+      });
+    }
+
+    function queueMatches(lead, queue) {
+      if (queue === "all") return true;
+      return lead.queue === queue;
+    }
+
+    function visibleRows() {
+      return baseRows().filter((lead) =>
+        queueMatches(lead, state.queue) &&
+        (state.secondaryStatus === "all" || lead.subStatus === state.secondaryStatus)
+      );
+    }
+
+    function queueCount(queue) {
+      if (state.primaryTab !== "myFollowUp") return 0;
+      return baseRows().filter((lead) => queueMatches(lead, queue)).length;
+    }
+
+    function renderQueueChip(key, title) {
+      const count = queueCount(key);
+      const [color, background] = QUEUE_STYLE[key] || ["#667085", "#f2f4f7"];
+      return `<button class="queue-chip ${key === "all" ? "all" : ""} ${state.queue === key ? "active" : ""}" style="color:${color};border-bottom-color:${state.queue === key ? color : "transparent"}" type="button" data-queue="${key}">
+        <span class="queue-name">${esc(title)}</span>
+        <span class="queue-count" style="${state.queue === key ? `color:#fff;background:${color}` : `color:${color};background:${background}`}">${count}</span>
+      </button>`;
+    }
+
+    function renderPrimaryTabs() {
+      const tabs = [
+        ["publicPool", "12,760"],
+        ["myFollowUp", String(leads.length)],
+        ["paidTab", "15"],
+        ["callRecords", "428"]
+      ];
+      return `<div class="primary-tabs" role="tablist">
+        ${tabs.map(([key, count]) => `<button class="primary-tab ${state.primaryTab === key ? "active" : ""}" type="button" data-primary="${key}" role="tab" aria-selected="${state.primaryTab === key}">
+          ${esc(t(key))} <span class="tab-count">(${count})</span>
+        </button>`).join("")}
+      </div>`;
+    }
+
+    function renderQueueArea() {
+      return `<div class="queue-head">
+          <div class="queue-strip" role="tablist" aria-label="${esc(t("quickQueues"))}">
+            ${renderQueueChip("p0", t("pendingPayment"))}
+            ${renderQueueChip("p1", t("unfinishedTrial"))}
+            ${renderQueueChip("p2", t("todayAppointment"))}
+            ${renderQueueChip("p3", t("noShow"))}
+            ${renderQueueChip("p4", t("todayRegistered"))}
+            ${renderQueueChip("other", t("otherTypes"))}
+          </div>
+          <button class="queue-refresh" id="refresh-queues" type="button" title="${esc(t("refresh"))}" aria-label="${esc(t("refresh"))}">↻</button>
+        </div>`;
+    }
+
+    function dueNotifications() {
+      const now = new Date("2026-12-05T19:50");
+      return leads
+        .filter((lead) => lead.queue && (lead.assignedAt || (lead.nextFollowup && new Date(lead.nextFollowup) <= now)))
+        .map((lead) => {
+          const isAssignment = Boolean(lead.assignedAt);
+          const eventTime = isAssignment ? lead.assignedAt : lead.nextFollowup;
+          const key = `${lead.id}:${isAssignment ? "assignment" : "followup"}:${eventTime}:${lv(lead.latestFollowup)}`;
+          return { lead, key, eventTime, isAssignment, read: state.readNotifications.includes(key) };
+        })
+        .sort((a, b) => Number(a.read) - Number(b.read) || new Date(b.eventTime) - new Date(a.eventTime));
+    }
+
+    function renderNotificationPanel() {
+      const rows = dueNotifications();
+      return `<aside class="notification-panel">
+        <header><span>${esc(t("notifications"))} · ${rows.length}<small>${esc(t("browserTimezone"))}: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</small></span><button class="icon-btn" type="button" data-close-notifications aria-label="${esc(t("close"))}">×</button></header>
+        ${rows.length ? rows.map(({lead,key,read,eventTime,isAssignment}) => `<button class="notification-item ${read ? "read" : "unread"}" type="button" data-notification-focus="${lead.id}" data-notification-key="${esc(key)}">
+          <strong>${isAssignment ? `${esc(t("assignmentNotification"))} · ` : ""}${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))} <em>${esc(t(read ? "read" : "unread"))}</em></strong>
+          <span>${esc(lv(lead.latestFollowup))} · ${esc(displayDateTime(eventTime))}</span>
+        </button>`).join("") : `<div class="empty"><strong>${esc(t("noNotifications"))}</strong></div>`}
+      </aside>`;
+    }
+
+    function customerCell(lead) {
+      return `<div class="customer-cell">
+        <div>
+          <button class="user-link" type="button" data-detail="${lead.id}">${esc(lead.name)}</button>
+          <div class="customer-phone">${esc(lead.phone)} <button class="copy-phone" type="button" data-copy="${esc(lead.phone)}">⧉ ${esc(t("copy"))}</button></div>
+          <div class="uid">UID ${esc(lead.id)} · ${esc(lead.parent)}</div>
+        </div>
+      </div>`;
+    }
+
+    function statusPill(lead) {
+      const [color, background] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
+      return `<span class="pill status-colored" style="color:${color};background:${background}">${esc(t(lead.subStatus))}</span>`;
+    }
+
+    function profileCell(lead) {
+      return `<div class="profile-cell"><strong>${esc(lead.age)}</strong><span>${esc(lead.city)} · ${esc(lead.source)}</span></div>`;
+    }
+
+    function followupCell(lead) {
+      return `<div class="followup-cell"><strong>${esc(lv(lead.latestFollowup))}${lead.followupSource === "auto" ? ` <em>${esc(t("autoFollowup"))}</em>` : ""}</strong><span>${esc(t("nextFollow"))} ${esc(displayDateTime(lead.nextFollowup))}</span></div>`;
+    }
+
+    function actionCell(lead) {
+      return `<div class="row-actions-fixed">
+        <button class="btn btn-small" type="button" data-call="${lead.id}">${esc(t("dial"))}</button>
+        <button class="btn btn-small" type="button" data-process="${lead.id}">${esc(t("followup"))}</button>
+        <div class="more-wrap">
+          <button class="btn btn-small" type="button" data-more="${lead.id}">${esc(t("more"))} ▾</button>
+          <div class="more-menu ${state.moreLeadId === lead.id ? "open" : ""}">
+            ${["modifyTrialLevel","reassignLead","addMembership","maintainReferral","registerSocial","createFriendReferral","createPaymentLink","returnPool"].map((key) => `<button class="${key === "returnPool" ? "danger" : ""}" type="button" data-more-action="${key}" data-lead="${lead.id}">${esc(t(key))}</button>`).join("")}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderLeadTable(pageRows) {
+      const queue = state.queue;
+      if (queue === "p0") {
+        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("recommendedPlan"))}</th><th>${esc(t("trialReport"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td>
+            <td><span class="plan-tag">${esc(t(lead.recommendedPlan))}</span></td>
+            <td><button class="report-grade grade-${lead.report.grade.toLowerCase()}" type="button" data-report="${lead.id}">${lead.report.grade}</button><span class="report-level">${esc(lead.report.courseLevel)}</span></td>
+            <td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      if (["p1", "p2", "p3"].includes(queue)) {
+        return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      if (queue === "p4") {
+        return `<table class="queue-table p4-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("customerAppointment"))}</th><th>${esc(t("lastOutbound"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+          ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+        </tbody></table>`;
+      }
+      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+      </tbody></table>`;
+    }
+
+    function renderFullTable(pageRows) {
+      return `<table class="queue-table full-table"><thead><tr>
+        <th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("businessLine"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("recommendedPlan"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("owner"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("lastAction"))}</th><th>${esc(t("action"))}</th>
+      </tr></thead><tbody>${pageRows.map((lead) => `<tr>
+        <td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${esc(lineLabel(lead.line))}</td><td>${statusPill(lead)}</td><td>${lead.recommendedPlan ? esc(t(lead.recommendedPlan)) : "—"}</td><td>${esc(stageLabel(lead.stage))}</td><td>${esc(lead.owner)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${esc(lead.lastAction)}</td><td>${actionCell(lead)}</td>
+      </tr>`).join("")}</tbody></table>`;
+    }
+
+    function calendarTime(lead) {
+      const value = lv(lead.appointment) !== "—" ? lv(lead.appointment) : lv(lead.nextFollowup);
+      if (isZoneAware(value)) {
+        const date = new Date(value);
+        return `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;
+      }
+      const match = String(value).match(/(\d{1,2}):(\d{2})/);
+      return match ? `${String(match[1]).padStart(2,"0")}:${match[2]}` : "09:00";
+    }
+
+    function renderCalendar(rows) {
+      const slots = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
+      if (!rows.length) return `<div class="empty"><strong>${esc(t("noSchedule"))}</strong></div>`;
+      return `<div class="day-calendar">
+        <div class="calendar-title">${esc(t("todaySchedule"))}<span>${rows.length}</span></div>
+        ${slots.map((slot) => {
+          const hour = slot.slice(0,2);
+          const events = rows.filter((lead) => calendarTime(lead).slice(0,2) === hour);
+          return `<div class="calendar-row"><time>${slot}</time><div class="calendar-events">
+            ${events.map((lead) => {
+              const [color, background] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
+              const [queueColor, queueBackground] = QUEUE_STYLE[lead.queue] || ["#667085", "#f2f4f7"];
+              return `<button type="button" data-detail="${lead.id}"><strong>${esc(lead.name)}</strong><div class="calendar-labels"><em style="color:${queueColor};background:${queueBackground}">${esc(queueMainLabel(lead.queue))}</em><em style="color:${color};background:${background}">${esc(t(lead.subStatus))}</em></div><span>${esc(calendarTime(lead))}</span></button>`;
+            }).join("") || `<span class="calendar-empty">—</span>`}
+          </div></div>`;
+        }).join("")}
+      </div>`;
+    }
+
+    function render() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        node.textContent = t(node.dataset.i18n);
+      });
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+
+      const rows = state.primaryTab === "myFollowUp" ? visibleRows() : [];
+      const pages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+      if (state.page > pages) state.page = pages;
+      const pageRows = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+      const activeLabel = queueMainLabel(state.queue);
+      const secondaryOptions = [...new Set(baseRows().filter((lead) => queueMatches(lead, state.queue)).map((lead) => lead.subStatus))];
+
+      $("#content").innerHTML = `
+        ${renderPrimaryTabs()}
+        ${state.primaryTab === "myFollowUp" ? renderQueueArea() : ""}
+        <section class="toolbar">
+          <div class="compact-filters">
+            <label>
+              <span class="field-label">${esc(t("search"))}</span>
+              <input class="input" id="search-input" value="${esc(state.search)}" placeholder="${esc(t("searchPlaceholder"))}">
+            </label>
+            <label>
+              <span class="field-label">${esc(t("secondaryStatus"))}</span>
+              <select class="select" id="secondary-status-filter">
+                <option value="all">${esc(t("allStatuses"))}</option>
+                ${secondaryOptions.map((key) => `<option value="${esc(key)}" ${state.secondaryStatus === key ? "selected" : ""}>${esc(t(key))}</option>`).join("")}
+              </select>
+            </label>
+            <button class="btn filter-toggle" id="toggle-filters" type="button">${esc(state.filtersOpen ? t("collapseFilters") : t("expandFilters"))}</button>
+          </div>
+          ${state.filtersOpen ? `<div class="filters expanded-filters">
+            <label>
+              <span class="field-label">${esc(t("businessLine"))}</span>
+              <select class="select" id="line-filter">
+                <option value="all">${esc(t("allLines"))}</option>
+                ${Object.keys(BL_META).map((key) => `<option value="${key}" ${state.line === key ? "selected" : ""}>${esc(lineLabel(key))}</option>`).join("")}
+              </select>
+            </label>
+            <label>
+              <span class="field-label">${esc(t("followStage"))}</span>
+              <select class="select" id="stage-filter">
+                <option value="all">${esc(t("allStages"))}</option>
+                ${Object.keys(STAGE_META).map((key) => `<option value="${key}" ${state.stage === key ? "selected" : ""}>${esc(stageLabel(key))}</option>`).join("")}
+              </select>
+            </label>
+            <div class="actions"><button class="btn" id="reset-filters" type="button">${esc(t("reset"))}</button></div>
+          </div>` : ""}
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div class="panel-title">${esc(t("currentLeads"))}${state.primaryTab === "myFollowUp" ? ` · ${esc(activeLabel)}` : ""}</div>
+            <div class="view-controls">
+              <button class="view-btn ${state.viewMode === "list" ? "active" : ""}" type="button" data-view="list">${esc(t("listView"))}</button>
+              <button class="view-btn ${state.viewMode === "calendar" ? "active" : ""}" type="button" data-view="calendar">${esc(t("calendarView"))}</button>
+              <button class="view-btn ${state.fieldView === "smart" ? "active" : ""}" type="button" data-fields="smart">${esc(t("smartFields"))}</button>
+              <button class="view-btn ${state.fieldView === "full" ? "active" : ""}" type="button" data-fields="full">${esc(t("fullFields"))}</button>
+              <span class="muted">${esc(fmt("total", { n: rows.length }))}</span>
+            </div>
+          </div>
+          ${state.viewMode === "calendar" ? renderCalendar(baseRows()) : pageRows.length ? `<div class="table-wrap">
+            ${state.fieldView === "full" ? renderFullTable(pageRows) : renderLeadTable(pageRows)}
+          </div>
+          <div class="pagination">
+            <button class="page-btn" id="prev-page" type="button" ${state.page <= 1 ? "disabled" : ""}>‹</button>
+            <span class="muted">${esc(fmt("page", { page: state.page, pages }))}</span>
+            <button class="page-btn" id="next-page" type="button" ${state.page >= pages ? "disabled" : ""}>›</button>
+          </div>` : `<div class="empty">
+            <strong>${esc(t("emptyTitle"))}</strong>
+            <span>${esc(t("emptyBody"))}</span>
+            <button class="btn btn-ghost" id="empty-reset" type="button">${esc(t("reset"))}</button>
+          </div>`}
+        </section>
+        ${state.notificationsOpen ? renderNotificationPanel() : ""}`;
+
+      $("#notification-count").textContent = dueNotifications().filter((item) => !item.read).length || "";
+
+      $("#search-input").addEventListener("input", (event) => {
+        state.search = event.target.value;
+        state.page = 1;
+        render();
+        requestAnimationFrame(() => {
+          const input = $("#search-input");
+          input.focus();
+          input.setSelectionRange(input.value.length, input.value.length);
+        });
+      });
+      $("#toggle-filters").addEventListener("click", () => {
+        state.filtersOpen = !state.filtersOpen;
+        render();
+      });
+      $("#secondary-status-filter")?.addEventListener("change", (event) => {
+        state.secondaryStatus = event.target.value;
+        state.page = 1;
+        render();
+      });
+      $("#line-filter")?.addEventListener("change", (event) => {
+        state.line = event.target.value;
+        state.page = 1;
+        render();
+      });
+      $("#stage-filter")?.addEventListener("change", (event) => {
+        state.stage = event.target.value;
+        state.page = 1;
+        render();
+      });
+      $("#reset-filters")?.addEventListener("click", resetFilters);
+      $("#empty-reset")?.addEventListener("click", resetFilters);
+      $("#refresh-queues")?.addEventListener("click", () => showToast(t("queueRefreshed")));
+      $("#prev-page")?.addEventListener("click", () => {
+        state.page = Math.max(1, state.page - 1);
+        render();
+      });
+      $("#next-page")?.addEventListener("click", () => {
+        state.page += 1;
+        render();
+      });
+      document.querySelectorAll("[data-queue]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.queue;
+          state.queue = next;
+          state.secondaryStatus = "all";
+          state.page = 1;
+          render();
+        });
+      });
+      document.querySelectorAll("[data-primary]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.primaryTab = btn.dataset.primary;
+          state.queue = "all";
+          state.page = 1;
+          render();
+        });
+      });
+      document.querySelectorAll("[data-detail]").forEach((btn) => {
+        btn.addEventListener("click", () => openDrawer("detail", btn.dataset.detail));
+      });
+      document.querySelectorAll("[data-close-notifications]").forEach((btn) => btn.addEventListener("click", () => {
+        state.notificationsOpen = false; render();
+      }));
+      document.querySelectorAll("[data-notification-focus]").forEach((btn) => btn.addEventListener("click", () => {
+        const lead = leads.find((item) => item.id === btn.dataset.notificationFocus);
+        const key = btn.dataset.notificationKey;
+        if (key && !state.readNotifications.includes(key)) state.readNotifications.push(key);
+        if (lead?.queue) state.queue = lead.queue;
+        state.secondaryStatus = "all";
+        state.search = lead?.id || "";
+        state.notificationsOpen = false;
+        state.page = 1;
+        render();
+      }));
+      document.querySelectorAll("[data-process]").forEach((btn) => {
+        btn.addEventListener("click", () => openDrawer("process", btn.dataset.process));
+      });
+      document.querySelectorAll("[data-report]").forEach((btn) => {
+        btn.addEventListener("click", () => openReportDrawer(btn.dataset.report));
+      });
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          try { await navigator.clipboard.writeText(btn.dataset.copy); showToast(t("copy")); } catch {}
+        });
+      });
+      document.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => {
+        state.viewMode = btn.dataset.view; render();
+      }));
+      document.querySelectorAll("[data-fields]").forEach((btn) => btn.addEventListener("click", () => {
+        state.fieldView = btn.dataset.fields; state.viewMode = "list"; render();
+      }));
+      document.querySelectorAll("[data-call]").forEach((btn) => btn.addEventListener("click", () => {
+        const lead = leads.find((item) => item.id === btn.dataset.call);
+        showToast(`${t("dial")} · ${lead?.name || ""}`);
+      }));
+      document.querySelectorAll("[data-more]").forEach((btn) => btn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        state.moreLeadId = state.moreLeadId === btn.dataset.more ? null : btn.dataset.more;
+        render();
+      }));
+      document.querySelectorAll("[data-more-action]").forEach((btn) => btn.addEventListener("click", () => {
+        state.moreLeadId = null;
+        showToast(`${t(btn.dataset.moreAction)} · ${leads.find((lead) => lead.id === btn.dataset.lead)?.name || ""}`);
+        render();
+      }));
+    }
+
+    function resetFilters() {
+      state.queue = "p0";
+      state.secondaryStatus = "all";
+      state.search = "";
+      state.line = "all";
+      state.stage = "all";
+      state.page = 1;
+      render();
+    }
+
+    function detailRows(lead) {
+      return [
+        [t("leadId"), lead.id],
+        [t("businessLine"), lineLabel(lead.line)],
+        [t("ageRange"), `${lead.age} · ${lead.city} · ${lead.source}`],
+        [t("intent"), intentLabel(lead.intent)],
+        [t("leadStatus"), t(lead.status)],
+        [t("userStatus"), t(lead.subStatus)],
+        [t("stage"), stageLabel(lead.stage)],
+        [t("queueLabel"), queueMainLabel(lead.queue)],
+        [t("queueReason"), lead.queue ? t(QUEUE_META[lead.queue].reason) : t("processed")],
+        [t("nextAction"), lead.queue ? actionLabel(lead.queue) : t("viewUser")],
+        [t("salesAppointment"), displayDateTime(lead.appointment)],
+        [t("followupDateTime"), displayDateTime(lead.nextFollowup)],
+        [t("description"), lv(lead.latestFollowup) || "—"],
+        [t("recommendedPlan"), lead.recommendedPlan ? t(lead.recommendedPlan) : "—"],
+        [t("meetingCreatedTitle"), lead.meetingCreated ? `${lead.meeting.topic} · ${displayDateTime(lead.meeting.startAt)}` : "—"],
+        [t("ownerName"), lead.owner],
+        [t("lastAction"), lead.lastAction]
+      ];
+    }
+
+    function followupFields(queue, lead) {
+      const currentStatus = lead.subStatus || "p0Unknown";
+      const statusOption = (value, key) => `<option value="${value}" ${currentStatus === value ? "selected" : ""}>${esc(t(key))}</option>`;
+      const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
+        ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}</select></div>
+        <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6" ${lead.recommendedPlan === "planPro6" ? "selected" : ""}>${esc(t("planPro6"))}</option><option value="planMax12" ${lead.recommendedPlan === "planMax12" ? "selected" : ""}>${esc(t("planMax12"))}</option></select></div>` : "";
+      const canReschedule = queue !== "p1" || lead.subStatus !== "trialInProgress";
+      const appointmentValue = ["p1","p2","p3","p4"].includes(queue) && canReschedule ? inputDateTime(lead.appointment) : "";
+      const appointment = appointmentValue ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(appointmentValue)}"></div>` : "";
+      const topAction = queue === "p2" ? `<div class="meeting-action-row"><button class="btn btn-ghost" id="open-meeting" type="button">◉ ${esc(lead.meetingCreated ? t("openMeeting") : t("createLarkMeeting"))}</button></div>` : "";
+      const nextFollowupValue = appointmentValue ? minusMinutes(appointmentValue, 10) : inputDateTime(lead.nextFollowup);
+      return `${status}${topAction}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(nextFollowupValue)}" ${appointmentValue ? "readonly" : ""}><small class="field-hint">${appointmentValue ? esc(t("appointmentReminderHint")) : ""}</small></div>
+        <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>`;
+    }
+
+    function openReportDrawer(leadId) {
+      const lead = leads.find((item) => item.id === leadId);
+      if (!lead?.report) return;
+      state.selectedLeadId = leadId;
+      const drawer = $("#drawer");
+      drawer.innerHTML = `
+        <div class="drawer-head">
+          <div><h2 id="drawer-title">${esc(t("trialReport"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div>
+          <button class="icon-btn" type="button" data-close aria-label="${esc(t("close"))}">×</button>
+        </div>
+        <div class="drawer-body">
+          <div class="report-banner grade-${lead.report.grade.toLowerCase()}">${esc(t("reportGrade"))} ${lead.report.grade} · ${esc(lead.report.courseLevel)}</div>
+          <dl class="report-grid">
+            <div><dt>${esc(t("courseLevel"))}</dt><dd>${esc(lead.report.courseLevel)}</dd></div>
+            <div><dt>${esc(t("learningDuration"))}</dt><dd>${esc(lead.report.duration)}</dd></div>
+            <div><dt>${esc(t("learningTasks"))}</dt><dd>${lead.report.tasks}</dd></div>
+            <div><dt>${esc(t("speakingAttempts"))}</dt><dd>${lead.report.speaking}</dd></div>
+            <div><dt>${esc(t("accuracy"))}</dt><dd>${esc(lead.report.accuracy)}</dd></div>
+            <div><dt>${esc(t("mastery"))}</dt><dd>${esc(lead.report.mastery)}</dd></div>
+            <div><dt>${esc(t("dialogueTurns"))}</dt><dd>${lead.report.dialogue}</dd></div>
+          </dl>
+          <div class="teacher-comment"><strong>${esc(t("teacherComment"))}</strong><p>${esc(state.lang === "zh" ? lead.report.comment : "Recommended to start at Level 4. The student followed repetition drills, spoke proactively, and used shopping expressions well.")}</p></div>
+          <div class="drawer-foot"><button class="btn" type="button" data-close>${esc(t("close"))}</button></div>
+        </div>`;
+      $("#overlay").classList.add("open");
+      $("#overlay").setAttribute("aria-hidden", "false");
+      drawer.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
+    }
+
+    function openDrawer(mode, leadId) {
+      const lead = leads.find((item) => item.id === leadId);
+      if (!lead) return;
+      state.selectedLeadId = leadId;
+      state.processing = false;
+      const drawer = $("#drawer");
+      if (mode === "detail") {
+        drawer.innerHTML = `
+          <div class="drawer-head">
+            <div><h2 id="drawer-title">${esc(t("detailTitle"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div>
+            <button class="icon-btn" type="button" data-close aria-label="${esc(t("close"))}">×</button>
+          </div>
+          <div class="drawer-body">
+            <h3>${esc(t("basicInfo"))}</h3>
+            <dl class="detail-grid">
+              ${detailRows(lead).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}
+            </dl>
+            <div class="drawer-foot">
+              <button class="btn" type="button" data-close>${esc(t("close"))}</button>
+              ${lead.queue ? `<button class="btn btn-primary" type="button" data-switch-process>${esc(actionLabel(lead.queue))}</button>` : ""}
+            </div>
+          </div>`;
+      } else {
+        drawer.innerHTML = `
+          <div class="drawer-head">
+            <div><h2 id="drawer-title">${esc(t("processTitle"))}</h2><p>${esc(lead.name)} · ${esc(queueMainLabel(lead.queue))}</p></div>
+            <button class="icon-btn" type="button" data-close aria-label="${esc(t("close"))}">×</button>
+          </div>
+          <form class="drawer-body" id="process-form">
+            <div class="detail-grid" style="margin-bottom:18px">
+              <dt>${esc(t("queueReason"))}</dt><dd>${esc(t(QUEUE_META[lead.queue].reason))}</dd>
+              <dt>${esc(t("nextAction"))}</dt><dd>${esc(actionLabel(lead.queue))}</dd>
+            </div>
+            <div class="form-grid">
+              ${followupFields(lead.queue, lead)}
+            </div>
+            <div class="drawer-foot">
+              <button class="no-intent-button" type="button" id="mark-no-intent">${esc(t("noIntent"))}</button>
+              <button class="btn" type="button" data-close>${esc(t("cancel"))}</button>
+              <button class="btn btn-primary" type="submit">${esc(t("save"))}</button>
+            </div>
+          </form>`;
+      }
+      $("#overlay").classList.add("open");
+      $("#overlay").setAttribute("aria-hidden", "false");
+      bindDrawer(lead, mode);
+    }
+
+    function showMeetingSuccess(lead, drawer) {
+      drawer.innerHTML = `<div class="drawer-head"><div><h2 id="drawer-title">${esc(t("meetingCreatedTitle"))}</h2><p>${esc(lead.name)}</p></div></div>
+        <div class="drawer-body"><div class="meeting-success"><strong>${esc(lead.meeting.topic)}</strong><span>${esc(displayDateTime(lead.meeting.startAt))} · ${esc(lead.meeting.duration)} ${esc(t("minutes"))} · ${esc(lead.meeting.owner)}</span><code>${esc(lead.meeting.url)}</code></div>
+        <div class="drawer-foot"><button class="btn" type="button" id="copy-meeting">${esc(t("copyMeetingLink"))}</button><button class="btn btn-primary" type="button" id="finish-meeting">${esc(t("close"))}</button></div></div>`;
+      $("#copy-meeting").addEventListener("click", async () => { try { await navigator.clipboard.writeText(lead.meeting.url); showToast(t("copyMeetingLink")); } catch {} });
+      $("#finish-meeting").addEventListener("click", () => { closeDrawer(); render(); showToast(t("saveSuccess")); });
+    }
+
+    function openMeetingDrawer(lead) {
+      const drawer = $("#drawer");
+      if (lead.meeting) {
+        showMeetingSuccess(lead, drawer);
+        return;
+      }
+      const topic = state.lang === "zh" ? `顾问咨询 - ${lead.name}` : `Consultation - ${lead.name}`;
+      drawer.innerHTML = `
+        <div class="drawer-head"><div><h2 id="drawer-title">${esc(t("createLarkMeeting"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div><button class="icon-btn" type="button" data-back>×</button></div>
+        <form class="drawer-body" id="meeting-form">
+          <div class="form-field"><label>${esc(t("meetingTopic"))}</label><input class="input" id="meeting-topic" value="${esc(topic)}"></div>
+          <div class="form-grid">
+            <div class="form-field"><label>${esc(t("appointmentTime"))}</label><input class="input" id="meeting-start" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>
+            <div class="form-field"><label>${esc(t("meetingDuration"))}</label><select class="select" id="meeting-duration"><option value="15">15 ${esc(t("minutes"))}</option><option value="30" selected>30 ${esc(t("minutes"))}</option><option value="45">45 ${esc(t("minutes"))}</option><option value="60">60 ${esc(t("minutes"))}</option></select></div>
+          </div>
+          <div class="form-field"><label>${esc(t("salesOwner"))}</label><input class="input" value="${esc(lead.owner)}" readonly></div>
+          <div class="drawer-foot"><button class="btn" type="button" data-back>${esc(t("cancel"))}</button><button class="btn btn-primary" type="submit">${esc(t("createLarkMeeting"))}</button></div>
+        </form>`;
+      drawer.querySelectorAll("[data-back]").forEach((btn) => btn.addEventListener("click", () => openDrawer("process", lead.id)));
+      $("#meeting-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        lead.meetingCreated = true;
+        lead.meeting = {
+          topic: $("#meeting-topic").value,
+          startAt: $("#meeting-start").value,
+          duration: $("#meeting-duration").value,
+          owner: lead.owner,
+          url: `https://meetings.larksuite.com/m/${Date.now().toString().slice(-6)}`
+        };
+        showMeetingSuccess(lead, drawer);
+      });
+    }
+
+    function openNoIntentReason(lead) {
+      const layer = document.createElement("div");
+      layer.className = "reason-layer";
+      layer.innerHTML = `<div class="reason-dialog">
+        <h3>${esc(t("noIntentReason"))}</h3>
+        <label>${esc(t("noIntentReason"))}
+          <select class="select" id="no-intent-reason"><option value="">—</option><option value="noDemand">${esc(t("reasonNoDemand"))}</option><option value="notConvenient">${esc(t("reasonNotConvenient"))}</option><option value="budget">${esc(t("reasonBudget"))}</option><option value="voicemail">${esc(t("reasonVoicemail"))}</option><option value="other">${esc(t("reasonOther"))}</option></select>
+        </label>
+        <label id="other-reason-wrap" hidden>${esc(t("otherReason"))}<textarea class="textarea" id="other-reason" maxlength="300"></textarea></label>
+        <div class="drawer-foot"><button class="btn" type="button" data-reason-cancel>${esc(t("cancel"))}</button><button class="btn btn-primary" type="button" id="confirm-no-intent" disabled>${esc(t("confirmNoIntent"))}</button></div>
+      </div>`;
+      $("#drawer").appendChild(layer);
+      const select = layer.querySelector("#no-intent-reason");
+      const confirm = layer.querySelector("#confirm-no-intent");
+      select.addEventListener("change", () => {
+        layer.querySelector("#other-reason-wrap").hidden = select.value !== "other";
+        confirm.disabled = !select.value;
+      });
+      layer.querySelector("[data-reason-cancel]").addEventListener("click", () => layer.remove());
+      confirm.addEventListener("click", () => {
+        const other = layer.querySelector("#other-reason").value.trim();
+        if (select.value === "other" && !other) return;
+        lead.queue = null;
+        lead.subStatus = "closedStatus";
+        lead.noIntentReason = select.value;
+        lead.noIntentReasonNote = select.value === "other" ? other : "";
+        lead.latestFollowup = bi(`${t("noIntent")}：${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`, `Not interested: ${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`);
+        lead.nextFollowup = "";
+        lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
+        closeDrawer();
+        render();
+        showToast(t("saveSuccess"));
+      });
+    }
+
+    function bindDrawer(lead, mode) {
+      $("#drawer").querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
+      if (mode === "detail") {
+        $("#drawer [data-switch-process]")?.addEventListener("click", () => openDrawer("process", lead.id));
+        return;
+      }
+      $("#mark-no-intent").addEventListener("click", () => openNoIntentReason(lead));
+      $("#open-meeting")?.addEventListener("click", () => openMeetingDrawer(lead));
+      const appointmentInput = $("#appointment-time");
+      const followupInput = $("#followup-time");
+      if (appointmentInput && followupInput) {
+        followupInput.readOnly = true;
+        appointmentInput.addEventListener("input", () => {
+          followupInput.value = minusMinutes(appointmentInput.value, 10);
+        });
+      }
+      $("#process-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (state.processing) return;
+        state.processing = true;
+        const changed = applyFollowup(lead, {
+          status: $("#user-status")?.value || "",
+          plan: $("#recommended-plan")?.value || "",
+          appointment: $("#appointment-time")?.value || "",
+          nextFollowup: $("#followup-time")?.value || "",
+          notes: $("#notes")?.value.trim() || "",
+          createMeeting: Boolean(lead.meetingCreated)
+        });
+        closeDrawer();
+        render();
+        showToast(t(changed ? "saveSuccess" : "noChanges"));
+      });
+    }
+
+    function applyFollowup(lead, values) {
+      const statusChanged = lead.queue === "p0" && values.status !== (lead.subStatus || "p0Unknown");
+      const canChangeAppointment = lead.queue !== "p1" || lead.subStatus !== "trialInProgress";
+      const changed =
+        statusChanged ||
+        values.plan !== (lead.recommendedPlan || "") ||
+        (canChangeAppointment && values.appointment !== inputDateTime(lead.appointment)) ||
+        values.nextFollowup !== inputDateTime(lead.nextFollowup) ||
+        values.notes !== String(lv(lead.latestFollowup) || "") ||
+        values.createMeeting !== Boolean(lead.meetingCreated);
+      if (!changed) return false;
+      lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
+      if (values.notes) {
+        lead.latestFollowup = values.notes;
+        lead.followupSource = "manual";
+      }
+      if (values.nextFollowup) lead.nextFollowup = values.nextFollowup;
+      if (values.plan) lead.recommendedPlan = values.plan;
+      if (values.appointment) lead.appointment = values.appointment;
+      if (values.status) {
+        lead.subStatus = values.status;
+      }
+      if (values.createMeeting) lead.meetingCreated = true;
+      if (values.appointment) {
+        const appointmentDate = values.appointment.slice(0, 10);
+        const today = "2026-12-05";
+        lead.nextFollowup = minusMinutes(values.appointment, 10);
+        if (lead.queue === "p4") lead.rescheduleCount = 0;
+        else lead.rescheduleCount = Number(lead.rescheduleCount || 0) + 1;
+        lead.stage = "booked";
+        lead.subStatus = "bookedToday";
+        if (appointmentDate === today) {
+          lead.queue = "p2";
+        } else {
+          lead.queue = "other";
+          lead.subStatus = lead.rescheduleCount > 0 ? "rescheduledFuture" : "futureBooked";
+        }
+      }
+      return true;
+    }
+
+    function closeDrawer() {
+      $("#overlay").classList.remove("open");
+      $("#overlay").setAttribute("aria-hidden", "true");
+      state.selectedLeadId = null;
+      state.processing = false;
+    }
+
+    $("#overlay").addEventListener("click", (event) => {
+      if (event.target === $("#overlay")) closeDrawer();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && $("#overlay").classList.contains("open")) closeDrawer();
+    });
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem("crm-quick-filter-lang", state.lang);
+        render();
+      });
+    });
+    $("#notification-toggle").addEventListener("click", () => {
+      state.notificationsOpen = !state.notificationsOpen;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
