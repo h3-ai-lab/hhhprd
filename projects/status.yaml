@@ -1,6 +1,6 @@
 version: 1
 updated_at: 2026-12-07
-source: "新增落地页 YouTube 视频嵌播与点击原位播放项目"
+source: "同步 5 个已上传项目为待评审"
 projects:
   - id: REQ-LP-VIDEO-001
     slug: lp-youtube-video-playback
@@ -20,23 +20,23 @@ projects:
   - id: REQ-CLAIM-001
     slug: user-center-lead-claim
     name: 用户中心线索领取
-    status: 待上传
-    lark_url: null
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/GP30wILz9i0EKdkTwdejl1Brp6c
   - id: REQ-ASSIGN-002
     slug: crm-lead-import-cc-assignment
     name: CRM导入线索按CC邮箱分配
-    status: 待上传
-    lark_url: null
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/UNFdw04xui0b9Gk2yZDjpm3mp6d
   - id: LP-PROMO-001
     slug: lp-promo-code-entry-visibility
     name: LP 支付落地页优惠资格与优惠码入口控制
-    status: 待上传
-    lark_url: null
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/Ikpdw0G9kixDtck5nlgjlGcQpDc
   - id: REQ-MEMBER-001
     slug: crm-membership-family-plan
     name: CRM 添加会员时长支持家庭套餐与 Pro/Max
-    status: 待上传
-    lark_url: null
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/ZAs8wK4j7iz0EGkvgIqj4OsCpoe
   - id: REQ-SLA-001
     slug: lead-response-sla-touch
     name: 新线索五分钟首联与三次三小时触达
@@ -45,8 +45,8 @@ projects:
   - id: REQ-LEVEL-001
     slug: formal-course-level
     name: 已付费列表调整正式课等级
-    status: 待上传
-    lark_url: null
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/EYj4wl4PSi8uUrkn34DjDeubpFh
   - id: REQ-ASSIGN-001
     slug: crm-channel-lead-routing
     name: CRM渠道线索自动分配到小组

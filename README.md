@@ -20,12 +20,12 @@
 | LP视频支持 YouTube 与点击原位播放 | 待上传 | [PRD](projects/lp-youtube-video-playback/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-youtube-video-playback/prototype/) |
 | 高优触达工作台 | 待上传 | [PRD](projects/crm-priority-touch-workbench/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-priority-touch-workbench/prototype/) |
 | CRM 整体产品体系 | 持续维护 | [整体框架](shared/memory/product-framework.md) | — |
-| 用户中心线索领取 | 待上传 | [PRD](projects/user-center-lead-claim/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/) |
-| CRM导入线索按CC邮箱分配 | 待上传 | [PRD](projects/crm-lead-import-cc-assignment/prd/PRD.md) | — |
-| LP 支付落地页优惠资格与优惠码入口控制 | 待上传 | [PRD](projects/lp-promo-code-entry-visibility/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-promo-code-entry-visibility/prototype/) |
-| CRM 添加会员时长支持家庭套餐与 Pro/Max | 待上传 | [PRD](projects/crm-membership-family-plan/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-membership-family-plan/prototype/) |
+| 用户中心线索领取 | 待评审 | [PRD](projects/user-center-lead-claim/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/) |
+| CRM导入线索按CC邮箱分配 | 待评审 | [PRD](projects/crm-lead-import-cc-assignment/prd/PRD.md) | — |
+| LP 支付落地页优惠资格与优惠码入口控制 | 待评审 | [PRD](projects/lp-promo-code-entry-visibility/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-promo-code-entry-visibility/prototype/) |
+| CRM 添加会员时长支持家庭套餐与 Pro/Max | 待评审 | [PRD](projects/crm-membership-family-plan/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-membership-family-plan/prototype/) |
 | 新线索五分钟首联与三次三小时触达 | 待上传 | [PRD](projects/lead-response-sla-touch/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lead-response-sla-touch/prototype/) |
-| 已付费列表调整正式课等级 | 待上传 | [PRD](projects/formal-course-level/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/formal-course-level/prototype/) |
+| 已付费列表调整正式课等级 | 待评审 | [PRD](projects/formal-course-level/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/formal-course-level/prototype/) |
 | CRM渠道线索自动分配到小组 | 评审后修订 | [PRD](projects/crm-channel-lead-routing/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-channel-lead-routing/prototype/) |
 | CC 快捷工作队列 | 评审后修订 | [PRD](projects/crm-operating-closure/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-operating-closure/prototype/) |
 | CC活跃度看板 | 评审后修订 | [PRD](projects/cc-activity-dashboard/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/cc-activity-dashboard/prototype/) |

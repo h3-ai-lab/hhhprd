@@ -1,6 +1,6 @@
 id: REQ-MEMBER-001
 name: CRM 添加会员时长支持家庭套餐与 Pro/Max
-status: 待上传
+status: 待评审
 workflow:
   base: ../../shared/workflows/prd-2.0.md
   overrides: workflow/overrides.md

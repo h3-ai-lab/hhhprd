@@ -1,6 +1,6 @@
 id: REQ-LEVEL-001
 name: 已付费列表调整正式课等级
-status: 待上传
+status: 待评审
 workflow:
   base: ../../shared/workflows/prd-2.0.md
   overrides: workflow/overrides.md
