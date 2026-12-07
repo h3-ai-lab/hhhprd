@@ -651,7 +651,7 @@
         createPaymentLink: "创建专属支付链接", returnPool: "退回公海",
         futureBooked: "已预约未来", rescheduledFuture: "改期预约未来",
         historyConnectedUnbooked: "历史已接通未预约", historyNotCalled: "历史未外呼",
-        historyNotConnected: "历史未接通", paidStatus: "已付费", closedStatus: "已关闭",
+        historyNotConnected: "历史未接通", rejectedStatus: "明确拒绝", closedStatus: "主动关闭",
         invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
         todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
@@ -744,7 +744,7 @@
         createPaymentLink: "Create payment link", returnPool: "Return to pool",
         futureBooked: "Future appointment", rescheduledFuture: "Rescheduled future",
         historyConnectedUnbooked: "Connected, unbooked", historyNotCalled: "History: not called",
-        historyNotConnected: "History: not connected", paidStatus: "Paid", closedStatus: "Closed",
+        historyNotConnected: "History: not connected", rejectedStatus: "Explicitly declined", closedStatus: "Manually closed",
         invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
         todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
@@ -847,10 +847,9 @@
       historyConnectedUnbooked: ["#475467", "#f2f4f7"],
       historyNotCalled: ["#596579", "#f4f5f7"],
       historyNotConnected: ["#3f4b5c", "#eceff3"],
-      paidStatus: ["#667085", "#f2f4f7"],
+      rejectedStatus: ["#7a4c4c", "#f6eeee"],
       closedStatus: ["#6b7280", "#f2f4f7"],
       invalidStatus: ["#7a4c4c", "#f6eeee"],
-      dataConflict: ["#6941c6", "#f4f0ff"]
     };
 
     const STAGE_META = {
@@ -923,7 +922,7 @@
       const p0Statuses = ["p0High", "p0Decision", "p0LinkUnpaid", "p0DepositDue", "p0Unknown"];
       const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday", "clientBookedPending"];
       const p3Statuses = ["bookingMissed", "rescheduledNoShow"];
-      const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "paidStatus", "closedStatus", "invalidStatus", "dataConflict"];
+      const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "rejectedStatus", "closedStatus", "invalidStatus", "duplicateStatus"];
       const isTodayAssigned = id === "L-261123-32";
       const derivedSubStatus = dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
         : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
@@ -1616,8 +1615,9 @@
       confirm.addEventListener("click", () => {
         const other = layer.querySelector("#other-reason").value.trim();
         if (select.value === "other" && !other) return;
+        const terminalStatus = ["p2", "p3"].includes(lead.queue) ? "closedStatus" : "rejectedStatus";
         lead.queue = null;
-        lead.subStatus = "closedStatus";
+        lead.subStatus = terminalStatus;
         lead.noIntentReason = select.value;
         lead.noIntentReasonNote = select.value === "other" ? other : "";
         lead.latestFollowup = bi(`${t("noIntent")}：${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`, `Not interested: ${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`);
