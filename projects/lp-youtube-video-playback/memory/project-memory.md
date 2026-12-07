@@ -1,4 +1,4 @@
-# 落地页视频支持 YouTube 与点击原位播放 Memory
+# LP视频支持 YouTube 与点击原位播放 Memory
 
 ## Confirmed Facts
 

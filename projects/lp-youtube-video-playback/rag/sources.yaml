@@ -1,5 +1,9 @@
 version: 1
 sources:
+  - id: lark-prd-source
+    url: https://qjphu5vphyf4.jp.larksuite.com/wiki/MKb0wWaSaiw9IakXazkjj5BgpTf
+    purpose: 当前 PRD 正文来源，2026-12-07 第 6 版
+    priority: authoritative
   - id: youtube-video-requirement
     path: codex://threads/01a24f5b-6c2d-7f62-80f1-3ec162fbc5dc
     purpose: 2026-12-07 YouTube 链接、iframe 播放分支、点击原位播放、历史兼容和上线边界讨论

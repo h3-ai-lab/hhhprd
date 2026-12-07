@@ -393,7 +393,7 @@ function parseYouTube(source) {
   if (host === "youtu.be") {
     id = parts[0] || "";
     format = "short";
-  } else if (host === "youtube.com" || host === "m.youtube.com") {
+  } else if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
     if (parts[0] === "watch") {
       id = url.searchParams.get("v") || "";
       format = "watch";
@@ -812,7 +812,7 @@ function renderMedia(skin, info, inModal) {
     </div>`;
   }
   if (info.kind === "youtube") {
-    const iframeUrl = `https://www.youtube.com/embed/${encodeURIComponent(info.id)}?autoplay=1&playsinline=1`;
+    const iframeUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(info.id)}?autoplay=1&playsinline=1`;
     return `<div class="player-loading"><div><div class="spinner"></div>${esc(t("video.loading"))}</div></div>
       <iframe class="media-iframe" src="${esc(iframeUrl)}" title="${esc(t("video.player"))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
   }

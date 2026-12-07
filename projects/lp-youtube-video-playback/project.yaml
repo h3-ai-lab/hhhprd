@@ -1,5 +1,5 @@
 id: REQ-LP-VIDEO-001
-name: 落地页视频支持 YouTube 与点击原位播放
+name: LP视频支持 YouTube 与点击原位播放
 status: 待上传
 workflow:
   base: ../../shared/workflows/prd-2.0.md

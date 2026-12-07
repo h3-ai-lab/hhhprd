@@ -4,7 +4,7 @@ source: "新增落地页 YouTube 视频嵌播与点击原位播放项目"
 projects:
   - id: REQ-LP-VIDEO-001
     slug: lp-youtube-video-playback
-    name: 落地页视频支持 YouTube 与点击原位播放
+    name: LP视频支持 YouTube 与点击原位播放
     status: 待上传
     lark_url: null
   - id: REQ-CC-004
