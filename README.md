@@ -17,6 +17,7 @@
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
 | CC 跟进工作台 | 待上传 | [PRD](projects/crm-cc-followup-workbench/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-followup-workbench/prototype/) |
+| 落地页视频支持 YouTube 与点击原位播放 | 待上传 | [PRD](projects/lp-youtube-video-playback/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-youtube-video-playback/prototype/) |
 | 高优触达工作台 | 待上传 | [PRD](projects/crm-priority-touch-workbench/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-priority-touch-workbench/prototype/) |
 | CRM 整体产品体系 | 持续维护 | [整体框架](shared/memory/product-framework.md) | — |
 | 用户中心线索领取 | 待上传 | [PRD](projects/user-center-lead-claim/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/user-center-lead-claim/prototype/) |
@@ -67,6 +68,8 @@
 ## GitHub Pages
 
 - 项目入口：<https://h3-ai-lab.github.io/hhhprd/>
+- 落地页视频支持 YouTube 与点击原位播放 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-lp-youtube-video-playback.html>
+- 落地页视频支持 YouTube 与点击原位播放原型：<https://h3-ai-lab.github.io/hhhprd/projects/lp-youtube-video-playback/prototype/>
 - 高优触达工作台 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-priority-touch-workbench.html>
 - 高优触达工作台原型：<https://h3-ai-lab.github.io/hhhprd/projects/crm-priority-touch-workbench/prototype/>
 - 用户中心线索领取 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-user-center-lead-claim.html>

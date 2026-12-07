@@ -1,0 +1,22 @@
+version: 1
+sources:
+  - id: youtube-video-requirement
+    path: codex://threads/01a24f5b-6c2d-7f62-80f1-3ec162fbc5dc
+    purpose: 2026-12-07 YouTube 链接、播放方式、历史兼容和上线边界讨论
+    priority: authoritative
+  - id: landing-page-admin
+    path: ../../../../crm-manual/docs/marketing/M-04.md
+    purpose: 现有落地页、皮肤与视频配置的模块边界
+    priority: authoritative
+  - id: lp-video-existing-pattern
+    path: ../../lp-promo-code-entry-visibility/prd/PRD.md
+    purpose: 新管台落地页配置、预览、权限和历史兼容的写法参考
+    priority: high
+  - id: user-experience-guidance
+    path: ../../../shared/skills/crm-prd-authoring/references/07-user-experience-journey.md
+    purpose: C 端播放体验、异常恢复与移动端页面状态
+    priority: supporting
+  - id: permission-guidance
+    path: ../../../shared/skills/crm-prd-authoring/references/04-permission-audit.md
+    purpose: 皮肤查看、编辑、预览和审计权限边界
+    priority: supporting
