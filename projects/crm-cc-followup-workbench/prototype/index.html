@@ -153,8 +153,8 @@
     .daily-metrics b { color: var(--navy); font-size: 20px; }
     .daily-metrics span:last-child b { color: var(--green); font-size: 16px; }
 
-    .crumb { margin-bottom: 3px; color: var(--muted); font-size: 12px; }
-    .title { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; }
+    .crumb { margin-bottom: 3px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .title { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; white-space: nowrap; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
     .notification-button { position: relative; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
     .notification-button span { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--red); font-size: 10px; line-height: 17px; }
@@ -354,14 +354,14 @@
     .view-controls { display: flex; align-items: center; gap: 6px; }
     .view-btn { min-height: 29px; padding: 4px 9px; border: 1px solid #dce3ed; border-radius: 7px; color: #596678; background: #fff; font-size: 11px; }
     .view-btn.active { color: #fff; border-color: var(--blue); background: var(--blue); }
-    .row-actions-fixed { display: flex; align-items: center; gap: 6px; }
+    .row-actions-fixed { display: flex; align-items: center; gap: 6px; min-width: 168px; }
     .more-wrap { position: relative; }
     .more-menu { position: absolute; top: 36px; right: 0; z-index: 8; display: none; width: 190px; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }
     .more-menu.open { display: grid; }
     .more-menu button { padding: 9px 10px; border: 0; border-radius: 6px; color: #344054; background: #fff; text-align: left; font-size: 12px; }
     .more-menu button:hover { background: #f3f7fd; }
     .more-menu button.danger { color: var(--red); }
-    .full-table { min-width: 1680px; }
+    .full-table { min-width: 2600px; }
     .day-calendar { padding: 16px 20px 24px; }
     .calendar-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 16px; font-weight: 750; }
     .calendar-title span { padding: 1px 8px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 11px; }
@@ -392,7 +392,7 @@
     .user-link { padding: 0; border: 0; color: var(--blue); background: none; font-weight: 700; text-align: left; }
     .user-link:hover { text-decoration: underline; }
     .uid { margin-top: 2px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .customer-cell { display: flex; align-items: center; min-width: 250px; }
+    .customer-cell { display: flex; align-items: center; min-width: 220px; }
     .customer-phone { display: flex; align-items: center; gap: 7px; margin-top: 3px; color: #617089; font-size: 12px; }
     .profile-cell { display: grid; gap: 4px; white-space: nowrap; }
     .profile-cell strong { color: #344054; font-size: 12px; }
@@ -400,7 +400,7 @@
     .copy-phone { padding: 2px 6px; border: 1px solid #cddff8; border-radius: 6px; color: var(--blue); background: #f6f9ff; font-size: 10px; }
     .queue-table { min-width: 880px; }
     .p4-table { min-width: 1080px; }
-    .followup-cell { display: grid; min-width: 230px; max-width: 340px; white-space: normal; }
+    .followup-cell { display: grid; min-width: 205px; max-width: 320px; white-space: normal; }
     .followup-cell strong { overflow: hidden; color: #26364c; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
     .followup-cell strong em { padding: 1px 5px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 9px; font-style: normal; font-weight: 600; }
     .followup-cell span { margin-top: 4px; color: var(--muted); font-size: 11px; }
@@ -522,6 +522,62 @@
     .meeting-success { display: grid; gap: 9px; padding: 14px; border: 1px solid #cfe2fb; border-radius: 10px; background: #f5f9ff; }
     .meeting-success span { color: var(--muted); font-size: 12px; }
     .meeting-success code { overflow-wrap: anywhere; color: #245ba8; }
+    .metric-help { display: inline-grid; width: 16px; height: 16px; place-items: center; margin-left: 3px; border: 1px solid #cdd8e6; border-radius: 50%; color: #667085; background: #fff; font-size: 9px; font-weight: 700; cursor: help; }
+    .filter-group { display: grid; gap: 9px; margin-top: 4px; }
+    .filter-row { display: grid; grid-template-columns: repeat(5, minmax(135px, 1fr)); gap: 10px; align-items: end; }
+    .filter-row.three { grid-template-columns: repeat(3, minmax(150px, 1fr)); }
+    .filter-row.six { grid-template-columns: repeat(6, minmax(125px, 1fr)); }
+    .filter-group-title { color: #667085; font-size: 11px; font-weight: 750; letter-spacing: .04em; }
+    .range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px; align-items: center; }
+    .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
+    .calendar-toolbar-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .calendar-date { width: 160px; }
+    .calendar-legend { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 11px; }
+    .calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .calendar-legend i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .calendar-event { min-width: 220px; border: 1px solid #cbdcf4; border-radius: 8px; background: #f5f9ff; }
+    .calendar-event button { width: 100%; border: 0; background: transparent; text-align: left; }
+    .calendar-event-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .calendar-event-meta em { padding: 1px 6px; border-radius: 999px; font-size: 9px; font-style: normal; font-weight: 650; }
+    .detail-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .detail-tab { flex: 0 0 auto; padding: 7px 10px; border: 1px solid #dce3ed; border-radius: 7px; color: #596678; background: #fff; font-size: 12px; }
+    .detail-tab.active { color: #fff; border-color: var(--blue); background: var(--blue); }
+    .detail-section { margin-top: 16px; }
+    .detail-section h3 { margin: 0 0 10px; font-size: 15px; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .mini-card { padding: 12px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .mini-card strong, .mini-card span, .mini-card small { display: block; }
+    .mini-card span { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .mini-card small { margin-top: 5px; color: #475467; }
+    .timeline { display: grid; gap: 10px; }
+    .timeline-item { position: relative; padding: 0 0 0 20px; }
+    .timeline-item::before { content: ""; position: absolute; left: 3px; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); }
+    .timeline-item::after { content: ""; position: absolute; left: 6px; top: 17px; bottom: -8px; width: 1px; background: #dbe4ef; }
+    .timeline-item:last-child::after { display: none; }
+    .timeline-item strong { display: block; font-size: 12px; }
+    .timeline-item span { color: var(--muted); font-size: 11px; }
+    .inline-empty { padding: 18px; border: 1px dashed #d8e0ea; border-radius: 9px; color: var(--muted); text-align: center; }
+    .form-note { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .status-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 7px; }
+    .sync-warning { margin: 10px 0 14px; padding: 9px 11px; border: 1px solid #f0d38b; border-radius: 8px; color: #7a5300; background: #fff9e9; font-size: 12px; }
+    .business-modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 18px; background: rgba(16,35,63,.32); }
+    .modal-sheet { width: min(470px, 100%); max-height: 88vh; overflow: auto; padding: 20px; border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+    .modal-sheet h3 { margin: 0 0 14px; }
+    .modal-sheet form { display: grid; gap: 13px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .meeting-card { padding: 13px; border: 1px solid #d5e2f5; border-radius: 10px; background: #f7faff; }
+    .meeting-card header { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .meeting-card code { overflow-wrap: anywhere; color: #245ba8; font-size: 11px; }
+    .meeting-card footer { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .call-dock { position: fixed; z-index: 80; left: 50%; bottom: 22px; width: min(720px, calc(100vw - 28px)); display: flex; align-items: center; gap: 13px; padding: 11px 14px; border: 1px solid #cfe0f8; border-radius: 14px; background: #122744; color: #fff; box-shadow: 0 16px 50px rgba(10,28,57,.28); transform: translateX(-50%); }
+    .call-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 50%; color: #fff; background: #1f77e8; }
+    .call-copy { min-width: 0; flex: 1; }
+    .call-copy strong, .call-copy span { display: block; }
+    .call-copy span { margin-top: 2px; color: #b9c8dc; font-size: 11px; }
+    .call-timer { min-width: 53px; color: #fff; font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .call-dock .btn { color: #fff; border-color: rgba(255,255,255,.24); background: rgba(255,255,255,.08); }
+    .call-dock .hangup { border-color: #e16b6b; background: #c93d3d; }
+    .target-select { min-width: 168px; }
 
     .toast {
       position: fixed;
@@ -563,6 +619,9 @@
       .queue-chip { min-height: 37px; padding-bottom: 8px; }
       .panel-head { align-items: flex-start; flex-direction: column; }
       .drawer { width: 100%; }
+      .filter-row, .filter-row.three, .filter-row.six, .split-grid { grid-template-columns: 1fr; }
+      .call-dock { align-items: flex-start; flex-wrap: wrap; }
+      .call-copy { flex-basis: calc(100% - 50px); }
     }
   </style>
 </head>
@@ -578,7 +637,7 @@
       </div>
       <nav>
         <div class="nav-label" data-i18n="customerOps">客户经营</div>
-        <button class="nav-btn active" type="button"><span class="nav-icon">▦</span><span data-i18n="salesCenter">销售中心</span></button>
+        <div class="nav-btn active" aria-current="page"><span class="nav-icon">▦</span><span data-i18n="salesCenter">销售中心</span></div>
       </nav>
       <div class="sidebar-foot"><span class="status-dot"></span><span data-i18n="systemOnline">系统运行正常</span></div>
     </aside>
@@ -589,13 +648,13 @@
           <div class="crumb" data-i18n="breadcrumb">销售管理 / 销售中心</div>
           <h1 class="title" data-i18n="pageTitle">销售中心</h1>
         </div>
-        <div class="daily-metrics" aria-label="今日工作情况">
+        <div class="daily-metrics" id="daily-metrics">
           <strong data-i18n="todaySummary">今日</strong>
-          <span><small data-i18n="callsToday">外呼</small><b>10</b></span>
-          <span><small data-i18n="connectedToday">接通</small><b>5</b></span>
-          <span><small data-i18n="bookedTodayMetric">预约</small><b>7</b></span>
-          <span><small data-i18n="dealsToday">成交</small><b>2</b></span>
-          <span><small>GMV</small><b>THB 89,999</b></span>
+          <span data-metric-tip="metricCallsTip"><small data-i18n="callsToday">外呼</small><b id="metric-calls">0</b><i class="metric-help">?</i></span>
+          <span data-metric-tip="metricConnectedTip"><small data-i18n="connectedToday">接通</small><b id="metric-connected">0</b><i class="metric-help">?</i></span>
+          <span data-metric-tip="metricBookedTip"><small data-i18n="bookedTodayMetric">预约</small><b id="metric-booked">0</b><i class="metric-help">?</i></span>
+          <span data-metric-tip="metricDealsTip"><small data-i18n="dealsToday">成交</small><b id="metric-deals">0</b><i class="metric-help">?</i></span>
+          <span data-metric-tip="metricGmvTip"><small>GMV</small><b id="metric-gmv">—</b><i class="metric-help">?</i></span>
         </div>
         <div class="top-actions">
           <button class="notification-button" id="notification-toggle" type="button" aria-label="跟进通知">🔔<span id="notification-count"></span></button>
@@ -604,7 +663,6 @@
             <button class="lang-btn" type="button" data-lang="en">EN</button>
           </div>
           <div class="account">
-            <div class="avatar">L</div>
             <div class="account-copy"><strong>Linh Nguyen</strong><span data-i18n="role">销售专员</span></div>
           </div>
         </div>
@@ -625,19 +683,22 @@
         brandSub: "客户经营工作台", customerOps: "客户经营", salesCenter: "销售中心",
         userCenter: "用户中心", systemOnline: "系统运行正常", breadcrumb: "销售管理 / 销售中心",
         pageTitle: "销售中心", role: "销售专员", search: "搜索手机号 / 用户 ID / 姓名",
-        todaySummary: "今日", callsToday: "外呼", connectedToday: "接通", bookedTodayMetric: "预约", dealsToday: "成交",
+        todaySummary: "今日", todayWorkload: "今日工作情况", callsToday: "外呼", connectedToday: "接通", bookedTodayMetric: "预约", dealsToday: "成交",
+        metricCallsTip: "今日真实发起的外呼事件数；按 Call ID 去重", metricConnectedTip: "今日有效接通的外呼事件数；按 Call ID 去重",
+        metricBookedTip: "今日首次形成有效预约的去重 Lead 数", metricDealsTip: "今日首次形成有效支付的去重 Lead 数",
+        metricGmvTip: "今日有效支付金额；按支付 ID 去重，按币种分别展示",
         searchPlaceholder: "输入手机号、用户 ID 或姓名", businessLine: "业务线", allLines: "全部业务线",
         followStage: "当前跟进阶段", allStages: "全部阶段", reset: "重置筛选", refresh: "刷新队列",
-        secondaryStatus: "二级状态", allStatuses: "全部二级状态",
+        secondaryStatus: "二级状态", allStatuses: "全部二级状态", allUserStatuses: "全部用户状态",
         expandFilters: "展开筛选", collapseFilters: "收起筛选", allFilters: "全部筛选条件",
         publicPool: "公海", myFollowUp: "我的跟进", paidTab: "已付费", callRecords: "通话记录",
         quickQueues: "CC 快捷队列", queueHint: "选择后直接进入对应工作清单，不会重置上方筛选",
         all: "全部", currentLeads: "当前线索", total: "共 {n} 条", emptyTitle: "当前队列暂无客户",
-        emptyBody: "可切换其他队列，或调整搜索和筛选条件。", noPermission: "无查看权限",
-        user: "用户", intent: "购买意向", userStatus: "用户状态", stage: "跟进阶段",
+        emptyBody: "可切换其他队列，或调整搜索和筛选条件。", noMatchTitle: "没有符合条件的结果", noMatchBody: "请调整搜索或筛选条件后重试。", noPermission: "无查看权限",
+        user: "用户", phone: "手机号", intent: "购买意向", userStatus: "用户状态", stage: "跟进阶段",
         owner: "当前 CC", action: "操作", viewUser: "查看用户", previous: "上一页", next: "下一页",
         page: "第 {page} / {pages} 页", required: "请选择处理结果",
-        queueRefreshed: "队列已刷新",
+        queueRefreshed: "数据已刷新", export: "下载", downloading: "正在生成下载文件",
         saveSuccess: "处理结果已保存，队列已更新", saveFailed: "保存失败，请重试",
         noChanges: "内容未变化，未生成重复跟进",
         pendingPayment: "待付费", unfinishedTrial: "待完课",
@@ -651,7 +712,7 @@
         createPaymentLink: "创建专属支付链接", returnPool: "退回公海",
         futureBooked: "已预约未来", rescheduledFuture: "改期预约未来",
         historyConnectedUnbooked: "历史已接通未预约", historyNotCalled: "历史未外呼",
-        historyNotConnected: "历史未接通", rejectedStatus: "明确拒绝", closedStatus: "主动关闭",
+        historyNotConnected: "历史未接通", waitingCallback: "等待回拨", pausedFollowup: "暂不跟进", rejectedStatus: "明确拒绝", closedStatus: "主动关闭",
         invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
         todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
@@ -660,6 +721,10 @@
         appointmentReminderHint: "按预约时间前 10 分钟自动生成",
         meetingTopic: "会议主题", meetingDuration: "会议时长", salesOwner: "销售 Owner",
         meetingCreatedTitle: "Lark 会议已创建", copyMeetingLink: "复制会议链接", openMeeting: "打开 Lark 会议",
+        viewMeeting: "查看待开始会议", changeMeeting: "修改会议时间", deleteMeeting: "删除会议", syncMeeting: "同步会议时间",
+        meetingSyncPending: "预约已改期，会议时间待同步", meetingDeleted: "会议已删除", meetingUpdated: "会议时间已更新",
+        meetingUrl: "会议链接", meetingStatus: "会议状态", meetingScheduled: "待开始", meetingInProgress: "进行中",
+        meetingEnded: "已结束待判断", meetingAttended: "已出勤", meetingAbsent: "未出勤", meetingCancelled: "已取消", meetingSyncFailed: "同步失败",
         minutes: "分钟",
         autoFollowup: "自动", notifications: "跟进通知", dueFollowup: "到达下次跟进时间",
         noNotifications: "暂无到期跟进通知",
@@ -677,15 +742,24 @@
         dialogueTurns: "有效对话", teacherComment: "老师试听点评",
         latestFollowup: "最新跟进明细", salesAppointment: "销售预约时间",
         lastOutbound: "上次外呼时间", registeredAt: "注册时间",
-        copy: "复制", uncontacted: "未外呼", notConnected: "未接通",
+        purchaseIntent: "购买意向", userType: "用户类型", loginAccount: "登录账号",
+        landingSource: "渠道来源-落地页", appSource: "渠道来源-App", channelCode: "渠道 code",
+        firstCc: "首跟 CC", firstAssignedAt: "首次分配时间", firstOutboundAt: "首次外呼时间",
+        firstConnectedAt: "首次接通时间", outboundCount: "外呼次数", connectedCount: "接通次数",
+        lastFollowupAt: "最后跟进时间", currentCc: "当前 CC", completeFields: "完整筛选",
+        allIntent: "全部意向", allCc: "全部 CC", allAges: "全部年龄段", allLevels: "全部课程等级",
+        allSources: "全部来源", allConsultations: "全部咨询预约", allOutboundStatuses: "全部外呼状态",
+        allConnectedStatuses: "全部接通状态", dateType: "日期类型", registeredDate: "注册日期",
+        ageGroup: "年龄段", consultationBooking: "销售咨询预约", bookingOutbound: "预约外呼",
+        startDate: "开始日期", endDate: "结束日期", outboundStatus: "首次外呼状态", connectedStatus: "首次接通状态",
+        minValue: "最小值", maxValue: "最大值", appliedFilters: "已应用筛选",
+        outboundBookingPending: "待预约外呼", noneValue: "无", appOrganic: "App 自然流量",
+        copy: "复制", noPhone: "无有效号码", uncontacted: "未外呼", notConnected: "未接通",
         connectedNotBookedToday: "已接通未预约", clientBookedPending: "已提预约", trialInProgress: "试听中",
         todayAssigned: "今日分配", assignmentNotification: "新线索已分配给您",
         attendedExited: "中途退出", bookedToday: "待上课",
         bookingMissed: "未到课", rescheduledNoShow: "改期未到课", p0High: "高意向", p0Decision: "待决策",
         p0LinkUnpaid: "已发链接未付款", p0DepositDue: "已付首款待尾款", p0Unknown: "未知",
-        p0Sub: "P0 · 推进成交", p1Sub: "P1 · 补齐原因", p2Sub: "P2 · 当日履约",
-        p3Sub: "P3 · 重新预约", p4Sub: "P4 · 首次触达", p6Sub: "P6 · 历史唤回",
-        p5Sub: "P5 · 推进预约",
         detailTitle: "用户详情", processTitle: "处理客户", close: "关闭", cancel: "取消", save: "保存",
         basicInfo: "基本信息", queueReason: "进入当前队列", nextAction: "建议下一步",
         result: "处理结果", notes: "跟进说明", nextFollow: "下次跟进时间",
@@ -712,25 +786,48 @@
         actionP0: "跟进付费", actionP1: "跟进完课", actionP2: "跟到课",
         actionP3: "去改期", actionP4: "首次外呼", actionP5: "推进预约", actionP6: "联系客户",
         backendError: "队列服务暂时不可用，请稍后重试", retry: "重试",
-        demoNotice: ""
+        detailTabs: { overview: "概览", followupHistory: "跟进历史", calls: "通话记录", orders: "订单支付", courseRights: "课程权益", meeting: "Lark 会议" },
+        customerSummary: "客户摘要", recentEvents: "最近事件", followupHistory: "跟进历史", callHistory: "通话记录",
+        orderInfo: "订单与支付", paymentLink: "专属支付链接", courseRights: "课程权益", addHours: "添加会员时长",
+        giftCourse: "赠送课程", adjustHours: "调整课时", noRecords: "暂无记录", permissionDenied: "当前账号没有该操作权限",
+        callStatusDialing: "正在呼叫", callStatusConnected: "通话中", hangup: "挂断", callCustomer: "查看客户",
+        switchCallTitle: "结束当前通话并呼叫新客户？", switchCallBody: "同一时间只保留一通外呼。",
+        endAndCall: "结束并呼叫", confirm: "确认", actionSuccess: "操作已完成", actionFailed: "操作失败，请重试",
+        reassignSuccess: "线索已重新分配", returnPoolSuccess: "线索已退回公海", paymentLinkCreated: "专属支付链接已创建",
+        meetingRequired: "请填写会议主题和开始时间", incompleteReason: "请填写补充原因",
+        calendarPrevious: "前一天", calendarNext: "后一天", calendarToday: "今天", calendarDate: "日期",
+        eventAppointment: "预约", eventFollowup: "跟进", eventRegistered: "注册", noCalendarEvents: "当天暂无工作安排",
+        browserTimezoneHint: "页面时间按浏览器时区显示",
+        notificationAssignment: "新线索已分配", notificationEnterClass: "客户进入课堂", notificationEarlyClass: "客户提前进入课堂",
+        notificationExitClass: "客户退出课堂", notificationTrialDone: "体验课完成待判断", notificationOverdue: "预约逾期",
+        notificationDue: "跟进到期", notificationPaymentPending: "支付链接待支付", notificationDeposit: "首款到账",
+        notificationBalance: "尾款待支付", notificationAppOpen: "App 活跃",
+        reactivateLead: "重新激活", correctNumber: "修正号码", mergeCustomer: "合并客户",
+        actionModifyTrialLevel: "修改试听课等级", actionReassign: "重新分配线索", actionAddMembership: "添加会员时长",
+        actionMaintainReferral: "维护拉新关系", actionRegisterSocial: "登记社媒推荐", actionCreateFriendReferral: "新建好友推荐",
+        actionCreatePaymentLink: "创建专属支付链接", actionReturnPool: "退回公海", actionGiftCourse: "赠送课程",
+        actionAdjustHours: "调整课时", targetCc: "目标 CC", amount: "数量", level: "等级", hours: "课时"
       },
       en: {
         brandSub: "Customer Operations", customerOps: "Customer Operations", salesCenter: "Sales Center",
         userCenter: "User Center", systemOnline: "System operational", breadcrumb: "Sales Management / Sales Center",
         pageTitle: "Sales Center", role: "Sales Representative", search: "Search phone / user ID / name",
-        todaySummary: "Today", callsToday: "Calls", connectedToday: "Connected", bookedTodayMetric: "Booked", dealsToday: "Deals",
+        todaySummary: "Today", todayWorkload: "Today's workload", callsToday: "Calls", connectedToday: "Connected", bookedTodayMetric: "Booked", dealsToday: "Deals",
+        metricCallsTip: "Outbound calls initiated today, deduplicated by Call ID", metricConnectedTip: "Connected outbound calls today, deduplicated by Call ID",
+        metricBookedTip: "Unique leads with a first valid appointment today", metricDealsTip: "Unique leads with a first valid payment today",
+        metricGmvTip: "Valid payments today, deduplicated by Payment ID and shown by currency",
         searchPlaceholder: "Enter phone, user ID, or name", businessLine: "Business Line", allLines: "All business lines",
         followStage: "Current Follow-up Stage", allStages: "All stages", reset: "Reset filters", refresh: "Refresh queues",
-        secondaryStatus: "Secondary status", allStatuses: "All secondary statuses",
+        secondaryStatus: "Secondary status", allStatuses: "All secondary statuses", allUserStatuses: "All user statuses",
         expandFilters: "Show filters", collapseFilters: "Hide filters", allFilters: "All filters",
         publicPool: "Public pool", myFollowUp: "My follow-ups", paidTab: "Paid", callRecords: "Call records",
         quickQueues: "CC quick queues", queueHint: "Select a queue to open its worklist; filters above stay active",
         all: "All", currentLeads: "Current leads", total: "{n} records", emptyTitle: "No customers in this queue",
-        emptyBody: "Switch to another queue or adjust search and filters.", noPermission: "No access",
-        user: "User", intent: "Purchase Intent", userStatus: "User Status", stage: "Follow-up Stage",
+        emptyBody: "Switch to another queue or adjust search and filters.", noMatchTitle: "No matching results", noMatchBody: "Adjust the search or filters and try again.", noPermission: "No access",
+        user: "User", phone: "Phone", intent: "Purchase Intent", userStatus: "User Status", stage: "Follow-up Stage",
         owner: "Current CC", action: "Actions", viewUser: "View user", previous: "Previous", next: "Next",
         page: "Page {page} of {pages}", required: "Select an outcome",
-        queueRefreshed: "Queues refreshed",
+        queueRefreshed: "Data refreshed", export: "Export", downloading: "Generating export file",
         saveSuccess: "Result saved and queues updated", saveFailed: "Save failed; try again",
         noChanges: "No changes detected; no duplicate follow-up created",
         pendingPayment: "Payment due", unfinishedTrial: "Trial completion",
@@ -744,7 +841,7 @@
         createPaymentLink: "Create payment link", returnPool: "Return to pool",
         futureBooked: "Future appointment", rescheduledFuture: "Rescheduled future",
         historyConnectedUnbooked: "Connected, unbooked", historyNotCalled: "History: not called",
-        historyNotConnected: "History: not connected", rejectedStatus: "Explicitly declined", closedStatus: "Manually closed",
+        historyNotConnected: "History: not connected", waitingCallback: "Callback scheduled", pausedFollowup: "Paused", rejectedStatus: "Explicitly declined", closedStatus: "Manually closed",
         invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
         todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
@@ -753,6 +850,10 @@
         appointmentReminderHint: "Automatically set to 10 minutes before the appointment",
         meetingTopic: "Meeting topic", meetingDuration: "Duration", salesOwner: "Sales owner",
         meetingCreatedTitle: "Lark Meeting created", copyMeetingLink: "Copy meeting link", openMeeting: "Open Lark Meeting",
+        viewMeeting: "View upcoming meeting", changeMeeting: "Change meeting time", deleteMeeting: "Delete meeting", syncMeeting: "Sync meeting time",
+        meetingSyncPending: "Appointment changed; meeting time needs syncing", meetingDeleted: "Meeting deleted", meetingUpdated: "Meeting time updated",
+        meetingUrl: "Meeting link", meetingStatus: "Meeting status", meetingScheduled: "Scheduled", meetingInProgress: "In progress",
+        meetingEnded: "Ended, pending review", meetingAttended: "Attended", meetingAbsent: "Did not attend", meetingCancelled: "Cancelled", meetingSyncFailed: "Sync failed",
         minutes: "min",
         autoFollowup: "Auto", notifications: "Follow-up reminders", dueFollowup: "Follow-up due",
         noNotifications: "No follow-up reminders due",
@@ -770,15 +871,24 @@
         dialogueTurns: "Dialogue turns", teacherComment: "Teacher feedback",
         latestFollowup: "Latest follow-up", salesAppointment: "Sales appointment",
         lastOutbound: "Last outbound", registeredAt: "Registered",
-        copy: "Copy", uncontacted: "Not called", notConnected: "Not connected",
+        purchaseIntent: "Purchase intent", userType: "User type", loginAccount: "Login account",
+        landingSource: "Landing page source", appSource: "App source", channelCode: "Channel code",
+        firstCc: "First CC", firstAssignedAt: "First assigned", firstOutboundAt: "First outbound",
+        firstConnectedAt: "First connected", outboundCount: "Outbound count", connectedCount: "Connected count",
+        lastFollowupAt: "Last follow-up", currentCc: "Current CC", completeFields: "All filters",
+        allIntent: "All intents", allCc: "All CC", allAges: "All age groups", allLevels: "All course levels",
+        allSources: "All sources", allConsultations: "All consultation bookings", allOutboundStatuses: "All outbound statuses",
+        allConnectedStatuses: "All connected statuses", dateType: "Date type", registeredDate: "Registered date",
+        ageGroup: "Age group", consultationBooking: "Sales consultation booking", bookingOutbound: "Booking outbound",
+        startDate: "Start date", endDate: "End date", outboundStatus: "First outbound status", connectedStatus: "First connected status",
+        minValue: "Minimum", maxValue: "Maximum", appliedFilters: "Applied filters",
+        outboundBookingPending: "Appointment follow-up pending", noneValue: "None", appOrganic: "Organic App",
+        copy: "Copy", noPhone: "No valid number", uncontacted: "Not called", notConnected: "Not connected",
         connectedNotBookedToday: "Connected, not booked", clientBookedPending: "Appointment submitted", trialInProgress: "In trial",
         todayAssigned: "Assigned today", assignmentNotification: "A new lead was assigned to you",
         attendedExited: "Exited mid-session", bookedToday: "Awaiting class",
         bookingMissed: "No-show", rescheduledNoShow: "Missed after reschedule", p0High: "High intent", p0Decision: "Decision pending",
         p0LinkUnpaid: "Link sent, unpaid", p0DepositDue: "First payment paid", p0Unknown: "Unknown",
-        p0Sub: "P0 · Drive payment", p1Sub: "P1 · Complete reason", p2Sub: "P2 · Same-day fulfillment",
-        p3Sub: "P3 · Rebook", p4Sub: "P4 · First contact", p6Sub: "P6 · Re-engage",
-        p5Sub: "P5 · Drive booking",
         detailTitle: "User details", processTitle: "Process customer", close: "Close", cancel: "Cancel", save: "Save",
         basicInfo: "Basic information", queueReason: "Why this queue", nextAction: "Recommended next action",
         result: "Outcome", notes: "Follow-up notes", nextFollow: "Next follow-up time",
@@ -805,17 +915,37 @@
         actionP0: "Follow payment", actionP1: "Complete trial", actionP2: "Follow attendance",
         actionP3: "Reschedule", actionP4: "First outbound", actionP5: "Drive booking", actionP6: "Contact lead",
         backendError: "Queue service is unavailable; try again later", retry: "Retry",
-        demoNotice: ""
+        detailTabs: { overview: "Overview", followupHistory: "Follow-up history", calls: "Call records", orders: "Orders & payments", courseRights: "Course rights", meeting: "Lark Meeting" },
+        customerSummary: "Customer summary", recentEvents: "Recent events", followupHistory: "Follow-up history", callHistory: "Call records",
+        orderInfo: "Orders and payments", paymentLink: "Personal payment link", courseRights: "Course rights", addHours: "Add membership hours",
+        giftCourse: "Gift course", adjustHours: "Adjust hours", noRecords: "No records", permissionDenied: "This account cannot perform this action",
+        callStatusDialing: "Calling", callStatusConnected: "In call", hangup: "Hang up", callCustomer: "View customer",
+        switchCallTitle: "End the current call and call this customer?", switchCallBody: "Only one outbound call can be active at a time.",
+        endAndCall: "End and call", confirm: "Confirm", actionSuccess: "Action completed", actionFailed: "Action failed; try again",
+        reassignSuccess: "Lead reassigned", returnPoolSuccess: "Lead returned to pool", paymentLinkCreated: "Personal payment link created",
+        meetingRequired: "Enter a meeting topic and start time", incompleteReason: "Enter additional details",
+        calendarPrevious: "Previous day", calendarNext: "Next day", calendarToday: "Today", calendarDate: "Date",
+        eventAppointment: "Appointment", eventFollowup: "Follow-up", eventRegistered: "Registration", noCalendarEvents: "No work scheduled for this date",
+        browserTimezoneHint: "Page times are shown in the browser timezone",
+        notificationAssignment: "New lead assigned", notificationEnterClass: "Customer entered class", notificationEarlyClass: "Customer entered class early",
+        notificationExitClass: "Customer left class", notificationTrialDone: "Trial completed; intent pending", notificationOverdue: "Appointment overdue",
+        notificationDue: "Follow-up due", notificationPaymentPending: "Payment link awaiting payment", notificationDeposit: "First payment received",
+        notificationBalance: "Balance payment pending", notificationAppOpen: "Active in App",
+        reactivateLead: "Reactivate", correctNumber: "Correct number", mergeCustomer: "Merge customer",
+        actionModifyTrialLevel: "Change trial course level", actionReassign: "Reassign lead", actionAddMembership: "Add membership hours",
+        actionMaintainReferral: "Manage referral", actionRegisterSocial: "Register social referral", actionCreateFriendReferral: "Create friend referral",
+        actionCreatePaymentLink: "Create personal payment link", actionReturnPool: "Return to pool", actionGiftCourse: "Gift course",
+        actionAdjustHours: "Adjust hours", targetCc: "Target CC", amount: "Quantity", level: "Level", hours: "Hours"
       }
     };
 
     const QUEUE_META = {
-      p0: { main: "p0", title: "pendingPayment", sub: "p0Sub", reason: "reasonP0", action: "actionP0", cls: "p0" },
-      p1: { main: "p1", title: "unfinishedTrial", sub: "p1Sub", reason: "reasonP1", action: "actionP1", cls: "p1" },
-      p2: { main: "p2", title: "todayAppointment", sub: "p2Sub", reason: "reasonP2", action: "actionP2", cls: "p2" },
-      p3: { main: "p3", title: "noShow", sub: "p3Sub", reason: "reasonP3", action: "actionP3", cls: "p3" },
-      p4: { main: "p4", title: "todayRegistered", sub: "p4Sub", reason: "reasonP4", action: "actionP4", cls: "p4" }
-      ,other: { main: "other", title: "otherTypes", sub: "", reason: "otherTypes", action: "followup", cls: "other" }
+      p0: { main: "p0", title: "pendingPayment", reason: "reasonP0", action: "actionP0", cls: "p0" },
+      p1: { main: "p1", title: "unfinishedTrial", reason: "reasonP1", action: "actionP1", cls: "p1" },
+      p2: { main: "p2", title: "todayAppointment", reason: "reasonP2", action: "actionP2", cls: "p2" },
+      p3: { main: "p3", title: "noShow", reason: "reasonP3", action: "actionP3", cls: "p3" },
+      p4: { main: "p4", title: "todayRegistered", reason: "reasonP4", action: "actionP4", cls: "p4" },
+      other: { main: "other", title: "otherTypes", reason: "otherTypes", action: "followup", cls: "other" }
     };
 
     const QUEUE_STYLE = {
@@ -847,9 +977,12 @@
       historyConnectedUnbooked: ["#475467", "#f2f4f7"],
       historyNotCalled: ["#596579", "#f4f5f7"],
       historyNotConnected: ["#3f4b5c", "#eceff3"],
+      waitingCallback: ["#526377", "#edf1f5"],
+      pausedFollowup: ["#6b7280", "#f3f4f6"],
       rejectedStatus: ["#7a4c4c", "#f6eeee"],
       closedStatus: ["#6b7280", "#f2f4f7"],
       invalidStatus: ["#7a4c4c", "#f6eeee"],
+      duplicateStatus: ["#5b6170", "#eef0f4"]
     };
 
     const STAGE_META = {
@@ -884,6 +1017,28 @@
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
     };
     const bi = (zh, en) => ({ zh, en });
+    const pad2 = (value) => String(value).padStart(2, "0");
+    const localDateKey = (date = new Date()) => `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+    const localDateTime = (date = new Date()) => `${localDateKey(date)}T${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
+    const atToday = (hour, minute = 0) => `${localDateKey() }T${pad2(hour)}:${pad2(minute)}`;
+    const atDayOffset = (offset, hour, minute = 0) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return `${localDateKey(date)}T${pad2(hour)}:${pad2(minute)}`;
+    };
+    const isoAround = (minutes) => new Date(Date.now() + minutes * 60000).toISOString();
+    const eventDateKey = (value) => {
+      if (!value || value === "—") return "—";
+      if (isZoneAware(value)) return localDateKey(new Date(value));
+      return String(value).slice(0, 10);
+    };
+    const addMinutes = (value, minutes) => {
+      if (!value) return "";
+      const date = isZoneAware(value) ? new Date(value) : new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      date.setMinutes(date.getMinutes() + minutes);
+      return isZoneAware(value) ? date.toISOString() : localDateTime(date);
+    };
     let leads = [
       ["L-261123-01", "Nguyễn Minh Anh", "vietnam", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 09:20"],
       ["L-261123-02", "Tran Bao Chau", "thailand", "interested", "statusUnpaidTrialDone", "done_unpaid", "p0", "2026-11-23 10:10"],
@@ -922,7 +1077,7 @@
       const p0Statuses = ["p0High", "p0Decision", "p0LinkUnpaid", "p0DepositDue", "p0Unknown"];
       const p4Statuses = ["uncontacted", "notConnected", "connectedNotBookedToday", "clientBookedPending"];
       const p3Statuses = ["bookingMissed", "rescheduledNoShow"];
-      const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "rejectedStatus", "closedStatus", "invalidStatus", "duplicateStatus"];
+      const otherStatuses = ["futureBooked", "rescheduledFuture", "historyConnectedUnbooked", "historyNotCalled", "historyNotConnected", "pausedFollowup", "rejectedStatus", "closedStatus", "invalidStatus", "duplicateStatus"];
       const isTodayAssigned = id === "L-261123-32";
       const derivedSubStatus = dailyQueue === "p0" ? p0Statuses[index % p0Statuses.length]
         : dailyQueue === "p1" ? (index % 2 ? "attendedExited" : "trialInProgress")
@@ -941,19 +1096,19 @@
         : "—";
       const autoFollowup =
         dailyQueue === "p0" && derivedSubStatus === "p0Unknown"
-          ? { at: "2026-12-05T03:05:00Z", next: "2026-12-05T03:10:00Z", zh: "已完成体验课，待确认意向", en: "Trial completed; intent confirmation pending" }
+          ? { at: isoAround(-8), next: isoAround(-3), zh: "已完成体验课，待确认意向", en: "Trial completed; intent confirmation pending" }
         : dailyQueue === "p0" && derivedSubStatus === "p0LinkUnpaid"
-          ? { at: "2026-12-05T07:20:00Z", next: "2026-12-05T07:50:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T07:20:00Z")} 点开支付链接，但至今未支付`, en: `Customer opened the payment link at ${formatBrowserDateTime("2026-12-05T07:20:00Z")} and has not paid` }
+          ? { at: isoAround(-30), next: isoAround(0), zh: `用户于${formatBrowserDateTime(isoAround(-30))} 点开支付链接，但至今未支付`, en: `Customer opened the payment link at ${formatBrowserDateTime(isoAround(-30))} and has not paid` }
         : dailyQueue === "p1" && derivedSubStatus === "trialInProgress"
-          ? { at: "2026-12-05T10:10:00Z", next: "2026-12-05T10:25:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:10:00Z")} 进入课堂`, en: `Customer entered class at ${formatBrowserDateTime("2026-12-05T10:10:00Z")}` }
+          ? { at: isoAround(-5), next: isoAround(10), zh: `客户于${formatBrowserDateTime(isoAround(-5))} 进入课堂`, en: `Customer entered class at ${formatBrowserDateTime(isoAround(-5))}` }
         : dailyQueue === "p1" && derivedSubStatus === "attendedExited"
-          ? { at: "2026-12-05T10:00:00Z", next: "2026-12-05T10:00:00Z", zh: `客户于${formatBrowserDateTime("2026-12-05T10:00:00Z")} 退出课堂`, en: `Customer left class at ${formatBrowserDateTime("2026-12-05T10:00:00Z")}` }
+          ? { at: isoAround(0), next: isoAround(0), zh: `客户于${formatBrowserDateTime(isoAround(0))} 退出课堂`, en: `Customer left class at ${formatBrowserDateTime(isoAround(0))}` }
         : dailyQueue === "p4"
           ? (isTodayAssigned
-              ? { at: "2026-12-05T02:40:00Z", next: "2026-12-05T02:45:00Z", zh: "今日分配，待跟进", en: "Assigned today; follow-up pending" }
-              : { at: "2026-12-05T00:20:00Z", next: "2026-12-05T00:25:00Z", zh: "今日注册，待跟进", en: "Registered today; follow-up pending" })
+              ? { at: isoAround(-15), next: isoAround(-10), zh: "今日分配，待跟进", en: "Assigned today; follow-up pending" }
+              : { at: isoAround(-12), next: isoAround(-7), zh: "今日注册，待跟进", en: "Registered today; follow-up pending" })
         : dailyQueue === "other" && index === 25
-          ? { at: "2026-12-05T11:10:00Z", next: "2026-12-05T11:10:00Z", zh: `用户于${formatBrowserDateTime("2026-12-05T11:10:00Z")} 打开App`, en: `Customer opened the app at ${formatBrowserDateTime("2026-12-05T11:10:00Z")}` }
+          ? { at: isoAround(-4), next: isoAround(0), zh: `用户于${formatBrowserDateTime(isoAround(-4))} 打开App`, en: `Customer opened the app at ${formatBrowserDateTime(isoAround(-4))}` }
         : null;
       return {
         id, name, line, intent, status, stage, queue: dailyQueue, lastAction,
@@ -980,7 +1135,7 @@
           ? bi("客户未到课，待确认原因并重新预约", "Customer missed the appointment; confirm the reason and rebook")
           : dailyQueue === "other" ? bi("等待后续处理或仅保留历史", "Waiting for follow-up or retained as history")
           : bi("今日新注册，等待首次有效联系", "Registered today; waiting for first effective contact"),
-        nextFollowup: autoFollowup?.next || (appointmentValue !== "—" ? minusMinutes(appointmentValue, 10) : "2026-12-05T16:00"),
+        nextFollowup: autoFollowup?.next || (appointmentValue !== "—" ? minusMinutes(appointmentValue, 10) : ""),
         followupSource: autoFollowup ? "auto" : "manual",
         autoEventAt: autoFollowup?.at || null,
         report: dailyQueue === "p0" ? {
@@ -994,6 +1149,186 @@
       };
     });
 
+    const DEMO_TODAY = localDateKey();
+    const DEMO_NOW_ISO = new Date().toISOString();
+    leads = leads.map((lead, index) => {
+      const isTrialInProgress = lead.subStatus === "trialInProgress";
+      const isTrialExited = lead.subStatus === "attendedExited";
+      const isTodayBooked = lead.queue === "p2";
+      const isNoShow = lead.queue === "p3";
+      const isNewToday = lead.queue === "p4";
+      const isFutureBooked = lead.subStatus === "futureBooked" || lead.subStatus === "rescheduledFuture";
+      if (lead.id === "L-261123-25") {
+        lead.subStatus = "waitingCallback";
+        lead.queue = "other";
+      }
+      if (isTodayBooked) lead.appointment = atToday(14 + index % 7, 0);
+      if (lead.id === "L-261123-09") lead.appointment = atToday(21, 0);
+      if (isTrialInProgress || isTrialExited) lead.appointment = atToday(13 + index % 5, 30);
+      if (isNoShow) lead.appointment = atDayOffset(-1 - index % 3, 19, 0);
+      if (isNewToday && lead.subStatus === "clientBookedPending") lead.appointment = atToday(17, 30);
+      if (isFutureBooked) lead.appointment = atDayOffset(1 + index % 3, 19, 0);
+      if (lead.subStatus === "waitingCallback") lead.nextFollowup = atDayOffset(1, 10, 0);
+      if ((isTrialInProgress || isTrialExited) && lead.appointment !== "—") lead.nextFollowup = minusMinutes(lead.appointment, 10);
+      if (isTodayBooked || isNoShow || isNewToday || isFutureBooked) {
+        if (lead.appointment !== "—") lead.nextFollowup = minusMinutes(lead.appointment, 10);
+      }
+      if (lead.appointment !== "—" && !isTrialInProgress && !isTrialExited) lead.nextFollowup = minusMinutes(lead.appointment, 10);
+      const registeredOffset = isNewToday ? 0 : -(index % 12 + 1);
+      lead.registeredAt = atDayOffset(registeredOffset, 8 + index % 9, 20);
+      lead.firstCc = index % 5 === 0 ? "uyen.pham" : "Linh Nguyen";
+      lead.currentCc = lead.owner;
+      lead.firstAssignedAt = atDayOffset(registeredOffset, 9 + index % 7, 10);
+      lead.firstOutboundAt = lead.subStatus === "uncontacted" ? "—" : atDayOffset(registeredOffset, 10 + index % 6, 5);
+      lead.firstConnectedAt = ["notConnected", "uncontacted"].includes(lead.subStatus) ? "—" : atDayOffset(registeredOffset, 11 + index % 5, 18);
+      lead.outboundCount = lead.subStatus === "uncontacted" ? 0 : 1 + index % 6;
+      lead.connectedCount = lead.subStatus === "uncontacted" || lead.subStatus === "notConnected" ? 0 : 1 + index % 3;
+      lead.lastOutbound = ["uncontacted", "historyNotCalled"].includes(lead.subStatus)
+        ? "—"
+        : formatBrowserDateTime(isoAround(-(20 + index * 7)));
+      lead.userType = index % 4 === 0 ? bi("体验用户", "Trial user") : bi("正式用户", "Formal user");
+      lead.courseLevel = lead.report?.courseLevel || `Level ${1 + index % 5}`;
+      lead.loginAccount = lead.phone.replace(/\s/g, "");
+      lead.landingSource = lead.source;
+      lead.channelCode = `MY-${String(120 + index).padStart(4, "0")}`;
+      lead.appSource = index % 3 === 0 ? "app_organic" : "none";
+      lead.consultation = lead.appointment === "—" ? "none" : "booked";
+      lead.outboundBooking = lead.queue === "p4" ? "pending" : "none";
+      lead.lastFollowupAt = isoAround(-(45 + index * 11));
+      lead.ccIntent = lead.subStatus === "p0High" ? "interested" : lead.subStatus === "p0Decision" ? "neutral" : lead.intent;
+      lead.paymentStatus = lead.subStatus === "p0LinkUnpaid" ? "link_open_unpaid" : lead.subStatus === "p0DepositDue" ? "deposit_paid" : null;
+      lead.paymentLink = lead.subStatus === "p0LinkUnpaid" || lead.subStatus === "p0DepositDue"
+        ? { id: `PAY-${String(index + 1).padStart(4, "0")}`, currency: lead.line === "malaysia" ? "MYR" : lead.line === "thailand" ? "THB" : "VND", total: 3999 + index * 200, paid: lead.subStatus === "p0DepositDue" ? 999 : 0 }
+        : null;
+      lead.orders = lead.paymentLink ? [{
+        id: `ORD-${String(index + 1).padStart(5, "0")}`,
+        status: lead.subStatus === "p0DepositDue" ? bi("首款已支付，尾款待支付", "First payment paid; balance pending") : bi("待支付", "Payment pending"),
+        currency: lead.paymentLink.currency,
+        total: lead.paymentLink.total,
+        paid: lead.paymentLink.paid
+      }] : [];
+      lead.courseRights = [{
+        product: index % 2 ? bi("6 个月 · Pro", "6 months · Pro") : bi("12 个月 · Max", "12 months · Max"),
+        status: lead.queue === "p0" ? bi("待开通", "Pending activation") : bi("体验课", "Trial course"),
+        hours: 0,
+        expiresAt: "—"
+      }];
+      lead.followupHistory = [
+        { at: lead.lastFollowupAt, source: lead.followupSource, text: lead.latestFollowup },
+        { at: atDayOffset(registeredOffset, 10, 5), source: "manual", text: index % 2 ? bi("首次触达，确认孩子年级和学习目标。", "First contact completed; confirmed grade and learning goals.") : bi("客户希望晚间联系，已记录方便时间。", "Customer prefers an evening call; availability recorded.") }
+      ];
+      lead.callHistory = lead.outboundCount ? Array.from({ length: Math.min(lead.outboundCount, 3) }, (_, callIndex) => ({
+        id: `CALL-${lead.id}-${callIndex + 1}`,
+        at: isoAround(-(90 + callIndex * 30 + index * 4)),
+        result: callIndex === 0 && lead.connectedCount ? bi("已接通", "Connected") : bi("未接通", "Not connected"),
+        duration: callIndex === 0 && lead.connectedCount ? `${2 + index % 7}:${pad2(10 + index)}` : "00:00",
+        operator: lead.currentCc,
+        recording: callIndex === 0 && lead.connectedCount ? bi("录音可用", "Recording available") : "—",
+        transcript: callIndex === 0 && lead.connectedCount ? bi("确认家长方便时间与孩子学习目标。", "Confirmed parent availability and learning goals.") : "—"
+      })) : [];
+      lead.events = [];
+      if (lead.queue === "p0") {
+        lead.events.push({ id: `TRIAL-DONE-${lead.id}`, type: "trialDone", at: lead.autoEventAt || isoAround(-45), text: bi("已完成体验课，待确认意向", "Trial completed; intent confirmation pending") });
+      }
+      if (isTrialInProgress) {
+        lead.events.push({ id: `COURSE-ENTER-${lead.id}`, type: "enterClass", at: isoAround(-3), text: bi("客户已进入课堂", "Customer entered the class") });
+      }
+      if (isTrialExited) {
+        lead.events.push({ id: `COURSE-EXIT-${lead.id}`, type: "exitClass", at: isoAround(-2), text: bi("客户已退出课堂，尚未完课", "Customer left the class before completion") });
+      }
+      if (lead.assignedAt) {
+        lead.events.push({ id: `ASSIGN-${lead.id}`, type: "assignment", at: lead.assignedAt, text: bi("新线索已分配给您", "A new lead was assigned to you") });
+      }
+      if (lead.paymentStatus === "link_open_unpaid") {
+        lead.events.push({ id: `PAY-OPEN-${lead.id}`, type: "paymentPending", at: isoAround(-30), notifyAt: new Date().toISOString(), text: bi("客户已点开专属支付链接，尚未支付", "Customer opened the payment link and has not paid") });
+      }
+      if (lead.paymentStatus === "deposit_paid") {
+        lead.events.push({ id: `PAY-DEPOSIT-${lead.id}`, type: "deposit", at: isoAround(-20), text: bi("首款已到账", "First payment received") });
+        lead.events.push({ id: `PAY-BALANCE-${lead.id}`, type: "balance", at: isoAround(-15), text: bi("首款已到账，尾款待支付", "First payment received; balance is pending") });
+      }
+      if (isTodayBooked && (index === 8 || index === 11)) {
+        lead.meeting = {
+          id: `MTG-${index + 1}`,
+          state: index === 11 ? "scheduled" : "scheduled",
+          syncState: index === 11 ? "pending" : "synced",
+          topic: bi(`顾问咨询 - ${lead.name}`, `Consultation - ${lead.name}`),
+          startAt: lead.appointment,
+          duration: 30,
+          owner: lead.owner,
+          url: `https://meetings.larksuite.com/m/${8100 + index}`
+        };
+      } else if (lead.meetingCreated) {
+        lead.meeting = {
+          id: `MTG-${index + 1}`,
+          state: "scheduled",
+          syncState: "synced",
+          topic: bi(`顾问咨询 - ${lead.name}`, `Consultation - ${lead.name}`),
+          startAt: lead.appointment,
+          duration: 30,
+          owner: lead.owner,
+          url: `https://meetings.larksuite.com/m/${8200 + index}`
+        };
+      }
+      lead.liveCourseTrigger = lead.id === "L-261123-09"
+        ? { type: "enter", after: 9000 }
+        : lead.id === "L-261123-05"
+          ? { type: "exit", after: 16000 }
+          : lead.id === "L-261123-07"
+            ? { type: "complete", after: 22000 }
+            : null;
+      if (lead.subStatus === "invalidStatus") lead.phone = "—";
+      return lead;
+    });
+    const otherTemplate = leads.find((lead) => lead.id === "L-261123-22");
+    [
+      { id: "L-261123-33", name: "Chloe Tan", subStatus: "historyConnectedUnbooked", appointment: "—" },
+      { id: "L-261123-34", name: "Daniel Ong", subStatus: "rejectedStatus", appointment: "—" }
+    ].forEach((spec, offset) => {
+      const lead = {
+        ...otherTemplate,
+        ...spec,
+        queue: "other",
+        phone: `+60 12${String(70000000 + offset * 13579).slice(-8)}`,
+        parent: offset ? "Wei Ling" : "Siew Ling",
+        city: "Kuala Lumpur",
+        line: "malaysia",
+        latestFollowup: bi(spec.subStatus === "rejectedStatus" ? "客户明确拒绝，保留历史记录" : "客户已接通但暂未形成预约", spec.subStatus === "rejectedStatus" ? "Customer explicitly declined; history retained" : "Customer connected but has no active appointment"),
+        nextFollowup: spec.appointment === "—" ? atDayOffset(3, 10, 0) : minusMinutes(spec.appointment, 10),
+        lastFollowupAt: new Date().toISOString(),
+        followupHistory: [],
+        callHistory: [],
+        events: []
+      };
+      if (spec.id === "L-261123-33") {
+        const appOpenAt = isoAround(-8);
+        lead.latestFollowup = bi(`用户于 ${formatBrowserDateTime(appOpenAt)} 打开 App`, `Customer opened the App at ${formatBrowserDateTime(appOpenAt)}`);
+        lead.followupSource = "auto";
+        lead.nextFollowup = appOpenAt;
+        lead.events.push({ id: `APP-OPEN-${lead.id}`, type: "appOpen", at: appOpenAt, text: bi("用户刚刚打开 App", "The customer opened the App") });
+      }
+      lead.followupHistory.push({ at: new Date().toISOString(), source: lead.followupSource, text: lead.latestFollowup });
+      leads.push(lead);
+    });
+
+    let callEvents = leads.slice(0, 10).map((lead, index) => ({
+      id: `CALL-SEED-${index + 1}`,
+      leadId: lead.id,
+      line: lead.line,
+      at: isoAround(-(20 + index * 9)),
+      connected: index < 5
+    }));
+    let paymentEvents = [
+      { id: "PAY-SEED-1", leadId: leads[0].id, line: leads[0].line, currency: "VND", amount: 8999000, at: isoAround(-30) },
+      { id: "PAY-SEED-2", leadId: leads[3].id, line: leads[3].line, currency: "MYR", amount: 1899, at: isoAround(-50) },
+      { id: "PAY-SEED-3", leadId: leads[1].id, line: leads[1].line, currency: "THB", amount: 6990, at: isoAround(-70) }
+    ];
+    let bookingEvents = leads.filter((lead) => lead.appointment !== "—").slice(0, 7).map((lead, index) => ({
+      id: `BOOKING-SEED-${index + 1}`,
+      leadId: lead.id,
+      line: lead.line,
+      at: isoAround(-(35 + index * 12))
+    }));
+
     const state = {
       lang: localStorage.getItem("crm-quick-filter-lang") || "zh",
       primaryTab: "myFollowUp",
@@ -1003,15 +1338,43 @@
       filtersOpen: false,
       line: "all",
       stage: "all",
+      userStatusFilter: "all",
+      intentFilter: "all",
+      firstCcFilter: "all",
+      ownerFilter: "all",
+      ageFilter: "all",
+      courseFilter: "all",
+      landingSourceFilter: "all",
+      appSourceFilter: "all",
+      consultationFilter: "all",
+      outboundBookingFilter: "all",
+      dateMode: "registeredAt",
+      startDate: "",
+      endDate: "",
+      firstOutboundFilter: "all",
+      firstConnectedFilter: "all",
+      outboundMin: "",
+      outboundMax: "",
+      connectedMin: "",
+      connectedMax: "",
       page: 1,
       pageSize: 8,
       viewMode: "list",
       fieldView: "smart",
       moreLeadId: null,
       notificationsOpen: false,
-      readNotifications: [],
+      readNotifications: (() => {
+        try { return JSON.parse(localStorage.getItem("crm-followup-read-notifications") || "[]"); }
+        catch { return []; }
+      })(),
       selectedLeadId: null,
-      processing: false
+      selectedLeadTab: "overview",
+      drawerMode: null,
+      processing: false,
+      calendarDate: DEMO_TODAY,
+      call: null,
+      actionDialog: null,
+      meetingReturnMode: "detail"
     };
 
     const $ = (selector, parent = document) => parent.querySelector(selector);
@@ -1035,12 +1398,18 @@
       }
       return typeof text === "string" && !text.includes("—") ? text.replace(" ", "T").slice(0, 16) : "";
     };
+    const uniqueValues = (key) => [...new Set(leads.map((lead) => lead[key]).filter((value) => value && value !== "—"))];
+    const optionMarkup = (values, selected, allLabel, labeler = (value) => value) => [
+      `<option value="all" ${selected === "all" ? "selected" : ""}>${esc(allLabel)}</option>`,
+      ...values.map((value) => `<option value="${esc(value)}" ${selected === value ? "selected" : ""}>${esc(labeler(value))}</option>`)
+    ].join("");
     const intentLabel = (key) => {
       const map = { interested: "intentInterested", neutral: "intentNeutral", notInterested: "intentNotInterested" };
       return t(map[key] || key);
     };
     const stageLabel = (key) => t(STAGE_META[key]?.key || key);
     const lineLabel = (key) => t(BL_META[key] || key);
+    const sourceOptionLabel = (key) => key === "app_organic" ? t("appOrganic") : key === "none" ? t("noneValue") : key;
     const queueMainLabel = (queue) => {
       if (!queue) return t("processed");
       return t(QUEUE_META[queue]?.title || queue);
@@ -1060,7 +1429,32 @@
         const searchOk = !q || lead.name.toLowerCase().includes(q) || lead.id.toLowerCase().includes(q) || lead.phone.toLowerCase().includes(q);
         const lineOk = state.line === "all" || lead.line === state.line;
         const stageOk = state.stage === "all" || lead.stage === state.stage;
-        return searchOk && lineOk && stageOk;
+        const userStatusOk = state.userStatusFilter === "all" || lead.status === state.userStatusFilter;
+        const intentOk = state.intentFilter === "all" || lead.intent === state.intentFilter;
+        const firstCcOk = state.firstCcFilter === "all" || lead.firstCc === state.firstCcFilter;
+        const ownerOk = state.ownerFilter === "all" || lead.currentCc === state.ownerFilter;
+        const ageOk = state.ageFilter === "all" || lead.age === state.ageFilter;
+        const courseOk = state.courseFilter === "all" || lead.courseLevel === state.courseFilter;
+        const landingOk = state.landingSourceFilter === "all" || lead.landingSource === state.landingSourceFilter;
+        const appOk = state.appSourceFilter === "all" || lead.appSource === state.appSourceFilter;
+        const consultationOk = state.consultationFilter === "all" || lead.consultation === state.consultationFilter;
+        const outboundBookingOk = state.outboundBookingFilter === "all" || lead.outboundBooking === state.outboundBookingFilter;
+        const dateValue = eventDateKey(lead[state.dateMode] || lead.registeredAt);
+        const startOk = !state.startDate || (dateValue !== "—" && dateValue >= state.startDate);
+        const endOk = !state.endDate || (dateValue !== "—" && dateValue <= state.endDate);
+        const firstOutboundOk = state.firstOutboundFilter === "all"
+          || (state.firstOutboundFilter === "called" && lead.firstOutboundAt !== "—")
+          || (state.firstOutboundFilter === "not_called" && lead.firstOutboundAt === "—");
+        const firstConnectedOk = state.firstConnectedFilter === "all"
+          || (state.firstConnectedFilter === "connected" && lead.firstConnectedAt !== "—")
+          || (state.firstConnectedFilter === "not_connected" && lead.firstConnectedAt === "—");
+        const outboundMinOk = state.outboundMin === "" || lead.outboundCount >= Number(state.outboundMin);
+        const outboundMaxOk = state.outboundMax === "" || lead.outboundCount <= Number(state.outboundMax);
+        const connectedMinOk = state.connectedMin === "" || lead.connectedCount >= Number(state.connectedMin);
+        const connectedMaxOk = state.connectedMax === "" || lead.connectedCount <= Number(state.connectedMax);
+        return searchOk && lineOk && stageOk && userStatusOk && intentOk && firstCcOk && ownerOk && ageOk && courseOk
+          && landingOk && appOk && consultationOk && outboundBookingOk && startOk && endOk
+          && firstOutboundOk && firstConnectedOk && outboundMinOk && outboundMaxOk && connectedMinOk && connectedMaxOk;
       });
     }
 
@@ -1091,16 +1485,10 @@
     }
 
     function renderPrimaryTabs() {
-      const tabs = [
-        ["publicPool", "12,760"],
-        ["myFollowUp", String(leads.length)],
-        ["paidTab", "15"],
-        ["callRecords", "428"]
-      ];
       return `<div class="primary-tabs" role="tablist">
-        ${tabs.map(([key, count]) => `<button class="primary-tab ${state.primaryTab === key ? "active" : ""}" type="button" data-primary="${key}" role="tab" aria-selected="${state.primaryTab === key}">
-          ${esc(t(key))} <span class="tab-count">(${count})</span>
-        </button>`).join("")}
+        <div class="primary-tab active" role="tab" aria-selected="true">
+          ${esc(t("myFollowUp"))} <span class="tab-count">(${leads.filter((lead) => lead.queue).length})</span>
+        </div>
       </div>`;
     }
 
@@ -1119,26 +1507,77 @@
     }
 
     function dueNotifications() {
-      const now = new Date("2026-12-05T19:50");
-      return leads
-        .filter((lead) => lead.queue && (lead.assignedAt || (lead.nextFollowup && new Date(lead.nextFollowup) <= now)))
-        .map((lead) => {
-          const isAssignment = Boolean(lead.assignedAt);
-          const eventTime = isAssignment ? lead.assignedAt : lead.nextFollowup;
-          const key = `${lead.id}:${isAssignment ? "assignment" : "followup"}:${eventTime}:${lv(lead.latestFollowup)}`;
-          return { lead, key, eventTime, isAssignment, read: state.readNotifications.includes(key) };
-        })
+      const now = new Date();
+      const items = [];
+      leads.forEach((lead) => {
+        if (!lead.queue) return;
+        const eventTimes = [];
+        (lead.events || []).forEach((event) => {
+          if (!NOTIFICATION_LABEL[event.type]) return;
+          const notificationTime = event.notifyAt || event.at;
+          eventTimes.push(new Date(notificationTime).getTime());
+          if (new Date(notificationTime) > now) return;
+          const key = `${lead.id}:event:${event.id}`;
+          items.push({
+            lead, key, eventTime: notificationTime, type: event.type,
+            notificationText: lv(event.text),
+            read: state.readNotifications.includes(key)
+          });
+        });
+        const followupTime = lead.nextFollowup ? new Date(lead.nextFollowup).getTime() : NaN;
+        const overlapsEvent = Number.isFinite(followupTime) && eventTimes.some((time) => Math.abs(followupTime - time) <= 30 * 1000);
+        if (lead.nextFollowup && followupTime <= now.getTime() && !overlapsEvent) {
+          const key = `${lead.id}:followup:${lead.nextFollowup}:${lv(lead.latestFollowup)}`;
+          items.push({
+            lead, key, eventTime: lead.nextFollowup, type: "followup",
+            notificationText: lv(lead.latestFollowup),
+            read: state.readNotifications.includes(key)
+          });
+        }
+        if (lead.appointment && ["p2", "p3"].includes(lead.queue) && new Date(lead.appointment) < now) {
+          const key = `${lead.id}:overdue:${lead.appointment}`;
+          items.push({
+            lead, key, eventTime: lead.appointment, type: "overdue",
+            notificationText: lv(lead.latestFollowup),
+            read: state.readNotifications.includes(key)
+          });
+        }
+      });
+      return items
         .sort((a, b) => Number(a.read) - Number(b.read) || new Date(b.eventTime) - new Date(a.eventTime));
+    }
+
+    const NOTIFICATION_LABEL = {
+      assignment: "notificationAssignment",
+      enterClass: "notificationEnterClass",
+      earlyClass: "notificationEarlyClass",
+      exitClass: "notificationExitClass",
+      trialDone: "notificationTrialDone",
+      overdue: "notificationOverdue",
+      followup: "notificationDue",
+      paymentPending: "notificationPaymentPending",
+      deposit: "notificationDeposit",
+      balance: "notificationBalance",
+      appOpen: "notificationAppOpen"
+    };
+
+    function notificationLabel(type) {
+      return t(NOTIFICATION_LABEL[type] || "notifications");
     }
 
     function renderNotificationPanel() {
       const rows = dueNotifications();
       return `<aside class="notification-panel">
         <header><span>${esc(t("notifications"))} · ${rows.length}<small>${esc(t("browserTimezone"))}: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}</small></span><button class="icon-btn" type="button" data-close-notifications aria-label="${esc(t("close"))}">×</button></header>
-        ${rows.length ? rows.map(({lead,key,read,eventTime,isAssignment}) => `<button class="notification-item ${read ? "read" : "unread"}" type="button" data-notification-focus="${lead.id}" data-notification-key="${esc(key)}">
-          <strong>${isAssignment ? `${esc(t("assignmentNotification"))} · ` : ""}${esc(lead.id)} · ${esc(queueMainLabel(lead.queue))} · ${esc(t(lead.subStatus))} <em>${esc(t(read ? "read" : "unread"))}</em></strong>
-          <span>${esc(lv(lead.latestFollowup))} · ${esc(displayDateTime(eventTime))}</span>
-        </button>`).join("") : `<div class="empty"><strong>${esc(t("noNotifications"))}</strong></div>`}
+        ${rows.length ? rows.map(({lead,key,read,eventTime,type,notificationText}) => {
+          const [queueColor, queueBackground] = QUEUE_STYLE[lead.queue] || ["#667085", "#f2f4f7"];
+          const [statusColor, statusBackground] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
+          return `<button class="notification-item ${read ? "read" : "unread"}" type="button" data-notification-focus="${lead.id}" data-notification-key="${esc(key)}">
+            <strong>${esc(notificationLabel(type))} · ${esc(lead.id)} <em>${esc(t(read ? "read" : "unread"))}</em></strong>
+            <span class="status-summary"><span class="pill" style="color:${queueColor};background:${queueBackground}">${esc(queueMainLabel(lead.queue))}</span><span class="pill" style="color:${statusColor};background:${statusBackground}">${esc(t(lead.subStatus))}</span></span>
+            <span>${esc(notificationText)} · ${esc(displayDateTime(eventTime))}</span>
+          </button>`;
+        }).join("") : `<div class="empty"><strong>${esc(t("noNotifications"))}</strong></div>`}
       </aside>`;
     }
 
@@ -1146,7 +1585,7 @@
       return `<div class="customer-cell">
         <div>
           <button class="user-link" type="button" data-detail="${lead.id}">${esc(lead.name)}</button>
-          <div class="customer-phone">${esc(lead.phone)} <button class="copy-phone" type="button" data-copy="${esc(lead.phone)}">⧉ ${esc(t("copy"))}</button></div>
+          <div class="customer-phone">${esc(lead.phone)} ${lead.phone && lead.phone !== "—" ? `<button class="copy-phone" type="button" data-copy="${esc(lead.phone)}">⧉ ${esc(t("copy"))}</button>` : `<span class="muted">${esc(t("noPhone"))}</span>`}</div>
           <div class="uid">UID ${esc(lead.id)} · ${esc(lead.parent)}</div>
         </div>
       </div>`;
@@ -1154,7 +1593,7 @@
 
     function statusPill(lead) {
       const [color, background] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
-      return `<span class="pill status-colored" style="color:${color};background:${background}">${esc(t(lead.subStatus))}</span>`;
+      return `<span class="status-summary"><span class="pill status-colored" style="color:${color};background:${background}">${esc(t(lead.subStatus))}</span>${lead.earlyEntry ? `<span class="pill pill-red">${esc(t("notificationEarlyClass"))}</span>` : ""}</span>`;
     }
 
     function profileCell(lead) {
@@ -1166,8 +1605,9 @@
     }
 
     function actionCell(lead) {
+      const hasPhone = lead.phone && lead.phone !== "—";
       return `<div class="row-actions-fixed">
-        <button class="btn btn-small" type="button" data-call="${lead.id}">${esc(t("dial"))}</button>
+        <button class="btn btn-small" type="button" data-call="${lead.id}" ${hasPhone ? "" : `disabled title="${esc(t("noPhone"))}"`}>${esc(t("dial"))}</button>
         <button class="btn btn-small" type="button" data-process="${lead.id}">${esc(t("followup"))}</button>
         <div class="more-wrap">
           <button class="btn btn-small" type="button" data-more="${lead.id}">${esc(t("more"))} ▾</button>
@@ -1198,56 +1638,134 @@
           ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.lastOutbound))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
         </tbody></table>`;
       }
-      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
-        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
+      return `<table class="queue-table"><thead><tr><th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("action"))}</th></tr></thead><tbody>
+        ${pageRows.map((lead) => `<tr><td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${statusPill(lead)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${followupCell(lead)}</td><td>${actionCell(lead)}</td></tr>`).join("")}
       </tbody></table>`;
     }
 
     function renderFullTable(pageRows) {
       return `<table class="queue-table full-table"><thead><tr>
-        <th>${esc(t("user"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("businessLine"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("recommendedPlan"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("owner"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("lastAction"))}</th><th>${esc(t("action"))}</th>
+        <th>${esc(t("user"))}</th><th>${esc(t("purchaseIntent"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("secondaryStatus"))}</th><th>${esc(t("userType"))}</th><th>${esc(t("ageRange"))}</th><th>${esc(t("courseLevel"))}</th><th>${esc(t("loginAccount"))}</th><th>${esc(t("landingSource"))}</th><th>${esc(t("channelCode"))}</th><th>${esc(t("appSource"))}</th><th>${esc(t("businessLine"))}</th><th>${esc(t("firstCc"))}</th><th>${esc(t("currentCc"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("firstAssignedAt"))}</th><th>${esc(t("firstOutboundAt"))}</th><th>${esc(t("firstConnectedAt"))}</th><th>${esc(t("outboundCount"))}</th><th>${esc(t("connectedCount"))}</th><th>${esc(t("registeredAt"))}</th><th>${esc(t("salesAppointment"))}</th><th>${esc(t("latestFollowup"))}</th><th>${esc(t("lastFollowupAt"))}</th><th>${esc(t("action"))}</th>
       </tr></thead><tbody>${pageRows.map((lead) => `<tr>
-        <td>${customerCell(lead)}</td><td>${profileCell(lead)}</td><td>${esc(lineLabel(lead.line))}</td><td>${statusPill(lead)}</td><td>${lead.recommendedPlan ? esc(t(lead.recommendedPlan)) : "—"}</td><td>${esc(stageLabel(lead.stage))}</td><td>${esc(lead.owner)}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.registeredAt))}</td><td>${esc(lead.lastAction)}</td><td>${actionCell(lead)}</td>
+        <td>${customerCell(lead)}</td><td>${esc(intentLabel(lead.intent))}</td><td>${esc(t(lead.status))}</td><td>${statusPill(lead)}</td><td>${esc(lv(lead.userType))}</td><td>${esc(lead.age)}</td><td>${esc(lead.courseLevel)}</td><td>${esc(lead.loginAccount)}</td><td>${esc(lead.landingSource)}</td><td>${esc(lead.channelCode)}</td><td>${esc(sourceOptionLabel(lead.appSource))}</td><td>${esc(lineLabel(lead.line))}</td><td>${esc(lead.firstCc)}</td><td>${esc(lead.currentCc)}</td><td>${esc(stageLabel(lead.stage))}</td><td>${esc(displayDateTime(lead.firstAssignedAt))}</td><td>${esc(displayDateTime(lead.firstOutboundAt))}</td><td>${esc(displayDateTime(lead.firstConnectedAt))}</td><td>${lead.outboundCount}</td><td>${lead.connectedCount}</td><td>${esc(displayDateTime(lead.registeredAt))}</td><td>${esc(displayDateTime(lead.appointment))}</td><td>${esc(lv(lead.latestFollowup))}</td><td>${esc(displayDateTime(lead.lastFollowupAt))}</td><td>${actionCell(lead)}</td>
       </tr>`).join("")}</tbody></table>`;
     }
 
-    function calendarTime(lead) {
-      const value = lv(lead.appointment) !== "—" ? lv(lead.appointment) : lv(lead.nextFollowup);
+    function calendarClock(value) {
+      if (!value || value === "—") return "";
       if (isZoneAware(value)) {
         const date = new Date(value);
         return `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;
       }
       const match = String(value).match(/(\d{1,2}):(\d{2})/);
-      return match ? `${String(match[1]).padStart(2,"0")}:${match[2]}` : "09:00";
+      return match ? `${String(match[1]).padStart(2,"0")}:${match[2]}` : "";
+    }
+
+    function calendarEvents(rows, date) {
+      const events = [];
+      rows.forEach((lead) => {
+        if (lead.appointment !== "—" && eventDateKey(lead.appointment) === date) {
+          events.push({ lead, type: "appointment", value: lead.appointment, label: t("eventAppointment") });
+        }
+        if (lead.nextFollowup && eventDateKey(lead.nextFollowup) === date) {
+          events.push({ lead, type: "followup", value: lead.nextFollowup, label: t("eventFollowup") });
+        }
+        if (eventDateKey(lead.registeredAt) === date) {
+          events.push({ lead, type: "registered", value: lead.registeredAt, label: t("eventRegistered") });
+        }
+      });
+      return events.sort((a, b) => String(a.value).localeCompare(String(b.value)));
     }
 
     function renderCalendar(rows) {
-      const slots = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00"];
-      if (!rows.length) return `<div class="empty"><strong>${esc(t("noSchedule"))}</strong></div>`;
+      const date = state.calendarDate || DEMO_TODAY;
+      const events = calendarEvents(rows, date);
+      const slots = ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
       return `<div class="day-calendar">
-        <div class="calendar-title">${esc(t("todaySchedule"))}<span>${rows.length}</span></div>
+        <div class="calendar-toolbar">
+          <div class="calendar-toolbar-main">
+            <span class="calendar-title">${esc(t("todaySchedule"))}<span>${events.length}</span></span>
+            <button class="btn btn-small" type="button" id="calendar-prev">${esc(t("calendarPrevious"))}</button>
+            <input class="input calendar-date" id="calendar-date" type="date" value="${esc(date)}" aria-label="${esc(t("calendarDate"))}">
+            <button class="btn btn-small" type="button" id="calendar-next">${esc(t("calendarNext"))}</button>
+            <button class="btn btn-small" type="button" id="calendar-today">${esc(t("calendarToday"))}</button>
+          </div>
+          <div class="calendar-legend"><span style="color:#175cd3"><i></i>${esc(t("eventAppointment"))}</span><span style="color:#475467"><i></i>${esc(t("eventFollowup"))}</span><span style="color:#0e7490"><i></i>${esc(t("eventRegistered"))}</span></div>
+        </div>
+        ${!events.length ? `<div class="empty"><strong>${esc(t("noCalendarEvents"))}</strong></div>` : ""}
         ${slots.map((slot) => {
           const hour = slot.slice(0,2);
-          const events = rows.filter((lead) => calendarTime(lead).slice(0,2) === hour);
+          const slotEvents = events.filter((event) => calendarClock(event.value).slice(0,2) === hour);
           return `<div class="calendar-row"><time>${slot}</time><div class="calendar-events">
-            ${events.map((lead) => {
-              const [color, background] = STATUS_STYLE[lead.subStatus] || ["#64748b", "#f1f5f9"];
-              const [queueColor, queueBackground] = QUEUE_STYLE[lead.queue] || ["#667085", "#f2f4f7"];
-              return `<button type="button" data-detail="${lead.id}"><strong>${esc(lead.name)}</strong><div class="calendar-labels"><em style="color:${queueColor};background:${queueBackground}">${esc(queueMainLabel(lead.queue))}</em><em style="color:${color};background:${background}">${esc(t(lead.subStatus))}</em></div><span>${esc(calendarTime(lead))}</span></button>`;
+            ${slotEvents.map((event) => {
+              const [color, background] = STATUS_STYLE[event.lead.subStatus] || ["#64748b", "#f1f5f9"];
+              const [queueColor, queueBackground] = QUEUE_STYLE[event.lead.queue] || ["#667085", "#f2f4f7"];
+              return `<button type="button" data-detail="${event.lead.id}"><strong>${esc(event.lead.name)}</strong><div class="calendar-event-meta"><em style="color:${queueColor};background:${queueBackground}">${esc(queueMainLabel(event.lead.queue))}</em><em style="color:${color};background:${background}">${esc(t(event.lead.subStatus))}</em><em>${esc(event.label)}</em></div><span>${esc(calendarClock(event.value))}</span></button>`;
             }).join("") || `<span class="calendar-empty">—</span>`}
           </div></div>`;
         }).join("")}
       </div>`;
     }
 
+    function renderSelectFilter(label, key, values, allLabel, labeler = (value) => value) {
+      return `<label>
+        <span class="field-label">${esc(label)}</span>
+        <select class="select" data-filter-key="${esc(key)}">${optionMarkup(values, state[key], allLabel, labeler)}</select>
+      </label>`;
+    }
+
+    function dailyMetrics() {
+      const relevantCalls = callEvents.filter((event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line));
+      const relevantPayments = paymentEvents.filter((event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line));
+      const bookedLeadIds = [...new Set(bookingEvents
+        .filter((event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line))
+        .map((event) => event.leadId))];
+      const paidLeadIds = [...new Set(relevantPayments.map((event) => event.leadId))];
+      const totals = relevantPayments.reduce((result, payment) => {
+        result[payment.currency] = (result[payment.currency] || 0) + payment.amount;
+        return result;
+      }, {});
+      const currencies = state.line === "all"
+        ? ["VND","THB","MYR"]
+        : [state.line === "vietnam" ? "VND" : state.line === "thailand" ? "THB" : "MYR"];
+      return {
+        calls: relevantCalls.length,
+        connected: relevantCalls.filter((event) => event.connected).length,
+        booked: bookedLeadIds.length,
+        deals: paidLeadIds.length,
+        gmv: currencies.map((currency) => `${currency} ${(totals[currency] || 0).toLocaleString()}`).join(" · ")
+      };
+    }
+
+    function updateMetrics() {
+      const metrics = dailyMetrics();
+      const values = {
+        "#metric-calls": metrics.calls,
+        "#metric-connected": metrics.connected,
+        "#metric-booked": metrics.booked,
+        "#metric-deals": metrics.deals,
+        "#metric-gmv": metrics.gmv
+      };
+      Object.entries(values).forEach(([selector, value]) => {
+        const node = $(selector);
+        if (node) node.textContent = value;
+      });
+    }
+
     function render() {
       document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.title = state.lang === "zh" ? "Dino CRM · 销售中心" : "Dino CRM · Sales Center";
       document.querySelectorAll("[data-i18n]").forEach((node) => {
         node.textContent = t(node.dataset.i18n);
       });
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === state.lang);
       });
+      document.querySelectorAll("[data-metric-tip]").forEach((node) => {
+        node.title = t(node.dataset.metricTip);
+      });
+      $("#daily-metrics").setAttribute("aria-label", t("todayWorkload"));
+      $("#notification-toggle").setAttribute("aria-label", t("notifications"));
 
       const rows = state.primaryTab === "myFollowUp" ? visibleRows() : [];
       const pages = Math.max(1, Math.ceil(rows.length / state.pageSize));
@@ -1255,6 +1773,10 @@
       const pageRows = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
       const activeLabel = queueMainLabel(state.queue);
       const secondaryOptions = [...new Set(baseRows().filter((lead) => queueMatches(lead, state.queue)).map((lead) => lead.subStatus))];
+      const queueHasRows = leads.some((lead) => queueMatches(lead, state.queue));
+      if (state.secondaryStatus !== "all" && !secondaryOptions.includes(state.secondaryStatus)) {
+        state.secondaryStatus = "all";
+      }
 
       $("#content").innerHTML = `
         ${renderPrimaryTabs()}
@@ -1274,22 +1796,36 @@
             </label>
             <button class="btn filter-toggle" id="toggle-filters" type="button">${esc(state.filtersOpen ? t("collapseFilters") : t("expandFilters"))}</button>
           </div>
-          ${state.filtersOpen ? `<div class="filters expanded-filters">
-            <label>
-              <span class="field-label">${esc(t("businessLine"))}</span>
-              <select class="select" id="line-filter">
-                <option value="all">${esc(t("allLines"))}</option>
-                ${Object.keys(BL_META).map((key) => `<option value="${key}" ${state.line === key ? "selected" : ""}>${esc(lineLabel(key))}</option>`).join("")}
-              </select>
-            </label>
-            <label>
-              <span class="field-label">${esc(t("followStage"))}</span>
-              <select class="select" id="stage-filter">
-                <option value="all">${esc(t("allStages"))}</option>
-                ${Object.keys(STAGE_META).map((key) => `<option value="${key}" ${state.stage === key ? "selected" : ""}>${esc(stageLabel(key))}</option>`).join("")}
-              </select>
-            </label>
-            <div class="actions"><button class="btn" id="reset-filters" type="button">${esc(t("reset"))}</button></div>
+          ${state.filtersOpen ? `<div class="filter-group expanded-filters">
+            <div class="filter-group-title">${esc(t("completeFields"))}</div>
+            <div class="filter-row">
+              ${renderSelectFilter(t("businessLine"), "line", Object.keys(BL_META), t("allLines"), lineLabel)}
+              ${renderSelectFilter(t("purchaseIntent"), "intentFilter", ["interested","neutral","notInterested"], t("allIntent"), intentLabel)}
+              ${renderSelectFilter(t("firstCc"), "firstCcFilter", uniqueValues("firstCc"), t("allCc"))}
+              ${renderSelectFilter(t("currentCc"), "ownerFilter", uniqueValues("currentCc"), t("allCc"))}
+            </div>
+            <div class="filter-row">
+              ${renderSelectFilter(t("followStage"), "stage", Object.keys(STAGE_META), t("allStages"), stageLabel)}
+              ${renderSelectFilter(t("ageGroup"), "ageFilter", uniqueValues("age"), t("allAges"))}
+              ${renderSelectFilter(t("courseLevel"), "courseFilter", uniqueValues("courseLevel"), t("allLevels"))}
+              ${renderSelectFilter(t("landingSource"), "landingSourceFilter", uniqueValues("landingSource"), t("allSources"))}
+              ${renderSelectFilter(t("appSource"), "appSourceFilter", uniqueValues("appSource"), t("allSources"), sourceOptionLabel)}
+            </div>
+            <div class="filter-row six">
+              ${renderSelectFilter(t("userStatus"), "userStatusFilter", uniqueValues("status"), t("allUserStatuses"), (key) => t(key))}
+              ${renderSelectFilter(t("consultationBooking"), "consultationFilter", uniqueValues("consultation"), t("allConsultations"), (key) => key === "booked" ? t("clientBookedPending") : t("noneValue"))}
+              ${renderSelectFilter(t("bookingOutbound"), "outboundBookingFilter", uniqueValues("outboundBooking"), t("allOutboundStatuses"), (key) => key === "pending" ? t("outboundBookingPending") : t("noneValue"))}
+              ${renderSelectFilter(t("dateType"), "dateMode", ["registeredAt","firstAssignedAt","firstOutboundAt"], t("dateType"), (key) => t(key))}
+              <label><span class="field-label">${esc(t("startDate"))}</span><input class="input" type="date" data-filter-key="startDate" value="${esc(state.startDate)}"></label>
+              <label><span class="field-label">${esc(t("endDate"))}</span><input class="input" type="date" data-filter-key="endDate" value="${esc(state.endDate)}"></label>
+            </div>
+            <div class="filter-row">
+              ${renderSelectFilter(t("outboundStatus"), "firstOutboundFilter", ["called","not_called"], t("allOutboundStatuses"), (key) => key === "called" ? t("dial") : t("uncontacted"))}
+              ${renderSelectFilter(t("connectedStatus"), "firstConnectedFilter", ["connected","not_connected"], t("allConnectedStatuses"), (key) => key === "connected" ? t("connectedToday") : t("notConnected"))}
+              <label><span class="field-label">${esc(t("outboundCount"))}</span><div class="range-row"><input class="input" type="number" min="0" data-filter-key="outboundMin" value="${esc(state.outboundMin)}" placeholder="${esc(t("minValue"))}"><span>—</span><input class="input" type="number" min="0" data-filter-key="outboundMax" value="${esc(state.outboundMax)}" placeholder="${esc(t("maxValue"))}"></div></label>
+              <label><span class="field-label">${esc(t("connectedCount"))}</span><div class="range-row"><input class="input" type="number" min="0" data-filter-key="connectedMin" value="${esc(state.connectedMin)}" placeholder="${esc(t("minValue"))}"><span>—</span><input class="input" type="number" min="0" data-filter-key="connectedMax" value="${esc(state.connectedMax)}" placeholder="${esc(t("maxValue"))}"></div></label>
+              <div class="actions"><button class="btn" id="reset-filters" type="button">${esc(t("reset"))}</button><span class="muted">${esc(t("browserTimezoneHint"))}</span></div>
+            </div>
           </div>` : ""}
         </section>
 
@@ -1301,6 +1837,7 @@
               <button class="view-btn ${state.viewMode === "calendar" ? "active" : ""}" type="button" data-view="calendar">${esc(t("calendarView"))}</button>
               <button class="view-btn ${state.fieldView === "smart" ? "active" : ""}" type="button" data-fields="smart">${esc(t("smartFields"))}</button>
               <button class="view-btn ${state.fieldView === "full" ? "active" : ""}" type="button" data-fields="full">${esc(t("fullFields"))}</button>
+              <button class="btn btn-small" id="export-current" type="button">${esc(t("export"))}</button>
               <span class="muted">${esc(fmt("total", { n: rows.length }))}</span>
             </div>
           </div>
@@ -1312,8 +1849,8 @@
             <span class="muted">${esc(fmt("page", { page: state.page, pages }))}</span>
             <button class="page-btn" id="next-page" type="button" ${state.page >= pages ? "disabled" : ""}>›</button>
           </div>` : `<div class="empty">
-            <strong>${esc(t("emptyTitle"))}</strong>
-            <span>${esc(t("emptyBody"))}</span>
+            <strong>${esc(t(queueHasRows ? "noMatchTitle" : "emptyTitle"))}</strong>
+            <span>${esc(t(queueHasRows ? "noMatchBody" : "emptyBody"))}</span>
             <button class="btn btn-ghost" id="empty-reset" type="button">${esc(t("reset"))}</button>
           </div>`}
         </section>
@@ -1340,19 +1877,28 @@
         state.page = 1;
         render();
       });
-      $("#line-filter")?.addEventListener("change", (event) => {
-        state.line = event.target.value;
-        state.page = 1;
-        render();
-      });
-      $("#stage-filter")?.addEventListener("change", (event) => {
-        state.stage = event.target.value;
-        state.page = 1;
-        render();
+      document.querySelectorAll("[data-filter-key]").forEach((control) => {
+        const update = (event) => {
+          state[event.target.dataset.filterKey] = event.target.value;
+          state.page = 1;
+          render();
+        };
+        control.addEventListener("change", update);
       });
       $("#reset-filters")?.addEventListener("click", resetFilters);
       $("#empty-reset")?.addEventListener("click", resetFilters);
       $("#refresh-queues")?.addEventListener("click", () => showToast(t("queueRefreshed")));
+      $("#export-current")?.addEventListener("click", exportCurrentRows);
+      $("#calendar-prev")?.addEventListener("click", () => shiftCalendarDate(-1));
+      $("#calendar-next")?.addEventListener("click", () => shiftCalendarDate(1));
+      $("#calendar-today")?.addEventListener("click", () => {
+        state.calendarDate = DEMO_TODAY;
+        render();
+      });
+      $("#calendar-date")?.addEventListener("change", (event) => {
+        state.calendarDate = event.target.value;
+        render();
+      });
       $("#prev-page")?.addEventListener("click", () => {
         state.page = Math.max(1, state.page - 1);
         render();
@@ -1379,7 +1925,10 @@
         });
       });
       document.querySelectorAll("[data-detail]").forEach((btn) => {
-        btn.addEventListener("click", () => openDrawer("detail", btn.dataset.detail));
+        btn.addEventListener("click", () => {
+          state.selectedLeadTab = "overview";
+          openDrawer("detail", btn.dataset.detail);
+        });
       });
       document.querySelectorAll("[data-close-notifications]").forEach((btn) => btn.addEventListener("click", () => {
         state.notificationsOpen = false; render();
@@ -1387,13 +1936,20 @@
       document.querySelectorAll("[data-notification-focus]").forEach((btn) => btn.addEventListener("click", () => {
         const lead = leads.find((item) => item.id === btn.dataset.notificationFocus);
         const key = btn.dataset.notificationKey;
-        if (key && !state.readNotifications.includes(key)) state.readNotifications.push(key);
+        if (key && !state.readNotifications.includes(key)) {
+          state.readNotifications.push(key);
+          localStorage.setItem("crm-followup-read-notifications", JSON.stringify(state.readNotifications));
+        }
+        clearAdvancedFilters();
         if (lead?.queue) state.queue = lead.queue;
-        state.secondaryStatus = "all";
         state.search = lead?.id || "";
         state.notificationsOpen = false;
         state.page = 1;
         render();
+        if (lead) {
+          state.selectedLeadTab = "overview";
+          openDrawer("detail", lead.id);
+        }
       }));
       document.querySelectorAll("[data-process]").forEach((btn) => {
         btn.addEventListener("click", () => openDrawer("process", btn.dataset.process));
@@ -1412,10 +1968,7 @@
       document.querySelectorAll("[data-fields]").forEach((btn) => btn.addEventListener("click", () => {
         state.fieldView = btn.dataset.fields; state.viewMode = "list"; render();
       }));
-      document.querySelectorAll("[data-call]").forEach((btn) => btn.addEventListener("click", () => {
-        const lead = leads.find((item) => item.id === btn.dataset.call);
-        showToast(`${t("dial")} · ${lead?.name || ""}`);
-      }));
+      document.querySelectorAll("[data-call]").forEach((btn) => btn.addEventListener("click", () => startCall(btn.dataset.call)));
       document.querySelectorAll("[data-more]").forEach((btn) => btn.addEventListener("click", (event) => {
         event.stopPropagation();
         state.moreLeadId = state.moreLeadId === btn.dataset.more ? null : btn.dataset.more;
@@ -1423,17 +1976,87 @@
       }));
       document.querySelectorAll("[data-more-action]").forEach((btn) => btn.addEventListener("click", () => {
         state.moreLeadId = null;
-        showToast(`${t(btn.dataset.moreAction)} · ${leads.find((lead) => lead.id === btn.dataset.lead)?.name || ""}`);
-        render();
+        openBusinessAction(btn.dataset.lead, btn.dataset.moreAction);
       }));
+      updateMetrics();
+      renderCallDock();
     }
 
-    function resetFilters() {
-      state.queue = "p0";
+    function shiftCalendarDate(days) {
+      const date = new Date(`${state.calendarDate}T12:00:00`);
+      date.setDate(date.getDate() + days);
+      state.calendarDate = localDateKey(date);
+      render();
+    }
+
+    function exportCurrentRows() {
+      const rows = visibleRows();
+      let headers;
+      let data;
+      if (state.fieldView === "full") {
+        headers = [
+          t("leadId"),t("leadId"),t("user"),t("phone"),t("businessLine"),t("purchaseIntent"),t("userStatus"),t("secondaryStatus"),t("ageRange"),t("courseLevel"),
+          t("landingSource"),t("appSource"),t("firstCc"),t("currentCc"),t("stage"),t("firstAssignedAt"),t("firstOutboundAt"),
+          t("firstConnectedAt"),t("outboundCount"),t("connectedCount"),t("registeredAt"),t("salesAppointment"),t("latestFollowup"),t("lastFollowupAt")
+        ];
+        data = rows.map((lead) => [
+          lead.id, lead.id, lead.name, lead.phone, lineLabel(lead.line), intentLabel(lead.intent), t(lead.status), t(lead.subStatus),
+          lead.age, lead.courseLevel, lead.landingSource, sourceOptionLabel(lead.appSource), lead.firstCc, lead.currentCc, stageLabel(lead.stage),
+          displayDateTime(lead.firstAssignedAt), displayDateTime(lead.firstOutboundAt), displayDateTime(lead.firstConnectedAt),
+          lead.outboundCount, lead.connectedCount, displayDateTime(lead.registeredAt), displayDateTime(lead.appointment),
+          lv(lead.latestFollowup), displayDateTime(lead.lastFollowupAt)
+        ]);
+      } else if (state.queue === "p0") {
+        headers = [t("leadId"),t("user"),t("phone"),t("ageRange"),t("userStatus"),t("recommendedPlan"),t("trialReport"),t("latestFollowup")];
+        data = rows.map((lead) => [lead.id,lead.name,lead.phone,`${lead.age} · ${lead.city} · ${lead.source}`,t(lead.subStatus),lead.recommendedPlan ? t(lead.recommendedPlan) : "—",lead.report ? `${lead.report.grade} · ${lead.report.courseLevel}` : "—",lv(lead.latestFollowup)]);
+      } else if (state.queue === "p4") {
+        headers = [t("leadId"),t("user"),t("phone"),t("ageRange"),t("userStatus"),t("customerAppointment"),t("lastOutbound"),t("registeredAt"),t("latestFollowup")];
+        data = rows.map((lead) => [lead.id,lead.name,lead.phone,`${lead.age} · ${lead.city} · ${lead.source}`,t(lead.subStatus),displayDateTime(lead.appointment),lv(lead.lastOutbound),displayDateTime(lead.registeredAt),lv(lead.latestFollowup)]);
+      } else {
+        headers = [t("leadId"),t("user"),t("phone"),t("ageRange"),t("userStatus"),t("salesAppointment"),t("latestFollowup")];
+        data = rows.map((lead) => [lead.id,lead.name,lead.phone,`${lead.age} · ${lead.city} · ${lead.source}`,t(lead.subStatus),displayDateTime(lead.appointment),lv(lead.latestFollowup)]);
+      }
+      data = data.map((row) => row.map((value) => String(value ?? "").replace(/\t/g, " ")));
+      const body = "\ufeff" + [headers, ...data].map((row) => row.join("\t")).join("\n");
+      const blob = new Blob([body], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cc-followup-${DEMO_TODAY}.xls`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast(t("downloading"));
+    }
+
+    function clearAdvancedFilters() {
       state.secondaryStatus = "all";
       state.search = "";
       state.line = "all";
       state.stage = "all";
+      state.userStatusFilter = "all";
+      state.intentFilter = "all";
+      state.firstCcFilter = "all";
+      state.ownerFilter = "all";
+      state.ageFilter = "all";
+      state.courseFilter = "all";
+      state.landingSourceFilter = "all";
+      state.appSourceFilter = "all";
+      state.consultationFilter = "all";
+      state.outboundBookingFilter = "all";
+      state.dateMode = "registeredAt";
+      state.startDate = "";
+      state.endDate = "";
+      state.firstOutboundFilter = "all";
+      state.firstConnectedFilter = "all";
+      state.outboundMin = "";
+      state.outboundMax = "";
+      state.connectedMin = "";
+      state.connectedMax = "";
+    }
+
+    function resetFilters() {
+      state.queue = "p0";
+      clearAdvancedFilters();
       state.page = 1;
       render();
     }
@@ -1441,12 +2064,22 @@
     function detailRows(lead) {
       return [
         [t("leadId"), lead.id],
+        [t("user"), `${lead.name} · ${lead.phone}`],
         [t("businessLine"), lineLabel(lead.line)],
         [t("ageRange"), `${lead.age} · ${lead.city} · ${lead.source}`],
-        [t("intent"), intentLabel(lead.intent)],
+        [t("purchaseIntent"), intentLabel(lead.intent)],
+        [t("userType"), lv(lead.userType)],
+        [t("courseLevel"), lead.courseLevel],
         [t("leadStatus"), t(lead.status)],
         [t("userStatus"), t(lead.subStatus)],
         [t("stage"), stageLabel(lead.stage)],
+        [t("firstCc"), lead.firstCc],
+        [t("currentCc"), lead.currentCc],
+        [t("firstAssignedAt"), displayDateTime(lead.firstAssignedAt)],
+        [t("firstOutboundAt"), displayDateTime(lead.firstOutboundAt)],
+        [t("firstConnectedAt"), displayDateTime(lead.firstConnectedAt)],
+        [t("outboundCount"), String(lead.outboundCount)],
+        [t("connectedCount"), String(lead.connectedCount)],
         [t("queueLabel"), queueMainLabel(lead.queue)],
         [t("queueReason"), lead.queue ? t(QUEUE_META[lead.queue].reason) : t("processed")],
         [t("nextAction"), lead.queue ? actionLabel(lead.queue) : t("viewUser")],
@@ -1454,7 +2087,7 @@
         [t("followupDateTime"), displayDateTime(lead.nextFollowup)],
         [t("description"), lv(lead.latestFollowup) || "—"],
         [t("recommendedPlan"), lead.recommendedPlan ? t(lead.recommendedPlan) : "—"],
-        [t("meetingCreatedTitle"), lead.meetingCreated ? `${lead.meeting.topic} · ${displayDateTime(lead.meeting.startAt)}` : "—"],
+        [t("meetingCreatedTitle"), lead.meeting ? `${lv(lead.meeting.topic)} · ${displayDateTime(lead.meeting.startAt)}` : "—"],
         [t("ownerName"), lead.owner],
         [t("lastAction"), lead.lastAction]
       ];
@@ -1462,14 +2095,21 @@
 
     function followupFields(queue, lead) {
       const currentStatus = lead.subStatus || "p0Unknown";
-      const statusOption = (value, key) => `<option value="${value}" ${currentStatus === value ? "selected" : ""}>${esc(t(key))}</option>`;
-      const status = queue === "p0" ? `<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
+      const manualStatus = lead.ccIntent === "interested" ? "p0High" : lead.ccIntent === "neutral" ? "p0Decision" : "p0Unknown";
+      const statusOption = (value, key) => `<option value="${value}" ${manualStatus === value ? "selected" : ""}>${esc(t(key))}</option>`;
+      const status = queue === "p0" ? `${lead.paymentStatus ? `<div class="sync-warning">${esc(t("userStatus"))}: ${esc(t(currentStatus))}</div>` : ""}<div class="form-field"><label>${esc(t("changeUserStatus"))}</label><select class="select" id="user-status">
         ${statusOption("p0Unknown","p0Unknown")}${statusOption("p0High","p0High")}${statusOption("p0Decision","p0Decision")}</select></div>
         <div class="form-field"><label>${esc(t("recommendedPlan"))}</label><select class="select" id="recommended-plan"><option value="">—</option><option value="planPro6" ${lead.recommendedPlan === "planPro6" ? "selected" : ""}>${esc(t("planPro6"))}</option><option value="planMax12" ${lead.recommendedPlan === "planMax12" ? "selected" : ""}>${esc(t("planMax12"))}</option></select></div>` : "";
       const canReschedule = queue !== "p1" || lead.subStatus !== "trialInProgress";
-      const appointmentValue = ["p1","p2","p3","p4"].includes(queue) && canReschedule ? inputDateTime(lead.appointment) : "";
-      const appointment = appointmentValue ? `<div class="form-field"><label>${esc(t(queue === "p4" ? "firstAppointment" : "appointmentDateTime"))}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(appointmentValue)}"></div>` : "";
-      const topAction = queue === "p2" ? `<div class="meeting-action-row"><button class="btn btn-ghost" id="open-meeting" type="button">◉ ${esc(lead.meetingCreated ? t("openMeeting") : t("createLarkMeeting"))}</button></div>` : "";
+      const otherStatusesWithBooking = ["futureBooked","rescheduledFuture","historyConnectedUnbooked","historyNotCalled","historyNotConnected","waitingCallback","pausedFollowup"];
+      const appointmentAllowed = ["p1","p2","p3","p4"].includes(queue) || (queue === "other" && otherStatusesWithBooking.includes(lead.subStatus));
+      const appointmentValue = appointmentAllowed && canReschedule ? inputDateTime(lead.appointment) : "";
+      const appointmentLabel = queue === "p4" || ["historyConnectedUnbooked","historyNotCalled","historyNotConnected","waitingCallback","pausedFollowup"].includes(lead.subStatus)
+        ? t("firstAppointment")
+        : t("appointmentDateTime");
+      const appointment = appointmentValue ? `<div class="form-field"><label>${esc(appointmentLabel)}</label><input class="input" id="appointment-time" type="datetime-local" value="${esc(appointmentValue)}"></div>` : "";
+      const meetingAllowed = queue === "p2" || (queue === "other" && ["futureBooked","rescheduledFuture"].includes(lead.subStatus));
+      const topAction = meetingAllowed ? `<div class="meeting-action-row"><button class="btn btn-ghost" id="open-meeting" type="button">◉ ${esc(lead.meeting ? t("viewMeeting") : t("createLarkMeeting"))}</button></div>` : "";
       const nextFollowupValue = appointmentValue ? minusMinutes(appointmentValue, 10) : inputDateTime(lead.nextFollowup);
       return `${status}${topAction}${appointment}<div class="form-field"><label>${esc(t("followupDateTime"))}</label><input class="input" id="followup-time" type="datetime-local" value="${esc(nextFollowupValue)}" ${appointmentValue ? "readonly" : ""}><small class="field-hint">${appointmentValue ? esc(t("appointmentReminderHint")) : ""}</small></div>
         <div class="form-field"><label>${esc(t("description"))}</label><textarea class="textarea" id="notes" maxlength="500" placeholder="${esc(t("description"))}">${esc(lv(lead.latestFollowup) || "")}</textarea></div>`;
@@ -1504,32 +2144,202 @@
       drawer.querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
     }
 
+    function showConfirmDialog(title, body, onConfirm) {
+      const host = $("#drawer").classList.contains("open") ? $("#drawer") : document.body;
+      const layer = document.createElement("div");
+      layer.className = "business-modal";
+      layer.innerHTML = `<div class="modal-sheet"><h3>${esc(title)}</h3><p>${esc(body)}</p>
+        <div class="modal-actions"><button class="btn" type="button" data-confirm-cancel>${esc(t("cancel"))}</button><button class="btn btn-primary" type="button" data-confirm-ok>${esc(t("confirm"))}</button></div></div>`;
+      host.appendChild(layer);
+      layer.querySelector("[data-confirm-cancel]").addEventListener("click", () => layer.remove());
+      layer.querySelector("[data-confirm-ok]").addEventListener("click", () => {
+        layer.remove();
+        onConfirm();
+      });
+    }
+
+    function startCall(leadId) {
+      const lead = leads.find((item) => item.id === leadId);
+      if (!lead) return;
+      if (!lead.phone || lead.phone === "—") {
+        showToast(t("permissionDenied"));
+        return;
+      }
+      if (state.call && state.call.leadId !== leadId) {
+        showConfirmDialog(t("switchCallTitle"), t("switchCallBody"), () => {
+          endCall(false);
+          startCall(leadId);
+        });
+        return;
+      }
+      if (state.call?.leadId === leadId) {
+        openDrawer("detail", leadId);
+        return;
+      }
+      const event = {
+        id: `CALL-LIVE-${Date.now()}`,
+        leadId,
+        line: lead.line,
+        at: new Date().toISOString(),
+        connected: false
+      };
+      callEvents.push(event);
+      state.call = { leadId, eventId: event.id, state: "dialing", seconds: 0, startedAt: Date.now() };
+      state.selectedLeadTab = "overview";
+      openDrawer("detail", leadId);
+      render();
+      window.setTimeout(() => {
+        if (state.call?.eventId !== event.id) return;
+        state.call.state = "connected";
+        event.connected = true;
+        renderCallDock();
+      }, 900);
+      if (!window.__crmCallTimer) {
+        window.__crmCallTimer = window.setInterval(() => {
+          if (!state.call) return;
+          state.call.seconds += 1;
+          renderCallDock();
+        }, 1000);
+      }
+    }
+
+    function endCall(openFollowup = true) {
+      if (!state.call) return;
+      const lead = leads.find((item) => item.id === state.call.leadId);
+      const attempted = state.call.state === "dialing";
+      const connected = state.call.state === "connected";
+      const seconds = state.call.seconds;
+      state.call = null;
+      if (lead && attempted) {
+        lead.latestFollowup = bi("外呼未接通，系统已自动记录", "Outbound call not connected; system follow-up recorded");
+        lead.followupSource = "auto";
+        lead.nextFollowup = localDateTime(new Date(Date.now() + 10 * 60000));
+        lead.stage = "not_connected";
+        if (lead.queue === "p4") lead.subStatus = "notConnected";
+        lead.lastAction = displayDateTime(new Date().toISOString());
+        lead.followupHistory.unshift({ at: new Date().toISOString(), source: "auto", text: lead.latestFollowup });
+      }
+      render();
+      if (openFollowup && connected && lead) openDrawer("process", lead.id);
+      if (!attempted) showToast(t("queueRefreshed"));
+    }
+
+    function renderCallDock() {
+      let dock = $("#call-dock");
+      if (!state.call) {
+        dock?.remove();
+        return;
+      }
+      const lead = leads.find((item) => item.id === state.call.leadId);
+      if (!lead) return;
+      if (!dock) {
+        dock = document.createElement("div");
+        dock.id = "call-dock";
+        dock.className = "call-dock";
+        document.body.appendChild(dock);
+      }
+      dock.innerHTML = `<span class="call-icon">☎</span><div class="call-copy"><strong>${esc(state.call.state === "connected" ? t("callStatusConnected") : t("callStatusDialing"))} · ${esc(lead.name)}</strong><span>${esc(lead.phone)} · ${esc(t("browserTimezone"))}</span></div><b class="call-timer">${String(Math.floor(state.call.seconds / 60)).padStart(2,"0")}:${String(state.call.seconds % 60).padStart(2,"0")}</b><button class="btn btn-small" type="button" data-call-open>${esc(t("callCustomer"))}</button><button class="btn btn-small" type="button" data-call-invalid>${esc(t("invalidStatus"))}</button><button class="btn btn-small hangup" type="button" data-call-hangup>${esc(t("hangup"))}</button>`;
+      dock.querySelector("[data-call-open]").addEventListener("click", () => openDrawer("detail", lead.id));
+      dock.querySelector("[data-call-invalid]").addEventListener("click", () => {
+        state.call = null;
+        lead.queue = "other";
+        lead.subStatus = "invalidStatus";
+        lead.latestFollowup = bi("外呼返回号码无效", "The outbound call returned an invalid number");
+        lead.followupSource = "auto";
+        lead.nextFollowup = "";
+        lead.followupHistory.unshift({ at: new Date().toISOString(), source: "auto", text: lead.latestFollowup });
+        closeDrawer();
+        render();
+        showToast(t("invalidStatus"));
+      });
+      dock.querySelector("[data-call-hangup]").addEventListener("click", () => endCall(true));
+    }
+
+    function meetingStatusLabel(meeting) {
+      const map = {
+        scheduled: "meetingScheduled",
+        in_progress: "meetingInProgress",
+        ended: "meetingEnded",
+        attended: "meetingAttended",
+        absent: "meetingAbsent",
+        cancelled: "meetingCancelled",
+        sync_failed: "meetingSyncFailed"
+      };
+      return t(map[meeting?.state] || "meetingScheduled");
+    }
+
+    function renderDetailPanel(lead, tab) {
+      if (tab === "followupHistory") {
+        return `<section class="detail-section"><h3>${esc(t("followupHistory"))}</h3>
+          <div class="timeline">${(lead.followupHistory || []).map((item) => `<div class="timeline-item"><strong>${esc(lv(item.text))}</strong><span>${esc(displayDateTime(item.at))} · ${esc(item.source === "auto" ? t("autoFollowup") : t("followup"))}</span></div>`).join("") || `<div class="inline-empty">${esc(t("noRecords"))}</div>`}</div>
+        </section>`;
+      }
+      if (tab === "calls") {
+        return `<section class="detail-section"><h3>${esc(t("callHistory"))}</h3>
+          <div class="timeline">${(lead.callHistory || []).map((call) => `<div class="timeline-item"><strong>${esc(lv(call.result))} · ${esc(call.duration)} · ${esc(call.operator)}</strong><span>${esc(displayDateTime(call.at))} · ${esc(lv(call.recording))} · ${esc(lv(call.transcript))}</span></div>`).join("") || `<div class="inline-empty">${esc(t("noRecords"))}</div>`}</div>
+        </section>`;
+      }
+      if (tab === "orders") {
+        return `<section class="detail-section"><h3>${esc(t("orderInfo"))}</h3>
+          <div class="split-grid">
+            <div class="mini-card"><strong>${esc(t("orderInfo"))}</strong>${(lead.orders || []).map((order) => `<span>${esc(order.id)} · ${esc(lv(order.status))}</span><small>${esc(order.currency)} ${order.total.toLocaleString()} · ${esc(t("outcomePaid"))} ${order.paid.toLocaleString()}</small>`).join("") || `<span>${esc(t("noRecords"))}</span>`}</div>
+            <div class="mini-card"><strong>${esc(t("paymentLink"))}</strong>${lead.paymentLink ? `<span>${esc(lead.paymentLink.id)} · ${esc(lead.paymentLink.currency)} ${lead.paymentLink.total.toLocaleString()}</span><small>${esc(t("outcomePaid"))}: ${lead.paymentLink.paid.toLocaleString()}</small>` : `<span>${esc(t("noRecords"))}</span>`}</div>
+          </div>
+        </section>`;
+      }
+      if (tab === "courseRights") {
+        return `<section class="detail-section"><h3>${esc(t("courseRights"))}</h3>
+          <div class="split-grid">
+            ${(lead.courseRights || []).map((right) => `<div class="mini-card"><strong>${esc(lv(right.product))}</strong><span>${esc(lv(right.status))} · ${right.hours} ${esc(t("hours"))}</span><small>${esc(right.expiresAt)}</small></div>`).join("") || `<div class="inline-empty">${esc(t("noRecords"))}</div>`}
+          </div>
+          <div class="drawer-foot"><button class="btn btn-ghost" type="button" data-business-action="giftCourse">${esc(t("giftCourse"))}</button><button class="btn btn-ghost" type="button" data-business-action="adjustHours">${esc(t("adjustHours"))}</button></div>
+        </section>`;
+      }
+      if (tab === "meeting") {
+        return `<section class="detail-section"><h3>${esc(t("detailTabs").meeting)}</h3>
+          ${lead.meeting ? `<div class="meeting-card"><header><strong>${esc(lv(lead.meeting.topic))}</strong><span class="pill pill-blue">${esc(meetingStatusLabel(lead.meeting))}</span></header><span>${esc(displayDateTime(lead.meeting.startAt))} · ${lead.meeting.duration} ${esc(t("minutes"))} · ${esc(lead.meeting.owner)}</span><p><code>${esc(lead.meeting.url)}</code></p>${lead.meeting.syncState === "pending" ? `<div class="sync-warning">${esc(t("meetingSyncPending"))}</div>` : ""}<footer><button class="btn btn-primary" type="button" data-meeting-action="view">${esc(t("openMeeting"))}</button><button class="btn" type="button" data-meeting-action="change">${esc(t("changeMeeting"))}</button><button class="btn btn-ghost" type="button" data-meeting-action="delete">${esc(t("deleteMeeting"))}</button></footer></div>` : `<div class="inline-empty"><strong>${esc(t("createLarkMeeting"))}</strong><div class="drawer-foot"><button class="btn btn-primary" type="button" data-meeting-action="create">${esc(t("createLarkMeeting"))}</button></div></div>`}
+        </section>`;
+      }
+      return `<section class="detail-section"><h3>${esc(t("customerSummary"))}</h3>
+        <dl class="detail-grid">${detailRows(lead).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>
+        <h3 style="margin-top:18px">${esc(t("recentEvents"))}</h3>
+        <div class="timeline">${(lead.events || []).map((event) => `<div class="timeline-item"><strong>${esc(lv(event.text))}</strong><span>${esc(displayDateTime(event.at))}</span></div>`).join("") || `<div class="inline-empty">${esc(t("noRecords"))}</div>`}</div>
+      </section>`;
+    }
+
     function openDrawer(mode, leadId) {
       const lead = leads.find((item) => item.id === leadId);
       if (!lead) return;
       state.selectedLeadId = leadId;
       state.processing = false;
+      state.drawerMode = mode;
       const drawer = $("#drawer");
       if (mode === "detail") {
+        const tab = state.selectedLeadTab || "overview";
         drawer.innerHTML = `
           <div class="drawer-head">
-            <div><h2 id="drawer-title">${esc(t("detailTitle"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div>
+            <div><h2 id="drawer-title">${esc(t("detailTitle"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p><div class="status-summary" id="drawer-live-status">${statusPill(lead)}<span class="muted">${esc(t("browserTimezoneHint"))}</span></div></div>
             <button class="icon-btn" type="button" data-close aria-label="${esc(t("close"))}">×</button>
           </div>
           <div class="drawer-body">
-            <h3>${esc(t("basicInfo"))}</h3>
-            <dl class="detail-grid">
-              ${detailRows(lead).map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}
-            </dl>
+            <div class="detail-tabs">${Object.entries(t("detailTabs")).map(([key, label]) => `<button class="detail-tab ${tab === key ? "active" : ""}" type="button" data-detail-tab="${key}">${esc(label)}</button>`).join("")}</div>
+            <div id="detail-panel">${renderDetailPanel(lead, tab)}</div>
             <div class="drawer-foot">
               <button class="btn" type="button" data-close>${esc(t("close"))}</button>
+              <button class="btn" type="button" data-detail-call>${esc(t("dial"))}</button>
               ${lead.queue ? `<button class="btn btn-primary" type="button" data-switch-process>${esc(actionLabel(lead.queue))}</button>` : ""}
             </div>
           </div>`;
       } else {
+        const terminal = ["rejectedStatus","closedStatus","invalidStatus","duplicateStatus"].includes(lead.subStatus) || !lead.queue;
+        const terminalButton = lead.subStatus === "invalidStatus"
+          ? `<button class="no-intent-button" type="button" data-terminal-action="correctNumber">${esc(t("correctNumber"))}</button>`
+          : lead.subStatus === "duplicateStatus"
+            ? `<button class="no-intent-button" type="button" data-terminal-action="mergeCustomer">${esc(t("mergeCustomer"))}</button>`
+            : `<button class="no-intent-button" type="button" data-terminal-action="reactivate">${esc(t("reactivateLead"))}</button>`;
         drawer.innerHTML = `
           <div class="drawer-head">
-            <div><h2 id="drawer-title">${esc(t("processTitle"))}</h2><p>${esc(lead.name)} · ${esc(queueMainLabel(lead.queue))}</p></div>
+            <div><h2 id="drawer-title">${esc(t("processTitle"))}</h2><p>${esc(lead.name)} · ${esc(queueMainLabel(lead.queue))}</p><div class="status-summary" id="drawer-live-status">${statusPill(lead)}</div></div>
             <button class="icon-btn" type="button" data-close aria-label="${esc(t("close"))}">×</button>
           </div>
           <form class="drawer-body" id="process-form">
@@ -1541,7 +2351,7 @@
               ${followupFields(lead.queue, lead)}
             </div>
             <div class="drawer-foot">
-              <button class="no-intent-button" type="button" id="mark-no-intent">${esc(t("noIntent"))}</button>
+              ${terminal ? terminalButton : `<button class="no-intent-button" type="button" id="mark-no-intent">${esc(t("noIntent"))}</button>`}
               <button class="btn" type="button" data-close>${esc(t("cancel"))}</button>
               <button class="btn btn-primary" type="submit">${esc(t("save"))}</button>
             </div>
@@ -1552,44 +2362,243 @@
       bindDrawer(lead, mode);
     }
 
-    function showMeetingSuccess(lead, drawer) {
-      drawer.innerHTML = `<div class="drawer-head"><div><h2 id="drawer-title">${esc(t("meetingCreatedTitle"))}</h2><p>${esc(lead.name)}</p></div></div>
-        <div class="drawer-body"><div class="meeting-success"><strong>${esc(lead.meeting.topic)}</strong><span>${esc(displayDateTime(lead.meeting.startAt))} · ${esc(lead.meeting.duration)} ${esc(t("minutes"))} · ${esc(lead.meeting.owner)}</span><code>${esc(lead.meeting.url)}</code></div>
-        <div class="drawer-foot"><button class="btn" type="button" id="copy-meeting">${esc(t("copyMeetingLink"))}</button><button class="btn btn-primary" type="button" id="finish-meeting">${esc(t("close"))}</button></div></div>`;
-      $("#copy-meeting").addEventListener("click", async () => { try { await navigator.clipboard.writeText(lead.meeting.url); showToast(t("copyMeetingLink")); } catch {} });
-      $("#finish-meeting").addEventListener("click", () => { closeDrawer(); render(); showToast(t("saveSuccess")); });
+    function showMeetingView(lead) {
+      const drawer = $("#drawer");
+      const meeting = lead.meeting;
+      drawer.innerHTML = `<div class="drawer-head"><div><h2 id="drawer-title">${esc(t("detailTabs").meeting)}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div><button class="icon-btn" type="button" data-back aria-label="${esc(t("close"))}">×</button></div>
+        <div class="drawer-body">
+          <div class="meeting-card">
+            <header><strong>${esc(lv(meeting.topic))}</strong><span class="pill pill-blue">${esc(meetingStatusLabel(meeting))}</span></header>
+            <span>${esc(displayDateTime(meeting.startAt))} · ${meeting.duration} ${esc(t("minutes"))} · ${esc(meeting.owner)}</span>
+            <p><code>${esc(meeting.url)}</code></p>
+            ${meeting.syncState === "pending" ? `<div class="sync-warning">${esc(t("meetingSyncPending"))}</div>` : ""}
+            <footer>
+              <button class="btn" type="button" data-copy-meeting>${esc(t("copyMeetingLink"))}</button>
+              <a class="btn btn-primary" href="${esc(meeting.url)}" target="_blank" rel="noopener">${esc(t("openMeeting"))}</a>
+              ${meeting.state === "scheduled" ? `<button class="btn" type="button" data-change-meeting>${esc(t("changeMeeting"))}</button>` : ""}
+              ${meeting.syncState === "pending" ? `<button class="btn btn-ghost" type="button" data-sync-meeting>${esc(t("syncMeeting"))}</button>` : ""}
+              ${["scheduled","cancelled"].includes(meeting.state) ? `<button class="btn btn-ghost" type="button" data-delete-meeting>${esc(t("deleteMeeting"))}</button>` : ""}
+            </footer>
+          </div>
+          <div class="drawer-foot"><button class="btn" type="button" data-meeting-return>${esc(t("close"))}</button></div>
+        </div>`;
+      drawer.querySelectorAll("[data-back]").forEach((btn) => btn.addEventListener("click", closeDrawer));
+      drawer.querySelector("[data-meeting-return]").addEventListener("click", () => returnFromMeeting(lead));
+      drawer.querySelector("[data-copy-meeting]").addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(meeting.url); showToast(t("copyMeetingLink")); } catch {}
+      });
+      drawer.querySelector("[data-change-meeting]")?.addEventListener("click", () => openMeetingDrawer(lead, "change"));
+      drawer.querySelector("[data-sync-meeting]")?.addEventListener("click", () => {
+        meeting.startAt = lead.appointment;
+        meeting.syncState = "synced";
+        showMeetingView(lead);
+        showToast(t("meetingUpdated"));
+      });
+      drawer.querySelector("[data-delete-meeting]")?.addEventListener("click", () => {
+        showConfirmDialog(t("deleteMeeting"), `${lv(meeting.topic)} · ${displayDateTime(meeting.startAt)}`, () => {
+          lead.meeting = null;
+          lead.meetingCreated = false;
+          returnFromMeeting(lead);
+          showToast(t("meetingDeleted"));
+        });
+      });
     }
 
-    function openMeetingDrawer(lead) {
-      const drawer = $("#drawer");
-      if (lead.meeting) {
-        showMeetingSuccess(lead, drawer);
+    function openMeetingDrawer(lead, mode = "view") {
+      if (lead.meeting && mode !== "change") {
+        showMeetingView(lead);
         return;
       }
-      const topic = state.lang === "zh" ? `顾问咨询 - ${lead.name}` : `Consultation - ${lead.name}`;
+      const drawer = $("#drawer");
+      const meeting = lead.meeting;
+      const topic = meeting ? lv(meeting.topic) : state.lang === "zh" ? `顾问咨询 - ${lead.name}` : `Consultation - ${lead.name}`;
+      const title = meeting ? t("changeMeeting") : t("createLarkMeeting");
       drawer.innerHTML = `
-        <div class="drawer-head"><div><h2 id="drawer-title">${esc(t("createLarkMeeting"))}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div><button class="icon-btn" type="button" data-back>×</button></div>
+        <div class="drawer-head"><div><h2 id="drawer-title">${esc(title)}</h2><p>${esc(lead.name)} · ${esc(lead.id)}</p></div><button class="icon-btn" type="button" data-back aria-label="${esc(t("close"))}">×</button></div>
         <form class="drawer-body" id="meeting-form">
           <div class="form-field"><label>${esc(t("meetingTopic"))}</label><input class="input" id="meeting-topic" value="${esc(topic)}"></div>
           <div class="form-grid">
-            <div class="form-field"><label>${esc(t("appointmentTime"))}</label><input class="input" id="meeting-start" type="datetime-local" value="${esc(inputDateTime(lead.appointment))}"></div>
-            <div class="form-field"><label>${esc(t("meetingDuration"))}</label><select class="select" id="meeting-duration"><option value="15">15 ${esc(t("minutes"))}</option><option value="30" selected>30 ${esc(t("minutes"))}</option><option value="45">45 ${esc(t("minutes"))}</option><option value="60">60 ${esc(t("minutes"))}</option></select></div>
+            <div class="form-field"><label>${esc(t("appointmentTime"))}</label><input class="input" id="meeting-start" type="datetime-local" value="${esc(inputDateTime(meeting?.startAt || lead.appointment))}"></div>
+            <div class="form-field"><label>${esc(t("meetingDuration"))}</label><select class="select" id="meeting-duration">${[15,30,45,60].map((minutes) => `<option value="${minutes}" ${Number(meeting?.duration || 30) === minutes ? "selected" : ""}>${minutes} ${esc(t("minutes"))}</option>`).join("")}</select></div>
           </div>
           <div class="form-field"><label>${esc(t("salesOwner"))}</label><input class="input" value="${esc(lead.owner)}" readonly></div>
-          <div class="drawer-foot"><button class="btn" type="button" data-back>${esc(t("cancel"))}</button><button class="btn btn-primary" type="submit">${esc(t("createLarkMeeting"))}</button></div>
+          <div class="drawer-foot"><button class="btn" type="button" data-back>${esc(t("cancel"))}</button><button class="btn btn-primary" type="submit">${esc(t("save"))}</button></div>
         </form>`;
-      drawer.querySelectorAll("[data-back]").forEach((btn) => btn.addEventListener("click", () => openDrawer("process", lead.id)));
+      drawer.querySelectorAll("[data-back]").forEach((btn) => btn.addEventListener("click", () => lead.meeting ? showMeetingView(lead) : returnFromMeeting(lead)));
       $("#meeting-form").addEventListener("submit", (event) => {
         event.preventDefault();
-        lead.meetingCreated = true;
+        const startAt = $("#meeting-start").value;
+        const topicValue = $("#meeting-topic").value.trim();
+        if (!topicValue || !startAt) {
+          showToast(t("meetingRequired"));
+          return;
+        }
         lead.meeting = {
-          topic: $("#meeting-topic").value,
-          startAt: $("#meeting-start").value,
+          id: meeting?.id || `MTG-${Date.now().toString().slice(-6)}`,
+          state: "scheduled",
+          syncState: "synced",
+          topic: bi(topicValue, topicValue),
+          startAt,
           duration: $("#meeting-duration").value,
           owner: lead.owner,
-          url: `https://meetings.larksuite.com/m/${Date.now().toString().slice(-6)}`
+          url: meeting?.url || `https://meetings.larksuite.com/m/${Date.now().toString().slice(-6)}`
         };
-        showMeetingSuccess(lead, drawer);
+        lead.meetingCreated = true;
+        showMeetingView(lead);
+        navigator.clipboard?.writeText(lead.meeting.url).then(() => showToast(t("copyMeetingLink"))).catch(() => {});
+      });
+    }
+
+    function returnFromMeeting(lead) {
+      if (state.meetingReturnMode === "process" && lead.queue) {
+        openDrawer("process", lead.id);
+      } else {
+        openDrawer("detail", lead.id);
+      }
+    }
+
+    function handleMeetingAction(lead, action) {
+      if (action === "delete") {
+        if (!lead.meeting) return;
+        showConfirmDialog(t("deleteMeeting"), `${lv(lead.meeting.topic)} · ${displayDateTime(lead.meeting.startAt)}`, () => {
+          lead.meeting = null;
+          lead.meetingCreated = false;
+          returnFromMeeting(lead);
+          showToast(t("meetingDeleted"));
+        });
+        return;
+      }
+      openMeetingDrawer(lead, action);
+    }
+
+    function openBusinessAction(leadId, actionKey) {
+      const lead = leads.find((item) => item.id === leadId);
+      if (!lead) return;
+      const labelMap = {
+        modifyTrialLevel: "actionModifyTrialLevel",
+        reassignLead: "actionReassign",
+        addMembership: "actionAddMembership",
+        maintainReferral: "actionMaintainReferral",
+        registerSocial: "actionRegisterSocial",
+        createFriendReferral: "actionCreateFriendReferral",
+        createPaymentLink: "actionCreatePaymentLink",
+        returnPool: "actionReturnPool",
+        giftCourse: "actionGiftCourse",
+        adjustHours: "actionAdjustHours"
+      };
+      const title = t(labelMap[actionKey] || actionKey);
+      let fields = "";
+      if (actionKey === "modifyTrialLevel") {
+        fields = `<label class="form-field"><span class="field-label">${esc(t("level"))}</span><select class="select" id="action-level">${[1,2,3,4,5,6].map((level) => `<option value="Level ${level}" ${lead.courseLevel === `Level ${level}` ? "selected" : ""}>Level ${level}</option>`).join("")}</select></label>`;
+      } else if (actionKey === "reassignLead") {
+        fields = `<label class="form-field"><span class="field-label">${esc(t("targetCc"))}</span><select class="select" id="action-target">${["uyen.pham","tracy.tam","xiaoqian.tan"].map((name) => `<option value="${name}">${name}</option>`).join("")}</select></label><label class="form-field"><span class="field-label">${esc(t("reason"))}</span><textarea class="textarea" id="action-reason" maxlength="200"></textarea></label>`;
+      } else if (["addMembership","giftCourse","adjustHours","createPaymentLink"].includes(actionKey)) {
+        const unit = actionKey === "addMembership" ? t("hours") : actionKey === "createPaymentLink" ? t("amount") : t("amount");
+        fields = `<label class="form-field"><span class="field-label">${esc(unit)}</span><input class="input" id="action-amount" type="number" min="1" value="${actionKey === "createPaymentLink" ? "3999" : "1"}"></label>`;
+      } else {
+        fields = `<label class="form-field"><span class="field-label">${esc(t("description"))}</span><textarea class="textarea" id="action-reason" maxlength="300"></textarea></label>`;
+      }
+      if (actionKey === "returnPool") {
+        fields = `<label class="form-field"><span class="field-label">${esc(t("reason"))}</span><select class="select" id="action-reason-select"><option value="">—</option><option value="no_contact">${esc(t("historyNotConnected"))}</option><option value="wrong_segment">${esc(t("reasonNoDemand"))}</option><option value="other">${esc(t("reasonOther"))}</option></select></label>`;
+      }
+      const layer = document.createElement("div");
+      layer.className = "business-modal";
+      layer.innerHTML = `<div class="modal-sheet"><h3>${esc(title)} · ${esc(lead.name)}</h3><form id="business-action-form">${fields}<div class="modal-actions"><button class="btn" type="button" data-action-cancel>${esc(t("cancel"))}</button><button class="btn btn-primary" type="submit">${esc(t("confirm"))}</button></div></form></div>`;
+      ($("#drawer").classList.contains("open") ? $("#drawer") : document.body).appendChild(layer);
+      layer.querySelector("[data-action-cancel]").addEventListener("click", () => layer.remove());
+      layer.querySelector("#business-action-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const amount = Number(layer.querySelector("#action-amount")?.value || 0);
+        const reason = layer.querySelector("#action-reason")?.value.trim() || layer.querySelector("#action-reason-select")?.value || "";
+        if (actionKey === "modifyTrialLevel") lead.courseLevel = layer.querySelector("#action-level").value;
+        if (actionKey === "reassignLead") {
+          const target = layer.querySelector("#action-target").value;
+          lead.owner = target;
+          lead.currentCc = target;
+          if (lead.meeting?.state === "scheduled") {
+            lead.meeting.owner = target;
+            lead.meeting.syncState = "synced";
+          }
+          lead.queue = target === "Linh Nguyen" ? lead.queue : null;
+          showToast(t("reassignSuccess"));
+        } else if (actionKey === "returnPool") {
+          if (!reason) {
+            showToast(t("incompleteReason"));
+            return;
+          }
+          lead.queue = null;
+          lead.owner = "";
+          lead.currentCc = "";
+          showToast(t("returnPoolSuccess"));
+        } else if (actionKey === "createPaymentLink") {
+          lead.paymentLink = { id: `PAY-${Date.now().toString().slice(-6)}`, currency: lead.line === "malaysia" ? "MYR" : lead.line === "thailand" ? "THB" : "VND", total: amount || 3999, paid: 0 };
+          lead.paymentStatus = "link_open_unpaid";
+          lead.subStatus = "p0LinkUnpaid";
+          lead.queue = "p0";
+          lead.latestFollowup = bi("专属支付链接已生效，等待支付", "Personal payment link is active and awaiting payment");
+          lead.followupSource = "auto";
+          lead.nextFollowup = isoAround(30);
+          lead.events.push({ id: `PAY-CREATE-${Date.now()}`, type: "paymentPending", at: new Date().toISOString(), notifyAt: isoAround(30), text: bi("专属支付链接已生效，等待支付", "Personal payment link is active and awaiting payment") });
+          showToast(t("paymentLinkCreated"));
+        } else if (actionKey === "addMembership" || actionKey === "giftCourse" || actionKey === "adjustHours") {
+          lead.courseRights = [...(lead.courseRights || []), { product: bi("已配置课程权益", "Configured course right"), status: bi("已配置", "Configured"), hours: amount || 1, expiresAt: "—" }];
+          showToast(t("actionSuccess"));
+        } else {
+          lead.latestFollowup = bi(reason || title, reason || title);
+          showToast(t("actionSuccess"));
+        }
+        layer.remove();
+        openDrawer("detail", lead.id);
+        render();
+      });
+    }
+
+    function reactivateLead(lead) {
+      lead.queue = "other";
+      lead.subStatus = "waitingCallback";
+      lead.stage = "call_pending";
+      lead.nextFollowup = atDayOffset(1, 10, 0);
+      lead.latestFollowup = bi("线索已重新激活，等待回拨", "Lead reactivated; callback scheduled");
+      lead.followupHistory.unshift({ at: new Date().toISOString(), source: "manual", text: lead.latestFollowup });
+      lead.events.push({ id: `REACTIVATE-${Date.now()}`, type: "followup", at: new Date().toISOString(), text: bi("原 CRM 重新激活线索", "Lead reactivated from the original CRM") });
+      openDrawer("detail", lead.id);
+      render();
+      showToast(t("actionSuccess"));
+    }
+
+    function openTerminalAction(lead, action) {
+      if (action === "reactivate") {
+        reactivateLead(lead);
+        return;
+      }
+      if (action === "mergeCustomer") {
+        showConfirmDialog(t("mergeCustomer"), lead.name, () => {
+          lead.queue = null;
+          lead.latestFollowup = bi("已合并重复客户，历史记录保留", "Duplicate customer merged; history retained");
+          closeDrawer();
+          render();
+          showToast(t("actionSuccess"));
+        });
+        return;
+      }
+      const layer = document.createElement("div");
+      layer.className = "business-modal";
+      layer.innerHTML = `<div class="modal-sheet"><h3>${esc(t("correctNumber"))}</h3><form id="fix-number-form"><label class="form-field"><span class="field-label">${esc(t("user"))}</span><input class="input" id="fixed-phone" value="${esc(lead.phone)}"></label><div class="modal-actions"><button class="btn" type="button" data-cancel>${esc(t("cancel"))}</button><button class="btn btn-primary" type="submit">${esc(t("save"))}</button></div></form></div>`;
+      $("#drawer").appendChild(layer);
+      layer.querySelector("[data-cancel]").addEventListener("click", () => layer.remove());
+      layer.querySelector("#fix-number-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const phone = layer.querySelector("#fixed-phone").value.trim();
+        if (!phone) return;
+        lead.phone = phone;
+        lead.queue = "p4";
+        lead.subStatus = "uncontacted";
+        lead.nextFollowup = localDateTime(new Date(Date.now() + 5 * 60000));
+        lead.latestFollowup = bi("号码已修正，待重新外呼", "Phone number corrected; ready for another call");
+        layer.remove();
+        openDrawer("detail", lead.id);
+        render();
+        showToast(t("saveSuccess"));
       });
     }
 
@@ -1623,6 +2632,7 @@
         lead.latestFollowup = bi(`${t("noIntent")}：${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`, `Not interested: ${t(`reason${select.value[0].toUpperCase()}${select.value.slice(1)}`)}${other ? ` - ${other}` : ""}`);
         lead.nextFollowup = "";
         lead.lastAction = new Date().toLocaleString(state.lang === "zh" ? "zh-CN" : "en-US");
+        lead.followupHistory.unshift({ at: new Date().toISOString(), source: "manual", text: lead.latestFollowup });
         closeDrawer();
         render();
         showToast(t("saveSuccess"));
@@ -1633,10 +2643,32 @@
       $("#drawer").querySelectorAll("[data-close]").forEach((btn) => btn.addEventListener("click", closeDrawer));
       if (mode === "detail") {
         $("#drawer [data-switch-process]")?.addEventListener("click", () => openDrawer("process", lead.id));
+        $("#drawer [data-detail-call]")?.addEventListener("click", () => startCall(lead.id));
+        $("#drawer").querySelectorAll("[data-detail-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedLeadTab = btn.dataset.detailTab;
+            openDrawer("detail", lead.id);
+          });
+        });
+        $("#drawer").querySelectorAll("[data-business-action]").forEach((btn) => {
+          btn.addEventListener("click", () => openBusinessAction(lead.id, btn.dataset.businessAction));
+        });
+        $("#drawer").querySelectorAll("[data-meeting-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.meetingReturnMode = "detail";
+            handleMeetingAction(lead, btn.dataset.meetingAction);
+          });
+        });
         return;
       }
-      $("#mark-no-intent").addEventListener("click", () => openNoIntentReason(lead));
-      $("#open-meeting")?.addEventListener("click", () => openMeetingDrawer(lead));
+      $("#mark-no-intent")?.addEventListener("click", () => openNoIntentReason(lead));
+      $("#drawer").querySelectorAll("[data-terminal-action]").forEach((btn) => {
+        btn.addEventListener("click", () => openTerminalAction(lead, btn.dataset.terminalAction));
+      });
+      $("#open-meeting")?.addEventListener("click", () => {
+        state.meetingReturnMode = "process";
+        openMeetingDrawer(lead);
+      });
       const appointmentInput = $("#appointment-time");
       const followupInput = $("#followup-time");
       if (appointmentInput && followupInput) {
@@ -1650,6 +2682,7 @@
         if (state.processing) return;
         state.processing = true;
         const changed = applyFollowup(lead, {
+          intent: $("#user-status")?.value || "",
           status: $("#user-status")?.value || "",
           plan: $("#recommended-plan")?.value || "",
           appointment: $("#appointment-time")?.value || "",
@@ -1664,7 +2697,8 @@
     }
 
     function applyFollowup(lead, values) {
-      const statusChanged = lead.queue === "p0" && values.status !== (lead.subStatus || "p0Unknown");
+      const manualCurrent = lead.ccIntent === "interested" ? "p0High" : lead.ccIntent === "neutral" ? "p0Decision" : "p0Unknown";
+      const statusChanged = lead.queue === "p0" && values.status !== manualCurrent;
       const canChangeAppointment = lead.queue !== "p1" || lead.subStatus !== "trialInProgress";
       const changed =
         statusChanged ||
@@ -1678,36 +2712,103 @@
       if (values.notes) {
         lead.latestFollowup = values.notes;
         lead.followupSource = "manual";
+        lead.followupHistory.unshift({ at: new Date().toISOString(), source: "manual", text: bi(values.notes, values.notes) });
       }
       if (values.nextFollowup) lead.nextFollowup = values.nextFollowup;
       if (values.plan) lead.recommendedPlan = values.plan;
       if (values.appointment) lead.appointment = values.appointment;
-      if (values.status) {
-        lead.subStatus = values.status;
+      if (lead.queue === "p0" && values.status) {
+        lead.ccIntent = values.status === "p0High" ? "interested" : values.status === "p0Decision" ? "neutral" : "unknown";
+        if (!lead.paymentStatus) lead.subStatus = values.status;
       }
       if (values.createMeeting) lead.meetingCreated = true;
       if (values.appointment) {
         const appointmentDate = values.appointment.slice(0, 10);
-        const today = "2026-12-05";
+        const firstBookingStatuses = ["uncontacted","notConnected","connectedNotBookedToday","clientBookedPending","todayAssigned","historyConnectedUnbooked","historyNotCalled","historyNotConnected","waitingCallback","pausedFollowup"];
+        const isFirstBooking = lead.queue === "p4" || firstBookingStatuses.includes(lead.subStatus);
         lead.nextFollowup = minusMinutes(values.appointment, 10);
-        if (lead.queue === "p4") lead.rescheduleCount = 0;
-        else lead.rescheduleCount = Number(lead.rescheduleCount || 0) + 1;
+        lead.rescheduleCount = isFirstBooking ? 0 : Number(lead.rescheduleCount || 0) + 1;
         lead.stage = "booked";
         lead.subStatus = "bookedToday";
-        if (appointmentDate === today) {
+        if (lead.meeting?.state === "scheduled") {
+          lead.meeting.syncState = "pending";
+        }
+        if (appointmentDate === DEMO_TODAY) {
           lead.queue = "p2";
         } else {
           lead.queue = "other";
           lead.subStatus = lead.rescheduleCount > 0 ? "rescheduledFuture" : "futureBooked";
         }
+        lead.events.push({
+          id: `APPOINTMENT-${Date.now()}`,
+          type: "booking",
+          at: new Date().toISOString(),
+          text: bi(`销售预约时间更新为 ${displayDateTime(values.appointment)}`, `Sales appointment updated to ${displayDateTime(values.appointment)}`)
+        });
       }
       return true;
+    }
+
+    function applyLiveCourseEvent(lead, type) {
+      if (type === "enter") {
+        if (lead.queue !== "p2") return;
+        const earlyEntry = lead.appointment !== "—" && new Date(lead.appointment) > new Date();
+        lead.queue = "p1";
+        lead.subStatus = "trialInProgress";
+        lead.status = "statusTrialIncomplete";
+        lead.stage = "trial_incomplete";
+        lead.earlyEntry = earlyEntry;
+        lead.latestFollowup = bi(earlyEntry ? "客户提前进入课堂，请立即跟进" : "客户已进入课堂，请及时跟进", earlyEntry ? "Customer entered the class early; follow up now" : "Customer entered the class; follow up now");
+        lead.followupSource = "auto";
+        lead.nextFollowup = isoAround(15);
+        lead.events.push({ id: `LIVE-ENTER-${Date.now()}`, type: earlyEntry ? "earlyClass" : "enterClass", at: new Date().toISOString(), text: bi(earlyEntry ? "客户早于预约时间真实进入课堂" : "客户已真实进入课堂", earlyEntry ? "Customer entered the class before the appointment time" : "Customer entered the class") });
+        showToast(t(earlyEntry ? "notificationEarlyClass" : "notificationEnterClass"));
+      } else if (type === "exit") {
+        if (lead.subStatus !== "trialInProgress") return;
+        lead.subStatus = "attendedExited";
+        lead.stage = "trial_incomplete";
+        lead.latestFollowup = bi("客户已退出课堂，尚未完成体验课", "Customer left the class before completing the trial");
+        lead.followupSource = "auto";
+        lead.nextFollowup = new Date().toISOString();
+        lead.events.push({ id: `LIVE-EXIT-${Date.now()}`, type: "exitClass", at: new Date().toISOString(), text: bi("客户已退出课堂", "Customer left the class") });
+        showToast(t("notificationExitClass"));
+      } else if (type === "complete") {
+        lead.queue = "p0";
+        lead.subStatus = "p0Unknown";
+        lead.status = "statusUnpaidTrialDone";
+        lead.stage = "done_unpaid";
+        lead.ccIntent = "unknown";
+        lead.latestFollowup = bi("已完成体验课，待确认意向", "Trial completed; intent confirmation pending");
+        lead.followupSource = "auto";
+        lead.nextFollowup = isoAround(5);
+        lead.report ||= { grade: "B", courseLevel: lead.courseLevel, duration: "12 min", tasks: 7, speaking: 10, accuracy: "80%", mastery: "50%", dialogue: 9, comment: "课堂参与稳定，能够跟随练习并主动表达。" };
+        lead.recommendedPlan ||= "planPro6";
+        lead.events.push({ id: `LIVE-DONE-${Date.now()}`, type: "trialDone", at: new Date().toISOString(), text: bi("客户已完成体验课", "Customer completed the trial") });
+        showToast(t("notificationTrialDone"));
+      }
+      render();
+      const statusNode = $("#drawer-live-status");
+      if (statusNode && state.selectedLeadId === lead.id) statusNode.innerHTML = statusPill(lead);
+      if (state.drawerMode === "detail" && state.selectedLeadId === lead.id) openDrawer("detail", lead.id);
+      if (state.drawerMode === "process" && state.selectedLeadId === lead.id) {
+        const appointmentInput = $("#appointment-time");
+        if (appointmentInput) appointmentInput.disabled = type === "enter";
+        const meetingButton = $("#open-meeting");
+        if (meetingButton) meetingButton.disabled = type === "enter";
+      }
+    }
+
+    function scheduleLiveCourseEvents() {
+      leads.filter((lead) => lead.liveCourseTrigger).forEach((lead) => {
+        window.setTimeout(() => applyLiveCourseEvent(lead, lead.liveCourseTrigger.type), lead.liveCourseTrigger.after);
+      });
     }
 
     function closeDrawer() {
       $("#overlay").classList.remove("open");
       $("#overlay").setAttribute("aria-hidden", "true");
       state.selectedLeadId = null;
+      state.drawerMode = null;
       state.processing = false;
     }
 
@@ -1730,6 +2831,7 @@
     });
 
     render();
+    scheduleLiveCourseEvents();
   </script>
 </body>
 </html>
