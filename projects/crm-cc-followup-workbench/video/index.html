@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CC 跟进工作台｜第 1 集：系统地图</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232468d8%22/><text x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-size=%2218%22 fill=%22white%22>D</text></svg>">
+  <style>
+    :root { --ink:#172033; --muted:#647084; --line:#dce3ed; --blue:#2468d8; --bg:#f3f6fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    main { width:min(1120px, calc(100% - 32px)); margin:32px auto 64px; }
+    .eyebrow { color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.12em; }
+    h1 { margin:8px 0 6px; font-size:clamp(28px,4vw,46px); line-height:1.2; }
+    .lead { margin:0 0 24px; color:var(--muted); }
+    .player { overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#071326; box-shadow:0 20px 60px rgba(17,39,74,.18); }
+    video { display:block; width:100%; aspect-ratio:16/9; background:#071326; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px 18px; margin:16px 0 26px; color:var(--muted); font-size:13px; }
+    .card { padding:22px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .card h2 { margin:0 0 12px; font-size:19px; }
+    .chapters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+    .chapters li { padding:0; border:1px solid #e2e8f1; border-radius:9px; background:#f9fbfd; }
+    .chapter-button { width:100%; padding:12px; border:0; color:inherit; background:transparent; text-align:left; cursor:pointer; }
+    .chapters strong, .chapters span { display:block; }
+    .chapters span { margin-top:4px; color:var(--muted); font-size:12px; }
+    .links { display:flex; gap:14px; margin-top:16px; }
+    a { color:var(--blue); font-weight:650; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    @media (max-width:760px) { main { margin-top:20px; } .chapters { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">CC FOLLOW-UP WORKBENCH · EPISODE 01</div>
+    <h1>系统地图：先知道每天从哪里开始</h1>
+    <p class="lead">建立页面结构、六个工作分组、两级状态和最小操作闭环的共同认知。</p>
+    <section class="player">
+      <video controls preload="auto" poster="./episode-01-overview-poster.jpg">
+        <source src="./episode-01-overview-480p.mp4" type="video/mp4">
+        <track kind="captions" src="./episode-01-overview-zh.vtt" srclang="zh" label="中文字幕">
+      </video>
+    </section>
+    <div class="meta">
+      <span>480p</span>
+      <span>04:33</span>
+      <span>无配音操作课</span>
+      <span>中文字幕</span>
+      <span>基于 CC 跟进工作台交互原型</span>
+    </div>
+    <section class="card">
+      <h2>本集内容</h2>
+      <ol class="chapters">
+        <li><button class="chapter-button" data-time="8"><strong>页面地图 · 00:08</strong><span>确认工作区、导航和列表的位置</span></button></li>
+        <li><button class="chapter-button" data-time="30"><strong>今日指标 · 00:30</strong><span>理解五个经营指标的单位和去重口径</span></button></li>
+        <li><button class="chapter-button" data-time="64"><strong>六个工作分组 · 01:04</strong><span>快速区分待付费、待完课、今日试听等队列</span></button></li>
+        <li><button class="chapter-button" data-time="146"><strong>两级状态 · 02:26</strong><span>一级看工作类型，二级看客户当前事实</span></button></li>
+        <li><button class="chapter-button" data-time="170"><strong>三种视图 · 02:50</strong><span>当前字段、完整字段和日历的用途</span></button></li>
+        <li><button class="chapter-button" data-time="198"><strong>最小操作闭环 · 03:18</strong><span>客户详情、跟进、外呼和回到列表</span></button></li>
+      </ol>
+      <div class="links">
+        <a href="./episode-01-overview.md">查看文字讲稿</a>
+        <a href="./episode-01-overview-zh.srt">下载字幕</a>
+        <a href="../prototype/">打开完整原型</a>
+        <a href="../prd/PRD.md">查看 PRD</a>
+      </div>
+    </section>
+  </main>
+  <script>
+    const video = document.querySelector("video");
+    const source = video.querySelector("source");
+    let blobReady = false;
+    let pendingTime = null;
+    fetch(source.src)
+      .then((response) => response.blob())
+      .then((blob) => {
+        video.src = URL.createObjectURL(blob);
+        video.load();
+        video.addEventListener("loadedmetadata", () => {
+          blobReady = true;
+          if (pendingTime !== null) video.currentTime = pendingTime;
+        }, { once: true });
+      })
+      .catch(() => {});
+    document.querySelectorAll("[data-time]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const target = Number(button.dataset.time);
+        if (blobReady) video.currentTime = target;
+        else pendingTime = target;
+        video.play();
+        video.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+    });
+  </script>
+</body>
+</html>
