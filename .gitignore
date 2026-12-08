@@ -6,4 +6,5 @@ __pycache__/
 !.env.example
 node_modules/
 outputs/
+projects/*/video/.recording*/
 

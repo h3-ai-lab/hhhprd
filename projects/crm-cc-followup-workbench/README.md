@@ -11,6 +11,7 @@
 | [PRD](https://h3-ai-lab.github.io/hhhprd/prd-crm-cc-followup-workbench.html) | 两层状态、字段、跟进、通知和权限规则 |
 | [交互原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-followup-workbench/prototype/) | 体验全新队列、字段、自动跟进和通知 |
 | [第 1 集操作视频](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-followup-workbench/video/) | 480p 系统地图、工作分组、字段入口和基础操作 |
+| [5 秒版式试看](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-followup-workbench/video/preview-5s.html) | 英文 CRM、正常桌面布局与中英越泰字幕 |
 
 ## 项目定位
 

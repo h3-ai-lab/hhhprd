@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CC 跟进工作台｜5 秒版式预览</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%232468d8%22/><text x=%2216%22 y=%2222%22 text-anchor=%22middle%22 font-size=%2218%22 fill=%22white%22>D</text></svg>">
+  <style>
+    :root { --ink:#162033; --muted:#667085; --line:#d9e1eb; --blue:#2468d8; --bg:#edf2f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+    main { width:min(1040px, calc(100% - 28px)); margin:28px auto 64px; }
+    .eyebrow { color:var(--blue); font-size:12px; font-weight:800; letter-spacing:.13em; }
+    h1 { margin:6px 0 8px; font-size:clamp(28px,4vw,42px); line-height:1.2; }
+    .lead { margin:0 0 22px; color:var(--muted); }
+    .player-shell { overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#071326; box-shadow:0 20px 60px rgba(17,39,74,.16); }
+    video { display:block; width:100%; aspect-ratio:8/5; background:#071326; }
+    .caption-panel { display:grid; grid-template-columns:1fr 1fr; gap:1px; border-top:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.15); }
+    .caption-cell { min-height:78px; padding:12px 16px; color:#fff; background:#101b2d; }
+    .caption-cell small { display:block; margin-bottom:3px; color:#93a8c6; font-size:11px; font-weight:800; letter-spacing:.08em; }
+    .caption-cell p { margin:0; }
+    .lang-zh p { font-size:20px; font-weight:650; line-height:1.45; }
+    .lang-en p { font-size:17px; line-height:1.45; }
+    .lang-vi p { font-size:16px; line-height:1.45; }
+    .lang-th p { font-size:18px; line-height:1.5; }
+    .meta { display:flex; flex-wrap:wrap; gap:8px 18px; margin:15px 0 24px; color:var(--muted); font-size:13px; }
+    .note { padding:20px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+    .note strong { display:block; margin-bottom:6px; }
+    .note p { margin:0; color:var(--muted); }
+    a { color:var(--blue); font-weight:650; text-decoration:none; }
+    a:hover { text-decoration:underline; }
+    @media (max-width:720px) {
+      .caption-panel { grid-template-columns:1fr; }
+      .lang-zh p { font-size:18px; }
+      .lang-en p { font-size:16px; }
+      .lang-vi p { font-size:15px; }
+      .lang-th p { font-size:17px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">EPISODE 01 · 5-SECOND LAYOUT PREVIEW</div>
+    <h1>正常桌面布局与四语字幕</h1>
+    <p class="lead">CRM 使用英文界面；字幕移到画面下方，不再遮挡菜单、列表和操作按钮。</p>
+    <section class="player-shell">
+      <video controls autoplay muted playsinline poster="./preview-5s-en-poster.jpg">
+        <source src="./preview-5s-en-960x600.mp4" type="video/mp4">
+        <track kind="captions" src="./preview-5s-zh.vtt" srclang="zh" label="中文">
+        <track kind="captions" src="./preview-5s-en.vtt" srclang="en" label="English">
+        <track kind="captions" src="./preview-5s-vi.vtt" srclang="vi" label="Tiếng Việt">
+        <track kind="captions" src="./preview-5s-th.vtt" srclang="th" label="ภาษาไทย">
+      </video>
+      <div class="caption-panel">
+        <div class="caption-cell lang-zh"><small>中文</small><p>这里是销售中心。六个工作分组按照当前需要处理的工作类型来组织线索。</p></div>
+        <div class="caption-cell lang-en"><small>ENGLISH</small><p>This is the Sales Center. The six work groups organize leads by the action required now.</p></div>
+        <div class="caption-cell lang-vi"><small>TIẾNG VIỆT</small><p>Đây là Trung tâm Bán hàng. Sáu nhóm công việc sắp xếp khách hàng tiềm năng theo hành động cần thực hiện.</p></div>
+        <div class="caption-cell lang-th"><small>ภาษาไทย</small><p>นี่คือศูนย์การขาย กลุ่มงานทั้งหกจัดเรียงลีดตามการดำเนินการที่ต้องทำในขณะนี้</p></div>
+      </div>
+    </section>
+    <div class="meta">
+      <span>English CRM UI</span>
+      <span>Normal desktop layout</span>
+      <span>960 × 600 recording</span>
+      <span>Captions outside the screen area</span>
+    </div>
+    <section class="note">
+      <strong>本次只检查版式</strong>
+      <p>画面使用标准桌面尺寸的 CRM 布局，字幕位于视频画面之外。四种语言同时展示，后续正式视频可按语言切换或生成独立字幕轨。</p>
+    </section>
+  </main>
+</body>
+</html>
