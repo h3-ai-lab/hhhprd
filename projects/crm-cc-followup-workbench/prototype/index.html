@@ -127,35 +127,51 @@
 
     .topbar {
       min-height: 78px;
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       align-items: center;
-      justify-content: space-between;
       gap: 20px;
       padding: 16px 24px;
       border-bottom: 1px solid var(--line);
       background: #fff;
     }
     .daily-metrics {
+      grid-column: 1 / -1;
+      grid-row: 2;
       display: flex;
       align-items: center;
-      gap: 17px;
-      margin-left: auto;
-      padding: 9px 16px;
-      border: 1px solid #dce4ef;
-      border-radius: 14px;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      overflow-x: auto;
       color: #687386;
-      background: #fff;
       white-space: nowrap;
     }
-    .daily-metrics > strong { color: var(--blue); font-size: 14px; }
-    .daily-metrics span { display: inline-flex; align-items: baseline; gap: 6px; }
-    .daily-metrics small { font-size: 11px; }
-    .daily-metrics b { color: var(--navy); font-size: 20px; }
-    .daily-metrics span:last-child b { color: var(--green); font-size: 16px; }
+    .daily-metrics > strong { color: var(--blue); font-size: 13px; flex: 0 0 auto; margin-right: 4px; }
+    .metric-item {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+      padding: 7px 10px;
+      border: 1px solid #dfe6ef;
+      border-radius: 9px;
+      background: #fbfcfe;
+      overflow: hidden;
+      white-space: normal;
+    }
+    .metric-item .metric-help { position: absolute; top: 7px; right: 7px; }
+    .daily-metrics small { font-size: 10px; }
+    .daily-metrics b { color: var(--navy); font-size: 18px; line-height: 1.1; }
+    .daily-metrics .metric-detail { display: block; color: #7a879a; font-size: 9px; font-weight: 500; white-space: normal; }
+    .daily-metrics .metric-gmv b { color: var(--green); font-size: 12px; line-height: 1.25; white-space: normal; }
 
     .crumb { margin-bottom: 3px; color: var(--muted); font-size: 12px; white-space: nowrap; }
     .title { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -.01em; white-space: nowrap; }
     .top-actions { display: flex; align-items: center; gap: 14px; }
+    .topbar > div:first-child { grid-column: 1; grid-row: 1; min-width: 0; }
+    .top-actions { grid-column: 2; grid-row: 1; }
     .notification-button { position: relative; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
     .notification-button span { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; color: #fff; background: var(--red); font-size: 10px; line-height: 17px; }
     .notification-panel { position: fixed; z-index: 40; top: 74px; right: 90px; width: min(390px, calc(100vw - 20px)); max-height: 70vh; overflow: auto; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
@@ -601,7 +617,8 @@
       .sidebar { padding: 18px 10px; }
       .brand-copy, .nav-label, .sidebar-foot, .nav-btn span:last-child { display: none; }
       .brand, .nav-btn { justify-content: center; padding-inline: 0; }
-      .daily-metrics { gap: 10px; padding-inline: 10px; }
+      .daily-metrics { gap: 7px; padding-inline: 0; }
+      .metric-item { min-width: 105px; }
     }
 
     @media (max-width: 720px) {
@@ -650,11 +667,13 @@
         </div>
         <div class="daily-metrics" id="daily-metrics">
           <strong data-i18n="todaySummary">今日</strong>
-          <span data-metric-tip="metricCallsTip"><small data-i18n="callsToday">外呼</small><b id="metric-calls">0</b><i class="metric-help">?</i></span>
-          <span data-metric-tip="metricConnectedTip"><small data-i18n="connectedToday">接通</small><b id="metric-connected">0</b><i class="metric-help">?</i></span>
-          <span data-metric-tip="metricBookedTip"><small data-i18n="bookedTodayMetric">预约</small><b id="metric-booked">0</b><i class="metric-help">?</i></span>
-          <span data-metric-tip="metricDealsTip"><small data-i18n="dealsToday">成交</small><b id="metric-deals">0</b><i class="metric-help">?</i></span>
-          <span data-metric-tip="metricGmvTip"><small>GMV</small><b id="metric-gmv">—</b><i class="metric-help">?</i></span>
+          <span class="metric-item" data-metric-tip="metricAssignedTip"><small data-i18n="assignedTodayMetric">今日分配</small><b id="metric-assigned">0</b><em class="metric-detail" id="metric-assigned-detail"></em><i class="metric-help">?</i></span>
+          <span class="metric-item" data-metric-tip="metricDialTip"><small data-i18n="dialRateMetric">拨打率</small><b id="metric-dial-rate">—</b><em class="metric-detail" id="metric-dial-detail"></em><i class="metric-help">?</i></span>
+          <span class="metric-item" data-metric-tip="metricConnectedTip"><small data-i18n="connectedRateMetric">接通率</small><b id="metric-connected-rate">—</b><em class="metric-detail" id="metric-connected-detail"></em><i class="metric-help">?</i></span>
+          <span class="metric-item" data-metric-tip="metricBookedTip"><small data-i18n="bookingRateMetric">约课率</small><b id="metric-booking-rate">—</b><em class="metric-detail" id="metric-booking-detail"></em><i class="metric-help">?</i></span>
+          <span class="metric-item" data-metric-tip="metricTalkTip"><small data-i18n="talkTimeMetric">通时</small><b id="metric-talk-time">00:00</b><em class="metric-detail" id="metric-talk-detail"></em><i class="metric-help">?</i></span>
+          <span class="metric-item" data-metric-tip="metricDealsTip"><small data-i18n="dealsToday">成交</small><b id="metric-deals">0</b><em class="metric-detail"></em><i class="metric-help">?</i></span>
+          <span class="metric-item metric-gmv" data-metric-tip="metricGmvTip"><small>GMV</small><b id="metric-gmv">—</b><em class="metric-detail" id="metric-gmv-detail"></em><i class="metric-help">?</i></span>
         </div>
         <div class="top-actions">
           <button class="notification-button" id="notification-toggle" type="button" aria-label="跟进通知">🔔<span id="notification-count"></span></button>
@@ -683,10 +702,15 @@
         brandSub: "客户经营工作台", customerOps: "客户经营", salesCenter: "销售中心",
         userCenter: "用户中心", systemOnline: "系统运行正常", breadcrumb: "销售管理 / 销售中心",
         pageTitle: "销售中心", role: "销售专员", search: "搜索手机号 / 用户 ID / 姓名",
-        todaySummary: "今日", todayWorkload: "今日工作情况", callsToday: "外呼", connectedToday: "接通", bookedTodayMetric: "预约", dealsToday: "成交",
-        metricCallsTip: "今日真实发起的外呼事件数；按 Call ID 去重", metricConnectedTip: "今日有效接通的外呼事件数；按 Call ID 去重",
-        metricBookedTip: "今日首次形成有效预约的去重 Lead 数", metricDealsTip: "今日首次形成有效支付的去重 Lead 数",
-        metricGmvTip: "今日有效支付金额；按支付 ID 去重，按币种分别展示",
+        todaySummary: "今日", todayWorkload: "今日工作情况", assignedTodayMetric: "今日分配", dialRateMetric: "拨打率",
+        connectedRateMetric: "接通率", bookingRateMetric: "约课率", talkTimeMetric: "通时", callsToday: "外呼", connectedToday: "接通", bookedTodayMetric: "预约", dealsToday: "成交",
+        metricAssignedTip: "今日首次分配、领取或转派给当前 CC 的去重 Lead 数",
+        metricDialTip: "拨打率 = 今日拨打线索数 / 今日分配线索数",
+        metricConnectedTip: "接通率 = 今日接通线索数 / 今日拨打线索数",
+        metricBookedTip: "约课率 = 今日约课线索数 / 今日接通线索数",
+        metricTalkTip: "今日有效接通通话的累计时长；按 Call ID 去重",
+        metricDealsTip: "今日首次形成有效支付的去重 Lead 数", metricGmvTip: "今日有效支付金额；按支付 ID 去重，按币种分别展示",
+        metricLeadUnit: "人", metricCallUnit: "通",
         searchPlaceholder: "输入手机号、用户 ID 或姓名", businessLine: "业务线", allLines: "全部业务线",
         followStage: "当前跟进阶段", allStages: "全部阶段", reset: "重置筛选", refresh: "刷新队列",
         secondaryStatus: "二级状态", allStatuses: "全部二级状态", allUserStatuses: "全部用户状态",
@@ -812,10 +836,15 @@
         brandSub: "Customer Operations", customerOps: "Customer Operations", salesCenter: "Sales Center",
         userCenter: "User Center", systemOnline: "System operational", breadcrumb: "Sales Management / Sales Center",
         pageTitle: "Sales Center", role: "Sales Representative", search: "Search phone / user ID / name",
-        todaySummary: "Today", todayWorkload: "Today's workload", callsToday: "Calls", connectedToday: "Connected", bookedTodayMetric: "Booked", dealsToday: "Deals",
-        metricCallsTip: "Outbound calls initiated today, deduplicated by Call ID", metricConnectedTip: "Connected outbound calls today, deduplicated by Call ID",
-        metricBookedTip: "Unique leads with a first valid appointment today", metricDealsTip: "Unique leads with a first valid payment today",
-        metricGmvTip: "Valid payments today, deduplicated by Payment ID and shown by currency",
+        todaySummary: "Today", todayWorkload: "Today's workload", assignedTodayMetric: "Assigned", dialRateMetric: "Dial rate",
+        connectedRateMetric: "Connect rate", bookingRateMetric: "Booking rate", talkTimeMetric: "Talk time", callsToday: "Calls", connectedToday: "Connected", bookedTodayMetric: "Booked", dealsToday: "Deals",
+        metricAssignedTip: "Unique leads first assigned, claimed, or transferred to the current CC today",
+        metricDialTip: "Dial rate = unique leads dialed today / unique leads assigned today",
+        metricConnectedTip: "Connect rate = unique leads connected today / unique leads dialed today",
+        metricBookedTip: "Booking rate = unique leads booked today / unique leads connected today",
+        metricTalkTip: "Total duration of connected outbound calls today, deduplicated by Call ID",
+        metricDealsTip: "Unique leads with a first valid payment today", metricGmvTip: "Valid payments today, deduplicated by Payment ID and shown by currency",
+        metricLeadUnit: "leads", metricCallUnit: "calls",
         searchPlaceholder: "Enter phone, user ID, or name", businessLine: "Business Line", allLines: "All business lines",
         followStage: "Current Follow-up Stage", allStages: "All stages", reset: "Reset filters", refresh: "Refresh queues",
         secondaryStatus: "Secondary status", allStatuses: "All secondary statuses", allUserStatuses: "All user statuses",
@@ -1310,19 +1339,24 @@
       leads.push(lead);
     });
 
-    let callEvents = leads.slice(0, 10).map((lead, index) => ({
+    let assignmentEvents = leads.slice(0, 15).map((lead, index) => ({
+      id: `ASSIGN-SEED-${index + 1}`,
+      leadId: lead.id,
+      line: lead.line,
+      at: isoAround(-(15 + index * 4))
+    }));
+    let callEvents = leads.slice(0, 12).map((lead, index) => ({
       id: `CALL-SEED-${index + 1}`,
       leadId: lead.id,
       line: lead.line,
       at: isoAround(-(20 + index * 9)),
-      connected: index < 5
+      connected: index < 8,
+      durationSec: index < 8 ? 95 + index * 37 : 0
     }));
     let paymentEvents = [
-      { id: "PAY-SEED-1", leadId: leads[0].id, line: leads[0].line, currency: "VND", amount: 8999000, at: isoAround(-30) },
-      { id: "PAY-SEED-2", leadId: leads[3].id, line: leads[3].line, currency: "MYR", amount: 1899, at: isoAround(-50) },
-      { id: "PAY-SEED-3", leadId: leads[1].id, line: leads[1].line, currency: "THB", amount: 6990, at: isoAround(-70) }
+      { id: "PAY-SEED-1", leadId: leads[0].id, line: leads[0].line, currency: "VND", amount: 8999000, at: isoAround(-30) }
     ];
-    let bookingEvents = leads.filter((lead) => lead.appointment !== "—").slice(0, 7).map((lead, index) => ({
+    let bookingEvents = leads.filter((lead) => lead.appointment !== "—").slice(0, 4).map((lead, index) => ({
       id: `BOOKING-SEED-${index + 1}`,
       leadId: lead.id,
       line: lead.line,
@@ -1715,12 +1749,17 @@
     }
 
     function dailyMetrics() {
+      const inScope = (event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line);
+      const assignedLeadIds = [...new Set(assignmentEvents.filter(inScope).map((event) => event.leadId))];
+      const assignedSet = new Set(assignedLeadIds);
       const relevantCalls = callEvents.filter((event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line));
       const relevantPayments = paymentEvents.filter((event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line));
-      const bookedLeadIds = [...new Set(bookingEvents
-        .filter((event) => eventDateKey(event.at) === DEMO_TODAY && (state.line === "all" || event.line === state.line))
-        .map((event) => event.leadId))];
+      const dialedLeadIds = [...new Set(relevantCalls.filter((event) => assignedSet.has(event.leadId)).map((event) => event.leadId))];
+      const connectedLeadIds = [...new Set(relevantCalls.filter((event) => event.connected && assignedSet.has(event.leadId)).map((event) => event.leadId))];
+      const bookedLeadIds = [...new Set(bookingEvents.filter(inScope).filter((event) => assignedSet.has(event.leadId)).map((event) => event.leadId))];
       const paidLeadIds = [...new Set(relevantPayments.map((event) => event.leadId))];
+      const connectedCalls = relevantCalls.filter((event) => event.connected);
+      const talkSeconds = connectedCalls.reduce((total, event) => total + Number(event.durationSec || 0), 0);
       const totals = relevantPayments.reduce((result, payment) => {
         result[payment.currency] = (result[payment.currency] || 0) + payment.amount;
         return result;
@@ -1728,10 +1767,20 @@
       const currencies = state.line === "all"
         ? ["VND","THB","MYR"]
         : [state.line === "vietnam" ? "VND" : state.line === "thailand" ? "THB" : "MYR"];
+      const rate = (numerator, denominator) => denominator ? `${(numerator / denominator * 100).toFixed(1)}%` : "—";
+      const talkTime = `${String(Math.floor(talkSeconds / 60)).padStart(2, "0")}:${String(talkSeconds % 60).padStart(2, "0")}`;
       return {
-        calls: relevantCalls.length,
-        connected: relevantCalls.filter((event) => event.connected).length,
+        assigned: assignedLeadIds.length,
+        dialed: dialedLeadIds.length,
+        connected: connectedLeadIds.length,
         booked: bookedLeadIds.length,
+        callCount: relevantCalls.length,
+        connectedCallCount: connectedCalls.length,
+        dialRate: rate(dialedLeadIds.length, assignedLeadIds.length),
+        connectedRate: rate(connectedLeadIds.length, dialedLeadIds.length),
+        bookingRate: rate(bookedLeadIds.length, connectedLeadIds.length),
+        talkTime,
+        calls: relevantCalls.length,
         deals: paidLeadIds.length,
         gmv: currencies.map((currency) => `${currency} ${(totals[currency] || 0).toLocaleString()}`).join(" · ")
       };
@@ -1740,11 +1789,19 @@
     function updateMetrics() {
       const metrics = dailyMetrics();
       const values = {
-        "#metric-calls": metrics.calls,
-        "#metric-connected": metrics.connected,
-        "#metric-booked": metrics.booked,
+        "#metric-assigned": metrics.assigned,
+        "#metric-assigned-detail": `${metrics.assigned} ${t("metricLeadUnit")}`,
+        "#metric-dial-rate": metrics.dialRate,
+        "#metric-dial-detail": `${metrics.dialed} / ${metrics.assigned} · ${metrics.callCount} ${t("metricCallUnit")}`,
+        "#metric-connected-rate": metrics.connectedRate,
+        "#metric-connected-detail": `${metrics.connected} / ${metrics.dialed} · ${metrics.connectedCallCount} ${t("metricCallUnit")}`,
+        "#metric-booking-rate": metrics.bookingRate,
+        "#metric-booking-detail": `${metrics.booked} / ${metrics.connected} ${t("metricLeadUnit")}`,
+        "#metric-talk-time": metrics.talkTime,
+        "#metric-talk-detail": `${metrics.connectedCallCount} ${t("metricCallUnit")}`,
         "#metric-deals": metrics.deals,
-        "#metric-gmv": metrics.gmv
+        "#metric-gmv": metrics.gmv,
+        "#metric-gmv-detail": state.line === "all" ? "VND · THB · MYR" : lineLabel(state.line)
       };
       Object.entries(values).forEach(([selector, value]) => {
         const node = $(selector);
@@ -2181,7 +2238,8 @@
         leadId,
         line: lead.line,
         at: new Date().toISOString(),
-        connected: false
+        connected: false,
+        durationSec: 0
       };
       callEvents.push(event);
       state.call = { leadId, eventId: event.id, state: "dialing", seconds: 0, startedAt: Date.now() };
@@ -2209,6 +2267,8 @@
       const attempted = state.call.state === "dialing";
       const connected = state.call.state === "connected";
       const seconds = state.call.seconds;
+      const callEvent = callEvents.find((event) => event.id === state.call.eventId);
+      if (callEvent && connected) callEvent.durationSec = seconds;
       state.call = null;
       if (lead && attempted) {
         lead.latestFollowup = bi("外呼未接通，系统已自动记录", "Outbound call not connected; system follow-up recorded");
