@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-07
-source: "同步 5 个已上传项目为待评审"
+updated_at: 2026-12-10
+source: "新增 CC 工作概览与通知中心项目；其余状态沿用最近一次明确同步结果"
 projects:
+  - id: REQ-CC-005
+    slug: crm-cc-work-summary-notifications
+    name: CC 工作概览与通知中心
+    status: 待上传
+    lark_url: null
   - id: REQ-LP-VIDEO-001
     slug: lp-youtube-video-playback
     name: LP视频支持 YouTube 与点击原位播放

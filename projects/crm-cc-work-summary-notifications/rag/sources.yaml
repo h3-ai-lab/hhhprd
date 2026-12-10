@@ -1,0 +1,18 @@
+version: 1
+sources:
+  - id: crm-cc-followup-workbench
+    path: ../crm-cc-followup-workbench/prd/PRD.md
+    purpose: 当前 CC 工作分组、指标和通知规则来源
+    priority: authoritative
+  - id: crm-product-framework
+    path: ../../../shared/memory/product-framework.md
+    purpose: CRM 的系统边界、主链路和跨模块规则
+    priority: authoritative
+  - id: crm-current-state
+    path: ../../../shared/memory/current-state.md
+    purpose: 当前销售中心能力、数据风险和系统边界
+    priority: authoritative
+  - id: crm-target-architecture
+    path: ../../../shared/architecture/target-system-architecture.md
+    purpose: CRM、课程、支付、通信和数据系统的职责边界
+    priority: authoritative

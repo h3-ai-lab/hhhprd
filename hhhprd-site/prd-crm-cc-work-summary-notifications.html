@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CC 工作概览与通知中心 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/crm-cc-work-summary-notifications/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>CC 工作概览与通知中心</h2>
+<blockquote>一句话结论：从 CC 跟进工作台中独立拆出个人今日工作漏斗和消息通知中心，让 CC 快速判断当天工作量、转化结果和需要立即处理的客户事件。<br>版本 / 需求 ID：v1.0 / REQ-CC-005<br>需求类型：看板与指标｜补充类型：集成与自动化、权限与审计<br>状态：待上传｜更新时间：2026-12-10</blockquote>
+<blockquote>📌<br>- 工作概览只展示当前 CC 的个人今日数据。<br>- 今日分配、拨打、接通和约课使用 Lead 级连续漏斗。<br>- 通时按 Call ID 去重，只统计有效接通通话。<br>- 通知中心按未读优先、事件时间倒序排列。<br>- 点击通知标记已读，并定位到对应客户。<br>- App 侧只接入“打开 App”级事件，不扩展到具体页面访问。<br>- 管理者团队 Dashboard 独立建设，不在本项目内。</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-work-summary-notifications/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<h3>目标与范围</h3>
+<p><strong>目标</strong></p>
+<p>让 CC 在销售中心直接看到今天分配了多少线索、联系了多少、接通了多少、约到了多少，并通过同一套事件事实及时收到应该处理的客户提醒。</p>
+<p><strong>做</strong></p>
+<ul><li>展示当前 CC 的今日分配量、拨打转化、接通转化、约课转化、通时、成交和 GMV。</li><li>提供通知铃铛、未读角标、快捷通知面板和完整通知中心。</li><li>支持按未读状态、通知类型、业务线和时间范围筛选通知。</li><li>支持按用户 ID、姓名和手机号搜索通知。</li><li>支持通知已读、定位客户和下载当前通知列表。</li><li>对分配、课程、预约、支付、跟进到期和 App 打开事件生成通知。</li><li>指标卡和通知都使用同一业务线和当前 CC 的数据范围。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不展示全公司、团队排名、团队趋势或跨 CC 对比。</li><li>不新增管理者 Dashboard 页面；由独立管理看板承接。</li><li>不追踪 App 内具体页面，只接收访问 App 级事件。</li><li>不承载客户列表、跟进表单、外呼、分配或客户详情；这些动作仍由 CC 跟进工作台承接。</li><li>不根据录音、妙计或 Lark 会议参与推断客户意向或体验课到课。</li></ul>
+<h3>业务流程</h3>
+<div class="mermaid">flowchart LR
+    A[分配、外呼、预约、支付、课程、App 打开事件] --&gt; B[写入业务事实]
+    B --&gt; C[计算 CC 今日工作概览]
+    B --&gt; D[判断是否生成通知]
+    D --&gt; E[通知中心与未读角标]
+    C --&gt; F[CC 查看个人转化漏斗]
+    E --&gt; G[CC 点击通知]
+    G --&gt; H[标记已读并定位客户]
+    H --&gt; I[进入 CC 跟进工作台继续处理]</div>
+<h3>今日工作概览</h3>
+<h4>展示规则</h4>
+<ul><li>页面顶部展示当前 CC 在浏览器当前日期下的个人工作漏斗。</li><li>业务线筛选默认为当前 CC 所属业务线；有多个业务线权限时可切换。</li><li>指标卡展示当前值、分子与分母摘要，以及“口径”角标。</li><li>指标到达新的业务事件后自动刷新；至少展示最近更新时间。</li><li>比率分母为 0 时显示 <code>—</code>，不显示 <code>0%</code>。</li><li>今日通时显示为 <code>mm:ss</code>；超过 60 分钟按累计分钟展示。</li><li>数据同步失败时保留最近成功值并显示同步失败状态，不把失败显示为 0。</li></ul>
+<h4>指标口径</h4>
+<table><thead><tr><th>指标</th><th>分子/统计值</th><th>分母</th><th>单位</th><th>统计范围</th><th>时间字段</th><th>去重与零值</th></tr></thead><tbody><tr><td>今日分配线索数</td><td>今日首次分配、领取或转派给当前 CC 的 Lead 数</td><td>—</td><td>人</td><td>当前 CC、当前业务线</td><td>成功归属事件时间</td><td>按 CC ID + Lead ID 去重；无记录显示 0</td></tr><tr><td>今日拨打线索数</td><td>今日分配 Lead 中，今天至少有一次有效外呼尝试的 Lead 数</td><td>—</td><td>人</td><td>当前 CC、当前业务线</td><td>外呼开始时间</td><td>按 Lead ID 去重；无记录显示 0</td></tr><tr><td>拨打率</td><td>今日拨打线索数</td><td>今日分配线索数</td><td>%</td><td>当前 CC、当前业务线</td><td>分发事件与外呼事件所在浏览器自然日</td><td>分母为 0 显示 <code>—</code>；保留 1 位小数</td></tr><tr><td>今日接通线索数</td><td>今日分配 Lead 中，今天至少有一次有效接通的 Lead 数</td><td>—</td><td>人</td><td>当前 CC、当前业务线</td><td>接通时间</td><td>按 Lead ID 去重；无记录显示 0</td></tr><tr><td>接通率</td><td>今日接通线索数</td><td>今日拨打线索数</td><td>%</td><td>当前 CC、当前业务线</td><td>外呼事件与接通事件所在浏览器自然日</td><td>分母为 0 显示 <code>—</code>；保留 1 位小数</td></tr><tr><td>今日约课线索数</td><td>今日分配 Lead 中，今天首次形成有效销售预约的 Lead 数</td><td>—</td><td>人</td><td>当前 CC、当前业务线</td><td>首次有效预约形成时间</td><td>按 Lead ID 去重；无记录显示 0</td></tr><tr><td>约课率</td><td>今日约课线索数</td><td>今日接通线索数</td><td>%</td><td>当前 CC、当前业务线</td><td>接通事件与预约事件所在浏览器自然日</td><td>分母为 0 显示 <code>—</code>；保留 1 位小数</td></tr><tr><td>今日通时</td><td>今日有效接通通话时长之和</td><td>—</td><td>分:秒</td><td>当前 CC、当前业务线</td><td>呼叫开始时间</td><td>按 Call ID 去重；无接通显示 <code>00:00</code></td></tr><tr><td>今日成交</td><td>今日首次形成有效支付的 Lead 数</td><td>—</td><td>人</td><td>当前 CC、当前业务线</td><td>首次有效支付时间</td><td>按 Lead ID 去重；无支付显示 0</td></tr><tr><td>今日 GMV</td><td>今日有效支付金额之和</td><td>—</td><td>币种</td><td>当前 CC、当前业务线</td><td>支付成功时间</td><td>按 Payment ID 去重；按币种分别展示</td></tr></tbody></table>
+<ul><li>“注册量”按业务解释为“今日分配线索数”，不是平台用户注册总量。</li><li>分配线索后来被转走时，原分配事件仍计入原接收 CC 的当日分配量；后续跟进事件按事件发生时的负责人归属。</li><li>拨打、接通、约课三个比率使用同一批今日分配 Lead，保证漏斗连续。</li><li>通时统计当前 CC 当天发起的全部接通通话，不限制线索是否为今天分配。</li><li>指标卡、通知候选和导出使用同一业务线与数据权限。</li></ul>
+<h3>通知场景</h3>
+<table><thead><tr><th>通知类型</th><th>进入通知的线索</th><th>触发时点</th><th>接收人</th></tr></thead><tbody><tr><td>新线索已分配</td><td>自动分配、公海领取、管理者分配或他人转派给当前账号的线索</td><td>分配成功立即通知</td><td>新 Owner</td></tr><tr><td>客户进入课堂</td><td>当前负责人名下，课程系统确认真实进入课堂的线索</td><td>进入事件到达立即通知</td><td>当前 CC</td></tr><tr><td>客户提前进入课堂</td><td>真实进入时间早于销售预约时间的线索</td><td>进入事件到达立即通知</td><td>当前 CC</td></tr><tr><td>客户退出课堂</td><td>已真实进入后退出但未完课的线索</td><td>退出事件到达立即通知</td><td>当前 CC</td></tr><tr><td>体验课完成待判断</td><td>课程系统确认完成体验课且无有效订单的线索</td><td>完课事件到达立即通知</td><td>当前 CC</td></tr><tr><td>预约逾期</td><td>已超过预约时间、无真实到课且未取消的线索</td><td>超过预约时间后通知一次</td><td>当前 CC</td></tr><tr><td>跟进到期</td><td>存在有效下次跟进时间的活跃线索</td><td>下次跟进时间到达时</td><td>当前 CC</td></tr><tr><td>支付链接待支付</td><td>已点开专属支付链接但未支付的线索</td><td>点开时间 + 30 分钟</td><td>当前 CC</td></tr><tr><td>首款到账、尾款待支付</td><td>已产生首款且仍有尾款，或支付状态发生变化的线索</td><td>支付事实变化后立即通知</td><td>当前 CC</td></tr><tr><td>App 活跃</td><td>其他分组中打开 App 的线索</td><td>打开事件到达立即通知</td><td>当前 CC</td></tr></tbody></table>
+<h4>通知生成规则</h4>
+<ul><li>通知必须绑定唯一线索、业务事件、一级状态、二级状态、接收人和事件时间。</li><li>通知内容固定包含：通知类型、线索 ID、学生姓名、一级状态、二级状态、最新跟进描述和事件时间。</li><li>事件通知按“通知类型 + 业务事件 ID”幂等；跟进到期按“Lead ID + 跟进记录 ID + 下次跟进时间”幂等。</li><li>同一业务事件只生成一条通知；页面刷新、重复回调或网络重试不得重复发送。</li><li>今日注册后立即分配给本人时，以“新线索已分配”为主通知，不重复生成“今日注册待跟进”通知。</li><li>App 打开事件只在“其他”分组中触发；同一线索 30 分钟内多次打开 App 只保留一条通知。</li><li>人工跟进、状态变化、掉库或客户关闭导致任务失效时，取消未处理的原通知。</li><li>通知生成失败保留业务事件和失败状态，恢复后按原事件幂等补发。</li></ul>
+<h3>通知中心</h3>
+<h4>页面入口</h4>
+<ul><li>销售中心顶部通知铃铛展示未读数量。</li><li>点击铃铛打开快捷通知面板，展示最近通知。</li><li>点击“查看全部”进入完整通知中心。</li><li>通知角标只在未读数量大于 0 时显示。</li></ul>
+<h4>展示字段</h4>
+<table><thead><tr><th>字段</th><th>展示规则</th></tr></thead><tbody><tr><td>阅读状态</td><td>未读、已读；列表固定按未读优先排序</td></tr><tr><td>通知类型</td><td>使用完整通知类型枚举</td></tr><tr><td>事件时间</td><td>按浏览器时区展示具体日期和时间</td></tr><tr><td>用户</td><td>姓名、UID、手机号合并展示；手机号受字段权限控制</td></tr><tr><td>业务线</td><td>当前线索所属业务线</td></tr><tr><td>一级状态</td><td>当前工作分组</td></tr><tr><td>二级状态</td><td>当前二级状态</td></tr><tr><td>最新跟进描述</td><td>当前有效跟进记录；缺失显示 <code>—</code></td></tr><tr><td>接收人</td><td>当前通知接收人</td></tr><tr><td>操作</td><td>打开客户；打开后标记已读</td></tr></tbody></table>
+<h4>搜索与筛选</h4>
+<ul><li>默认搜索支持用户 ID、姓名和手机号。</li><li>筛选项依次为：阅读状态、通知类型、业务线、事件日期范围、重置。</li><li>阅读状态选项为：全部、未读、已读。</li><li>通知类型使用“通知场景”表中的全部枚举。</li><li>业务线候选只来自当前账号可访问通知。</li><li>事件日期范围默认最近 7 个自然日，可选今天、最近 7 天、最近 30 天。</li><li>搜索、筛选和分页使用同一通知集合。</li></ul>
+<h4>排序与分页</h4>
+<ul><li>排序固定为：未读在前、已读在后。</li><li>相同阅读状态下按事件时间倒序。</li><li>当前页面不提供手工表头排序。</li><li>默认每页 20 条；翻页、搜索和筛选后保持当前业务线和排序规则。</li></ul>
+<h4>通知操作</h4>
+<ul><li>点击通知后立即标记为已读，并保留在已读列表。</li><li>点击通知进入原客户详情，同时向 CC 跟进工作台传递 Lead ID。</li><li>定位完成后，工作台切换到该客户所属一级分组，清除其它筛选，并使用用户 ID 搜索该客户。</li><li>点击自己的通知才可标记已读；管理者也不能代替通知接收人修改阅读状态。</li><li>已读操作不修改客户状态、跟进记录、预约或订单。</li></ul>
+<h4>留存</h4>
+<ul><li>未读通知持续保留，直到对应业务事件失效或被处理。</li><li>已读通知保留 30 个自然日，之后从列表隐藏。</li><li>通知失效后不再展示；审计记录保留。</li></ul>
+<h3>数据来源与同步</h3>
+<table><thead><tr><th>数据/事件</th><th>来源</th><th>关键字段</th><th>更新方式</th></tr></thead><tbody><tr><td>线索分配</td><td>分配服务</td><td>Lead ID、原 Owner、新 Owner、分配时间、来源</td><td>事件驱动，近实时</td></tr><tr><td>外呼与通时</td><td>外呼系统</td><td>Call ID、Lead ID、坐席、结果、开始时间、结束时间、通话时长</td><td>事件驱动，近实时</td></tr><tr><td>有效预约</td><td>销售预约服务</td><td>Lead ID、预约 ID、预约时间、取消/改期状态</td><td>事件驱动，近实时</td></tr><tr><td>课程动作</td><td>课程系统</td><td>用户 ID、预约 ID、进入/退出/完课时间</td><td>事件驱动，近实时</td></tr><tr><td>支付动作</td><td>支付服务</td><td>用户 ID、订单 ID、支付 ID、链接事件、金额、币种、支付时间</td><td>事件驱动，近实时</td></tr><tr><td>App 打开</td><td>客户端埋点</td><td>用户 ID、打开事件 ID、打开时间、App 版本</td><td>事件驱动，近实时</td></tr></tbody></table>
+<ul><li>业务事件按事件 ID 幂等，乱序事件以业务发生时间更新，旧事件不得覆盖最新事实。</li><li>指标聚合允许最长 30 秒展示延迟；通知允许最长 10 秒展示延迟。</li><li>外部数据失败时保留最近成功值，详情显示失败时间、失败原因和重试入口。</li><li>重复、延迟和撤销事件必须保留原始事件记录。</li></ul>
+<h3>下载</h3>
+<ul><li>通知中心支持下载当前筛选结果，默认生成 <code>.xls</code> 文件。</li><li>导出包含当前通知列表字段、筛选条件、数据范围、行数和生成时间。</li><li>下载不受分页限制，但不超出当前账号的导出权限。</li><li>手机号等敏感字段按原字段导出权限处理。</li><li>下载失败时不生成空白或部分文件。</li></ul>
+<h3>权限与数据范围</h3>
+<h4>功能权限</h4>
+<table><thead><tr><th>页面/动作</th><th>默认角色</th><th>数据范围</th><th>审计</th></tr></thead><tbody><tr><td>查看工作概览</td><td>CC</td><td>当前账号本人数据</td><td>否</td></tr><tr><td>查看通知</td><td>通知接收人</td><td>仅发送给当前账号的通知</td><td>否</td></tr><tr><td>标记已读</td><td>通知接收人</td><td>仅当前账号通知</td><td>是</td></tr><tr><td>定位客户</td><td>具备原客户详情权限的角色</td><td>通知对应且当前可访问客户</td><td>否</td></tr><tr><td>下载通知</td><td>具备通知查看和导出权限的角色</td><td>当前筛选范围</td><td>是</td></tr></tbody></table>
+<h4>三档数据范围</h4>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见指标与通知</td><td>当前账号本人立即负责的线索、个人事件和本人通知</td><td>不自动扩大；若账号同时拥有组织角色，本页仍只展示个人视图</td><td>不自动扩大；不得以全节点权限填充“个人工作概览”</td></tr><tr><td>搜索与筛选候选</td><td>本人可访问线索和本人通知</td><td>不适用于本页面的团队汇总</td><td>不适用于本页面的跨 CC 汇总</td></tr><tr><td>下钻客户</td><td>当前通知关联且当前有权查看的客户</td><td>同左，不因组织角色扩大</td><td>同左，不因全节点权限扩大</td></tr><tr><td>导出</td><td>本人当前筛选结果与导出权限交集</td><td>同左</td><td>同左</td></tr><tr><td>操作后归属</td><td>标记已读只改变通知阅读状态，不改变客户或线索归属</td><td>同左</td><td>同左</td></tr></tbody></table>
+<h4>字段权限</h4>
+<table><thead><tr><th>字段组</th><th>可见角色</th><th>隐藏/脱敏</th><th>可导出</th></tr></thead><tbody><tr><td>指标及分子分母</td><td>有销售中心查看权限</td><td>无权限时不返回</td><td>需导出权限</td></tr><tr><td>通知类型、事件时间、状态、跟进描述</td><td>通知接收人</td><td>无权事件完全隐藏</td><td>需导出权限</td></tr><tr><td>姓名、UID、手机号</td><td>原销售中心字段权限</td><td>手机号无权时隐藏或脱敏</td><td>需手机号导出权限</td></tr><tr><td>客户详情</td><td>原客户详情权限</td><td>无权时不提供跳转</td><td>不适用</td></tr></tbody></table>
+<h4>权限数据变更</h4>
+<table><thead><tr><th>变更类型</th><th>权限层级</th><th>权限项</th><th>业务说明</th><th>默认授权</th><th>审计</th></tr></thead><tbody><tr><td>新增</td><td>页面</td><td>CC 工作概览查看</td><td>查看个人今日指标</td><td>CC</td><td>否</td></tr><tr><td>新增</td><td>页面</td><td>通知中心查看</td><td>查看当前账号通知</td><td>通知接收人</td><td>否</td></tr><tr><td>新增</td><td>动作</td><td>通知标记已读</td><td>更新本人通知阅读状态</td><td>通知接收人</td><td>是</td></tr><tr><td>复用</td><td>动作</td><td>客户详情查看</td><td>打开通知关联客户</td><td>原销售中心详情权限</td><td>否</td></tr><tr><td>复用</td><td>数据</td><td>销售中心线索与字段权限</td><td>控制指标、通知、客户定位和导出</td><td>原数据授权</td><td>否</td></tr></tbody></table>
+<h3>分配、离职与历史</h3>
+<ul><li>分配、领取、转派成功后，原接收人的历史指标使用事件时归属快照保留；新接收人从新分配事件开始承接。</li><li>通知始终发给事件发生时的当前负责人；负责人变化后，未处理通知取消并按新归属重新生成。</li><li>账号停用后立即失去工作概览、通知和下载权限。</li><li>离职员工的历史分配、外呼、预约和支付事实保留原负责人和组织快照，不因转派重算。</li><li>新任负责人只承接当前客户处理权、待办和后续通知。</li></ul>
+<h3>数据与异常</h3>
+<ul><li>指标卡显示最近成功更新时间；超过允许延迟时标记“数据延迟”。</li><li>分母为 0 时比率显示 <code>—</code>，计数值显示 0。</li><li>通知列表无数据时区分“暂无通知”和“筛选无结果”。</li><li>通知详情中的客户已被删除、合并或移出权限范围时，展示不可访问状态，不暴露客户字段。</li><li>点击已失效通知时不跳转客户详情，并提示事件已失效。</li><li>多个事件同时到达时按业务发生时间排序；同一事件重复到达时只保留一条通知。</li></ul></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

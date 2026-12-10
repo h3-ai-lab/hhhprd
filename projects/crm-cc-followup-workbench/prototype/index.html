@@ -1362,13 +1362,14 @@
       line: lead.line,
       at: isoAround(-(35 + index * 12))
     }));
+    const linkedLeadId = new URLSearchParams(window.location.search).get("leadId");
 
     const state = {
       lang: localStorage.getItem("crm-quick-filter-lang") || "zh",
       primaryTab: "myFollowUp",
       queue: "p0",
       secondaryStatus: "all",
-      search: "",
+      search: linkedLeadId || "",
       filtersOpen: false,
       line: "all",
       stage: "all",
@@ -2890,7 +2891,14 @@
       render();
     });
 
+    const linkedLead = linkedLeadId ? leads.find((lead) => lead.id === linkedLeadId) : null;
+    if (linkedLead) {
+      state.queue = linkedLead.queue;
+      state.secondaryStatus = "all";
+      state.page = 1;
+    }
     render();
+    if (linkedLead) openDrawer("detail", linkedLead.id);
     scheduleLiveCourseEvents();
   </script>
 </body>
