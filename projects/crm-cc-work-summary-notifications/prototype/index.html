@@ -33,61 +33,49 @@
     .sidebar-foot { margin-top:auto; padding:12px; color:#9fb2cd; font-size:12px; }
     .status-dot { display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:50%; background:#54d49a; }
     .workspace { min-width:0; }
-    .topbar { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px 18px; padding:16px 24px; border-bottom:1px solid var(--line); background:#fff; }
+    .topbar { display:grid; grid-template-columns:max-content minmax(0,1fr) auto; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); background:#fff; }
     .crumb { color:var(--muted); font-size:12px; white-space:nowrap; }
     h1 { margin:3px 0 0; font-size:23px; line-height:1.25; }
     .top-actions { display:flex; align-items:center; gap:10px; }
     .control { min-height:36px; padding:7px 10px; border:1px solid #d8e0ea; border-radius:8px; background:#fff; }
     .icon-button { position:relative; width:38px; height:38px; border:1px solid #d8e0ea; border-radius:9px; background:#fff; }
     .icon-button .badge { position:absolute; top:-5px; right:-5px; min-width:18px; height:18px; padding:0 4px; border-radius:999px; color:#fff; background:var(--red); font-size:10px; line-height:18px; }
-    .badge-inline { display:inline-block; min-width:20px; padding:1px 7px; border-radius:999px; color:#fff; background:var(--blue); font-size:11px; vertical-align:middle; }
     .lang-switch { display:flex; overflow:hidden; border:1px solid #d8e0ea; border-radius:8px; }
     .lang-switch button { padding:7px 10px; border:0; color:var(--muted); background:#fff; }
     .lang-switch button.active { color:#fff; background:var(--blue); }
     .account { font-size:13px; font-weight:750; white-space:nowrap; }
     .content { padding:18px 22px 42px; }
     .card { border:1px solid var(--line); border-radius:13px; background:#fff; box-shadow:0 1px 3px rgba(18,40,75,.03); }
-    .overview { padding:18px; }
-    .section-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:13px; }
-    .section-head h2 { margin:0; font-size:17px; }
-    .section-head p { margin:4px 0 0; color:var(--muted); font-size:12px; }
-    .sync { color:var(--muted); font-size:11px; white-space:nowrap; }
-    .metric-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)) minmax(185px,1.4fr); gap:9px; }
-    .metric { position:relative; min-height:96px; padding:11px 12px; border:1px solid #e1e8f1; border-radius:10px; background:#fbfcfe; }
-    .metric small { display:block; padding-right:18px; color:#667085; font-size:11px; font-weight:650; }
-    .metric b { display:block; margin-top:5px; color:#15233a; font-size:24px; line-height:1.15; }
-    .metric em { display:block; margin-top:4px; color:#7a8799; font-size:10px; font-style:normal; }
-    .metric b.green { color:var(--green); }
-    .help-dot { position:absolute; right:8px; top:8px; width:16px; height:16px; border:1px solid #cfd9e6; border-radius:50%; color:#667085; background:#fff; font-size:9px; line-height:14px; text-align:center; }
-    .notice-card { margin-top:15px; overflow:hidden; }
-    .notice-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 18px; border-bottom:1px solid var(--line); }
-    .notice-head h2 { margin:0; font-size:17px; }
-    .notice-head p { margin:4px 0 0; color:var(--muted); font-size:12px; }
-    .head-actions { display:flex; align-items:center; gap:8px; }
+    .header-overview { min-width:0; display:flex; align-items:center; overflow-x:auto; scrollbar-width:thin; }
+    .metric-grid { min-width:0; flex:1; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); align-items:stretch; }
+    .metric { position:relative; min-width:0; min-height:46px; padding:3px 13px 3px 8px; border:0; border-left:1px solid #e3e9f1; background:transparent; }
+    .metric small { display:block; color:#667085; font-size:9px; font-weight:650; white-space:nowrap; }
+    .metric b { display:block; margin-top:1px; color:#15233a; font-size:14px; line-height:1.12; white-space:nowrap; }
+    .metric em { display:block; margin-top:1px; color:#7a8799; font-size:8px; font-style:normal; white-space:nowrap; }
+    .metric b.green { color:var(--green); font-size:11px; line-height:1.18; white-space:normal; }
+    .help-dot { position:absolute; right:2px; top:4px; width:13px; height:13px; border:1px solid #cfd9e6; border-radius:50%; color:#667085; background:#fff; font-size:8px; line-height:11px; text-align:center; }
+    .updated-compact { margin-top:1px; color:var(--muted); font-size:8px; white-space:nowrap; }
+    .notice-card { margin-top:0; overflow:hidden; }
     .btn { min-height:34px; padding:6px 11px; border:1px solid #d7e0ea; border-radius:7px; color:var(--ink); background:#fff; white-space:nowrap; }
     .btn-primary { color:#fff; border-color:var(--blue); background:var(--blue); font-weight:650; }
     .btn-link { border-color:transparent; color:var(--blue); background:transparent; }
-    .filter-bar { display:grid; grid-template-columns:minmax(260px,1.4fr) minmax(150px,.55fr) minmax(150px,.55fr) minmax(150px,.55fr) auto; gap:9px; align-items:end; padding:14px 18px; border-bottom:1px solid var(--line); background:#fbfcfe; }
+    .filter-bar { display:grid; grid-template-columns:minmax(220px,1.3fr) minmax(150px,.55fr) minmax(140px,.5fr) minmax(130px,.45fr) auto auto; gap:9px; align-items:end; padding:14px 18px; border-bottom:1px solid var(--line); background:#fbfcfe; }
     .field-label { display:block; margin-bottom:5px; color:#536174; font-size:11px; font-weight:700; }
     .input,.select { width:100%; min-height:36px; padding:8px 10px; border:1px solid #d8e0ea; border-radius:7px; background:#fff; }
     .tabs { display:flex; gap:7px; padding:12px 18px 0; }
     .tab { padding:6px 11px; border:1px solid #d8e0ea; border-radius:999px; color:#536174; background:#fff; font-size:12px; }
     .tab.active { color:#fff; border-color:var(--blue); background:var(--blue); }
     .notification-list { padding:8px 18px 0; }
-    .notification-row { position:relative; display:grid; grid-template-columns:20px minmax(160px,.95fr) minmax(140px,.7fr) minmax(165px,.8fr) minmax(245px,1.6fr) 135px 22px; gap:11px; align-items:center; width:100%; padding:13px 8px; border:0; border-bottom:1px solid #edf1f6; color:var(--ink); background:#fff; text-align:left; }
+    .notification-row { position:relative; display:grid; grid-template-columns:16px minmax(280px,1fr) minmax(160px,220px) 65px 18px; gap:12px; align-items:center; width:100%; padding:15px 8px; border:0; border-bottom:1px solid #edf1f6; color:var(--ink); background:#fff; text-align:left; }
     .notification-row:hover { background:#f8fbff; }
     .notification-row.read { color:#6b7280; background:#fafbfd; }
     .event-dot { width:9px; height:38px; border-radius:6px; background:var(--blue); }
-    .event-main strong,.event-main span,.event-user strong,.event-user span,.event-state strong,.event-state span,.event-desc strong,.event-desc span { display:block; }
-    .event-main strong { overflow:hidden; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
-    .event-main span,.event-user span,.event-state span,.event-desc span { margin-top:3px; color:var(--muted); font-size:11px; }
-    .event-user strong { font-size:12px; }
-    .event-state strong,.event-desc strong { font-size:12px; font-weight:650; }
-    .state-pill { display:inline-flex; width:fit-content; padding:2px 7px; border-radius:999px; font-size:10px; font-weight:700; }
-    .event-desc strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .event-main strong,.event-main span { display:block; }
+    .event-main strong { overflow:hidden; font-size:14px; text-overflow:ellipsis; white-space:nowrap; }
+    .event-main span { margin-top:3px; color:var(--muted); font:11px ui-monospace,SFMono-Regular,Menlo,monospace; }
     .event-time { color:var(--muted); font-size:11px; text-align:right; }
-    .event-time b { display:block; margin-top:3px; color:var(--blue); font-size:10px; font-weight:700; }
-    .read .event-time b { color:#98a2b3; }
+    .read-indicator { justify-self:end; color:var(--blue); font-size:11px; font-weight:700; }
+    .read .read-indicator { color:#98a2b3; }
     .chevron { color:#98a2b3; font-size:18px; }
     .empty { display:grid; justify-items:center; gap:7px; padding:52px 20px; color:var(--muted); text-align:center; }
     .empty strong { color:#344054; font-size:15px; }
@@ -102,21 +90,6 @@
     .quick-item strong,.quick-item span { display:block; }
     .quick-item strong { font-size:12px; }
     .quick-item span { margin-top:3px; color:var(--muted); font-size:10px; }
-    .overlay { position:fixed; inset:0; z-index:40; display:none; justify-content:flex-end; background:rgba(10,23,43,.38); }
-    .overlay.open { display:flex; }
-    .drawer { width:min(480px,100%); height:100%; overflow:auto; background:#fff; box-shadow:-18px 0 55px rgba(9,26,51,.22); }
-    .drawer-head { position:sticky; top:0; z-index:2; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:18px 20px; border-bottom:1px solid var(--line); background:#fff; }
-    .drawer-head h2 { margin:0; font-size:19px; }
-    .drawer-head p { margin:4px 0 0; color:var(--muted); font-size:12px; }
-    .close { padding:3px 8px; border:0; color:#6b7280; background:transparent; font-size:24px; }
-    .drawer-body { padding:20px; }
-    .detail-list { display:grid; grid-template-columns:125px 1fr; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-    .detail-list dt,.detail-list dd { margin:0; padding:10px 12px; border-bottom:1px solid var(--line); }
-    .detail-list dt { color:var(--muted); background:#fafbfd; }
-    .detail-list dd { overflow-wrap:anywhere; }
-    .detail-list dt:last-of-type,.detail-list dd:last-child { border-bottom:0; }
-    .event-banner { margin-bottom:14px; padding:12px; border-left:4px solid var(--blue); border-radius:8px; color:#26476e; background:#f4f8ff; }
-    .drawer-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:18px; }
     .toast { position:fixed; left:50%; bottom:24px; z-index:80; padding:9px 14px; border-radius:8px; color:#fff; background:#15273f; opacity:0; pointer-events:none; transform:translate(-50%,16px); transition:.2s; }
     .toast.show { opacity:1; transform:translate(-50%,0); }
     .loading { color:var(--muted); font-size:12px; }
@@ -126,23 +99,22 @@
       .sidebar { padding:18px 10px; }
       .brand-copy,.nav-label,.nav-btn span:last-child,.sidebar-foot { display:none; }
       .brand,.nav-btn { justify-content:center; padding-inline:0; }
-      .metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-      .notification-row { grid-template-columns:16px minmax(145px,1fr) minmax(130px,.75fr) minmax(130px,.75fr) minmax(210px,1.4fr) 120px 18px; }
+      .topbar { grid-template-columns:auto minmax(0,1fr) auto; }
+      .metric-grid { min-width:620px; }
+      .notification-row { grid-template-columns:14px minmax(220px,1fr) minmax(135px,180px) 55px 16px; }
       .filter-bar { grid-template-columns:1fr 1fr 1fr; }
     }
     @media (max-width:720px) {
       .app { grid-template-columns:58px minmax(0,1fr); }
       .topbar { display:block; padding:12px 14px; }
+      .header-overview { margin-top:10px; }
       .top-actions { flex-wrap:wrap; margin-top:10px; }
       .account { width:100%; }
       .content { padding:12px; }
-      .metric-grid { grid-template-columns:1fr 1fr; }
       .filter-bar { grid-template-columns:1fr; }
-      .notification-row { min-width:820px; }
+      .notification-row { min-width:650px; }
       .notice-list-wrap { overflow-x:auto; }
       .notification-panel { top:98px; right:12px; width:calc(100vw - 24px); }
-      .notice-head { flex-direction:column; }
-      .head-actions { width:100%; flex-wrap:wrap; }
     }
   </style>
 </head>
@@ -162,6 +134,10 @@
         <div>
           <div class="crumb" data-i18n="breadcrumb">销售管理 / CC 工作概览</div>
           <h1 data-i18n="pageTitle">我的工作</h1>
+          <div class="updated-compact" id="last-updated"></div>
+        </div>
+        <div class="header-overview" id="daily-metrics" aria-label="今日工作概览">
+          <div class="metric-grid" id="metric-grid"></div>
         </div>
         <div class="top-actions">
           <select class="control" id="line-filter" aria-label="Business line">
@@ -177,21 +153,9 @@
         </div>
       </header>
       <main class="content">
-        <section class="card overview">
-          <div class="section-head">
-            <div><h2 data-i18n="todayOverview">今日工作概览</h2><p data-i18n="todayHint">从分配到成交，检查今天的工作漏斗。</p></div>
-            <div class="sync" id="last-updated"></div>
-          </div>
-          <div class="metric-grid" id="metric-grid"></div>
-        </section>
-
         <section class="card notice-card" id="notification-center">
-          <div class="notice-head">
-            <div><h2><span data-i18n="notificationCenter">通知中心</span> <span class="badge-inline" id="center-unread"></span></h2><p data-i18n="notificationHint">按未读优先、事件时间倒序排列。</p></div>
-            <div class="head-actions"><button class="btn" id="export" type="button" data-i18n="export">下载</button></div>
-          </div>
           <div class="filter-bar">
-            <label><span class="field-label" data-i18n="search">搜索用户</span><input class="input" id="search" placeholder="用户 ID / 姓名 / 手机号"></label>
+            <label><span class="field-label" data-i18n="search">搜索线索 ID</span><input class="input" id="search" placeholder="Lead ID"></label>
             <label><span class="field-label" data-i18n="notificationType">通知类型</span><select class="select" id="type-filter"></select></label>
             <label><span class="field-label" data-i18n="eventDate">事件时间</span><select class="select" id="date-filter">
               <option value="today" data-i18n="today">今天</option>
@@ -204,6 +168,7 @@
               <option value="read" data-i18n="read">已读</option>
             </select></label>
             <button class="btn" id="reset" type="button" data-i18n="reset">重置</button>
+            <button class="btn" id="export" type="button" data-i18n="export">下载</button>
           </div>
           <div class="tabs" id="read-tabs"></div>
           <div class="notice-list-wrap"><div class="notification-list" id="notification-list"></div></div>
@@ -214,7 +179,6 @@
   </div>
 
   <aside class="notification-panel" id="quick-panel" hidden></aside>
-  <div class="overlay" id="overlay" aria-hidden="true"><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"></aside></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -222,20 +186,16 @@
       zh: {
         brandSub:"客户经营工作台", customerOps:"客户经营", overviewNav:"工作概览", notificationsNav:"消息通知", systemOnline:"系统运行正常",
         breadcrumb:"销售管理 / CC 工作概览", pageTitle:"我的工作", allLines:"全部业务线", lineVietnam:"越南业务线", lineThailand:"泰国业务线", lineMalaysia:"马来西亚业务线",
-        refresh:"刷新", todayOverview:"今日工作概览", todayHint:"从分配到成交，检查今天的工作漏斗。", updatedAt:"更新于",
+        refresh:"刷新", todaySummary:"今日", todayOverview:"今日工作概览", todayHint:"从分配到成交，检查今天的工作漏斗。", updatedAt:"更新于",
         notificationCenter:"通知中心", notificationHint:"按未读优先、事件时间倒序排列。", export:"下载",
-        search:"搜索用户", searchPlaceholder:"用户 ID / 姓名 / 手机号", notificationType:"通知类型", allTypes:"全部通知",
+        search:"搜索线索 ID", searchPlaceholder:"输入 Lead ID", notificationType:"通知类型", allTypes:"全部通知",
         eventDate:"事件时间", today:"今天", last7:"最近 7 天", last30:"最近 30 天", readState:"阅读状态", all:"全部", unread:"未读", read:"已读", reset:"重置",
         assigned:"今日分配", dialed:"拨打率", connected:"接通率", booked:"约课率", talkTime:"通时", deals:"今日成交", gmv:"今日 GMV",
         assignedTip:"今日首次分配、领取或转派给当前 CC 的去重 Lead 数。", dialedTip:"拨打率 = 今日拨打线索数 ÷ 今日分配线索数。",
         connectedTip:"接通率 = 今日接通线索数 ÷ 今日拨打线索数。", bookedTip:"约课率 = 今日约课线索数 ÷ 今日接通线索数。",
         talkTip:"今日有效接通通话累计时长，按 Call ID 去重。", dealsTip:"今日首次形成有效支付的去重 Lead 数。", gmvTip:"今日有效支付金额，按支付 ID 去重并按币种分别展示。",
         leads:"人", calls:"通", noNotifications:"暂无通知", noMatch:"没有符合条件的通知", page:"第 {page} / {pages} 页",
-        viewCustomer:"打开客户", close:"关闭", customerDetail:"客户详情", eventInfo:"事件信息", latestFollowup:"最新跟进描述", owner:"接收人",
-        eventTime:"事件时间", userId:"用户 ID", student:"学生", phone:"手机号", level1:"一级状态", level2:"二级状态",
-        paymentDue:"待付费", trialToday:"今日试听", trialCompletion:"待完课", reschedule:"待改期", newToday:"今日新客", other:"其他",
-        awaitingClass:"待上课", linkUnpaid:"已发链接未付款", assignedToday:"今日分配", appointmentSubmitted:"已提预约",
-        unknown:"未知", exitedMid:"中途退出", firstPaid:"已付首款待尾款", noShow:"未到课", weakEngaged:"弱活跃", callbackScheduled:"等待回拨",
+        close:"关闭",
         exported:"已导出当前通知", refreshed:"数据已刷新", opened:"已定位到客户",
         assignment:"新线索已分配", enterClass:"客户进入课堂", earlyClass:"客户提前进入课堂", exitClass:"客户退出课堂",
         trialDone:"体验课完成待判断", overdue:"预约逾期", followupDue:"跟进到期", paymentPending:"支付链接待支付",
@@ -244,20 +204,16 @@
       en: {
         brandSub:"Customer Operations", customerOps:"Customer Operations", overviewNav:"Overview", notificationsNav:"Notifications", systemOnline:"System operational",
         breadcrumb:"Sales Management / CC Work Overview", pageTitle:"My Work", allLines:"All business lines", lineVietnam:"Vietnam Business Line", lineThailand:"Thailand Business Line", lineMalaysia:"Malaysia Business Line",
-        refresh:"Refresh", todayOverview:"Today at a glance", todayHint:"Review today's funnel from assignment to payment.", updatedAt:"Updated",
+        refresh:"Refresh", todaySummary:"Today", todayOverview:"Today at a glance", todayHint:"Review today's funnel from assignment to payment.", updatedAt:"Updated",
         notificationCenter:"Notification Center", notificationHint:"Unread first, then newest event.", export:"Export",
-        search:"Search users", searchPlaceholder:"User ID / name / phone", notificationType:"Notification type", allTypes:"All notifications",
+        search:"Search lead ID", searchPlaceholder:"Enter Lead ID", notificationType:"Notification type", allTypes:"All notifications",
         eventDate:"Event date", today:"Today", last7:"Last 7 days", last30:"Last 30 days", readState:"Read status", all:"All", unread:"Unread", read:"Read", reset:"Reset",
         assigned:"Assigned", dialed:"Dial rate", connected:"Connect rate", booked:"Booking rate", talkTime:"Talk time", deals:"Deals", gmv:"GMV",
         assignedTip:"Unique leads first assigned, claimed, or transferred to the current CC today.", dialedTip:"Dial rate = unique leads dialed today ÷ unique leads assigned today.",
         connectedTip:"Connect rate = unique leads connected today ÷ unique leads dialed today.", bookedTip:"Booking rate = unique leads booked today ÷ unique leads connected today.",
         talkTip:"Total duration of connected outbound calls today, deduplicated by Call ID.", dealsTip:"Unique leads with a first valid payment today.", gmvTip:"Valid payments today, deduplicated by Payment ID and shown by currency.",
         leads:"leads", calls:"calls", noNotifications:"No notifications", noMatch:"No matching notifications", page:"Page {page} of {pages}",
-        viewCustomer:"Open customer", close:"Close", customerDetail:"Customer details", eventInfo:"Event information", latestFollowup:"Latest follow-up", owner:"Recipient",
-        eventTime:"Event time", userId:"User ID", student:"Student", phone:"Phone", level1:"Primary status", level2:"Secondary status",
-        paymentDue:"Payment due", trialToday:"Trial today", trialCompletion:"Trial completion", reschedule:"Reschedule", newToday:"New today", other:"Other",
-        awaitingClass:"Awaiting class", linkUnpaid:"Link sent, unpaid", assignedToday:"Assigned today", appointmentSubmitted:"Appointment submitted",
-        unknown:"Unknown", exitedMid:"Exited mid-session", firstPaid:"First payment paid", noShow:"No-show", weakEngaged:"Weak engagement", callbackScheduled:"Callback scheduled",
+        close:"Close",
         exported:"Current notifications exported", refreshed:"Data refreshed", opened:"Customer located",
         assignment:"New lead assigned", enterClass:"Customer entered class", earlyClass:"Customer entered class early", exitClass:"Customer left class",
         trialDone:"Trial completed; intent pending", overdue:"Appointment overdue", followupDue:"Follow-up due", paymentPending:"Payment link awaiting payment",
@@ -278,18 +234,6 @@
       balance:{ color:"#8f2d56", bg:"#fbeaf1" },
       appOpen:{ color:"#0e7490", bg:"#e7f9fb" }
     };
-    const LINE_LABEL = { vietnam:"lineVietnam", thailand:"lineThailand", malaysia:"lineMalaysia" };
-    const LEVEL1_STYLE = {
-      paymentDue:["#b42318","#fee4e2"], trialCompletion:["#b54708","#ffedd5"], trialToday:["#175cd3","#eff4ff"],
-      reschedule:["#6941c6","#f4f0ff"], newToday:["#0e7490","#ecfdff"], other:["#475467","#f2f4f7"]
-    };
-    const LEVEL2_STYLE = {
-      awaitingClass:["#175cd3","#eff4ff"], linkUnpaid:["#b54708","#fff4e5"], assignedToday:["#0e7490","#dff7fb"],
-      appointmentSubmitted:["#155e75","#e9f8fb"], unknown:["#80645f","#f8f1ef"], exitedMid:["#9a3412","#ffedd5"],
-      firstPaid:["#8f2d56","#fbeaf1"], noShow:["#6941c6","#f4f0ff"], weakEngaged:["#475467","#f2f4f7"],
-      callbackScheduled:["#526377","#edf1f5"]
-    };
-
     const METRICS = {
       all:{ assigned:15,dialed:12,connected:8,booked:4,talk:"29:56",deals:1,gmv:"VND 8,999,000 · THB 0 · MYR 0" },
       vietnam:{ assigned:7,dialed:6,connected:4,booked:2,talk:"17:45",deals:1,gmv:"VND 8,999,000" },
@@ -300,18 +244,18 @@
     const now = Date.now();
     const at = (minutes) => new Date(now - minutes * 60000).toISOString();
     const rawNotifications = [
-      { id:"N-001",type:"earlyClass",leadId:"2123436975705079810",student:"YEE HUI",phone:"+60 12 3104 8891",line:"malaysia",level1:"trialToday",level2:"awaitingClass",text:bi("客户早于预约时间进入课堂，请立即跟进","Customer entered class before the scheduled time; follow up now"),at:at(2) },
-      { id:"N-002",type:"paymentPending",leadId:"2126483594335809538",student:"Max",phone:"+60 13 7831 0221",line:"malaysia",level1:"paymentDue",level2:"linkUnpaid",text:bi("客户已点开专属支付链接，30 分钟内未支付","Customer opened the payment link and has not paid within 30 minutes"),at:at(9) },
-      { id:"N-003",type:"assignment",leadId:"2129084076740915202",student:"YuFei",phone:"+84 91 3820 6621",line:"vietnam",level1:"newToday",level2:"assignedToday",text:bi("新线索已由管理者分配给您","A manager assigned a new lead to you"),at:at(14) },
-      { id:"N-004",type:"followupDue",leadId:"2127910300913262594",student:"Friend714",phone:"+60 12 9248 1033",line:"malaysia",level1:"newToday",level2:"appointmentSubmitted",text:bi("已到下次跟进时间，请确认客户预约","Next follow-up is due; confirm the appointment"),at:at(18) },
-      { id:"N-005",type:"enterClass",leadId:"2126527271783473154",student:"Adam Kuan",phone:"+60 11 4310 2281",line:"malaysia",level1:"trialToday",level2:"awaitingClass",text:bi("客户已真实进入课堂","Customer entered the class"),at:at(25) },
-      { id:"N-006",type:"trialDone",leadId:"2126094356301864962",student:"fion",phone:"+60 16 4420 7831",line:"malaysia",level1:"paymentDue",level2:"unknown",text:bi("体验课已完成，等待确认意向","Trial completed; intent confirmation pending"),at:at(35) },
-      { id:"N-007",type:"exitClass",leadId:"2126466751885799426",student:"Enson",phone:"+84 90 1178 3104",line:"vietnam",level1:"trialCompletion",level2:"exitedMid",text:bi("客户已退出课堂，体验课尚未完成","Customer left the class before completing the trial"),at:at(44) },
-      { id:"N-008",type:"deposit",leadId:"2126938573236400130",student:"lehleh",phone:"+84 90 3471 8620",line:"vietnam",level1:"paymentDue",level2:"firstPaid",text:bi("首款已到账，仍需跟进尾款","First payment received; balance follow-up required"),at:at(52) },
-      { id:"N-009",type:"balance",leadId:"2128730373215277057",student:"Jayden tee",phone:"+60 17 8812 1024",line:"malaysia",level1:"paymentDue",level2:"firstPaid",text:bi("首款已到账，尾款待支付","First payment received; balance pending"),at:at(65) },
-      { id:"N-010",type:"overdue",leadId:"2126288090813493249",student:"Kh'ng Kai cheng",phone:"+60 12 1937 3302",line:"malaysia",level1:"reschedule",level2:"noShow",text:bi("客户未到课，预约时间已过","Customer missed the appointment"),at:at(78) },
-      { id:"N-011",type:"appOpen",leadId:"2125936985776648194",student:"Friend890",phone:"+84 93 7108 3290",line:"vietnam",level1:"other",level2:"weakEngaged",text:bi("用户于今天打开 App","Customer opened the App today"),at:at(90) },
-      { id:"N-012",type:"followupDue",leadId:"2124666112897785858",student:"Friend306",phone:"+84 90 2281 6619",line:"vietnam",level1:"other",level2:"callbackScheduled",text:bi("客户约定回拨，今天需再次联系","Customer requested a callback and should be contacted today"),at:at(104) }
+      { id:"N-001",type:"earlyClass",leadId:"L-261123-16",line:"malaysia",at:at(2) },
+      { id:"N-002",type:"paymentPending",leadId:"L-261123-03",line:"vietnam",at:at(9) },
+      { id:"N-003",type:"assignment",leadId:"L-261123-32",line:"vietnam",at:at(14) },
+      { id:"N-004",type:"followupDue",leadId:"L-261123-19",line:"thailand",at:at(18) },
+      { id:"N-005",type:"enterClass",leadId:"L-261123-09",line:"vietnam",at:at(25) },
+      { id:"N-006",type:"trialDone",leadId:"L-261123-12",line:"malaysia",at:at(35) },
+      { id:"N-007",type:"exitClass",leadId:"L-261123-05",line:"vietnam",at:at(44) },
+      { id:"N-008",type:"deposit",leadId:"L-261123-01",line:"vietnam",at:at(52) },
+      { id:"N-009",type:"balance",leadId:"L-261123-02",line:"thailand",at:at(65) },
+      { id:"N-010",type:"overdue",leadId:"L-261123-14",line:"vietnam",at:at(78) },
+      { id:"N-011",type:"appOpen",leadId:"L-261123-22",line:"vietnam",at:at(90) },
+      { id:"N-012",type:"followupDue",leadId:"L-261123-25",line:"vietnam",at:at(104) }
     ];
 
     function bi(zh,en){ return { zh,en }; }
@@ -336,7 +280,6 @@
     const lv = (value) => value && typeof value === "object" ? value[state.lang] : value;
     const esc = (value) => String(value ?? "").replace(/[&<>"']/g,(ch)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
     const formatTime = (value) => new Intl.DateTimeFormat(state.lang === "zh" ? "zh-CN" : "en-US", { month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hour12:false }).format(new Date(value));
-    const lineLabel = (key) => t(LINE_LABEL[key] || key);
     const rate = (a,b) => b ? `${(a/b*100).toFixed(1)}%` : "—";
     const isRead = (item) => state.readIds.includes(item.id);
     const sortNotifications = (a,b) => Number(isRead(a))-Number(isRead(b)) || new Date(b.at)-new Date(a.at);
@@ -345,7 +288,7 @@
       const q=state.search.trim().toLowerCase();
       return rawNotifications.filter(item=>
         (state.line==="all"||item.line===state.line) &&
-        (!q||item.student.toLowerCase().includes(q)||item.leadId.includes(q)||item.phone.toLowerCase().includes(q))
+        (!q||item.leadId.toLowerCase().includes(q))
       );
     }
 
@@ -378,15 +321,11 @@
     function notificationRow(item){
       const read=isRead(item);
       const type=TYPES[item.type];
-      const [level1Color,level1Bg]=LEVEL1_STYLE[item.level1]||["#475467","#f2f4f7"];
-      const [level2Color,level2Bg]=LEVEL2_STYLE[item.level2]||["#475467","#f2f4f7"];
       return `<button class="notification-row ${read?"read":""}" type="button" data-notification="${esc(item.id)}">
         <span class="event-dot" style="background:${type.color}"></span>
         <span class="event-main"><strong>${esc(t(item.type))}</strong><span>${esc(item.leadId)}</span></span>
-        <span class="event-user"><strong>${esc(item.student)}</strong><span>${esc(item.phone)}</span></span>
-        <span class="event-state"><strong><span class="state-pill" style="color:${level1Color};background:${level1Bg}">${esc(t(item.level1))}</span></strong><span><span class="state-pill" style="color:${level2Color};background:${level2Bg}">${esc(t(item.level2))}</span></span></span>
-        <span class="event-desc"><strong>${esc(lv(item.text))}</strong><span>${esc(lineLabel(item.line))} · Linh Nguyen</span></span>
-        <span class="event-time">${esc(formatTime(item.at))}<b>${esc(t(read?"read":"unread"))}</b></span>
+        <span class="event-time">${esc(formatTime(item.at))}</span>
+        <span class="read-indicator">${esc(t(read?"read":"unread"))}</span>
         <span class="chevron">›</span>
       </button>`;
     }
@@ -399,7 +338,6 @@
       const pageRows=rows.slice((state.page-1)*state.pageSize,state.page*state.pageSize);
       const unread=rawNotifications.filter(item=>(state.line==="all"||item.line===state.line)&&!isRead(item)).length;
       $("#unread-badge").textContent=unread||"";
-      $("#center-unread").textContent=unread?String(unread):"";
       $("#notification-list").innerHTML=pageRows.length?pageRows.map(notificationRow).join(""):`<div class="empty"><strong>${esc(t(hasLineNotifications?"noMatch":"noNotifications"))}</strong></div>`;
       $("#page-info").textContent=t("page").replace("{page}",state.page).replace("{pages}",pages);
       $("#prev").disabled=state.page<=1;
@@ -434,31 +372,9 @@
       renderNotifications();
       renderFilters();
       renderQuickPanel();
-      $("#drawer").innerHTML=`
-        <div class="drawer-head"><div><h2 id="drawer-title">${esc(t("customerDetail"))}</h2><p>${esc(item.student)} · ${esc(item.leadId)}</p></div><button class="close" type="button" data-close aria-label="${esc(t("close"))}">×</button></div>
-        <div class="drawer-body">
-          <div class="event-banner" style="border-color:${TYPES[item.type].color}"><strong>${esc(t(item.type))}</strong><div>${esc(lv(item.text))}</div></div>
-          <dl class="detail-list">
-            <dt>${esc(t("eventTime"))}</dt><dd>${esc(formatTime(item.at))}</dd>
-            <dt>${esc(t("userId"))}</dt><dd>${esc(item.leadId)}</dd>
-            <dt>${esc(t("student"))}</dt><dd>${esc(item.student)}</dd>
-            <dt>${esc(t("phone"))}</dt><dd>${esc(item.phone)}</dd>
-            <dt>${esc(t("level1"))}</dt><dd>${esc(t(item.level1))}</dd>
-            <dt>${esc(t("level2"))}</dt><dd>${esc(t(item.level2))}</dd>
-            <dt>${esc(t("latestFollowup"))}</dt><dd>${esc(lv(item.text))}</dd>
-            <dt>${esc(t("owner"))}</dt><dd>Linh Nguyen</dd>
-          </dl>
-          <div class="drawer-actions"><button class="btn btn-primary" type="button" data-close>${esc(t("close"))}</button></div>
-        </div>`;
-      $("#overlay").classList.add("open");
-      $("#overlay").setAttribute("aria-hidden","false");
-      document.querySelectorAll("[data-close]").forEach(button=>button.addEventListener("click",closeDrawer));
-    }
-
-    function closeDrawer(){
-      $("#overlay").classList.remove("open");
-      $("#overlay").setAttribute("aria-hidden","true");
-      state.selected=null;
+      showToast(`${t("opened")} · ${item.leadId}`);
+      const target = new URL(`../../crm-cc-followup-workbench/prototype/index.html?leadId=${encodeURIComponent(item.leadId)}`, window.location.href);
+      window.setTimeout(() => { window.location.href = target.href; }, 250);
     }
 
     function renderQuickPanel(){
@@ -466,7 +382,7 @@
       const rows=filteredNotifications().slice(0,6);
       $("#quick-panel").hidden=false;
       $("#quick-panel").innerHTML=`<div class="quick-head"><strong>${esc(t("notificationsNav"))}</strong><button class="close" type="button" id="quick-close">×</button></div>
-        ${rows.map(item=>`<button class="quick-item ${isRead(item)?"read":""}" type="button" data-quick-id="${item.id}"><span class="quick-dot" style="background:${TYPES[item.type].color}"></span><span><strong>${esc(t(item.type))} · ${esc(item.student)}</strong><span>${esc(lv(item.text))} · ${esc(formatTime(item.at))}</span></span><span>›</span></button>`).join("")||`<div class="empty">${esc(t("noNotifications"))}</div>`}
+        ${rows.map(item=>`<button class="quick-item ${isRead(item)?"read":""}" type="button" data-quick-id="${item.id}"><span class="quick-dot" style="background:${TYPES[item.type].color}"></span><span><strong>${esc(t(item.type))} · ${esc(item.leadId)}</strong><span>${esc(formatTime(item.at))}</span></span><span>›</span></button>`).join("")||`<div class="empty">${esc(t("noNotifications"))}</div>`}
         <div style="padding:11px 7px 2px"><button class="btn btn-link" id="view-all" type="button">${esc(t("notificationCenter"))} →</button></div>`;
       $("#quick-close").addEventListener("click",()=>{state.quickOpen=false;renderQuickPanel();});
       $("#view-all").addEventListener("click",()=>{state.quickOpen=false;renderQuickPanel();$("#notification-center").scrollIntoView({behavior:"smooth"});});
@@ -505,8 +421,8 @@
 
     function exportRows(){
       const rows=filteredNotifications();
-      const headers=["Notification ID","Type","Lead ID","Student","Phone","Business line","Primary status","Secondary status","Latest follow-up","Event time","Read status","Recipient"];
-      const data=rows.map(item=>[item.id,t(item.type),item.leadId,item.student,item.phone,t(LINE_LABEL[item.line]),t(item.level1),t(item.level2),lv(item.text),formatTime(item.at),t(isRead(item)?"read":"unread"),"Linh Nguyen"].map(value=>String(value??"").replace(/\t/g," ")));
+      const headers=["Notification ID","Event","Lead ID","Event time","Read status"];
+      const data=rows.map(item=>[item.id,t(item.type),item.leadId,formatTime(item.at),t(isRead(item)?"read":"unread")].map(value=>String(value??"").replace(/\t/g," ")));
       const body="\ufeff"+[headers,...data].map(row=>row.join("\t")).join("\n");
       const blob=new Blob([body],{type:"application/vnd.ms-excel;charset=utf-8"});
       const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="cc-notifications.xls";link.click();URL.revokeObjectURL(url);showToast(t("exported"));
@@ -524,7 +440,6 @@
     $("#prev").addEventListener("click",()=>{state.page=Math.max(1,state.page-1);renderNotifications();});
     $("#next").addEventListener("click",()=>{state.page+=1;renderNotifications();});
     $("#export").addEventListener("click",exportRows);
-    $("#overlay").addEventListener("click",event=>{if(event.target===$("#overlay"))closeDrawer();});
     document.querySelectorAll("[data-lang]").forEach(button=>button.addEventListener("click",()=>{state.lang=button.dataset.lang;localStorage.setItem("crm-summary-lang",state.lang);render();}));
 
     render();
