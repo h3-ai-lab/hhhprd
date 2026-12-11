@@ -1,0 +1,9 @@
+version: 1
+sources:
+  - id: lark-skin-price-display
+    uri: https://qjphu5vphyf4.jp.larksuite.com/wiki/LCrGwirVOiPEzDkOdxvjgNUwpqd
+    purpose: 韩国支付落地页月均价展示要求与当前展示截图
+    priority: authoritative
+  - id: crm-marketing-skin
+    purpose: 营销中心落地页皮肤管理的现有配置入口和字段布局
+    priority: authoritative

@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-10
-source: "新增 CC 工作概览与通知中心项目；其余状态沿用最近一次明确同步结果"
+updated_at: 2026-12-11
+source: "新增 LP-PRICE-001 LP 皮肤价格展示配置"
 projects:
+  - id: LP-PRICE-001
+    slug: lp-skin-price-display-config
+    name: LP 皮肤价格展示配置
+    status: 待上传
+    lark_url: null
   - id: REQ-CC-005
     slug: crm-cc-work-summary-notifications
     name: CC 工作概览与通知中心

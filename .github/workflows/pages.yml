@@ -52,6 +52,7 @@ jobs:
           test -f hhhprd-site/prd-formal-course-level.html
           test -f hhhprd-site/prd-cc-activity-dashboard.html
           test -f hhhprd-site/prd-crm-channel-lead-routing.html
+          test -f hhhprd-site/prd-lp-skin-price-display-config.html
           test -f hhhprd-site/prd-crm-membership-family-plan.html
           test -f hhhprd-site/prd-vn-sales-ops-dashboard.html
           test -f hhhprd-site/prd-lead-response-sla-touch.html
@@ -100,6 +101,7 @@ jobs:
           cp hhhprd-site/prd-formal-course-level.html public/prd-formal-course-level.html
           cp hhhprd-site/prd-cc-activity-dashboard.html public/prd-cc-activity-dashboard.html
           cp hhhprd-site/prd-crm-channel-lead-routing.html public/prd-crm-channel-lead-routing.html
+          cp hhhprd-site/prd-lp-skin-price-display-config.html public/prd-lp-skin-price-display-config.html
           cp hhhprd-site/prd-crm-membership-family-plan.html public/prd-crm-membership-family-plan.html
           cp hhhprd-site/prd-vn-sales-ops-dashboard.html public/prd-vn-sales-ops-dashboard.html
           cp hhhprd-site/prd-lead-response-sla-touch.html public/prd-lead-response-sla-touch.html

@@ -1,7 +1,7 @@
 # Dino 产品需求与原型库
 
 > 本地主稿、飞书归档。按“公共能力 + 项目空间”组织需求、原型与知识资料。
-> 更新时间：2026-12-10
+> 更新时间：2026-12-11
 
 ## 先看这里
 
@@ -16,6 +16,7 @@
 
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
+| LP 皮肤价格展示配置 | 待上传 | [PRD](projects/lp-skin-price-display-config/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/) |
 | CC 工作概览与通知中心 | 待上传 | [PRD](projects/crm-cc-work-summary-notifications/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-work-summary-notifications/prototype/) |
 | CC 跟进工作台 | 待上传 | [PRD](projects/crm-cc-followup-workbench/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-followup-workbench/prototype/) |
 | LP视频支持 YouTube 与点击原位播放 | 待上传 | [PRD](projects/lp-youtube-video-playback/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-youtube-video-playback/prototype/) |
@@ -69,6 +70,8 @@
 ## GitHub Pages
 
 - 项目入口：<https://h3-ai-lab.github.io/hhhprd/>
+- LP 皮肤价格展示配置 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-lp-skin-price-display-config.html>
+- LP 皮肤价格展示配置原型：<https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/>
 - LP视频支持 YouTube 与点击原位播放 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-lp-youtube-video-playback.html>
 - LP视频支持 YouTube 与点击原位播放原型：<https://h3-ai-lab.github.io/hhhprd/projects/lp-youtube-video-playback/prototype/>
 - 高优触达工作台 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-priority-touch-workbench.html>

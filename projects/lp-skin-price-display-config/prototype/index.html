@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Dino CRM">
+  <title>Dino CRM · 落地页皮肤管理</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --panel: #fff;
+      --ink: #162033;
+      --muted: #667085;
+      --line: #e2e7ef;
+      --primary: #2469d8;
+      --primary-soft: #edf4ff;
+      --green: #147a59;
+      --danger: #c53b3b;
+      --nav: #0d2039;
+      --shadow: 0 16px 40px rgba(25, 44, 72, .1);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+    .sidebar { background: var(--nav); color: #dce6f5; padding: 20px 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 25px; }
+    .brand-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #3677e2; color: #fff; font-weight: 800; }
+    .brand strong { display: block; color: #fff; font-size: 15px; }
+    .brand small { color: #8fa5c4; }
+    .nav-title { color: #788eac; font-size: 11px; font-weight: 700; padding: 0 10px 7px; text-transform: uppercase; }
+    .nav-item { border: 0; width: 100%; padding: 10px 11px; border-radius: 8px; color: #dce6f5; background: transparent; text-align: left; display: flex; gap: 9px; }
+    .nav-item.active { color: #fff; background: #2870df; font-weight: 650; }
+    .workspace { min-width: 0; }
+    .topbar { min-height: 76px; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); background: #fff; }
+    .crumbs { color: var(--muted); font-size: 12px; margin-bottom: 3px; }
+    h1 { margin: 0; font-size: 22px; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .lang { border: 1px solid var(--line); border-radius: 8px; display: flex; overflow: hidden; }
+    .lang button { border: 0; background: #fff; padding: 6px 10px; color: var(--muted); }
+    .lang button.active { color: #fff; background: var(--primary); }
+    .account { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+    .content { padding: 20px 22px 40px; }
+    .contextbar { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 12px 15px; display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 14px; }
+    .context-item { display: flex; gap: 8px; align-items: center; }
+    .context-item span { color: var(--muted); }
+    .layout { display: grid; grid-template-columns: minmax(500px, 1.25fr) minmax(330px, .75fr); gap: 14px; align-items: start; }
+    .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(22,40,68,.03); }
+    .panel-head { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    .panel-title { font-size: 16px; font-weight: 750; }
+    .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .plans { padding: 0 18px; }
+    .plan { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .plan:last-child { border-bottom: 0; }
+    .plan-head { display: grid; grid-template-columns: minmax(150px, 1.15fr) minmax(120px, .8fr) minmax(100px, .6fr); gap: 14px; align-items: end; }
+    .plan-name { font-weight: 750; font-size: 15px; }
+    .label { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .price-static { font-size: 17px; font-weight: 700; }
+    .old-price { color: #98a2b3; text-decoration: line-through; font-size: 12px; margin-left: 5px; }
+    .control { width: 100%; border: 1px solid #d6deea; border-radius: 7px; min-height: 36px; padding: 7px 10px; background: #fff; color: var(--ink); outline: none; }
+    .control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(36,105,216,.12); }
+    .equivalent-row { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; background: #f8fafc; border-radius: 8px; }
+    .equivalent-result { color: #344054; font-weight: 650; }
+    .switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: #475467; font-size: 12px; }
+    .switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .track { width: 38px; height: 22px; border-radius: 99px; background: #cbd5e1; transition: .18s; position: relative; }
+    .track::after { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); position: absolute; left: 2px; top: 2px; transition: .18s; }
+    .switch input:checked + .track { background: var(--primary); }
+    .switch input:checked + .track::after { transform: translateX(16px); }
+    .notice { display: none; margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: #fff7ed; color: #9a5b00; font-size: 12px; }
+    .notice.show { display: block; }
+    .footer-actions { border-top: 1px solid var(--line); padding: 14px 18px; display: flex; justify-content: flex-end; gap: 9px; }
+    .btn { border: 1px solid transparent; border-radius: 7px; padding: 8px 14px; background: #fff; color: var(--ink); }
+    .btn:hover { border-color: #becad9; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 650; }
+    .btn-primary:hover { background: #195dc5; }
+    .preview-panel { position: sticky; top: 18px; overflow: hidden; }
+    .preview-body { padding: 18px; }
+    .phone { background: #fbfbfc; border: 1px solid #dfe5ee; border-radius: 20px; padding: 16px; min-height: 640px; box-shadow: inset 0 0 0 6px #f1f4f8; }
+    .phone-top { font-size: 12px; color: #98a2b3; display: flex; justify-content: space-between; margin-bottom: 28px; }
+    .phone h3 { margin: 0 0 18px; color: #17202e; font-size: 18px; }
+    .offer { border: 1px solid #dfe4ec; border-radius: 12px; padding: 14px; margin-bottom: 11px; background: #fff; position: relative; }
+    .offer.active { border-color: #3a78dd; box-shadow: 0 0 0 2px #dce8fb; }
+    .offer-line { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+    .offer-title { font-weight: 750; font-size: 14px; }
+    .offer-price { text-align: right; font-weight: 750; font-size: 21px; white-space: nowrap; }
+    .offer-original { display: block; font-size: 12px; color: #98a2b3; font-weight: 400; text-decoration: line-through; margin-top: 2px; }
+    .offer-equiv { margin-top: 10px; color: #667085; font-size: 15px; }
+    .offer-equiv.strong { color: #365bdb; font-size: 21px; font-weight: 750; }
+    .discount { display: inline-block; margin-top: 7px; border-radius: 4px; padding: 2px 6px; background: #fff2e8; color: #e26120; font-size: 11px; font-weight: 700; }
+    .cta { margin-top: 18px; height: 46px; border-radius: 10px; display: grid; place-items: center; background: #ff7a22; color: #fff; font-weight: 800; }
+    .preview-caption { padding: 11px 18px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); }
+    .toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 14px); background: #17243a; color: #fff; border-radius: 8px; padding: 10px 15px; opacity: 0; pointer-events: none; transition: .2s ease; z-index: 30; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .preview-panel { position: static; }
+    }
+    @media (max-width: 720px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { padding: 12px 14px; }
+      .brand { padding-bottom: 10px; }
+      .nav-title { display: none; }
+      .nav-item { display: inline-flex; width: auto; }
+      .topbar { padding: 12px 14px; align-items: flex-start; }
+      .content { padding: 12px; }
+      .plan-head { grid-template-columns: 1fr; gap: 8px; }
+      .equivalent-row { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">D</div><div><strong>Dino CRM</strong><small data-i18n="brandSub">客户经营工作台</small></div></div>
+      <div class="nav-title" data-i18n="marketing">营销中心</div>
+      <button class="nav-item active" type="button">▤ <span data-i18n="skinManagement">落地页皮肤管理</span></button>
+      <button class="nav-item" type="button">⌁ <span data-i18n="channelManagement">渠道管理</span></button>
+    </aside>
+    <main class="workspace">
+      <header class="topbar">
+        <div><div class="crumbs" data-i18n="crumbs">营销中心 / 落地页皮肤管理 / 编辑皮肤</div><h1 data-i18n="title">韩国支付落地页 · 价格展示</h1></div>
+        <div class="top-actions">
+          <div class="lang"><button type="button" class="active" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
+          <div class="account">H</div>
+        </div>
+      </header>
+      <section class="content">
+        <div class="contextbar">
+          <div class="context-item"><span data-i18n="businessLine">业务线</span><strong>韩国</strong></div>
+          <div class="context-item"><span data-i18n="landingPage">落地页</span><strong data-i18n="landingName">支付落地页</strong></div>
+          <div class="context-item"><span data-i18n="skin">皮肤</span><strong data-i18n="skinName">韩语冬季版</strong></div>
+          <div class="context-item"><span data-i18n="status">状态</span><strong style="color:var(--green)" data-i18n="enabled">已启用</strong></div>
+        </div>
+
+        <div class="layout">
+          <section class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title" data-i18n="priceDisplay">价格展示</div><div class="panel-subtitle" data-i18n="priceHint">总价保持不变，可分别设置各套餐的均价展示方式。</div></div>
+            </div>
+            <div class="plans" id="plans"></div>
+            <div class="footer-actions">
+              <button class="btn" id="reset" type="button" data-i18n="reset">恢复默认</button>
+              <button class="btn" id="cancel" type="button" data-i18n="cancel">取消</button>
+              <button class="btn btn-primary" id="save" type="button" data-i18n="save">保存配置</button>
+            </div>
+          </section>
+
+          <aside class="panel preview-panel" aria-live="polite">
+            <div class="panel-head"><div><div class="panel-title" data-i18n="preview">实时预览</div><div class="panel-subtitle" data-i18n="previewHint">移动端价格卡</div></div></div>
+            <div class="preview-body">
+              <div class="phone">
+                <div class="phone-top"><span>9:41</span><span>● ◒ ▰</span></div>
+                <h3 data-i18n="choosePlan">选择一个学习计划</h3>
+                <div id="offers"></div>
+                <div class="cta" data-i18n="continue">继续</div>
+              </div>
+            </div>
+            <div class="preview-caption" data-i18n="previewCaption">保存后，价格卡将在当前皮肤发布版本中生效。</div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const defaults = [
+      { id: "annual", nameZh: "年付", nameKo: "연간 플랜", months: 12, days: 365, total: 270000, original: 449000, mode: "month", strong: true, discount: "40%" },
+      { id: "quarter", nameZh: "90 天", nameKo: "90일 플랜", months: 3, days: 90, total: 143000, original: 159000, mode: "month", strong: true, discount: "10%" },
+      { id: "monthly", nameZh: "月付", nameKo: "월간 플랜", months: 1, days: 30, total: 53000, original: null, mode: "none", strong: false, discount: null }
+    ];
+    const state = {
+      lang: localStorage.getItem("lp-price-config-lang") || "zh",
+      plans: structuredClone(defaults),
+      saved: structuredClone(defaults)
+    };
+    const I18N = {
+      zh: {
+        brandSub: "客户经营工作台", marketing: "营销中心", skinManagement: "落地页皮肤管理", channelManagement: "渠道管理",
+        crumbs: "营销中心 / 落地页皮肤管理 / 编辑皮肤", title: "韩国支付落地页 · 价格展示",
+        businessLine: "业务线", landingPage: "落地页", landingName: "支付落地页", skin: "皮肤", skinName: "韩语冬季版", status: "状态", enabled: "已启用",
+        priceDisplay: "价格展示", priceHint: "总价保持不变，可分别设置各套餐的均价展示方式。",
+        plan: "套餐", total: "总价", original: "划线价", equivalentMode: "均价展示方式",
+        none: "不展示", day: "日均价", month: "月均价", emphasis: "强调显示",
+        noOriginal: "无划线价", equivalent: "折算价格", perMonth: "每月", perDay: "每天", approx: "约",
+        invalidPeriod: "套餐周期无效，暂不能计算均价", reset: "恢复默认", cancel: "取消", save: "保存配置",
+        preview: "实时预览", previewHint: "移动端价格卡", choosePlan: "选择一个学习计划", continue: "继续",
+        previewCaption: "保存后，价格卡将在当前皮肤发布版本中生效。",
+        saved: "价格展示配置已保存", resetDone: "已恢复默认配置", cancelled: "已取消未保存修改"
+      },
+      en: {
+        brandSub: "Customer Operations", marketing: "Marketing Center", skinManagement: "Landing Page Skins", channelManagement: "Channel Management",
+        crumbs: "Marketing Center / Landing Page Skins / Edit Skin", title: "Korea Payment Landing Page · Price Display",
+        businessLine: "Business Line", landingPage: "Landing Page", landingName: "Payment Landing Page", skin: "Skin", skinName: "Korean Winter Edition", status: "Status", enabled: "Enabled",
+        priceDisplay: "Price Display", priceHint: "The total price stays unchanged. Configure the equivalent price for each plan separately.",
+        plan: "Plan", total: "Total price", original: "Original price", equivalentMode: "Equivalent price",
+        none: "Do not show", day: "Daily average", month: "Monthly average", emphasis: "Emphasize",
+        noOriginal: "No original price", equivalent: "Equivalent price", perMonth: "per month", perDay: "per day", approx: "approx.",
+        invalidPeriod: "Invalid plan duration; equivalent price cannot be calculated", reset: "Restore defaults", cancel: "Cancel", save: "Save configuration",
+        preview: "Live Preview", previewHint: "Mobile price cards", choosePlan: "Choose a learning plan", continue: "Continue",
+        previewCaption: "After saving, the price cards take effect in the current published skin version.",
+        saved: "Price display configuration saved", resetDone: "Default configuration restored", cancelled: "Unsaved changes discarded"
+      }
+    };
+    const $ = (selector) => document.querySelector(selector);
+    const t = (key) => I18N[state.lang][key] || key;
+    const fmt = (value) => `₩${new Intl.NumberFormat("ko-KR").format(value)}`;
+
+    function equivalent(plan) {
+      if (plan.mode === "none") return null;
+      const divisor = plan.mode === "month" ? plan.months : plan.days;
+      if (!divisor || divisor < 1) return { invalid: true };
+      const raw = plan.total / divisor;
+      const amount = plan.mode === "month" ? Math.floor(raw / 100) * 100 : Math.floor(raw);
+      return { amount, approximate: raw !== amount };
+    }
+
+    function renderControls() {
+      $("#plans").innerHTML = state.plans.map((plan) => {
+        const eq = equivalent(plan);
+        let summary = t("none");
+        if (eq?.invalid) summary = t("invalidPeriod");
+        if (eq?.amount) summary = `${plan.mode === "month" ? t("perMonth") : t("perDay")} ${eq.approximate ? t("approx") + " " : ""}${fmt(eq.amount)}`;
+        return `<div class="plan" data-plan="${plan.id}">
+          <div class="plan-head">
+            <div><div class="label">${t("plan")}</div><div class="plan-name">${state.lang === "zh" ? plan.nameZh : plan.nameKo}</div></div>
+            <div><div class="label">${t("total")}</div><div class="price-static">${fmt(plan.total)}${plan.original ? `<span class="old-price">${fmt(plan.original)}</span>` : ""}</div></div>
+            <div><div class="label">${t("equivalentMode")}</div>
+              <select class="control" data-mode="${plan.id}">
+                <option value="none" ${plan.mode === "none" ? "selected" : ""}>${t("none")}</option>
+                <option value="day" ${plan.mode === "day" ? "selected" : ""}>${t("day")}</option>
+                <option value="month" ${plan.mode === "month" ? "selected" : ""}>${t("month")}</option>
+              </select>
+            </div>
+          </div>
+          <div class="equivalent-row">
+            <div><div class="label">${t("equivalent")}</div><div class="equivalent-result">${summary}</div></div>
+            <label class="switch"><input type="checkbox" data-strong="${plan.id}" ${plan.strong ? "checked" : ""}><span class="track"></span><span>${t("emphasis")}</span></label>
+          </div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-mode]").forEach((el) => el.addEventListener("change", (event) => {
+        const plan = state.plans.find((item) => item.id === event.target.dataset.mode);
+        plan.mode = event.target.value;
+        render();
+      }));
+      document.querySelectorAll("[data-strong]").forEach((el) => el.addEventListener("change", (event) => {
+        const plan = state.plans.find((item) => item.id === event.target.dataset.strong);
+        plan.strong = event.target.checked;
+        render();
+      }));
+    }
+
+    function renderPreview() {
+      $("#offers").innerHTML = state.plans.map((plan, index) => {
+        const eq = equivalent(plan);
+        const equivalentText = eq?.amount ? `${eq.approximate ? t("approx") + " " : ""}${fmt(eq.amount)} / ${plan.mode === "month" ? (state.lang === "zh" ? "月" : "month") : (state.lang === "zh" ? "天" : "day")}` : "";
+        return `<div class="offer ${index === 0 ? "active" : ""}">
+          <div class="offer-line"><div class="offer-title">${plan.nameKo}</div><div class="offer-price">${fmt(plan.total)}${plan.original ? `<span class="offer-original">${fmt(plan.original)}</span>` : ""}</div></div>
+          ${plan.discount ? `<span class="discount">${plan.discount}</span>` : ""}
+          ${equivalentText ? `<div class="offer-equiv ${plan.strong ? "strong" : ""}">${equivalentText}</div>` : ""}
+        </div>`;
+      }).join("");
+    }
+
+    function render() {
+      renderControls();
+      renderPreview();
+    }
+
+    function applyText() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-lang]").forEach((btn) => btn.classList.toggle("active", btn.dataset.lang === state.lang));
+      render();
+    }
+
+    function toast(message) {
+      const el = $("#toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    document.querySelectorAll("[data-lang]").forEach((btn) => btn.addEventListener("click", () => {
+      state.lang = btn.dataset.lang;
+      localStorage.setItem("lp-price-config-lang", state.lang);
+      applyText();
+    }));
+    $("#reset").addEventListener("click", () => {
+      state.plans = structuredClone(defaults);
+      render();
+      toast(t("resetDone"));
+    });
+    $("#cancel").addEventListener("click", () => {
+      state.plans = structuredClone(state.saved);
+      render();
+      toast(t("cancelled"));
+    });
+    $("#save").addEventListener("click", () => {
+      state.saved = structuredClone(state.plans);
+      toast(t("saved"));
+    });
+    applyText();
+  </script>
+</body>
+</html>

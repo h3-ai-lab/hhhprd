@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LP 皮肤价格展示配置 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/lp-skin-price-display-config/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>LP 皮肤价格展示配置</h2>
+<blockquote>一句话结论：营销人员在现有落地页皮肤配置中，按套餐周期设置总价之外的均价展示方式，并实时预览 C 端价格卡。<br>需求编号：LP-PRICE-001｜状态：待上传｜更新时间：2026-12-11<br>需求类型：表单、字段与列表｜补充类型：权限与审计</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<h3>目标与范围</h3>
+<p><strong>做</strong></p>
+<ul><li>在 <code>营销中心 → 落地页皮肤管理</code> 的皮肤编辑页增加 <code>价格展示</code> 配置。</li><li>按业务线、落地页和皮肤保存配置。</li><li>每个套餐分别设置均价展示方式：<code>不展示</code>、<code>日均价</code>、<code>月均价</code>。</li><li>支持将均价设置为强调显示。</li><li>提供实时 C 端预览。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不修改 SKU 总价、优惠价、划线价、折扣标签和支付方式。</li><li>不新增菜单或独立价格管理系统。</li><li>不允许配置页手工覆盖计算后的均价。</li><li>不把配置同步到其他业务线、页面或皮肤。</li></ul>
+<h3>页面与字段</h3>
+<p>配置页沿用现有皮肤编辑页面，在套餐价格区域增加以下字段。字段顺序为：</p>
+<p><code>套餐周期 → 总价 → 划线价 → 均价展示方式 → 强调显示</code></p>
+<table><thead><tr><th>字段</th><th>规则</th></tr></thead><tbody><tr><td>套餐周期</td><td>只读，取当前 SKU 的套餐周期，如年付、90 天、月付</td></tr><tr><td>总价</td><td>只读，取当前 SKU 售价</td></tr><tr><td>划线价</td><td>只读，取当前 SKU 划线价；无划线价时显示“—”</td></tr><tr><td>均价展示方式</td><td>单选：不展示、日均价、月均价</td></tr><tr><td>强调显示</td><td>开关；开启后均价字号不低于总价字号</td></tr></tbody></table>
+<p>默认配置：</p>
+<ul><li>年付：月均价，强调显示。</li><li>90 天：月均价，强调显示。</li><li>月付：不展示均价，强调显示关闭。</li></ul>
+<p>均价展示方式只控制附加价格行，始终保留套餐总价。字段仅在皮肤编辑页使用，不新增筛选、排序或导出能力。</p>
+<h3>计算规则</h3>
+<ul><li>日均价 = 总价 ÷ 套餐自然日数。</li><li>月均价 = 总价 ÷ 套餐月数。</li><li>年付按 12 个月、90 天按 3 个月计算。</li><li>结果不能整除到当前币种最小展示单位时，使用“约”并四舍五入到最小展示单位。</li><li>日均价使用“每天”标签，月均价使用“每月”标签。</li><li>显示金额使用当前业务线和 SKU 的币种、符号和格式。</li><li>套餐周期、总价或币种变化时，均价重新计算。</li><li>总价缺失或套餐周期无效时，不展示均价并在配置页提示。</li></ul>
+<h3>交互与预览</h3>
+<ul><li>切换均价展示方式后，预览立即更新。</li><li>开启强调显示后，预览中的均价字号不低于总价。</li><li>关闭强调显示后，均价仍展示，但使用次级字号。</li><li>保存后只更新当前皮肤配置；取消不保留本次修改。</li><li>保存失败时保留表单内容，并明确提示失败。</li></ul>
+<h3>RBAC 与数据范围</h3>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见配置</td><td>本人被授权维护的皮肤</td><td>当前账号获授权组织节点及下级内可维护的皮肤</td><td>当前账号已获授权的全部业务线和节点内皮肤，不等于全公司</td></tr><tr><td>编辑与保存</td><td>仅当前有皮肤编辑权限的皮肤</td><td>与组织授权和皮肤编辑权限取交集</td><td>与全部已授权节点和皮肤编辑权限取交集</td></tr><tr><td>操作后归属</td><td>不改变皮肤原有业务线、组织和其他归属</td><td>不改变原归属</td><td>不改变原归属，记录操作人和组织快照</td></tr></tbody></table>
+<p>复用现有落地页皮肤查看和编辑权限，不新增权限项。保存、强调显示变更和计算异常需记录审计。</p></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

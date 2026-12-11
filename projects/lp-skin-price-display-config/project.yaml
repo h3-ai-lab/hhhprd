@@ -1,0 +1,18 @@
+id: LP-PRICE-001
+name: LP 皮肤价格展示配置
+status: 待上传
+workflow:
+  base: ../../shared/workflows/prd-2.0.md
+  overrides: workflow/overrides.md
+skills:
+  prd: ../../shared/skills/crm-prd-authoring/SKILL.md
+  prototype: ../../shared/skills/crm-prototype-authoring/SKILL.md
+  validation: ../../shared/skills/crm-artifact-validation/SKILL.md
+rag: rag/sources.yaml
+memory: memory/project-memory.md
+artifacts:
+  prd: prd/PRD.md
+  prototype: prototype/index.html
+public:
+  prd: https://h3-ai-lab.github.io/hhhprd/prd-lp-skin-price-display-config.html
+  prototype: https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/
