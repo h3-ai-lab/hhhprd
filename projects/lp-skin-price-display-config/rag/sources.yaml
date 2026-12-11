@@ -7,3 +7,7 @@ sources:
   - id: crm-marketing-skin
     purpose: 营销中心落地页皮肤管理的现有配置入口和字段布局
     priority: authoritative
+  - id: b-config-reference
+    path: research/b-config-reference.png
+    purpose: Paywall UI 位于 SEO 后、预览前的页面配置顺序
+    priority: authoritative

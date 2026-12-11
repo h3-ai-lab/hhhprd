@@ -45,6 +45,13 @@
     .contextbar { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 12px 15px; display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 14px; }
     .context-item { display: flex; gap: 8px; align-items: center; }
     .context-item span { color: var(--muted); }
+    .flow { display: flex; align-items: center; gap: 7px; overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 12px 15px; margin-bottom: 14px; }
+    .flow-step { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; font-size: 12px; }
+    .flow-step b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #f1f3f7; color: #667085; font-size: 11px; }
+    .flow-step.done b { background: #ede9fe; color: #6941c6; }
+    .flow-step.active { color: var(--ink); font-weight: 700; }
+    .flow-step.active b { background: #6f4bd8; color: #fff; }
+    .flow-arrow { color: #9aa5b5; }
     .layout { display: grid; grid-template-columns: minmax(500px, 1.25fr) minmax(330px, .75fr); gap: 14px; align-items: start; }
     .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(22,40,68,.03); }
     .panel-head { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; align-items: center; }
@@ -68,6 +75,7 @@
     .track::after { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); position: absolute; left: 2px; top: 2px; transition: .18s; }
     .switch input:checked + .track { background: var(--primary); }
     .switch input:checked + .track::after { transform: translateX(16px); }
+    .switch input:disabled + .track { opacity: .45; }
     .notice { display: none; margin-top: 8px; padding: 7px 9px; border-radius: 6px; background: #fff7ed; color: #9a5b00; font-size: 12px; }
     .notice.show { display: block; }
     .footer-actions { border-top: 1px solid var(--line); padding: 14px 18px; display: flex; justify-content: flex-end; gap: 9px; }
@@ -85,6 +93,8 @@
     .offer-line { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
     .offer-title { font-weight: 750; font-size: 14px; }
     .offer-price { text-align: right; font-weight: 750; font-size: 21px; white-space: nowrap; }
+    .offer-main-unit { font-size: 12px; font-weight: 600; color: #667085; margin-left: 3px; }
+    .offer-total-secondary { display: block; margin-top: 2px; color: #98a2b3; font-size: 11px; font-weight: 400; white-space: nowrap; }
     .offer-original { display: block; font-size: 12px; color: #98a2b3; font-weight: 400; text-decoration: line-through; margin-top: 2px; }
     .offer-equiv { margin-top: 10px; color: #667085; font-size: 15px; }
     .offer-equiv.strong { color: #365bdb; font-size: 21px; font-weight: 750; }
@@ -120,7 +130,7 @@
     </aside>
     <main class="workspace">
       <header class="topbar">
-        <div><div class="crumbs" data-i18n="crumbs">营销中心 / 落地页皮肤管理 / 编辑皮肤</div><h1 data-i18n="title">韩国支付落地页 · 价格展示</h1></div>
+        <div><div class="crumbs" data-i18n="crumbs">营销中心 / 落地页皮肤管理 / 编辑皮肤</div><h1 data-i18n="title">韩国支付落地页 · Paywall UI 配置</h1></div>
         <div class="top-actions">
           <div class="lang"><button type="button" class="active" data-lang="zh">中</button><button type="button" data-lang="en">EN</button></div>
           <div class="account">H</div>
@@ -132,6 +142,16 @@
           <div class="context-item"><span data-i18n="landingPage">落地页</span><strong data-i18n="landingName">支付落地页</strong></div>
           <div class="context-item"><span data-i18n="skin">皮肤</span><strong data-i18n="skinName">韩语冬季版</strong></div>
           <div class="context-item"><span data-i18n="status">状态</span><strong style="color:var(--green)" data-i18n="enabled">已启用</strong></div>
+        </div>
+        <div class="flow" aria-label="配置流程">
+          <span class="flow-step done"><b>1</b><span data-i18n="stepBasic">基本配置</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step done"><b>2</b><span data-i18n="stepRegistration">注册配置</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step done"><b>3</b><span data-i18n="stepBefore">前置图</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step done"><b>4</b><span data-i18n="stepAfter">后置图</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step done"><b>5</b><span>SEO</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step active"><b>6</b><span data-i18n="paywallUi">Paywall UI</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step"><b>7</b><span data-i18n="stepPreview">预览</span></span><span class="flow-arrow">›</span>
+          <span class="flow-step"><b>8</b><span data-i18n="stepSubmit">保存/提交</span></span>
         </div>
 
         <div class="layout">
@@ -167,9 +187,9 @@
 
   <script>
     const defaults = [
-      { id: "annual", nameZh: "年付", nameKo: "연간 플랜", months: 12, days: 365, total: 270000, original: 449000, mode: "month", strong: true, discount: "40%" },
-      { id: "quarter", nameZh: "90 天", nameKo: "90일 플랜", months: 3, days: 90, total: 143000, original: 159000, mode: "month", strong: true, discount: "10%" },
-      { id: "monthly", nameZh: "月付", nameKo: "월간 플랜", months: 1, days: 30, total: 53000, original: null, mode: "none", strong: false, discount: null }
+      { id: "annual", nameZh: "年付", nameKo: "연간 플랜", months: 12, days: 365, total: 270000, original: 449000, mode: "week", strong: false, discount: "40%" },
+      { id: "quarter", nameZh: "90 天", nameKo: "90일 플랜", months: 3, days: 90, total: 143000, original: 159000, mode: "week", strong: false, discount: "10%" },
+      { id: "monthly", nameZh: "月付", nameKo: "월간 플랜", months: 1, days: 30, total: 53000, original: null, mode: "week", strong: false, discount: null }
     ];
     const state = {
       lang: localStorage.getItem("lp-price-config-lang") || "zh",
@@ -179,12 +199,13 @@
     const I18N = {
       zh: {
         brandSub: "客户经营工作台", marketing: "营销中心", skinManagement: "落地页皮肤管理", channelManagement: "渠道管理",
-        crumbs: "营销中心 / 落地页皮肤管理 / 编辑皮肤", title: "韩国支付落地页 · 价格展示",
+        crumbs: "营销中心 / 落地页皮肤管理 / 编辑皮肤", title: "韩国支付落地页 · Paywall UI 配置",
+        stepBasic: "基本配置", stepRegistration: "注册配置", stepBefore: "前置图", stepAfter: "后置图", paywallUi: "Paywall UI", stepPreview: "预览", stepSubmit: "保存/提交",
         businessLine: "业务线", landingPage: "落地页", landingName: "支付落地页", skin: "皮肤", skinName: "韩语冬季版", status: "状态", enabled: "已启用",
         priceDisplay: "价格展示", priceHint: "总价保持不变，可分别设置各套餐的均价展示方式。",
         plan: "套餐", total: "总价", original: "划线价", equivalentMode: "均价展示方式",
-        none: "不展示", day: "日均价", month: "月均价", emphasis: "强调显示",
-        noOriginal: "无划线价", equivalent: "折算价格", perMonth: "每月", perDay: "每天", approx: "约",
+        none: "不展示", day: "日均价", week: "周均价", month: "月均价", emphasis: "强调显示",
+        noOriginal: "无划线价", equivalent: "折算价格", perMonth: "每月", perWeek: "每周", perDay: "每天", approx: "约",
         invalidPeriod: "套餐周期无效，暂不能计算均价", reset: "恢复默认", cancel: "取消", save: "保存配置",
         preview: "实时预览", previewHint: "移动端价格卡", choosePlan: "选择一个学习计划", continue: "继续",
         previewCaption: "保存后，价格卡将在当前皮肤发布版本中生效。",
@@ -192,12 +213,13 @@
       },
       en: {
         brandSub: "Customer Operations", marketing: "Marketing Center", skinManagement: "Landing Page Skins", channelManagement: "Channel Management",
-        crumbs: "Marketing Center / Landing Page Skins / Edit Skin", title: "Korea Payment Landing Page · Price Display",
+        crumbs: "Marketing Center / Landing Page Skins / Edit Skin", title: "Korea Payment Landing Page · Paywall UI",
+        stepBasic: "Basic", stepRegistration: "Registration", stepBefore: "Before-page", stepAfter: "After-page", paywallUi: "Paywall UI", stepPreview: "Preview", stepSubmit: "Save / Submit",
         businessLine: "Business Line", landingPage: "Landing Page", landingName: "Payment Landing Page", skin: "Skin", skinName: "Korean Winter Edition", status: "Status", enabled: "Enabled",
         priceDisplay: "Price Display", priceHint: "The total price stays unchanged. Configure the equivalent price for each plan separately.",
         plan: "Plan", total: "Total price", original: "Original price", equivalentMode: "Equivalent price",
-        none: "Do not show", day: "Daily average", month: "Monthly average", emphasis: "Emphasize",
-        noOriginal: "No original price", equivalent: "Equivalent price", perMonth: "per month", perDay: "per day", approx: "approx.",
+        none: "Do not show", day: "Daily average", week: "Weekly average", month: "Monthly average", emphasis: "Emphasize",
+        noOriginal: "No original price", equivalent: "Equivalent price", perMonth: "per month", perWeek: "per week", perDay: "per day", approx: "approx.",
         invalidPeriod: "Invalid plan duration; equivalent price cannot be calculated", reset: "Restore defaults", cancel: "Cancel", save: "Save configuration",
         preview: "Live Preview", previewHint: "Mobile price cards", choosePlan: "Choose a learning plan", continue: "Continue",
         previewCaption: "After saving, the price cards take effect in the current published skin version.",
@@ -210,11 +232,17 @@
 
     function equivalent(plan) {
       if (plan.mode === "none") return null;
-      const divisor = plan.mode === "month" ? plan.months : plan.days;
+      const divisor = plan.mode === "month" ? plan.months : plan.mode === "week" ? plan.days / 7 : plan.days;
       if (!divisor || divisor < 1) return { invalid: true };
       const raw = plan.total / divisor;
       const amount = plan.mode === "month" ? Math.floor(raw / 100) * 100 : Math.floor(raw);
       return { amount, approximate: raw !== amount };
+    }
+
+    function modeLabel(mode) {
+      if (mode === "month") return t("perMonth");
+      if (mode === "week") return t("perWeek");
+      return t("perDay");
     }
 
     function renderControls() {
@@ -222,7 +250,7 @@
         const eq = equivalent(plan);
         let summary = t("none");
         if (eq?.invalid) summary = t("invalidPeriod");
-        if (eq?.amount) summary = `${plan.mode === "month" ? t("perMonth") : t("perDay")} ${eq.approximate ? t("approx") + " " : ""}${fmt(eq.amount)}`;
+        if (eq?.amount) summary = `${modeLabel(plan.mode)} ${eq.approximate ? t("approx") + " " : ""}${fmt(eq.amount)}`;
         return `<div class="plan" data-plan="${plan.id}">
           <div class="plan-head">
             <div><div class="label">${t("plan")}</div><div class="plan-name">${state.lang === "zh" ? plan.nameZh : plan.nameKo}</div></div>
@@ -231,13 +259,14 @@
               <select class="control" data-mode="${plan.id}">
                 <option value="none" ${plan.mode === "none" ? "selected" : ""}>${t("none")}</option>
                 <option value="day" ${plan.mode === "day" ? "selected" : ""}>${t("day")}</option>
+                <option value="week" ${plan.mode === "week" ? "selected" : ""}>${t("week")}</option>
                 <option value="month" ${plan.mode === "month" ? "selected" : ""}>${t("month")}</option>
               </select>
             </div>
           </div>
           <div class="equivalent-row">
             <div><div class="label">${t("equivalent")}</div><div class="equivalent-result">${summary}</div></div>
-            <label class="switch"><input type="checkbox" data-strong="${plan.id}" ${plan.strong ? "checked" : ""}><span class="track"></span><span>${t("emphasis")}</span></label>
+            <label class="switch"><input type="checkbox" data-strong="${plan.id}" ${plan.strong ? "checked" : ""} ${plan.mode === "none" || eq?.invalid ? "disabled" : ""}><span class="track"></span><span>${t("emphasis")}</span></label>
           </div>
         </div>`;
       }).join("");
@@ -256,11 +285,16 @@
     function renderPreview() {
       $("#offers").innerHTML = state.plans.map((plan, index) => {
         const eq = equivalent(plan);
-        const equivalentText = eq?.amount ? `${eq.approximate ? t("approx") + " " : ""}${fmt(eq.amount)} / ${plan.mode === "month" ? (state.lang === "zh" ? "月" : "month") : (state.lang === "zh" ? "天" : "day")}` : "";
+        const unit = plan.mode === "month" ? (state.lang === "zh" ? "月" : "month") : plan.mode === "week" ? (state.lang === "zh" ? "周" : "week") : (state.lang === "zh" ? "天" : "day");
+        const equivalentText = eq?.amount ? `${eq.approximate ? t("approx") + " " : ""}${fmt(eq.amount)}` : "";
+        const totalLine = `<span class="offer-total-secondary">${t("total")} ${fmt(plan.total)}${plan.original ? ` · ${fmt(plan.original)}` : ""}</span>`;
+        const mainPrice = plan.strong && equivalentText
+          ? `<div class="offer-price">${equivalentText}<span class="offer-main-unit">/ ${unit}</span>${totalLine}</div>`
+          : `<div class="offer-price">${fmt(plan.total)}${plan.original ? `<span class="offer-original">${fmt(plan.original)}</span>` : ""}</div>`;
         return `<div class="offer ${index === 0 ? "active" : ""}">
-          <div class="offer-line"><div class="offer-title">${plan.nameKo}</div><div class="offer-price">${fmt(plan.total)}${plan.original ? `<span class="offer-original">${fmt(plan.original)}</span>` : ""}</div></div>
+          <div class="offer-line"><div class="offer-title">${plan.nameKo}</div>${mainPrice}</div>
           ${plan.discount ? `<span class="discount">${plan.discount}</span>` : ""}
-          ${equivalentText ? `<div class="offer-equiv ${plan.strong ? "strong" : ""}">${equivalentText}</div>` : ""}
+          ${equivalentText && !plan.strong ? `<div class="offer-equiv">${equivalentText} / ${unit}</div>` : ""}
         </div>`;
       }).join("");
     }
