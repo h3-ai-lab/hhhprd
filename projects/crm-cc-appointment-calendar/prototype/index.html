@@ -1065,9 +1065,6 @@
         attendancePresent: "出勤",
         attendanceLeave: "休假",
         attendanceUnknown: "状态未知",
-        attendanceReasonAnnual: "年假",
-        attendanceReasonSick: "病假",
-        attendanceReasonTemporary: "临时休息",
         appointmentDetail: "预约详情",
         range: "预约时间",
         appointmentId: "预约 ID",
@@ -1161,9 +1158,6 @@
         attendancePresent: "Working",
         attendanceLeave: "On leave",
         attendanceUnknown: "Status unavailable",
-        attendanceReasonAnnual: "Annual leave",
-        attendanceReasonSick: "Sick leave",
-        attendanceReasonTemporary: "Temporary leave",
         appointmentDetail: "Appointment details",
         range: "Appointment time",
         appointmentId: "Appointment ID",
@@ -1243,9 +1237,9 @@
 
     const TODAY = new Date();
     const LEAVE_INTERVALS = [
-      { memberId: "kumar", start: dateKey(TODAY), end: dateKey(TODAY), reasonKey: "attendanceReasonAnnual" },
-      { memberId: "nurul", start: dateKey(TODAY), end: addDays(dateKey(TODAY), 1), reasonKey: "attendanceReasonSick" },
-      { memberId: "mei", start: addDays(dateKey(TODAY), 2), end: addDays(dateKey(TODAY), 2), reasonKey: "attendanceReasonTemporary" }
+      { memberId: "kumar", start: dateKey(TODAY), end: dateKey(TODAY) },
+      { memberId: "nurul", start: dateKey(TODAY), end: addDays(dateKey(TODAY), 1) },
+      { memberId: "mei", start: addDays(dateKey(TODAY), 2), end: addDays(dateKey(TODAY), 2) }
     ];
     const CALENDAR_PREF_KEY = "crm-appointment-calendar-preferences-v1";
 
@@ -1350,8 +1344,8 @@
         date <= interval.end
       ));
       return leave
-        ? { state: "leave", reasonKey: leave.reasonKey }
-        : { state: "present", reasonKey: null };
+        ? { state: "leave" }
+        : { state: "present" };
     }
 
     function currentUser() {
@@ -1824,9 +1818,7 @@
       const head = members.map((member) => {
         const memberCount = visibleAppointmentsFor(member.id).length;
         const attendance = attendanceForMember(member.id, state.date);
-        const attendanceLabel = attendance.state === "leave"
-          ? `${t("attendanceLeave")} · ${t(attendance.reasonKey)}`
-          : t(attendance.state === "present" ? "attendancePresent" : "attendanceUnknown");
+        const attendanceLabel = t(attendance.state === "leave" ? "attendanceLeave" : attendance.state === "present" ? "attendancePresent" : "attendanceUnknown");
         return `<div class="member-head" style="--member-color:${member.color}">
           <i class="member-dot"></i>
           <div class="member-head-copy">
