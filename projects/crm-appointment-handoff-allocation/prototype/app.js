@@ -35,12 +35,18 @@
   };
 
   const DEFAULT_RULES = {
-    malaysia: { enabled: false, teams: [], start: "15:00", end: "22:00", duration: 45, buffer: 0, parallel: 1, version: "v1.0", updatedAt: "2026-12-14 09:00" },
-    thailand: { enabled: false, teams: [], start: "15:00", end: "22:00", duration: 45, buffer: 0, parallel: 1, version: "v1.0", updatedAt: "2026-12-14 09:00" },
-    vietnam: { enabled: true, teams: ["macie", "trong"], start: "15:00", end: "22:00", duration: 45, buffer: 0, parallel: 1, version: "v2.3", updatedAt: "2026-12-14 09:00" },
-    indonesia: { enabled: false, teams: [], start: "15:00", end: "22:00", duration: 45, buffer: 0, parallel: 1, version: "v1.0", updatedAt: "2026-12-14 09:00" },
-    singapore: { enabled: false, teams: [], start: "15:00", end: "22:00", duration: 45, buffer: 0, parallel: 1, version: "v1.0", updatedAt: "2026-12-14 09:00" },
-    saudi: { enabled: false, teams: [], start: "15:00", end: "22:00", duration: 45, buffer: 0, parallel: 1, version: "v1.0", updatedAt: "2026-12-14 09:00" }
+    malaysia: { enabled: false, people: [], manualWeights: {}, version: "v1.0", updatedAt: "2026-12-14 09:00" },
+    thailand: { enabled: false, people: [], manualWeights: {}, version: "v1.0", updatedAt: "2026-12-14 09:00" },
+    vietnam: {
+      enabled: true,
+      people: ["thomas.than", "mia.nguyen", "ciara.le", "otis.pham", "dohn.nguyen", "trixie.ta", "anna.nguyen", "cherry.do", "mei.nguyen", "bella.do", "chloe.pham"],
+      manualWeights: { "ciara.le": 2 },
+      version: "v2.3",
+      updatedAt: "2026-12-14 09:00"
+    },
+    indonesia: { enabled: false, people: [], manualWeights: {}, version: "v1.0", updatedAt: "2026-12-14 09:00" },
+    singapore: { enabled: false, people: [], manualWeights: {}, version: "v1.0", updatedAt: "2026-12-14 09:00" },
+    saudi: { enabled: false, people: [], manualWeights: {}, version: "v1.0", updatedAt: "2026-12-14 09:00" }
   };
 
   const OPERATORS = [
@@ -51,7 +57,7 @@
 
   const REASONS = [
     { id: "handover", zh: "休息或停用交接", en: "Leave or account handover" },
-    { id: "capacity", zh: "容量或时段冲突", en: "Capacity or time-slot conflict" },
+    { id: "appointmentConflict", zh: "预约时间冲突", en: "Appointment time conflict" },
     { id: "reschedule", zh: "客户改期", en: "Customer reschedule" },
     { id: "service", zh: "服务升级", en: "Service escalation" },
     { id: "business", zh: "业务指定", en: "Business request" },
@@ -83,15 +89,17 @@
   ];
 
   function makeTask(seed) {
-    return {
+    const task = {
       history: [],
       ...seed
     };
+    task.apptEndTs = seed.apptEndTs ?? (seed.apptTs == null ? null : seed.apptTs + 45 * 60 * 1000);
+    return task;
   }
 
   const TASKS = [
     makeTask({ id: "AP-20261214-001", userId: "u_4821", student: "Ngọc Anh", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "bella.do", apptTs: vnTs("2026-12-14", "20:30"), createdTs: vnTs("2026-12-14", "18:31"), status: "exception", reason: "leaveConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:34") }),
-    makeTask({ id: "AP-20261214-002", userId: "u_8124", student: "Hồng Nhung", business: "vietnam", team: "trong", originalCC: "jun.vo", currentCC: "jun.vo", apptTs: vnTs("2026-12-14", "22:00"), createdTs: vnTs("2026-12-14", "18:43"), status: "exception", reason: "slotConflict", mode: "none", lastAssignedTs: null }),
+    makeTask({ id: "AP-20261214-002", userId: "u_8124", student: "Hồng Nhung", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "trixie.ta", apptTs: vnTs("2026-12-14", "19:30"), createdTs: vnTs("2026-12-14", "18:43"), status: "exception", reason: "appointmentConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:45") }),
     makeTask({ id: "AP-20261214-003", userId: "u_7431", student: "Minh Anh", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "minh.thu", apptTs: vnTs("2026-12-14", "20:00"), createdTs: vnTs("2026-12-14", "18:52"), status: "pending", reason: "waiting", mode: "none", lastAssignedTs: null }),
     makeTask({ id: "AP-20261214-004", userId: "u_6198", student: "Thu Hà", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "thomas.than", apptTs: vnTs("2026-12-14", "20:30"), createdTs: vnTs("2026-12-14", "17:58"), status: "assigned", reason: null, mode: "auto", lastAssignedTs: vnTs("2026-12-14", "18:04") }),
     makeTask({ id: "AP-20261214-005", userId: "u_5276", student: "Quốc Bảo", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "mia.nguyen", apptTs: vnTs("2026-12-14", "21:00"), createdTs: vnTs("2026-12-14", "18:34"), status: "assigned", reason: null, mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:40") }),
@@ -106,10 +114,10 @@
     makeTask({ id: "AP-20261214-014", userId: "u_1946", student: "Đức Long", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "dohn.nguyen", apptTs: vnTs("2026-12-14", "19:30"), createdTs: vnTs("2026-12-14", "18:28"), status: "assigned", reason: null, mode: "auto", lastAssignedTs: vnTs("2026-12-14", "18:33") }),
     makeTask({ id: "AP-20261214-015", userId: "u_1812", student: "Bảo Ngọc", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "dohn.nguyen", apptTs: vnTs("2026-12-14", "21:00"), createdTs: vnTs("2026-12-14", "18:44"), status: "assigned", reason: null, mode: "auto", lastAssignedTs: vnTs("2026-12-14", "18:48") }),
     makeTask({ id: "AP-20261214-016", userId: "u_1677", student: "Hoàng Mai", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "trixie.ta", apptTs: vnTs("2026-12-14", "19:30"), createdTs: vnTs("2026-12-14", "18:35"), status: "assigned", reason: null, mode: "auto", lastAssignedTs: vnTs("2026-12-14", "18:38") }),
-    makeTask({ id: "AP-20261214-017", userId: "u_1592", student: "Tuấn Kiệt", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "trixie.ta", apptTs: vnTs("2026-12-14", "20:00"), createdTs: vnTs("2026-12-14", "18:50"), status: "exception", reason: "capacityConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:55") }),
+    makeTask({ id: "AP-20261214-017", userId: "u_1592", student: "Tuấn Kiệt", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "trixie.ta", apptTs: vnTs("2026-12-14", "20:00"), createdTs: vnTs("2026-12-14", "18:50"), status: "exception", reason: "appointmentConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:55") }),
     makeTask({ id: "AP-20261214-018", userId: "u_1438", student: "Mỹ Duyên", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "anna.nguyen", apptTs: vnTs("2026-12-14", "20:30"), createdTs: vnTs("2026-12-14", "17:12"), status: "assigned", reason: null, mode: "manualReassign", lastAssignedTs: vnTs("2026-12-14", "17:26") }),
     makeTask({ id: "AP-20261214-019", userId: "u_1280", student: "Diệu Linh", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "cherry.do", apptTs: vnTs("2026-12-14", "19:30"), createdTs: vnTs("2026-12-14", "17:50"), status: "assigned", reason: null, mode: "auto", lastAssignedTs: vnTs("2026-12-14", "17:56") }),
-    makeTask({ id: "AP-20261214-020", userId: "u_1164", student: "Trung Hiếu", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "cherry.do", apptTs: vnTs("2026-12-14", "20:00"), createdTs: vnTs("2026-12-14", "18:04"), status: "exception", reason: "capacityConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:08") })
+    makeTask({ id: "AP-20261214-020", userId: "u_1164", student: "Trung Hiếu", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "cherry.do", apptTs: vnTs("2026-12-14", "20:00"), createdTs: vnTs("2026-12-14", "18:04"), status: "exception", reason: "appointmentConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:08") })
   ];
 
   const state = {
@@ -203,8 +211,7 @@
       invalidTime: ["预约时间无效", "Invalid appointment time"],
       noCandidates: ["无可用 CC", "No eligible CC"],
       leaveConflict: ["休息冲突", "Leave conflict"],
-      slotConflict: ["时段冲突", "Time-slot conflict"],
-      capacityConflict: ["容量冲突", "Capacity conflict"],
+      appointmentConflict: ["预约时间冲突", "Appointment time conflict"],
       autoFailed: ["自动分配失败", "Automatic assignment failed"],
       sync: ["数据未同步", "Data not synchronized"],
       staleResult: ["预约结果未更新", "Appointment result not updated"],
@@ -569,15 +576,16 @@
     return state.rules[business];
   }
 
-  function intervalForTask(task, rule) {
-    if (task.apptTs == null) return null;
-    const startMin = localParts(task.apptTs).minutes;
-    const buffer = Number(rule.buffer) || 0;
-    const duration = Number(rule.duration) || 0;
+  function intervalForTask(task) {
+    if (task.apptTs == null || task.apptEndTs == null) return null;
     return {
       date: fmtDate(task.apptTs),
-      start: startMin - buffer,
-      end: startMin + duration + buffer
+      startTs: task.apptTs,
+      endTs: task.apptEndTs,
+      start: localParts(task.apptTs).minutes,
+      end: localParts(task.apptEndTs).minutes,
+      startTime: localParts(task.apptTs).time,
+      endTime: localParts(task.apptEndTs).time
     };
   }
 
@@ -606,26 +614,9 @@
 
   function leaveForDate(cc, date) {
     if (!cc.leave) return null;
-    const from = localParts(cc.leave.fromTs);
-    const to = localParts(cc.leave.toTs);
-    const startDate = from ? from.date : "";
-    const endDate = to ? to.date : startDate;
-    return date >= startDate && date <= endDate ? cc.leave : null;
-  }
-
-  function leaveMinutesInWindow(cc, date, windowStart, windowEnd) {
-    const leave = leaveForDate(cc, date);
-    if (!leave) return 0;
-    const from = localParts(leave.fromTs);
-    const to = localParts(leave.toTs);
     const dayStart = vnTs(date, "00:00");
-    const dayEnd = vnTs(date, "23:59") + 60000;
-    const a = Math.max(leave.fromTs, dayStart);
-    const b = Math.min(leave.toTs, dayEnd);
-    if (b <= a) return 0;
-    const startMin = (a - dayStart) / 60000;
-    const endMin = Math.min((b - dayStart) / 60000, 1440);
-    return Math.max(0, Math.min(windowEnd, endMin) - Math.max(windowStart, startMin));
+    const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+    return cc.leave.fromTs < dayEnd && cc.leave.toTs > dayStart ? cc.leave : null;
   }
 
   function activeTasksForCC(ccId, date, excludeTaskId) {
@@ -633,39 +624,73 @@
       if (task.id === excludeTaskId) return false;
       if (task.currentCC !== ccId) return false;
       if (!["assigned", "exception"].includes(task.status)) return false;
-      if (task.apptTs == null) return false;
-      if (fmtDate(task.apptTs) !== date) return false;
-      return !["missingTime", "invalidTime", "staleResult", "slotConflict"].includes(task.reason || "");
+      if (task.apptTs == null || task.apptEndTs == null) return false;
+      if (["missingTime", "invalidTime", "staleResult"].includes(task.reason || "")) return false;
+      const dayStart = vnTs(date, "00:00");
+      const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+      return task.apptTs < dayEnd && task.apptEndTs > dayStart;
     });
   }
 
-  function ccCapacity(cc, date, ruleOverride, excludeTaskId) {
-    const rule = ruleOverride || getRule(cc.business);
-    const windowStart = parseTimeToMinutes(rule.start);
-    const windowEnd = parseTimeToMinutes(rule.end);
-    const windowMinutes = Math.max(0, windowEnd - windowStart);
-    const leaveMinutes = leaveMinutesInWindow(cc, date, windowStart, windowEnd);
-    const leave = leaveForDate(cc, date);
-    let available = cc.account === "disabled" ? 0 : Math.max(0, windowMinutes - leaveMinutes);
-    const intervals = activeTasksForCC(cc.id, date, excludeTaskId)
-      .map((task) => intervalForTask(task, rule))
-      .filter(Boolean)
-      .map((interval) => ({ start: Math.max(interval.start, windowStart), end: Math.min(interval.end, windowEnd) }));
-    const occupied = minutesInRange(intervals, windowStart, windowEnd);
-    const remaining = Math.max(0, available - occupied);
-    const rate = available > 0 ? (remaining / available) * 100 : null;
-    let status = "eligible";
-    if (cc.account === "disabled") status = "disabled";
-    else if (cc.training || cc.weight <= 0) status = "training";
-    else if (leave) status = "leave";
-    return { available, occupied, remaining, rate, status, leave, intervals, windowStart, windowEnd, rule };
+  function effectiveWeightFor(cc, rule) {
+    const manual = rule.manualWeights ? rule.manualWeights[cc.id] : null;
+    return Number.isFinite(Number(manual)) && manual !== null ? Number(manual) : Number(cc.weight);
   }
 
-  function computeCandidates(task, excludeCurrent) {
+  function weightSourceFor(cc, rule) {
+    return rule.manualWeights && Object.prototype.hasOwnProperty.call(rule.manualWeights, cc.id) ? "manual" : "system";
+  }
+
+  function ccStatusFor(cc, date, ruleOverride) {
+    const rule = ruleOverride || getRule(cc.business);
+    if (cc.account === "disabled") return "disabled";
+    if (!rule.people.includes(cc.id)) return "notSelected";
+    if (leaveForDate(cc, date)) return "leave";
+    if (effectiveWeightFor(cc, rule) <= 0) return "manualOnly";
+    return "eligible";
+  }
+
+  function ccLoadStats(cc, date, ruleOverride, excludeTaskId) {
+    const rule = ruleOverride || getRule(cc.business);
+    const leave = leaveForDate(cc, date);
+    const tasks = activeTasksForCC(cc.id, date, excludeTaskId);
+    const intervals = tasks.map((task) => intervalForTask(task)).filter(Boolean);
+    const dayStart = vnTs(date, "00:00");
+    const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+    const occupied = Math.round(minutesInRange(intervals.map((x) => ({
+      start: Math.max(0, (Math.max(x.startTs, dayStart) - dayStart) / 60000),
+      end: Math.min(1440, (Math.min(x.endTs, dayEnd) - dayStart) / 60000)
+    })), 0, 1440));
+    const conflictIds = new Set();
+    intervals.forEach((item, index) => {
+      if (intervals.some((other, otherIndex) => otherIndex !== index && overlaps(item, other))) {
+        conflictIds.add(tasks[index].id);
+      }
+    });
+    return {
+      status: ccStatusFor(cc, date, rule),
+      leave,
+      intervals,
+      appointmentCount: tasks.length,
+      occupied,
+      conflictCount: conflictIds.size,
+      effectiveWeight: effectiveWeightFor(cc, rule),
+      systemWeight: Number(cc.weight),
+      weightSource: weightSourceFor(cc, rule),
+      rule
+    };
+  }
+
+  function autoTodayCount(ccId) {
+    return state.tasks.filter((task) => task.currentCC === ccId && task.status === "assigned" && ["auto", "autoReassign"].includes(task.mode) && task.lastAssignedTs && fmtDate(task.lastAssignedTs) === TODAY).length;
+  }
+
+  function computeCandidates(task, options) {
+    const opts = typeof options === "object" && options !== null ? options : { excludeCurrent: !!options, autoOnly: false };
+    const excludeCurrent = !!opts.excludeCurrent;
+    const autoOnly = !!opts.autoOnly;
     const rule = getRule(task.business);
-    const windowStart = parseTimeToMinutes(rule.start);
-    const windowEnd = parseTimeToMinutes(rule.end);
-    const targetInterval = intervalForTask(task, rule);
+    const targetInterval = intervalForTask(task);
     if (!targetInterval) {
       return { eligible: [], excluded: state.ccs.map((cc) => ({ cc, reason: "missingTime" })) };
     }
@@ -673,7 +698,10 @@
     const excluded = [];
     state.ccs.forEach((cc) => {
       if (cc.business !== task.business) return;
-      if (!rule.teams.includes(cc.team)) return;
+      if (!rule.people.includes(cc.id)) {
+        excluded.push({ cc, reason: "notSelected" });
+        return;
+      }
       if (excludeCurrent && cc.id === task.currentCC) {
         excluded.push({ cc, reason: "current" });
         return;
@@ -682,48 +710,35 @@
         excluded.push({ cc, reason: "disabled" });
         return;
       }
-      if (cc.training || cc.weight <= 0) {
+      const stats = ccLoadStats(cc, targetInterval.date, rule, task.id);
+      if (stats.leave) {
+        excluded.push({ cc, reason: "leave" });
+        return;
+      }
+      if (autoOnly && stats.effectiveWeight <= 0) {
         excluded.push({ cc, reason: "weightZero" });
         return;
       }
-      const capacity = ccCapacity(cc, targetInterval.date, rule, task.id);
-      if (capacity.available <= 0) {
-        excluded.push({ cc, reason: "leave" });
+      if (autoOnly && autoTodayCount(cc.id) >= 5) {
+        excluded.push({ cc, reason: "autoCap" });
         return;
       }
-      if (targetInterval.start < windowStart || targetInterval.end > windowEnd) {
-        excluded.push({ cc, reason: "outsideWindow" });
-        return;
-      }
-      if (leaveMinutesInWindowOverlaps(cc, targetInterval.date, targetInterval.start, targetInterval.end)) {
-        excluded.push({ cc, reason: "leave" });
-        return;
-      }
-      const blockedTask = activeTasksForCC(cc.id, targetInterval.date, task.id)
-        .map((x) => intervalForTask(x, rule))
-        .filter(Boolean)
-        .filter((interval) => overlaps(interval, targetInterval));
-      if (blockedTask.length >= Number(rule.parallel || 1)) {
+      if (stats.intervals.some((interval) => overlaps(interval, targetInterval))) {
         excluded.push({ cc, reason: "conflict" });
         return;
       }
-      const proposed = [...capacity.intervals, { start: Math.max(targetInterval.start, windowStart), end: Math.min(targetInterval.end, windowEnd) }];
-      const occupiedAfter = minutesInRange(proposed, windowStart, windowEnd);
-      const remainingAfter = Math.max(0, capacity.available - occupiedAfter);
-      const coefficient = capacity.available > 0 ? remainingAfter / capacity.available : 0;
-      const score = Number(cc.weight) * coefficient;
       eligible.push({
         cc,
-        weight: Number(cc.weight),
-        occupiedBefore: capacity.occupied,
-        remainingAfter,
-        coefficient,
-        score
+        weight: stats.effectiveWeight,
+        systemWeight: stats.systemWeight,
+        weightSource: stats.weightSource,
+        todayCount: stats.appointmentCount,
+        score: stats.effectiveWeight
       });
     });
     eligible.sort((a, b) => {
-      if (Math.abs(b.score - a.score) > 1e-9) return b.score - a.score;
-      if (a.occupiedBefore !== b.occupiedBefore) return a.occupiedBefore - b.occupiedBefore;
+      if (b.score !== a.score) return b.score - a.score;
+      if (a.todayCount !== b.todayCount) return a.todayCount - b.todayCount;
       const at = a.cc.lastAutoTs || 0;
       const bt = b.cc.lastAutoTs || 0;
       if (at !== bt) return at - bt;
@@ -732,31 +747,21 @@
     return { eligible, excluded };
   }
 
-  function leaveMinutesInWindowOverlaps(cc, date, start, end) {
-    const leave = leaveForDate(cc, date);
-    if (!leave) return false;
-    const dayStart = vnTs(date, "00:00");
-    const fromMin = (Math.max(leave.fromTs, dayStart) - dayStart) / 60000;
-    const toMin = Math.min((Math.min(leave.toTs, dayStart + 24 * 60 * 60000) - dayStart) / 60000, 1440);
-    return fromMin < end && start < toMin;
-  }
-
   function filteredCCs() {
     const f = state.capacityFilters;
+    const rule = getRule(f.business);
     const rows = state.ccs
       .filter((cc) => cc.business === f.business)
       .filter((cc) => f.team === "all" || cc.team === f.team)
-      .map((cc) => ({ cc, stats: ccCapacity(cc, f.date) }));
+      .map((cc) => ({ cc, stats: ccLoadStats(cc, f.date, rule) }));
     return rows.sort((a, b) => {
-      const order = { eligible: 0, leave: 1, training: 2, disabled: 3 };
+      const order = { eligible: 0, manualOnly: 1, leave: 2, notSelected: 3, disabled: 4 };
       if (order[a.stats.status] !== order[b.stats.status]) return order[a.stats.status] - order[b.stats.status];
       const ta = TEAMS[a.cc.business].findIndex((x) => x.id === a.cc.team);
       const tb = TEAMS[b.cc.business].findIndex((x) => x.id === b.cc.team);
       if (ta !== tb) return ta - tb;
-      const ra = a.stats.rate == null ? -1 : a.stats.rate;
-      const rb = b.stats.rate == null ? -1 : b.stats.rate;
-      if (rb !== ra) return rb - ra;
-      if (b.cc.weight !== a.cc.weight) return b.cc.weight - a.cc.weight;
+      if (b.stats.effectiveWeight !== a.stats.effectiveWeight) return b.stats.effectiveWeight - a.stats.effectiveWeight;
+      if (a.stats.appointmentCount !== b.stats.appointmentCount) return a.stats.appointmentCount - b.stats.appointmentCount;
       return a.cc.name.localeCompare(b.cc.name);
     });
   }
@@ -764,16 +769,21 @@
   function capacityStatusLabel(status) {
     const map = {
       eligible: ["可承接", "Eligible"],
+      manualOnly: ["仅人工", "Manual only"],
       leave: ["休假", "On leave"],
-      disabled: ["停用", "Disabled"],
-      training: ["培训停配", "Paused for training"]
+      notSelected: ["未纳入", "Not selected"],
+      disabled: ["停用", "Disabled"]
     };
     return L(map[status][0], map[status][1]);
   }
 
   function capacityStatusBadge(status) {
-    const cls = { eligible: "success", leave: "warning", disabled: "neutral", training: "danger" }[status] || "neutral";
+    const cls = { eligible: "success", manualOnly: "info", leave: "warning", notSelected: "neutral", disabled: "neutral" }[status] || "neutral";
     return `<span class="badge ${cls}">${esc(capacityStatusLabel(status))}</span>`;
+  }
+
+  function weightSourceLabel(source) {
+    return source === "manual" ? L("人工调整", "Manual override") : L("跟随系统", "System default");
   }
 
   function futureSevenCount(ccId) {
@@ -793,40 +803,32 @@
           <th>${esc(L("CC", "CC"))}</th>
           <th>${esc(L("承接团队", "Handoff Team"))}</th>
           <th>${esc(L("承接状态", "Status"))}</th>
-          <th>${esc(L("梯度权重", "Weight"))}</th>
+          <th>${esc(L("系统梯度", "System Weight"))}</th>
+          <th>${esc(L("生效权重", "Effective Weight"))}</th>
+          <th>${esc(L("权重来源", "Weight Source"))}</th>
           <th>${esc(L("休假区间", "Leave"))}</th>
-          <th>${esc(L("可履约时段", "Available Window"))}</th>
-          <th>${esc(L("未来 7 日预约", "Next 7 Days"))}</th>
+          <th>${esc(L("当日有效预约", "Appointments Today"))}</th>
+          <th>${esc(L("预约时间冲突", "Time Conflicts"))}</th>
           <th>${esc(L("当日已占用", "Occupied Today"))}</th>
-          <th>${esc(L("当日剩余", "Remaining Today"))}</th>
-          <th>${esc(L("剩余容量率", "Remaining Capacity"))}</th>
-          <th>${esc(L("近 7 日自动承接", "Auto Assigned · 7d"))}</th>
+          <th>${esc(L("未来 7 日预约", "Next 7 Days"))}</th>
           <th>${esc(L("操作", "Actions"))}</th>
         </tr></thead>
         <tbody>
           ${rows.map(({ cc, stats }) => {
-            const rate = stats.rate == null ? "—" : `${stats.rate.toFixed(1)}%`;
-            const rateClass = stats.rate == null ? "low" : stats.rate >= 70 ? "" : stats.rate >= 35 ? "medium" : "low";
-            const windowText = stats.available > 0 ? `${stats.rule.start}–${stats.rule.end}` : "—";
             const leaveText = stats.leave ? L(stats.leave.zh, stats.leave.en) : "—";
             return `
               <tr>
                 <td><span class="cell-primary">${esc(cc.name)}</span><span class="cell-sub">${esc(cc.id)}</span></td>
                 <td>${esc(teamName(cc.business, cc.team))}</td>
                 <td>${capacityStatusBadge(stats.status)}</td>
-                <td><span class="badge ${cc.weight >= 3 ? "primary" : cc.weight === 0 ? "neutral" : "info"}">${cc.weight}</span></td>
+                <td><span class="badge ${stats.systemWeight >= 3 ? "primary" : stats.systemWeight === 0 ? "neutral" : "info"}">${stats.systemWeight}</span></td>
+                <td><span class="badge ${stats.weightSource === "manual" ? "warning" : "info"}">${stats.effectiveWeight}</span></td>
+                <td><span class="badge ${stats.weightSource === "manual" ? "warning" : "neutral"}">${esc(weightSourceLabel(stats.weightSource))}</span></td>
                 <td><span class="reason-text">${esc(leaveText)}</span></td>
-                <td class="nowrap">${esc(windowText)}</td>
-                <td class="capacity-number">${futureSevenCount(cc.id)}</td>
+                <td class="capacity-number">${stats.appointmentCount}</td>
+                <td>${stats.conflictCount > 0 ? `<span class="badge danger">${stats.conflictCount}</span>` : `<span class="muted">0</span>`}</td>
                 <td class="capacity-number">${stats.occupied} ${esc(L("分钟", "min"))}</td>
-                <td class="capacity-number">${stats.remaining} ${esc(L("分钟", "min"))}</td>
-                <td>
-                  <div class="capacity-bar">
-                    <div class="bar-track"><div class="bar-fill ${rateClass}" style="width:${stats.rate == null ? 0 : Math.max(0, Math.min(100, stats.rate))}%"></div></div>
-                    <span class="bar-text">${rate}</span>
-                  </div>
-                </td>
-                <td class="capacity-number">${cc.auto7d}</td>
+                <td class="capacity-number">${futureSevenCount(cc.id)}</td>
                 <td><button class="button text small" type="button" data-cc-view="${esc(cc.id)}">${esc(L("查看当日排期", "View schedule"))}</button></td>
               </tr>
             `;
@@ -837,13 +839,10 @@
   }
 
   function rulesEqual(a, b) {
-    return a.enabled === b.enabled &&
-      Number(a.duration) === Number(b.duration) &&
-      Number(a.buffer) === Number(b.buffer) &&
-      Number(a.parallel) === Number(b.parallel) &&
-      a.start === b.start &&
-      a.end === b.end &&
-      JSON.stringify([...a.teams].sort()) === JSON.stringify([...b.teams].sort());
+    const samePeople = JSON.stringify([...a.people].sort()) === JSON.stringify([...b.people].sort());
+    const aWeights = Object.entries(a.manualWeights || {}).sort(([x], [y]) => x.localeCompare(y));
+    const bWeights = Object.entries(b.manualWeights || {}).sort(([x], [y]) => x.localeCompare(y));
+    return a.enabled === b.enabled && samePeople && JSON.stringify(aWeights) === JSON.stringify(bWeights);
   }
 
   function loadRuleForm(business) {
@@ -851,20 +850,12 @@
     const rule = state.rules[business];
     state.ruleDraft = clone(rule);
     document.getElementById("ruleEnabled").checked = !!rule.enabled;
-    document.getElementById("ruleStart").value = rule.start;
-    document.getElementById("ruleEnd").value = rule.end;
-    document.getElementById("ruleBuffer").value = rule.buffer;
-    document.getElementById("ruleParallel").value = rule.parallel;
     state.rulesDirty = false;
     renderRuleChrome();
   }
 
   function syncRuleDraftFromForm() {
     state.ruleDraft.enabled = document.getElementById("ruleEnabled").checked;
-    state.ruleDraft.start = document.getElementById("ruleStart").value;
-    state.ruleDraft.end = document.getElementById("ruleEnd").value;
-    state.ruleDraft.buffer = Number(document.getElementById("ruleBuffer").value);
-    state.ruleDraft.parallel = Number(document.getElementById("ruleParallel").value);
     state.rulesDirty = !rulesEqual(state.ruleDraft, state.rules[state.ruleBusiness]);
     renderRuleChrome();
   }
@@ -872,15 +863,67 @@
   function renderRuleChrome() {
     const saved = state.rules[state.ruleBusiness];
     document.getElementById("ruleVersion").textContent = `${saved.version} · ${saved.updatedAt}`;
-    const teams = TEAMS[state.ruleBusiness] || [];
-    const selected = new Set((state.ruleDraft && state.ruleDraft.teams) || []);
-    document.getElementById("ruleTeams").innerHTML = teams.map((team) => `
-      <label class="check-card">
-        <input type="checkbox" value="${esc(team.id)}" ${selected.has(team.id) ? "checked" : ""}>
-        <span>${esc(L(team.zh, team.en))}</span>
-      </label>
-    `).join("");
-    document.getElementById("ruleTeamsError").textContent = "";
+    const draft = state.ruleDraft || state.rules[state.ruleBusiness];
+    const people = state.ccs
+      .filter((cc) => cc.business === state.ruleBusiness && cc.account !== "disabled")
+      .slice()
+      .sort((a, b) => {
+        const ta = (TEAMS[a.business] || []).findIndex((x) => x.id === a.team);
+        const tb = (TEAMS[b.business] || []).findIndex((x) => x.id === b.team);
+        return ta - tb || a.name.localeCompare(b.name);
+      });
+    const selected = new Set(draft.people || []);
+    const container = document.getElementById("rulePeople");
+    if (!people.length) {
+      container.innerHTML = `<div class="people-empty">${esc(L("当前业务线暂无可配置 CC", "No CCs are available for this business line"))}</div>`;
+    } else {
+      container.innerHTML = `
+        <table class="rule-people-table">
+          <thead><tr>
+            <th class="checkbox-cell">${esc(L("选择", "Select"))}</th>
+            <th>${esc(L("CC", "CC"))}</th>
+            <th>${esc(L("承接团队", "Handoff Team"))}</th>
+            <th>${esc(L("当前状态", "Current Status"))}</th>
+            <th>${esc(L("系统梯度", "System Weight"))}</th>
+            <th>${esc(L("生效权重", "Effective Weight"))}</th>
+            <th>${esc(L("权重来源", "Weight Source"))}</th>
+            <th>${esc(L("操作", "Actions"))}</th>
+          </tr></thead>
+          <tbody>
+            ${people.map((cc) => {
+              const isSelected = selected.has(cc.id);
+              const manual = draft.manualWeights && Object.prototype.hasOwnProperty.call(draft.manualWeights, cc.id);
+              const weightValue = manual ? draft.manualWeights[cc.id] : cc.weight;
+              const leave = leaveForDate(cc, TODAY);
+              let status = L("在岗", "Active");
+              let badge = "success";
+              if (cc.account === "disabled") { status = L("停用", "Disabled"); badge = "neutral"; }
+              else if (leave) { status = L("休假", "On leave"); badge = "warning"; }
+              else if (!isSelected) { status = L("未纳入", "Not selected"); badge = "neutral"; }
+              else if (weightValue === "" || Number(weightValue) <= 0) { status = L("仅人工", "Manual only"); badge = "info"; }
+              return `
+                <tr class="${isSelected ? "" : "unselected"}">
+                  <td class="checkbox-cell"><input type="checkbox" data-rule-person="${esc(cc.id)}" ${isSelected ? "checked" : ""} aria-label="${esc(L(`选择 ${cc.name}`, `Select ${cc.name}`))}"></td>
+                  <td><span class="cell-primary">${esc(cc.name)}</span><span class="cell-sub">${esc(cc.id)}</span></td>
+                  <td>${esc(teamName(cc.business, cc.team))}</td>
+                  <td><span class="badge ${badge}">${esc(status)}</span></td>
+                  <td><span class="badge ${cc.weight >= 3 ? "primary" : cc.weight === 0 ? "neutral" : "info"}">${cc.weight}</span></td>
+                  <td>
+                    <div class="weight-control">
+                      <input class="weight-input" type="number" min="0" max="10" step="1" data-rule-weight="${esc(cc.id)}" value="${esc(weightValue)}" ${isSelected ? "" : "disabled"} aria-label="${esc(L(`${cc.name} 生效权重`, `${cc.name} effective weight`))}">
+                    </div>
+                  </td>
+                  <td><span class="weight-source ${manual ? "manual" : "system"}">${esc(weightSourceLabel(manual ? "manual" : "system"))}</span></td>
+                  <td>${manual && isSelected ? `<button class="reset-weight" type="button" data-reset-weight="${esc(cc.id)}">${esc(L("恢复系统", "Use system"))}</button>` : `<span class="muted">—</span>`}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+    document.getElementById("rulePeopleCount").textContent = L(`已选 ${selected.size} / ${people.length} 人`, `${selected.size} / ${people.length} selected`);
+    document.getElementById("rulePeopleError").textContent = "";
     const dirtyText = document.getElementById("ruleDirtyState");
     dirtyText.textContent = state.rulesDirty ? L("有未保存的修改", "Unsaved changes") : L("已保存", "All changes saved");
     dirtyText.classList.toggle("dirty", state.rulesDirty);
@@ -891,24 +934,25 @@
   function validateRuleDraft() {
     const draft = state.ruleDraft;
     const errors = [];
-    document.getElementById("ruleTeamsError").textContent = "";
-    const errorBox = document.getElementById("ruleError");
-    const start = parseTimeToMinutes(draft.start);
-    const end = parseTimeToMinutes(draft.end);
-    if (draft.enabled && !draft.teams.length) {
-      document.getElementById("ruleTeamsError").textContent = L("启用自动承接时至少选择一个承接团队。", "Select at least one handoff team when automatic handoff is enabled.");
-      errors.push(L("承接团队未选择", "No handoff team selected"));
+    const selectedIds = draft.people || [];
+    if (draft.enabled && selectedIds.length === 0) {
+      errors.push(L("启用自动承接时至少选择一名可承接人员", "Select at least one eligible person when automatic handoff is enabled"));
     }
-    if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) {
-      errors.push(L("每日开始时间必须早于结束时间", "Daily start time must be earlier than end time"));
+    selectedIds.forEach((ccId) => {
+      if (draft.manualWeights && Object.prototype.hasOwnProperty.call(draft.manualWeights, ccId)) {
+        const value = draft.manualWeights[ccId];
+        if (!Number.isInteger(value) || value < 0 || value > 10) {
+          errors.push(L(`${ccName(ccId)} 的生效权重必须是 0–10 的整数`, `${ccName(ccId)} effective weight must be an integer from 0 to 10`));
+        }
+      }
+    });
+    if (draft.enabled && selectedIds.length > 0) {
+      const available = state.ccs.filter((cc) => selectedIds.includes(cc.id) && cc.account !== "disabled" && effectiveWeightFor(cc, draft) > 0);
+      if (available.length === 0) {
+        errors.push(L("启用自动承接时至少一名已选人员的生效权重大于 0", "At least one selected person must have an effective weight greater than 0"));
+      }
     }
-    if (!Number.isInteger(draft.buffer) || draft.buffer < 0 || draft.buffer > 60) {
-      errors.push(L("缓冲时间必须是 0–60 的整数分钟", "Buffer must be an integer from 0 to 60 minutes"));
-    }
-    if (!Number.isInteger(draft.parallel) || draft.parallel < 1 || draft.parallel > 3) {
-      errors.push(L("最大并行数必须是 1–3 的整数", "Max concurrent must be an integer from 1 to 3"));
-    }
-    errorBox.textContent = errors.join(L("；", "; "));
+    document.getElementById("rulePeopleError").textContent = errors.join(L("；", "; "));
     return errors.length === 0;
   }
 
@@ -930,19 +974,33 @@
       version: nextVersion,
       updatedAt: fmtDateTime(simTime())
     };
+    const previousPeople = new Set(previous.people || []);
+    const nextPeople = new Set(draft.people || []);
+    const added = [...nextPeople].filter((id) => !previousPeople.has(id)).map(ccName);
+    const removed = [...previousPeople].filter((id) => !nextPeople.has(id)).map(ccName);
+    const keys = new Set([...Object.keys(previous.manualWeights || {}), ...Object.keys(draft.manualWeights || {})]);
+    const weightChanges = [...keys].filter((id) => JSON.stringify(previous.manualWeights?.[id]) !== JSON.stringify(draft.manualWeights?.[id]));
     const changedZh = [
       draft.enabled !== previous.enabled ? `自动承接 ${previous.enabled ? "开启" : "关闭"} → ${draft.enabled ? "开启" : "关闭"}` : "",
-      JSON.stringify([...draft.teams].sort()) !== JSON.stringify([...previous.teams].sort()) ? "承接团队已更新" : "",
-      draft.start !== previous.start || draft.end !== previous.end ? `时段 ${previous.start}–${previous.end} → ${draft.start}–${draft.end}` : "",
-      draft.buffer !== previous.buffer ? `缓冲 ${previous.buffer} → ${draft.buffer} 分钟` : "",
-      draft.parallel !== previous.parallel ? `并行数 ${previous.parallel} → ${draft.parallel}` : ""
+      added.length ? `新增可承接人员：${added.join("、")}` : "",
+      removed.length ? `移出可承接人员：${removed.join("、")}` : "",
+      ...weightChanges.map((id) => {
+        const cc = state.ccs.find((item) => item.id === id);
+        const before = Object.prototype.hasOwnProperty.call(previous.manualWeights || {}, id) ? `${previous.manualWeights[id]}（人工）` : `跟随系统 ${cc ? cc.weight : "—"}`;
+        const after = Object.prototype.hasOwnProperty.call(draft.manualWeights || {}, id) ? `${draft.manualWeights[id]}（人工）` : `跟随系统 ${cc ? cc.weight : "—"}`;
+        return `${ccName(id)} 权重 ${before} → ${after}`;
+      })
     ].filter(Boolean);
     const changedEn = [
       draft.enabled !== previous.enabled ? `Auto handoff ${previous.enabled ? "on" : "off"} → ${draft.enabled ? "on" : "off"}` : "",
-      JSON.stringify([...draft.teams].sort()) !== JSON.stringify([...previous.teams].sort()) ? "Handoff teams updated" : "",
-      draft.start !== previous.start || draft.end !== previous.end ? `Window ${previous.start}–${previous.end} → ${draft.start}–${draft.end}` : "",
-      draft.buffer !== previous.buffer ? `Buffer ${previous.buffer} → ${draft.buffer} min` : "",
-      draft.parallel !== previous.parallel ? `Concurrency ${previous.parallel} → ${draft.parallel}` : ""
+      added.length ? `Added eligible people: ${added.join(", ")}` : "",
+      removed.length ? `Removed eligible people: ${removed.join(", ")}` : "",
+      ...weightChanges.map((id) => {
+        const cc = state.ccs.find((item) => item.id === id);
+        const before = Object.prototype.hasOwnProperty.call(previous.manualWeights || {}, id) ? `${previous.manualWeights[id]} (manual)` : `system ${cc ? cc.weight : "—"}`;
+        const after = Object.prototype.hasOwnProperty.call(draft.manualWeights || {}, id) ? `${draft.manualWeights[id]} (manual)` : `system ${cc ? cc.weight : "—"}`;
+        return `${ccName(id)} weight ${before} → ${after}`;
+      })
     ].filter(Boolean);
     const summaryZh = changedZh.join("；") || "规则无变化";
     const summaryEn = changedEn.join("; ") || "No rule changes";
@@ -1012,7 +1070,7 @@
       const task = state.tasks.find((x) => x.id === payload.taskId);
       if (!task) return;
       const excludeCurrent = task.currentCC && state.ccs.some((cc) => cc.id === task.currentCC);
-      const result = computeCandidates(task, excludeCurrent);
+      const result = computeCandidates(task, { excludeCurrent, autoOnly: false });
       if (!state.modal.form) {
         state.modal.form = { candidateId: result.eligible[0] ? result.eligible[0].cc.id : "", reason: "", note: "" };
       }
@@ -1025,12 +1083,12 @@
               <input type="radio" name="handoffCandidate" value="${esc(item.cc.id)}" ${form.candidateId === item.cc.id ? "checked" : ""}>
               <span>
                 <strong>${esc(item.cc.name)} · ${esc(teamName(item.cc.business, item.cc.team))}</strong>
-                <small>${esc(L(`权重 ${item.weight} · 分配后剩余 ${item.remainingAfter} 分钟`, `Weight ${item.weight} · ${item.remainingAfter} min remaining after`))}</small>
+                <small>${esc(L(`系统梯度 ${item.systemWeight} · 生效权重 ${item.weight} · ${item.weightSource === "manual" ? "人工调整" : "跟随系统"} · 当日已排 ${item.todayCount} 条`, `System ${item.systemWeight} · Effective ${item.weight} · ${item.weightSource === "manual" ? "Manual override" : "System default"} · ${item.todayCount} appointment(s) today`))}</small>
               </span>
-              <span class="candidate-score"><strong>${item.score.toFixed(2)}</strong><small>${esc(L("分配优先级", "Priority"))}</small></span>
+              <span class="candidate-score"><strong>${item.score}</strong><small>${esc(L("生效权重", "Effective Weight"))}</small></span>
             </label>
           `).join("")}</div>`
-        : `<div class="alert danger">${esc(L("当前没有满足时段、休假、容量和梯度条件的 CC。请调整排班或休息信息后再试。", "No CC currently meets time, leave, capacity, and weight requirements. Update schedules or leave records and try again."))}</div>`;
+        : `<div class="alert danger">${esc(L("当前没有满足可承接名单、休假和预约时间条件的 CC。请调整规则或休息信息后再试。", "No selected CC currently meets leave and appointment-time requirements. Adjust the rule or leave records and try again."))}</div>`;
       const body = `
         <div class="detail-grid" style="margin-bottom:14px">
           <div class="detail-item wide">
@@ -1057,7 +1115,7 @@
         </div>
       `;
       const footer = `
-        <span class="modal-note">${esc(L("成功后立即更新 current_cc 并释放或占用对应时段。", "Submitting immediately updates current_cc and adjusts the reserved slot."))}</span>
+        <span class="modal-note">${esc(L("成功后立即更新 current_cc，并再次校验目标预约时间冲突。", "Submitting immediately updates current_cc after rechecking appointment-time conflicts."))}</span>
         <button class="button ghost" type="button" data-modal-close>${esc(L("取消", "Cancel"))}</button>
         <button class="button primary" type="button" id="confirmAssign" ${result.eligible.length ? "" : "disabled"}>${esc(L("确认分配", "Confirm Assignment"))}</button>
       `;
@@ -1082,16 +1140,16 @@
 
     if (type === "ruleConfirm") {
       const draft = payload.draft;
-      const eligibleCount = state.ccs.filter((cc) => cc.business === payload.business && cc.account === "active" && cc.weight > 0 && !leaveForDate(cc, TODAY)).length;
+      const selectedCount = (draft.people || []).length;
+      const positiveCount = state.ccs.filter((cc) => (draft.people || []).includes(cc.id) && cc.account !== "disabled" && effectiveWeightFor(cc, draft) > 0).length;
+      const manualCount = Object.keys(draft.manualWeights || {}).filter((id) => (draft.people || []).includes(id)).length;
       const body = `
         <div class="alert info">${esc(L("保存后只影响之后产生的新分配和人工改派，不会重算已经成功分配且仍有效的任务。", "Saving only affects future automatic assignments and manual reassignments. Existing valid assignments are not reassigned."))}</div>
         <div class="impact-list">
           <div class="impact-item"><span>${esc(L("自动承接", "Automatic handoff"))}</span><strong>${esc(draft.enabled ? L("开启", "On") : L("关闭", "Off"))}</strong></div>
-          <div class="impact-item"><span>${esc(L("承接团队", "Handoff teams"))}</span><strong>${esc(draft.teams.map((id) => teamName(payload.business, id)).join("、") || "—")}</strong></div>
-          <div class="impact-item"><span>${esc(L("可履约时段", "Available window"))}</span><strong>${esc(draft.start + "–" + draft.end)}</strong></div>
-          <div class="impact-item"><span>${esc(L("预约时长口径", "Appointment Duration"))}</span><strong>${esc(L("以预约计划起止时间为准", "Appointment start and end time"))}</strong></div>
-          <div class="impact-item"><span>${esc(L("最大并行数", "Max concurrent"))}</span><strong>${esc(String(draft.parallel))}</strong></div>
-          <div class="impact-item"><span>${esc(L("当前可承接 CC", "Currently eligible CCs"))}</span><strong>${esc(L(`${eligibleCount} 人`, `${eligibleCount} CCs`))}</strong></div>
+          <div class="impact-item"><span>${esc(L("可承接人员", "Eligible people"))}</span><strong>${esc(L(`${selectedCount} 人`, `${selectedCount} people`))}</strong></div>
+          <div class="impact-item"><span>${esc(L("生效权重大于 0", "Effective weight above 0"))}</span><strong>${esc(L(`${positiveCount} 人`, `${positiveCount} people`))}</strong></div>
+          <div class="impact-item"><span>${esc(L("人工调整权重", "Manual weight overrides"))}</span><strong>${esc(L(`${manualCount} 人`, `${manualCount} people`))}</strong></div>
         </div>
       `;
       const footer = `
@@ -1164,7 +1222,9 @@
         name: item.cc.name,
         team: teamName(item.cc.business, item.cc.team),
         weight: item.weight,
-        remainingAfter: item.remainingAfter,
+        systemWeight: item.systemWeight,
+        weightSource: item.weightSource,
+        todayCount: item.todayCount,
         score: item.score
       }))
     };
@@ -1207,11 +1267,11 @@
       showToast(L("当前任务需要人工处理，不能自动重新匹配", "This task requires manual handling and cannot be rematched automatically"), "warning");
       return;
     }
-    const result = computeCandidates(task, false);
+    const result = computeCandidates(task, { excludeCurrent: false, autoOnly: true });
     const ts = simTime();
     if (!result.eligible.length) {
       task.status = "exception";
-      task.reason = result.excluded.some((x) => x.reason === "outsideWindow") ? "slotConflict" : "reassignFailed";
+      task.reason = state.ccs.some((cc) => cc.id === task.currentCC) ? "reassignFailed" : "noCandidates";
       task.lastSnapshot = {
         titleZh: "重新匹配失败",
         titleEn: "Rematch failed",
@@ -1265,7 +1325,9 @@
         name: item.cc.name,
         team: teamName(item.cc.business, item.cc.team),
         weight: item.weight,
-        remainingAfter: item.remainingAfter,
+        systemWeight: item.systemWeight,
+        weightSource: item.weightSource,
+        todayCount: item.todayCount,
         score: item.score
       }))
     };
@@ -1323,15 +1385,15 @@
           noteEn: "Leave conflict flagged after leave was added; current CC retained pending manual reassignment"
         });
       }
-      if (task.reason === "capacityConflict") {
+      if (task.reason === "appointmentConflict") {
         task.history.push({
           ts: vnTs("2026-12-14", "18:57"),
           action: "autoReassign",
           actor: "system",
           beforeCC: task.currentCC,
           afterCC: task.currentCC,
-          noteZh: "检测到同时段容量冲突，等待重新分配",
-          noteEn: "Concurrent capacity conflict detected; waiting for reassignment"
+          noteZh: "检测到同一 CC 的预约时间冲突，等待重新分配",
+          noteEn: "Appointment-time overlap detected for the same CC; waiting for reassignment"
         });
       }
     }
@@ -1348,17 +1410,19 @@
     ensureHistory(task);
     const candidates = task.lastSnapshot && task.lastSnapshot.candidates
       ? task.lastSnapshot.candidates
-      : computeCandidates(task, task.status === "assigned").eligible.slice(0, 5).map((item) => ({
+      : computeCandidates(task, { excludeCurrent: task.status === "assigned", autoOnly: false }).eligible.slice(0, 5).map((item) => ({
           ccId: item.cc.id,
           name: item.cc.name,
           team: teamName(item.cc.business, item.cc.team),
           weight: item.weight,
-          remainingAfter: item.remainingAfter,
+          systemWeight: item.systemWeight,
+          weightSource: item.weightSource,
+          todayCount: item.todayCount,
           score: item.score
         }));
     const traceRows = candidates.length
-      ? candidates.map((item) => `<tr><td>${esc(item.name)}</td><td>${esc(item.team)}</td><td>${item.weight}</td><td>${item.remainingAfter} ${esc(L("分钟", "min"))}</td><td>${Number(item.score).toFixed(2)}</td></tr>`).join("")
-      : `<tr><td colspan="5" class="muted">${esc(L("当前没有可展示的候选快照", "No candidate snapshot available"))}</td></tr>`;
+      ? candidates.map((item) => `<tr><td>${esc(item.name)}</td><td>${item.systemWeight ?? item.weight}</td><td>${item.weight}</td><td>${esc(item.weightSource === "manual" ? L("人工调整", "Manual") : L("跟随系统", "System"))}</td><td>${item.todayCount ?? "—"}</td><td>${Number(item.score)}</td></tr>`).join("")
+      : `<tr><td colspan="6" class="muted">${esc(L("当前没有可展示的候选快照", "No candidate snapshot available"))}</td></tr>`;
     root.innerHTML = `
       <div class="drawer-header">
         <div><h2 id="drawerTitle">${esc(L("分配任务详情", "Assignment Task Details"))}</h2><p>${esc(task.id)} · ${esc(task.student)}</p></div>
@@ -1382,7 +1446,7 @@
           <h3>${esc(L("候选排序快照", "Candidate Ranking Snapshot"))}</h3>
           <div class="candidate-trace">
             <table>
-              <thead><tr><th>${esc(L("CC", "CC"))}</th><th>${esc(L("团队", "Team"))}</th><th>${esc(L("权重", "Weight"))}</th><th>${esc(L("分配后剩余", "After Assignment"))}</th><th>${esc(L("优先级", "Priority"))}</th></tr></thead>
+              <thead><tr><th>${esc(L("CC", "CC"))}</th><th>${esc(L("系统梯度", "System"))}</th><th>${esc(L("生效权重", "Effective"))}</th><th>${esc(L("权重来源", "Source"))}</th><th>${esc(L("当日已排", "Today"))}</th><th>${esc(L("优先级", "Priority"))}</th></tr></thead>
               <tbody>${traceRows}</tbody>
             </table>
           </div>
@@ -1408,38 +1472,34 @@
     const cc = state.ccs.find((x) => x.id === ccId);
     if (!cc) return;
     const date = state.capacityFilters.date || TODAY;
-    const stats = ccCapacity(cc, date);
-    const rule = stats.rule;
-    const heightPerHour = 48;
-    const totalHours = Math.max(1, (stats.windowEnd - stats.windowStart) / 60);
-    const trackHeight = Math.round(totalHours * heightPerHour);
-    const tasks = activeTasksForCC(cc.id, date, null).filter((x) => x.apptTs != null);
-    const intervals = tasks.map((task) => ({ task, interval: intervalForTask(task, rule) })).filter((x) => x.interval);
-    const axis = [];
-    for (let t = stats.windowStart; t <= stats.windowEnd; t += 60) {
-      axis.push(`<div class="axis-label">${pad(Math.floor(t / 60))}:${pad(t % 60)}</div>`);
-    }
-    const blocks = [];
-    if (stats.leave) {
-      const dayStart = vnTs(date, "00:00");
-      const fromMin = Math.max(stats.windowStart, (stats.leave.fromTs - dayStart) / 60000);
-      const toMin = Math.min(stats.windowEnd, (stats.leave.toTs - dayStart) / 60000);
-      if (toMin > fromMin) {
-        const top = ((fromMin - stats.windowStart) / 60) * heightPerHour;
-        const height = Math.max(28, ((toMin - fromMin) / 60) * heightPerHour - 3);
-        blocks.push(`<div class="schedule-block leave" style="top:${top}px;height:${height}px"><strong>${esc(L("休假", "Leave"))}</strong><span>${esc(fromMin === stats.windowStart && toMin === stats.windowEnd ? L("全天不可承接", "Unavailable all day") : L("休息区间", "Unavailable interval"))}</span></div>`);
+    const stats = ccLoadStats(cc, date);
+    const tasks = activeTasksForCC(cc.id, date, null)
+      .filter((x) => x.apptTs != null && x.apptEndTs != null)
+      .slice()
+      .sort((a, b) => a.apptTs - b.apptTs);
+    const conflictIds = new Set();
+    tasks.forEach((task, index) => {
+      const interval = intervalForTask(task);
+      if (tasks.some((other, otherIndex) => otherIndex !== index && overlaps(interval, intervalForTask(other)))) {
+        conflictIds.add(task.id);
       }
-    }
-    intervals.forEach(({ task, interval }) => {
-      const conflict = interval.start < stats.windowStart || interval.end > stats.windowEnd ||
-        intervals.some((other) => other.task.id !== task.id && overlaps(interval, other.interval));
-      const clippedStart = Math.max(interval.start, stats.windowStart);
-      const clippedEnd = Math.min(interval.end, stats.windowEnd);
-      if (clippedEnd <= clippedStart) return;
-      const top = ((clippedStart - stats.windowStart) / 60) * heightPerHour + 2;
-      const height = Math.max(30, ((clippedEnd - clippedStart) / 60) * heightPerHour - 5);
-      blocks.push(`<div class="schedule-block ${conflict ? "conflict" : ""}" style="top:${top}px;height:${height}px"><strong>${esc(localParts(task.apptTs).time)} · ${esc(task.student)}</strong><span>${esc(task.id)}${conflict ? " · " + esc(L("时段冲突", "Time conflict")) : ""}</span></div>`);
     });
+    const scheduleRows = tasks.map((task) => {
+      const start = localParts(task.apptTs);
+      const end = localParts(task.apptEndTs);
+      const conflict = conflictIds.has(task.id);
+      return `
+        <div class="schedule-row ${conflict ? "conflict" : ""}">
+          <div class="schedule-time">${esc(start.time)}–${esc(end.time)}</div>
+          <div class="schedule-main">
+            <strong>${esc(task.student)} · ${esc(task.userId)}</strong>
+            <small>${esc(task.id)}</small>
+          </div>
+          <div>${conflict ? `<span class="badge danger">${esc(L("预约时间冲突", "Time conflict"))}</span>` : statusBadge(task.status)}</div>
+        </div>
+      `;
+    }).join("");
+    const leaveText = stats.leave ? L(stats.leave.zh, stats.leave.en) : "";
     const root = document.getElementById("detailDrawer");
     root.innerHTML = `
       <div class="drawer-header">
@@ -1448,24 +1508,16 @@
       </div>
       <div class="drawer-body">
         <div class="detail-grid" style="margin-bottom:16px">
-          <div class="detail-item"><span>${esc(L("当日可履约", "Available Today"))}</span><strong>${stats.available} ${esc(L("分钟", "min"))}</strong></div>
+          <div class="detail-item"><span>${esc(L("承接状态", "Handoff Status"))}</span><strong>${capacityStatusBadge(stats.status)}</strong></div>
+          <div class="detail-item"><span>${esc(L("生效权重", "Effective Weight"))}</span><strong>${stats.effectiveWeight} · ${esc(weightSourceLabel(stats.weightSource))}</strong></div>
+          <div class="detail-item"><span>${esc(L("系统梯度", "System Weight"))}</span><strong>${stats.systemWeight}</strong></div>
+          <div class="detail-item"><span>${esc(L("当日有效预约", "Appointments Today"))}</span><strong>${stats.appointmentCount}</strong></div>
+          <div class="detail-item"><span>${esc(L("预约时间冲突", "Time Conflicts"))}</span><strong>${stats.conflictCount}</strong></div>
           <div class="detail-item"><span>${esc(L("当日已占用", "Occupied Today"))}</span><strong>${stats.occupied} ${esc(L("分钟", "min"))}</strong></div>
-          <div class="detail-item"><span>${esc(L("当日剩余", "Remaining Today"))}</span><strong>${stats.remaining} ${esc(L("分钟", "min"))}</strong></div>
-          <div class="detail-item"><span>${esc(L("剩余容量率", "Remaining Capacity"))}</span><strong>${stats.rate == null ? "—" : stats.rate.toFixed(1) + "%"}</strong></div>
         </div>
-        <div class="schedule">
-          <div class="schedule-grid" style="min-height:${trackHeight + 28}px">
-            <div class="schedule-axis">${axis.join("")}</div>
-            <div class="schedule-track" style="height:${trackHeight}px">
-              ${blocks.length ? blocks.join("") : `<div class="schedule-empty">${esc(L("当日暂无预约占用", "No reserved appointments today"))}</div>`}
-            </div>
-          </div>
-          <div class="legend">
-            <span class="legend-item"><span class="legend-dot"></span>${esc(L("预约占用", "Reserved appointment"))}</span>
-            <span class="legend-item"><span class="legend-dot leave"></span>${esc(L("休假", "Leave"))}</span>
-            <span class="legend-item"><span class="legend-dot conflict"></span>${esc(L("时段冲突", "Time conflict"))}</span>
-          </div>
-        </div>
+        ${stats.leave ? `<div class="leave-banner">${esc(L("休假：", "Leave: "))}${esc(leaveText)}</div>` : ""}
+        <h3 style="font-size:14px;margin:0 0 10px">${esc(L("当日预约", "Appointments Today"))}</h3>
+        <div class="schedule-list">${scheduleRows || `<div class="people-empty">${esc(L("当日暂无有效预约", "No active appointments today"))}</div>`}</div>
       </div>
     `;
   }
@@ -1491,13 +1543,13 @@
     const add = (ts, business, appointmentId, action, operator, beforeCC, afterCC, reasonZh, reasonEn, version, snapshot) => {
       addLog({ ts, business, appointmentId, action, operator, beforeCC, afterCC, reasonZh, reasonEn, ruleVersion: version, snapshot });
     };
-    add(vnTs("2026-12-14", "18:55"), "vietnam", "AP-20261214-017", "autoReassign", "system", "trixie.ta", "trixie.ta", "检测到同时段容量冲突，自动改派失败", "Concurrent capacity conflict detected; automatic reassignment failed", "v2.3", { titleZh: "自动改派失败", titleEn: "Automatic reassignment failed", candidates: [] });
-    add(vnTs("2026-12-14", "18:40"), "vietnam", "AP-20261214-005", "autoReassign", "system", "jun.vo", "mia.nguyen", "原时段不可用，按承接梯度与剩余容量改派", "Original slot unavailable; reassigned by weight and remaining capacity", "v2.3", { titleZh: "自动改派", titleEn: "Automatic reassignment", candidates: [{ ccId: "mia.nguyen", name: "Mia Nguyen", team: "VNCC Team 1 (Macie)", weight: 4, remainingAfter: 330, score: 3.14 }] });
-    add(vnTs("2026-12-14", "18:04"), "vietnam", "AP-20261214-004", "autoAssign", "system", "minh.thu", "thomas.than", "自动分配成功", "Automatic assignment succeeded", "v2.3", { titleZh: "自动分配", titleEn: "Automatic assignment", candidates: [{ ccId: "thomas.than", name: "Thomas Than", team: "VNCC Team 1 (Macie)", weight: 4, remainingAfter: 330, score: 3.14 }] });
-    add(vnTs("2026-12-14", "17:26"), "vietnam", "AP-20261214-018", "manualReassign", "huhaihao", "minh.thu", "anna.nguyen", "业务指定：客户需要晚间高阶课程说明", "Business request: customer needs advanced evening consult", "v2.3", { titleZh: "人工改派", titleEn: "Manual reassignment", candidates: [{ ccId: "anna.nguyen", name: "Anna Nguyen", team: "VNCC Team 1 (Macie)", weight: 4, remainingAfter: 330, score: 3.14 }] });
-    add(vnTs("2026-12-14", "17:12"), "vietnam", "AP-20261214-007", "autoAssign", "system", "minh.thu", "ciara.le", "自动分配成功", "Automatic assignment succeeded", "v2.3", { titleZh: "自动分配", titleEn: "Automatic assignment", candidates: [{ ccId: "ciara.le", name: "Ciara Le", team: "VNCC Team 1 (Macie)", weight: 1, remainingAfter: 330, score: 0.79 }] });
-    add(vnTs("2026-12-14", "09:00"), "vietnam", "—", "ruleUpdate", "huhaihao", "—", "—", "每日可履约时段调整为 15:00–22:00，缓冲时间设为 0 分钟", "Daily window set to 15:00–22:00; buffer set to 0 minutes", "v2.3", { titleZh: "规则修改", titleEn: "Rule update", before: { start: "09:00", end: "22:00", buffer: 15 }, after: state.rules.vietnam });
-    add(vnTs("2026-12-13", "19:10"), "vietnam", "AP-20261214-008", "autoAssign", "system", "jun.vo", "tracy.dang", "自动分配成功", "Automatic assignment succeeded", "v2.2", { titleZh: "自动分配", titleEn: "Automatic assignment", candidates: [{ ccId: "tracy.dang", name: "Tracy Dang", team: "VNCC Team 1 (Macie)", weight: 1, remainingAfter: 330, score: 0.79 }] });
+    add(vnTs("2026-12-14", "18:55"), "vietnam", "AP-20261214-017", "autoReassign", "system", "trixie.ta", "trixie.ta", "检测到同一 CC 的预约时间冲突，自动改派失败", "Appointment-time overlap detected for the same CC; automatic reassignment failed", "v2.3", { titleZh: "自动改派失败", titleEn: "Automatic reassignment failed", candidates: [] });
+    add(vnTs("2026-12-14", "18:40"), "vietnam", "AP-20261214-005", "autoReassign", "system", "jun.vo", "mia.nguyen", "原承接人不可用，按生效权重与同日预约数改派", "Original CC unavailable; reassigned by effective weight and same-day load", "v2.3", { titleZh: "自动改派", titleEn: "Automatic reassignment", candidates: [{ ccId: "mia.nguyen", name: "Mia Nguyen", team: "VNCC Team 1 (Macie)", weight: 4, systemWeight: 4, weightSource: "system", todayCount: 0, score: 4 }] });
+    add(vnTs("2026-12-14", "18:04"), "vietnam", "AP-20261214-004", "autoAssign", "system", "minh.thu", "thomas.than", "自动分配成功", "Automatic assignment succeeded", "v2.3", { titleZh: "自动分配", titleEn: "Automatic assignment", candidates: [{ ccId: "thomas.than", name: "Thomas Than", team: "VNCC Team 1 (Macie)", weight: 4, systemWeight: 4, weightSource: "system", todayCount: 0, score: 4 }] });
+    add(vnTs("2026-12-14", "17:26"), "vietnam", "AP-20261214-018", "manualReassign", "huhaihao", "minh.thu", "anna.nguyen", "业务指定：客户需要晚间高阶课程说明", "Business request: customer needs advanced evening consult", "v2.3", { titleZh: "人工改派", titleEn: "Manual reassignment", candidates: [{ ccId: "anna.nguyen", name: "Anna Nguyen", team: "VNCC Team 1 (Macie)", weight: 4, systemWeight: 4, weightSource: "system", todayCount: 0, score: 4 }] });
+    add(vnTs("2026-12-14", "17:12"), "vietnam", "AP-20261214-007", "autoAssign", "system", "minh.thu", "ciara.le", "自动分配成功", "Automatic assignment succeeded", "v2.3", { titleZh: "自动分配", titleEn: "Automatic assignment", candidates: [{ ccId: "ciara.le", name: "Ciara Le", team: "VNCC Team 1 (Macie)", weight: 2, systemWeight: 1, weightSource: "manual", todayCount: 0, score: 2 }] });
+    add(vnTs("2026-12-14", "09:00"), "vietnam", "—", "ruleUpdate", "huhaihao", "—", "—", "设置越南可承接人员并将 Ciara Le 生效权重人工调整为 2", "Updated eligible people for Vietnam and manually set Ciara Le effective weight to 2", "v2.3", { titleZh: "规则修改", titleEn: "Rule update", before: { enabled: false, people: [], manualWeights: {} }, after: state.rules.vietnam });
+    add(vnTs("2026-12-13", "19:10"), "vietnam", "AP-20261214-008", "autoAssign", "system", "jun.vo", "tracy.dang", "自动分配成功", "Automatic assignment succeeded", "v2.2", { titleZh: "自动分配", titleEn: "Automatic assignment", candidates: [{ ccId: "tracy.dang", name: "Tracy Dang", team: "VNCC Team 1 (Macie)", weight: 1, systemWeight: 1, weightSource: "system", todayCount: 0, score: 1 }] });
   }
 
   function filteredLogs() {
@@ -1569,8 +1621,8 @@
       return `
         <div class="candidate-trace">
           <table>
-            <thead><tr><th>${esc(L("CC", "CC"))}</th><th>${esc(L("团队", "Team"))}</th><th>${esc(L("权重", "Weight"))}</th><th>${esc(L("剩余", "Remaining"))}</th><th>${esc(L("优先级", "Priority"))}</th></tr></thead>
-            <tbody>${snapshot.candidates.map((item) => `<tr><td>${esc(item.name || item.ccId)}</td><td>${esc(item.team || "—")}</td><td>${item.weight}</td><td>${item.remainingAfter} ${esc(L("分钟", "min"))}</td><td>${Number(item.score).toFixed(2)}</td></tr>`).join("")}</tbody>
+            <thead><tr><th>${esc(L("CC", "CC"))}</th><th>${esc(L("系统梯度", "System"))}</th><th>${esc(L("生效权重", "Effective"))}</th><th>${esc(L("来源", "Source"))}</th><th>${esc(L("当日已排", "Today"))}</th><th>${esc(L("优先级", "Priority"))}</th></tr></thead>
+            <tbody>${snapshot.candidates.map((item) => `<tr><td>${esc(item.name || item.ccId)}</td><td>${item.systemWeight ?? item.weight}</td><td>${item.weight}</td><td>${esc(item.weightSource === "manual" ? L("人工调整", "Manual") : L("跟随系统", "System"))}</td><td>${item.todayCount ?? "—"}</td><td>${Number(item.score)}</td></tr>`).join("")}</tbody>
           </table>
         </div>
       `;
@@ -1639,19 +1691,17 @@
     const rows = filteredCCs();
     const headers = [
       L("日期", "Date"), L("业务线", "Business Line"), L("CC", "CC"), L("承接团队", "Handoff Team"), L("承接状态", "Status"),
-      L("梯度权重", "Weight"), L("休假区间", "Leave"), L("可履约时段", "Available Window"), L("未来 7 日预约", "Next 7 Days"),
-      L("当日可履约分钟", "Available Minutes"), L("当日已占用分钟", "Occupied Minutes"), L("当日剩余分钟", "Remaining Minutes"),
-      L("当日剩余容量率", "Remaining Capacity Rate"), L("近 7 日自动承接数", "Auto Assigned · 7d")
+      L("系统梯度", "System Weight"), L("生效权重", "Effective Weight"), L("权重来源", "Weight Source"), L("休假区间", "Leave"),
+      L("当日有效预约", "Appointments Today"), L("预约时间冲突", "Time Conflicts"), L("当日已占用分钟", "Occupied Minutes"), L("未来 7 日预约", "Next 7 Days")
     ];
     const data = rows.map(({ cc, stats }) => [
       state.capacityFilters.date, businessName(cc.business), cc.name, teamName(cc.business, cc.team), capacityStatusLabel(stats.status),
-      String(cc.weight), stats.leave ? L(stats.leave.zh, stats.leave.en) : "", stats.available > 0 ? `${stats.rule.start}–${stats.rule.end}` : "",
-      String(futureSevenCount(cc.id)), String(stats.available), String(stats.occupied), String(stats.remaining),
-      stats.rate == null ? "" : stats.rate.toFixed(1) + "%", String(cc.auto7d)
+      String(stats.systemWeight), String(stats.effectiveWeight), weightSourceLabel(stats.weightSource), stats.leave ? L(stats.leave.zh, stats.leave.en) : "",
+      String(stats.appointmentCount), String(stats.conflictCount), String(stats.occupied), String(futureSevenCount(cc.id))
     ]);
-    downloadXls(`appointment_handoff_capacity_${state.capacityFilters.business}_${state.capacityFilters.date}.xls`, headers, data);
-    logExport("CC 承接情况", "CC capacity", state.capacityFilters.business, rows.length, state.capacityFilters);
-    showToast(L(`已导出 ${rows.length} 名 CC 的承接情况`, `Exported capacity for ${rows.length} CCs`), "success");
+    downloadXls(`appointment_handoff_cc_status_${state.capacityFilters.business}_${state.capacityFilters.date}.xls`, headers, data);
+    logExport("CC 承接情况", "CC handoff status", state.capacityFilters.business, rows.length, state.capacityFilters);
+    showToast(L(`已导出 ${rows.length} 名 CC 的承接情况`, `Exported handoff status for ${rows.length} CCs`), "success");
   }
 
   function exportLogs() {
@@ -1822,12 +1872,41 @@
         loadRuleForm(target);
       }
     });
-    ["ruleEnabled", "ruleStart", "ruleEnd", "ruleBuffer", "ruleParallel"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", syncRuleDraftFromForm);
-      document.getElementById(id).addEventListener("change", syncRuleDraftFromForm);
+    document.getElementById("ruleEnabled").addEventListener("change", syncRuleDraftFromForm);
+    document.getElementById("rulePeople").addEventListener("change", (event) => {
+      if (event.target.matches("[data-rule-person]")) {
+        state.ruleDraft.people = Array.from(document.querySelectorAll('[data-rule-person]:checked')).map((input) => input.dataset.rulePerson);
+        Object.keys(state.ruleDraft.manualWeights).forEach((id) => {
+          if (!state.ruleDraft.people.includes(id)) delete state.ruleDraft.manualWeights[id];
+        });
+        state.rulesDirty = !rulesEqual(state.ruleDraft, state.rules[state.ruleBusiness]);
+        renderRuleChrome();
+        return;
+      }
+      if (event.target.matches("[data-rule-weight]")) {
+        const ccId = event.target.dataset.ruleWeight;
+        const raw = event.target.value.trim();
+        state.ruleDraft.manualWeights[ccId] = raw === "" ? "" : Number(raw);
+        state.rulesDirty = !rulesEqual(state.ruleDraft, state.rules[state.ruleBusiness]);
+        renderRuleChrome();
+      }
     });
-    document.getElementById("ruleTeams").addEventListener("change", () => {
-      state.ruleDraft.teams = Array.from(document.querySelectorAll('#ruleTeams input[type="checkbox"]:checked')).map((input) => input.value);
+    document.getElementById("rulePeople").addEventListener("input", (event) => {
+      if (!event.target.matches("[data-rule-weight]")) return;
+      const ccId = event.target.dataset.ruleWeight;
+      const raw = event.target.value.trim();
+      state.ruleDraft.manualWeights[ccId] = raw === "" ? "" : Number(raw);
+      state.rulesDirty = !rulesEqual(state.ruleDraft, state.rules[state.ruleBusiness]);
+      const dirtyText = document.getElementById("ruleDirtyState");
+      dirtyText.textContent = state.rulesDirty ? L("有未保存的修改", "Unsaved changes") : L("已保存", "All changes saved");
+      dirtyText.classList.toggle("dirty", state.rulesDirty);
+      document.getElementById("ruleSave").disabled = !state.rulesDirty;
+      document.getElementById("ruleReset").disabled = !state.rulesDirty;
+    });
+    document.getElementById("rulePeople").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-reset-weight]");
+      if (!button) return;
+      delete state.ruleDraft.manualWeights[button.dataset.resetWeight];
       state.rulesDirty = !rulesEqual(state.ruleDraft, state.rules[state.ruleBusiness]);
       renderRuleChrome();
     });

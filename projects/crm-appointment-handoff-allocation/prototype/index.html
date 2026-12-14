@@ -57,7 +57,7 @@
         <div class="page-heading">
           <div>
             <h1 data-zh="预约承接分配" data-en="Appointment Handoff">预约承接分配</h1>
-            <p data-zh="在 TMK 确认预约后，把已预约线索分配给具备履约容量和承接梯度的 CC。" data-en="Assign booked leads to CCs with available capacity and handoff weight after TMK confirms the appointment.">在 TMK 确认预约后，把已预约线索分配给具备履约容量和承接梯度的 CC。</p>
+            <p data-zh="在 TMK 确认预约后，按可承接人员名单、生效权重和休假，把已预约线索分配给 CC。" data-en="After TMK confirms an appointment, assign it to an eligible CC based on the selected people, effective weight, and leave.">在 TMK 确认预约后，按可承接人员名单、生效权重和休假，把已预约线索分配给 CC。</p>
           </div>
           <div class="sync-meta">
             <span data-zh="最近同步" data-en="Last synced">最近同步</span>
@@ -67,7 +67,7 @@
 
         <div class="tabs" role="tablist" aria-label="预约承接分配页签" data-aria-zh="预约承接分配页签" data-aria-en="Appointment handoff tabs">
           <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="tasks" data-zh="分配任务" data-en="Assignment Tasks">分配任务</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="capacity" data-zh="CC 承接情况" data-en="CC Capacity">CC 承接情况</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="capacity" data-zh="CC 承接情况" data-en="CC Handoff Status">CC 承接情况</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="rules" data-zh="规则设置" data-en="Rule Settings">规则设置</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="logs" data-zh="操作记录" data-en="Activity Log">操作记录</button>
         </div>
@@ -164,35 +164,15 @@
                 </div>
               </div>
               <div class="form-section">
-                <h3 data-zh="承接团队" data-en="Handoff Teams">承接团队</h3>
-                <div class="team-options" id="ruleTeams"></div>
-                <p class="field-error" id="ruleTeamsError"></p>
-              </div>
-              <div class="form-section">
-                <h3 data-zh="时间与容量" data-en="Time and Capacity">时间与容量</h3>
-                <div class="form-grid">
-                  <label class="field">
-                    <span data-zh="每日开始时间" data-en="Daily Start Time">每日开始时间</span>
-                    <input type="time" id="ruleStart">
-                  </label>
-                  <label class="field">
-                    <span data-zh="每日结束时间" data-en="Daily End Time">每日结束时间</span>
-                    <input type="time" id="ruleEnd">
-                  </label>
-                  <div class="field">
-                    <span data-zh="预约时长口径" data-en="Appointment Duration Source">预约时长口径</span>
-                    <div class="readonly-value" data-zh="以预约计划起止时间为准" data-en="Use appointment start and end time">以预约计划起止时间为准</div>
+                <div class="section-title-row">
+                  <div>
+                    <h3 data-zh="可承接人员与权重" data-en="Eligible People and Weights">可承接人员与权重</h3>
+                    <p data-zh="只有勾选的人员可以接收预约；生效权重用于自动分配排序，0 表示仅供人工分配。" data-en="Only checked people can receive appointments. Effective weight ranks automatic handoff; 0 means manual assignment only.">只有勾选的人员可以接收预约；生效权重用于自动分配排序，0 表示仅供人工分配。</p>
                   </div>
-                  <label class="field">
-                    <span data-zh="前后缓冲时间（分钟）" data-en="Buffer Before/After (min)">前后缓冲时间（分钟）</span>
-                    <input type="number" id="ruleBuffer" min="0" max="60" step="5">
-                  </label>
-                  <label class="field">
-                    <span data-zh="最大并行数" data-en="Max Concurrent">最大并行数</span>
-                    <input type="number" id="ruleParallel" min="1" max="3" step="1">
-                  </label>
+                  <span class="count-chip" id="rulePeopleCount"></span>
                 </div>
-                <div class="form-error" id="ruleError" role="alert"></div>
+                <div class="rule-people-wrap" id="rulePeople"></div>
+                <div class="form-error" id="rulePeopleError" role="alert"></div>
               </div>
               <div class="form-footer">
                 <span class="dirty-state" id="ruleDirtyState"></span>
@@ -207,7 +187,7 @@
               <h2 data-zh="固定承接规则" data-en="Fixed Handoff Policy">固定承接规则</h2>
               <div class="policy-block">
                 <span class="policy-label" data-zh="梯度来源" data-en="Weight Source">梯度来源</span>
-                <strong data-zh="前 7 个完整自然日综合排名" data-en="Composite ranking over the last 7 complete days">前 7 个完整自然日综合排名</strong>
+                <strong data-zh="前 7 个完整自然日综合排名，作为默认权重" data-en="Composite ranking over the last 7 complete days as the default weight">前 7 个完整自然日综合排名，作为默认权重</strong>
                 <p data-zh="GMV / Leads、Orders / Leads、Appointments / Leads 三项排名取平均。" data-en="Average rank across GMV / Leads, Orders / Leads, and Appointments / Leads.">GMV / Leads、Orders / Leads、Appointments / Leads 三项排名取平均。</p>
               </div>
               <div class="tier-list">
@@ -218,12 +198,13 @@
               </div>
               <div class="policy-block compact">
                 <span class="policy-label" data-zh="刷新时间" data-en="Refresh Time">刷新时间</span>
-                <strong data-zh="每天 19:00 计算，次日 00:00 生效" data-en="Calculated daily at 19:00, effective at 00:00 next day">每天 19:00 计算，次日 00:00 生效</strong>
+                <strong data-zh="每天 19:00 更新系统梯度" data-en="System gradient refreshes daily at 19:00">每天 19:00 更新系统梯度</strong>
+                <p data-zh="人工调整的生效权重不会被每日刷新覆盖。" data-en="Manual overrides are not overwritten by the daily refresh.">人工调整的生效权重不会被每日刷新覆盖。</p>
               </div>
               <div class="policy-block compact">
                 <span class="policy-label" data-zh="自动承接限制" data-en="Automatic Limits">自动承接限制</span>
-                <strong data-zh="近 5 日无成交每日最多 5 条" data-en="No sales in 5 days: max 5 per day">近 5 日无成交每日最多 5 条</strong>
-                <p data-zh="包括新线索分配和预约二次分配；近 14 日无成交停止自动分配。" data-en="Includes new lead routing and appointment handoff. No sales in 14 days pauses automatic allocation.">包括新线索分配和预约二次分配；近 14 日无成交停止自动分配。</p>
+                <strong data-zh="近 5 日无成交每日最多 5 条自动分配" data-en="No sales in 5 days: max 5 automatic assignments per day">近 5 日无成交每日最多 5 条自动分配</strong>
+                <p data-zh="包括新线索分配和预约二次分配；生效权重为 0 时不自动分配。" data-en="Includes new lead routing and appointment handoff. Effective weight 0 disables automatic allocation.">包括新线索分配和预约二次分配；生效权重为 0 时不自动分配。</p>
               </div>
             </aside>
           </div>
