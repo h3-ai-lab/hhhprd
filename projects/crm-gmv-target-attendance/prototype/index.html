@@ -658,8 +658,10 @@
             <select class="control" id="attendance-team-filter" aria-label="Team"></select>
             <select class="control" id="attendance-account-filter" aria-label="Account status"></select>
             <span class="toolbar-spacer"></span>
+            <button class="btn btn-soft" type="button" id="batch-attendance" data-i18n="batchAttendance">批量设置</button>
             <button class="btn" type="button" id="export-attendance" data-i18n="export">导出</button>
           </div>
+          <div class="formula-note" id="attendance-lock-note"></div>
           <div class="table-panel">
             <div class="table-wrap" id="attendance-table"></div>
             <div class="table-footer">
@@ -792,6 +794,23 @@
         previous: "上一页",
         next: "下一页",
         attendanceHint: "计划出勤天数扣除休息日期后得到可用出勤天数。",
+        batchAttendance: "批量设置",
+        attendanceLockNote: "业务线当前日期为 {date}；今天以前为历史，只能查看。",
+        batchAttendanceTitle: "批量设置出勤与休息",
+        batchAttendanceBody: "统一设置当前业务线全部在岗 CC 的日期状态，不受列表搜索和团队筛选影响。",
+        batchAttendanceScope: "适用 {n} 位在岗 CC",
+        batchAttendanceStatus: "设置状态",
+        fullAttendance: "全员出勤",
+        fullRest: "全员休息",
+        batchAttendanceHint: "全员出勤会清除日期范围内已有休息；全员休息只补齐尚未休息的日期。",
+        batchAttendanceResult: "已更新 {n} 位在岗 CC 的 {days} 天状态",
+        batchDatesRequired: "请选择开始日期和结束日期。",
+        batchPastDate: "只能设置业务线今天及以后的日期。",
+        batchRestReasonRequired: "全员休息时请选择休息原因。",
+        historyLocked: "历史锁定",
+        historyLockedHint: "包含今天以前日期的休息记录不可修改或删除。",
+        attendanceManual: "管理出勤",
+        editableFrom: "可编辑日期从 {date} 起",
         restRange: "休息区间",
         noRest: "—",
         targetDrawer: "编辑 CC GMV 目标",
@@ -959,6 +978,23 @@
         previous: "Previous page",
         next: "Next page",
         attendanceHint: "Available attendance days equal planned attendance days minus rest dates.",
+        batchAttendance: "Batch set",
+        attendanceLockNote: "Business-line date: {date}. Dates before today are historical and view-only.",
+        batchAttendanceTitle: "Batch attendance and rest",
+        batchAttendanceBody: "Set the same date status for all active CCs in the current business line, regardless of list search or team filters.",
+        batchAttendanceScope: "Applies to {n} active CCs",
+        batchAttendanceStatus: "Status",
+        fullAttendance: "All attend",
+        fullRest: "All rest",
+        batchAttendanceHint: "All attend clears existing rest in the date range; all rest only fills dates not already set as rest.",
+        batchAttendanceResult: "Updated {days} days for {n} active CCs",
+        batchDatesRequired: "Select a start date and end date.",
+        batchPastDate: "Only today and future dates can be set in this business line.",
+        batchRestReasonRequired: "Select a reason when setting all CCs to rest.",
+        historyLocked: "History locked",
+        historyLockedHint: "Rest records containing a date before today cannot be edited or deleted.",
+        attendanceManual: "Manage attendance",
+        editableFrom: "Editable from {date}",
         restRange: "Rest periods",
         noRest: "—",
         targetDrawer: "Edit CC GMV target",
@@ -1150,6 +1186,7 @@
     };
     const nowTime = () => new Intl.DateTimeFormat(locale(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date("2026-12-14T10:20:00+08:00"));
     const key = () => `${state.line}:${state.month}`;
+    const BUSINESS_TODAY = "2026-12-14";
 
     function seedConfig() {
       const line = LINES[state.line];
@@ -1192,6 +1229,42 @@
       const [year, month] = state.month.split("-").map(Number);
       const last = new Date(year, month, 0).getDate();
       return { start: `${state.month}-01`, end: `${state.month}-${String(last).padStart(2, "0")}` };
+    }
+
+    function editableStart() {
+      return monthBounds().start > BUSINESS_TODAY ? monthBounds().start : BUSINESS_TODAY;
+    }
+
+    function isRestLocked(rest) {
+      return rest.start < BUSINESS_TODAY;
+    }
+
+    function shiftDate(value, days) {
+      const date = new Date(`${value}T00:00:00`);
+      date.setDate(date.getDate() + days);
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function dateRuns(dates) {
+      if (!dates.length) return [];
+      const sorted = [...new Set(dates)].sort();
+      const runs = [];
+      let start = sorted[0];
+      let end = sorted[0];
+      sorted.slice(1).forEach((date) => {
+        if (shiftDate(end, 1) === date) {
+          end = date;
+        } else {
+          runs.push({ start, end });
+          start = date;
+          end = date;
+        }
+      });
+      runs.push({ start, end });
+      return runs;
     }
 
     function eachDate(start, end) {
@@ -1543,6 +1616,7 @@
 
     function renderAttendanceBody() {
       const rows = filteredCCs("attendance");
+      $("#attendance-lock-note").textContent = t("attendanceLockNote", { date: dateLabel(BUSINESS_TODAY) });
       if (!rows.length) {
         $("#attendance-table").innerHTML = `<div class="empty-state"><strong>${escapeHtml(t("noResults"))}</strong><span>${escapeHtml(t("noResultsHint"))}</span><button class="btn" type="button" id="clear-attendance">${escapeHtml(t("clearFilters"))}</button></div>`;
         $("#attendance-count").textContent = t("resultCount", { n: 0 });
@@ -1575,8 +1649,8 @@
             <td>${cc.days}</td>
             <td>${restDates(cc).length}</td>
             <td>${availableDays(cc)}</td>
-            <td>${cc.rests.length ? `<div class="rest-periods">${cc.rests.map((rest) => `<span class="period-chip">${dateLabel(rest.start)}–${dateLabel(rest.end)} · ${escapeHtml(REASONS[rest.reason][state.lang])}</span>`).join("")}</div>` : escapeHtml(t("noRest"))}</td>
-            <td><button class="link-button" type="button" data-rest-action="${cc.id}" ${cc.status === "active" ? "" : "disabled"}>${escapeHtml(t(cc.rests.length ? "editRest" : "registerRest"))}</button></td>
+            <td>${cc.rests.length ? `<div class="rest-periods">${cc.rests.map((rest) => `<span class="period-chip">${dateLabel(rest.start)}–${dateLabel(rest.end)} · ${escapeHtml(REASONS[rest.reason][state.lang])}${isRestLocked(rest) ? ` · ${escapeHtml(t("historyLocked"))}` : ""}</span>`).join("")}</div>` : escapeHtml(t("noRest"))}</td>
+            <td><button class="link-button" type="button" data-rest-action="${cc.id}" ${cc.status === "active" && config().meta.status !== "archived" ? "" : "disabled"}>${escapeHtml(t("attendanceManual"))}</button></td>
           </tr>`).join("")}</tbody>
       </table>`;
       $("#attendance-count").textContent = t("resultCount", { n: rows.length });
@@ -1643,6 +1717,42 @@
       });
     }
 
+    function clearRestRange(cc, start, end) {
+      const next = [];
+      cc.rests.forEach((rest) => {
+        if (rest.end < start || rest.start > end) {
+          next.push(rest);
+          return;
+        }
+        if (rest.start < start) {
+          next.push({ ...rest, end: shiftDate(start, -1) });
+        }
+        if (rest.end > end) {
+          next.push({
+            ...rest,
+            id: `${rest.id}-${Date.now()}-${next.length}`,
+            start: shiftDate(end, 1)
+          });
+        }
+      });
+      cc.rests = next;
+    }
+
+    function fillRestRange(cc, start, end, reason, note) {
+      const existing = new Set(restDates(cc));
+      const uncovered = eachDate(start, end).filter((date) => !existing.has(date));
+      dateRuns(uncovered).forEach((run, index) => {
+        cc.rests.push({
+          id: `${cc.id}-B${Date.now()}-${index}`,
+          start: run.start,
+          end: run.end,
+          reason,
+          note
+        });
+      });
+      cc.rests.sort((a, b) => a.start.localeCompare(b.start));
+    }
+
     function openRestDrawer(id, focusForm = false) {
       const cc = config().ccs.find((row) => row.id === id);
       if (!cc) return;
@@ -1658,20 +1768,21 @@
 
     function renderRestDrawer(cc, focusForm = false) {
       const editing = cc.rests.find((rest) => rest.id === state.editingRestId) || null;
-      const disabled = cc.status !== "active";
+      const disabled = cc.status !== "active" || config().meta.status === "archived";
       $("#drawer-body").innerHTML = `
         <div class="identity-block"><div class="avatar">${escapeHtml(cc.name.slice(0, 1))}</div><div><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)} · ${escapeHtml(cc.team)}</span></div></div>
         <h3 style="margin:0 0 10px;font-size:14px">${escapeHtml(t("recordedRest"))}</h3>
         <div id="rest-list">${cc.rests.length ? cc.rests.map((rest) => `
           <div class="rest-card">
-            <div><strong>${dateLabel(rest.start)} – ${dateLabel(rest.end)}</strong><span>${escapeHtml(REASONS[rest.reason][state.lang])}${rest.note ? ` · ${escapeHtml(rest.note)}` : ""}</span></div>
-            <div class="row-actions"><button class="link-button" type="button" data-edit-rest="${rest.id}" ${disabled ? "disabled" : ""}>${escapeHtml(t("editInterval"))}</button><button class="link-button" type="button" data-delete-rest="${rest.id}" ${disabled ? "disabled" : ""}>${escapeHtml(t("deleteInterval"))}</button></div>
+            <div><strong>${dateLabel(rest.start)} – ${dateLabel(rest.end)}</strong><span>${escapeHtml(REASONS[rest.reason][state.lang])}${rest.note ? ` · ${escapeHtml(rest.note)}` : ""}${isRestLocked(rest) ? ` · ${escapeHtml(t("historyLocked"))}` : ""}</span></div>
+            <div class="row-actions"><button class="link-button" type="button" data-edit-rest="${rest.id}" ${disabled || isRestLocked(rest) ? "disabled" : ""}>${escapeHtml(t("editInterval"))}</button><button class="link-button" type="button" data-delete-rest="${rest.id}" ${disabled || isRestLocked(rest) ? "disabled" : ""}>${escapeHtml(t("deleteInterval"))}</button></div>
           </div>`).join("") : `<div class="muted" style="padding:12px 0">${escapeHtml(t("noRecordedRest"))}</div>`}</div>
         <div class="rest-form">
           <h3>${escapeHtml(editing ? t("editInterval") : t("addRest"))}</h3>
+          <div class="panel-sub" style="margin-bottom:10px">${escapeHtml(t("editableFrom", { date: dateLabel(editableStart()) }))} · ${escapeHtml(t("historyLockedHint"))}</div>
           <div class="inline-grid">
-            <div class="field"><label for="rest-start">${escapeHtml(t("startDate"))}</label><input class="control" id="rest-start" type="date" min="${monthBounds().start}" max="${monthBounds().end}" value="${editing?.start || ""}" ${disabled ? "disabled" : ""}></div>
-            <div class="field"><label for="rest-end">${escapeHtml(t("endDate"))}</label><input class="control" id="rest-end" type="date" min="${monthBounds().start}" max="${monthBounds().end}" value="${editing?.end || ""}" ${disabled ? "disabled" : ""}></div>
+            <div class="field"><label for="rest-start">${escapeHtml(t("startDate"))}</label><input class="control" id="rest-start" type="date" min="${editableStart()}" max="${monthBounds().end}" value="${editing?.start || ""}" ${disabled ? "disabled" : ""}></div>
+            <div class="field"><label for="rest-end">${escapeHtml(t("endDate"))}</label><input class="control" id="rest-end" type="date" min="${editableStart()}" max="${monthBounds().end}" value="${editing?.end || ""}" ${disabled ? "disabled" : ""}></div>
           </div>
           <div class="input-group field"><label for="rest-reason">${escapeHtml(t("restReason"))}</label><select class="control" id="rest-reason" ${disabled ? "disabled" : ""}><option value="">${escapeHtml(t("restReason"))}</option>${Object.entries(REASONS).map(([id, value]) => `<option value="${id}" ${editing?.reason === id ? "selected" : ""}>${escapeHtml(value[state.lang])}</option>`).join("")}</select></div>
           <div class="input-group field"><label for="rest-note">${escapeHtml(t("restNote"))} · ${escapeHtml(t("optional"))}</label><textarea class="control" id="rest-note" maxlength="200" placeholder="${escapeHtml(t("notePlaceholder"))}" ${disabled ? "disabled" : ""}>${escapeHtml(editing?.note || "")}</textarea></div>
@@ -1712,6 +1823,9 @@
         }
         if (candidate.start < monthBounds().start || candidate.end > monthBounds().end) {
           error.textContent = t("restOutOfMonth"); error.hidden = false; return;
+        }
+        if (candidate.start < editableStart()) {
+          error.textContent = t("batchPastDate"); error.hidden = false; return;
         }
         if (candidate.note.length > 200) {
           error.textContent = t("noteTooLong"); error.hidden = false; return;
@@ -1758,6 +1872,57 @@
           toast(t("batchUpdated", { n: selected.length }));
         }
       });
+    }
+
+    function renderAttendanceBatchModal() {
+      if (config().meta.status === "archived") return toast(t("cannotEditHistory"), true);
+      const active = activeCCs();
+      if (!active.length) return toast(t("exportEmpty"), true);
+      if (config().meta.status !== "draft") startAdjustment();
+      const defaultDate = editableStart();
+      showModal({
+        context: { kind: "attendance-batch" },
+        title: t("batchAttendanceTitle"),
+        body: `<p>${escapeHtml(t("batchAttendanceBody"))}</p>
+          <div class="identity-block"><div class="avatar">${active.length}</div><div><strong>${escapeHtml(t("batchAttendanceScope", { n: active.length }))}</strong><span>${escapeHtml(lineName())} · ${escapeHtml(monthLabel(state.month))}</span></div></div>
+          <div class="inline-grid">
+            <div class="field"><label for="batch-attendance-start">${escapeHtml(t("startDate"))}</label><input class="control" id="batch-attendance-start" type="date" min="${defaultDate}" max="${monthBounds().end}" value="${defaultDate}"></div>
+            <div class="field"><label for="batch-attendance-end">${escapeHtml(t("endDate"))}</label><input class="control" id="batch-attendance-end" type="date" min="${defaultDate}" max="${monthBounds().end}" value="${defaultDate}"></div>
+          </div>
+          <div class="input-group field"><label for="batch-attendance-status">${escapeHtml(t("batchAttendanceStatus"))}</label><select class="control" id="batch-attendance-status"><option value="attendance">${escapeHtml(t("fullAttendance"))}</option><option value="rest">${escapeHtml(t("fullRest"))}</option></select></div>
+          <div id="batch-rest-extra" hidden>
+            <div class="input-group field"><label for="batch-attendance-reason">${escapeHtml(t("restReason"))}</label><select class="control" id="batch-attendance-reason"><option value="">${escapeHtml(t("restReason"))}</option>${Object.entries(REASONS).map(([id, value]) => `<option value="${id}" ${id === "temporary" ? "selected" : ""}>${escapeHtml(value[state.lang])}</option>`).join("")}</select></div>
+            <div class="input-group field"><label for="batch-attendance-note">${escapeHtml(t("restNote"))} · ${escapeHtml(t("optional"))}</label><textarea class="control" id="batch-attendance-note" maxlength="200" placeholder="${escapeHtml(t("notePlaceholder"))}"></textarea></div>
+          </div>
+          <div class="modal-warning">${escapeHtml(t("batchAttendanceHint"))}<br>${escapeHtml(t("editableFrom", { date: dateLabel(defaultDate) }))}</div>`,
+        confirm: t("save"),
+        onConfirm: () => {
+          const start = $("#batch-attendance-start").value;
+          const end = $("#batch-attendance-end").value;
+          const status = $("#batch-attendance-status").value;
+          const reason = $("#batch-attendance-reason")?.value || "";
+          const note = $("#batch-attendance-note")?.value.trim() || "";
+          if (!start || !end) return modalError(t("batchDatesRequired"));
+          if (start > end) return modalError(t("restDateOrder"));
+          if (start < monthBounds().start || end > monthBounds().end) return modalError(t("restOutOfMonth"));
+          if (start < editableStart()) return modalError(t("batchPastDate"));
+          if (status === "rest" && !reason) return modalError(t("batchRestReasonRequired"));
+          active.forEach((cc) => {
+            if (status === "attendance") clearRestRange(cc, start, end);
+            else fillRestRange(cc, start, end, reason, note);
+          });
+          config().meta.updatedAt = new Date().toISOString();
+          const days = eachDate(start, end).length;
+          closeModal();
+          renderAll();
+          toast(t("batchAttendanceResult", { n: active.length, days }));
+        }
+      });
+      const toggleReason = () => {
+        $("#batch-rest-extra").hidden = $("#batch-attendance-status").value !== "rest";
+      };
+      $("#batch-attendance-status").addEventListener("change", toggleReason);
+      toggleReason();
     }
 
     function exportRows(mode) {
@@ -1825,6 +1990,9 @@
     }
 
     function openDeleteRestModal(cc, restId) {
+      const targetRest = cc.rests.find((rest) => rest.id === restId);
+      if (!targetRest) return;
+      if (isRestLocked(targetRest)) return toast(t("historyLockedHint"), true);
       showModal({
         context: { kind: "delete-rest", ccId: cc.id, restId },
         title: t("deleteRestTitle"),
@@ -1959,6 +2127,7 @@
         renderAttendanceBody();
       });
       $("#batch-button").addEventListener("click", renderBatchModal);
+      $("#batch-attendance").addEventListener("click", renderAttendanceBatchModal);
       $("#export-cc").addEventListener("click", () => exportRows("cc"));
       $("#export-attendance").addEventListener("click", () => exportRows("attendance"));
       $("#drawer-close").addEventListener("click", closeDrawer);
@@ -1993,7 +2162,12 @@
       return {
         context: { ...state.modalContext },
         batchTarget: $("#batch-target")?.value,
-        batchDays: $("#batch-days")?.value
+        batchDays: $("#batch-days")?.value,
+        attendanceStatus: $("#batch-attendance-status")?.value,
+        attendanceStart: $("#batch-attendance-start")?.value,
+        attendanceEnd: $("#batch-attendance-end")?.value,
+        attendanceReason: $("#batch-attendance-reason")?.value,
+        attendanceNote: $("#batch-attendance-note")?.value
       };
     }
 
@@ -2005,6 +2179,14 @@
         renderBatchModal();
         if ($("#batch-target")) $("#batch-target").value = snapshot.batchTarget ?? "";
         if ($("#batch-days")) $("#batch-days").value = snapshot.batchDays ?? "";
+      } else if (snapshot.context.kind === "attendance-batch") {
+        renderAttendanceBatchModal();
+        if ($("#batch-attendance-status")) $("#batch-attendance-status").value = snapshot.attendanceStatus ?? "attendance";
+        if ($("#batch-attendance-start")) $("#batch-attendance-start").value = snapshot.attendanceStart ?? editableStart();
+        if ($("#batch-attendance-end")) $("#batch-attendance-end").value = snapshot.attendanceEnd ?? editableStart();
+        if ($("#batch-attendance-reason")) $("#batch-attendance-reason").value = snapshot.attendanceReason ?? "temporary";
+        if ($("#batch-attendance-note")) $("#batch-attendance-note").value = snapshot.attendanceNote ?? "";
+        $("#batch-attendance-status")?.dispatchEvent(new Event("change"));
       } else if (snapshot.context.kind === "delete-rest") {
         const cc = config().ccs.find((row) => row.id === snapshot.context.ccId);
         if (cc) openDeleteRestModal(cc, snapshot.context.restId);
