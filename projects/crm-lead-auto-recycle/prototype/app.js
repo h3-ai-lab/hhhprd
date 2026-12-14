@@ -46,6 +46,7 @@
   };
 
   const t = (key) => T[state.language][key] ?? key;
+  const tf = (key, values = {}) => t(key).replace(/\{(\w+)\}/g, (_, name) => values[name] ?? `{${name}}`);
   const lineLabel = (line) => t(`line${line[0].toUpperCase()}${line.slice(1)}`);
   const currentConfig = () => state.drafts[state.line];
   const savedConfig = () => state.saved[state.line];
@@ -154,15 +155,20 @@
     const ruleCards = [
       {
         key: "unbooked", title: "unbookedTitle", copy: "unbookedCopy", label: "unbookedLabel",
-        field: "unbookedDays", value: config.unbookedDays, icon: "clock", index: "01", min: 1, max: 180
+        field: "unbookedDays", value: config.unbookedDays, icon: "clock", index: "01", min: 1, max: 180,
+        impact: tf("impactNeverBooked", { days: config.unbookedDays })
       },
       {
         key: "booked", title: "bookedTitle", copy: "bookedCopy", label: "bookedLabel",
-        field: "bookedDays", value: config.bookedDays, icon: "calendar", index: "02", min: 1, max: 180
+        field: "bookedDays", value: config.bookedDays, icon: "calendar", index: "02", min: 1, max: 180,
+        impact: tf("impactBooked", { days: config.bookedDays })
       },
       {
         key: "payment", title: "paymentTitle", copy: "paymentCopy", label: "paymentLabel",
-        field: "paymentDays", value: config.paymentDays, icon: "link", index: "03", min: 0, max: 30
+        field: "paymentDays", value: config.paymentDays, icon: "link", index: "03", min: 0, max: 30,
+        impact: config.paymentDays === 0
+          ? t("impactPaymentZero")
+          : tf("impactPayment", { days: config.paymentDays })
       }
     ];
 
@@ -212,6 +218,23 @@
           <div class="rail-item is-end"><span class="rail-dot">${icon("shield")}</span><span>${esc(t("lifecyclePaid"))}</span></div>
         </div>
 
+        <div class="decision-panel ${disabled ? "is-off" : ""}">
+          <div class="decision-head">
+            <div>
+              <h4>${esc(t("priorityTitle"))}</h4>
+              <p>${esc(t("priorityCopy"))}</p>
+            </div>
+            <span class="decision-result">${esc(t("priorityResult"))}</span>
+          </div>
+          <div class="decision-steps">
+            <div class="decision-step"><b>1</b><span>${esc(t("priorityPaid"))}</span></div>
+            <div class="decision-step"><b>2</b><span>${esc(t("priorityLocked"))}</span></div>
+            <div class="decision-step"><b>3</b><span>${esc(t("priorityPayment"))}</span></div>
+            <div class="decision-step"><b>4</b><span>${esc(t("priorityBooking"))}</span></div>
+            <div class="decision-step is-recovery"><b>5</b><span>${esc(t("priorityTimers"))}</span></div>
+          </div>
+        </div>
+
         <div class="config-grid">
           ${ruleCards.map((card) => `<article class="rule-card ${card.key === "payment" ? "is-payment" : ""}">
             <div class="rule-card-head">
@@ -221,6 +244,10 @@
             <h4>${esc(t(card.title))}</h4>
             <p>${esc(t(card.copy))}</p>
             ${numberInput(card.field, card.value, card.label, "daysShort", card.min, card.max, disabled)}
+            <div class="impact-box ${disabled ? "is-off" : ""}">
+              <span>${esc(t("ruleImpact"))}</span>
+              <p>${esc(disabled ? t("impactDisabled") : card.impact)}</p>
+            </div>
           </article>`).join("")}
         </div>
 
@@ -228,14 +255,17 @@
           <div>
             <h4>${esc(t("protectionTitle"))}</h4>
             <p>${esc(t("protectionCopy"))}</p>
+            <div class="quota-setting">
+              <span>${esc(t("quotaSetting"))}</span>
+              <p>${esc(t("quotaSettingCopy"))}</p>
+              ${numberInput("favoriteQuota", config.favoriteQuota, "favoriteQuota", "quotaPerCc", 0, 200, false)}
+            </div>
           </div>
           <div class="protection-list">
+            <div class="protection-item is-paid">${icon("shield")}<div><strong>${esc(t("paidProtection"))}</strong><span>${esc(t("paidProtectionCopy"))}</span></div></div>
             <div class="protection-item">${icon("calendar")}<div><strong>${esc(t("activeBooking"))}</strong><span>${esc(t("activeBookingCopy"))}</span></div></div>
             <div class="protection-item">${icon("link")}<div><strong>${esc(t("paymentLock"))}</strong><span>${esc(t("paymentLockCopy"))}</span></div></div>
             <div class="protection-item">${icon("lock")}<div><strong>${esc(t("lockedLead"))}</strong><span>${esc(t("lockedLeadCopy"))}</span></div></div>
-            <div class="protection-item">${icon("user")}<div><strong>${esc(t("lockQuota"))}</strong>
-              ${numberInput("favoriteQuota", config.favoriteQuota, "favoriteQuota", "quotaPerCc", 0, 200, false)}
-            </div></div>
           </div>
         </div>
 

@@ -386,6 +386,14 @@
     grid-template-columns: 1fr;
   }
 
+  .decision-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .decision-step.is-recovery {
+    grid-column: 1 / -1;
+  }
+
   .rule-card p {
     min-height: 0;
   }
@@ -458,6 +466,22 @@
   .lifecycle-rail {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .decision-head {
+    flex-direction: column;
+  }
+
+  .decision-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .decision-step.is-recovery {
+    grid-column: auto;
+  }
+
+  .impact-box {
+    min-height: 0;
   }
 
   .rail-item::after {
