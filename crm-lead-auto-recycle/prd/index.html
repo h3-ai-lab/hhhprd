@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>未成交线索自动回收 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../../../index.html">← 返回项目入口</a><a href="PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>未成交线索自动回收</h2>
+<blockquote>一句话结论：按业务线分别配置未预约、已预约未成交和支付待确认三个阶段的回收规则，并在回收前保护有效预约、有效支付链接和额度内锁定线索。<br>版本 / 需求 ID：v0.1 / REQ-CC-004<br>需求类型：规则、状态与数据｜补充类型：权限与审计<br>更新时间：2026-12-14</blockquote>
+<blockquote>📌<br>- <strong>按阶段回收</strong>：从未预约、已预约未成交、支付待确认分别判定。<br>- <strong>回收前保护</strong>：有效预约、有效支付链接和 Favorite / 锁定线索优先阻止回收。<br>- <strong>支付归因独立</strong>：链接有效期内付款，业绩归链接发送 CC。<br>- <strong>不做</strong>：不修改现有 7200 分钟无跟进掉库，不在本期新增智能回收评分。</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/crm-lead-auto-recycle/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<p>原型覆盖按业务线配置、影响预演、回收记录、支付归因、锁定额度和人工释放。</p>
+<h3>目标与范围</h3>
+<p><strong>目标</strong></p>
+<p>不同业务线可以按自己的成交周期和预约节奏管理未成交线索回收，同时避免把仍在有效预约、支付确认或销售重点跟进中的线索错误收回公海。</p>
+<p><strong>做</strong></p>
+<ul><li>在现有 <code>销售管理 → 销售中心 → 分配与掉库设置</code> 中增加 <code>未成交回收</code> 配置。</li><li>按业务线设置从未预约、预约后未成交和支付待确认的回收天数。</li><li>支持单业务线关闭自动回收。</li><li>有效预约、有效支付链接和额度内锁定线索阻止自动回收。</li><li>提供保存前影响预演、回收执行记录、支付归因和规则版本。</li><li>提供 CC 锁定额度管理和人工释放。</li><li>支持简体中文与英文切换。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不修改现有领取后 7200 分钟无跟进记录的短时掉库。</li><li>不改变线索领取、转派、手动退回公海和分配权重规则。</li><li>不做按线索来源、广告、意向评分或员工画像的差异化回收。</li><li>不把支付归因直接写成绩效结算结果。</li><li>不新增自动电话、短信或 Lark 消息通知。</li></ul>
+<h3>现状与边界</h3>
+<p>现有 <code>分配与掉库设置</code> 已按业务线控制短时掉库和销售权重。短时掉库在领取后超过 7200 分钟没有跟进记录时触发；未成交线索另有 30 天未付费回收。两者同时存在，但触发条件和业务目的不同。</p>
+<p>本期只调整未成交线索的长期回收。现有 7200 分钟短时掉库的开关、分钟数和重新分配方式保持不变。</p>
+<h3>主流程</h3>
+<div class="mermaid">flowchart TD
+    A[每日回收检查或预约/支付/锁定事件到达] --&gt; B{已成交}
+    B --&gt;|是| C[终止回收并保留成交归属]
+    B --&gt;|否| D{锁定线索}
+    D --&gt;|是| E[跳过并记录 LOCKED]
+    D --&gt;|否| F{存在有效支付链接}
+    F --&gt;|是| G[跳过并锁定支付归因]
+    F --&gt;|否| H{存在当天或未来有效预约}
+    H --&gt;|是| I[跳过并记录 ACTIVE_BOOKING]
+    H --&gt;|否| J{从未预约}
+    J --&gt;|是| K[分配后达到未预约天数?]
+    J --&gt;|否| L[最近预约结果后达到已预约未成交天数?]
+    K --&gt;|是| M[自动回收至公海待领取]
+    L --&gt;|是| M
+    K --&gt;|否| N[更新下次检查时间]
+    L --&gt;|否| N
+    M --&gt; O[保存规则版本、原 CC、原组织和回收原因]
+    O --&gt; P[按现有分配策略等待或重新分配]</div>
+<h3>业务规则</h3>
+<h4>配置范围</h4>
+<ul><li>每个业务线独立保存一组回收规则。</li><li>业务线关闭自动回收后，该业务线不再产生新的未成交自动回收。</li><li>保存后从下一次检查开始生效，不追溯修改已发生的回收。</li><li>每次保存生成新的规则版本，并记录操作人、时间、业务线和变更前后值。</li></ul>
+<h4>阶段判定</h4>
+<ul><li><code>从未预约</code>：线索生命周期内没有可靠的有效预约记录。</li><li><code>已预约未成交</code>：线索至少有一次可靠的有效预约记录，且当前未付款。</li><li><code>支付待确认</code>：线索存在尚未过期的支付链接，且尚未完成有效付款。</li><li>预约、支付和锁定事件到达时立即刷新下一次检查时间；每天按业务线当地 <code>00:05</code> 执行兜底检查。</li></ul>
+<h4>回收计时</h4>
+<ul><li>从未预约线索从最近一次成功分配时间开始计算。</li><li>已预约未成交线索从最近一次有效预约结果时间开始计算；有效预约结果包括已上课、失约或取消。</li><li>存在当天或未来的有效预约时，不进入回收，直到预约产生结果或被取消。</li><li>线索回收到公海后，再次领取或分配形成新的分配周期。</li><li>历史预约或支付事件缺失时标记 <code>HISTORY_UNKNOWN</code>，不自动回收，等待管理员核对。</li></ul>
+<h4>回收优先级</h4>
+<table><thead><tr><th>顺序</th><th>条件</th><th>结果</th></tr></thead><tbody><tr><td>1</td><td>已有效付款</td><td>终止回收</td></tr><tr><td>2</td><td>存在生效中的锁定</td><td>跳过，记录 <code>LOCKED</code></td></tr><tr><td>3</td><td>存在未过期支付链接</td><td>跳过，记录 <code>PAYMENT_PENDING</code></td></tr><tr><td>4</td><td>存在当天或未来有效预约</td><td>跳过，记录 <code>ACTIVE_BOOKING</code></td></tr><tr><td>5</td><td>从未预约且达到配置天数</td><td>回收</td></tr><tr><td>6</td><td>已预约未成交且达到配置天数</td><td>回收</td></tr><tr><td>7</td><td>以上均未命中</td><td>保持当前归属</td></tr></tbody></table>
+<h4>支付归因</h4>
+<ul><li>支付链接生成时记录发送 CC、发送时间和有效期。</li><li>链接有效期内完成付款，成交归发送链接的 CC；即使线索已回到公海或已转给其他 CC，归因不改变。</li><li>链接过期后完成付款，成交归付款时当前归属 CC；线索仍在公海时归公海成交规则处理。</li><li>支付归因只记录业务业绩归属，不改变线索当前负责人。</li><li>同一链接重复支付回调按支付事件 ID 幂等，不重复归因。</li></ul>
+<h4>锁定线索</h4>
+<ul><li>当前归属 CC 可将“我的跟进”中的未成交线索标记为 Favorite 或冻结。</li><li>锁定不改变负责人、不暂停预约或支付状态更新。</li><li>同一线索只保留一个生效锁定，重复操作不重复占用额度。</li><li>默认额度为每位 CC 50 条；管理员可在业务线内按 CC 调整为 0–200 条。</li><li>额度用尽时阻止新增锁定，保留已有锁定。</li><li>管理员可人工释放锁定并填写原因，操作进入审计日志。</li><li>CC 不可自行扩大额度，不能锁定其他 CC 的线索。</li></ul>
+<h4>离职与账号停用</h4>
+<ul><li>账号停用或离职后，当前持有线索进入主管交接池。</li><li>原锁定标记清除，避免额度被停用账号占用。</li><li>当前负责人和组织快照保留在历史记录中，不追溯改写既有回收、预约、支付和成交事件。</li><li>交接后新负责人获得当前处理权，不继承原负责人的锁定额度或业绩归因。</li></ul>
+<h3>字段与排序</h3>
+<h4>回收配置字段</h4>
+<table><thead><tr><th>字段</th><th>类型与范围</th><th>默认值</th><th>说明</th><th>排序</th></tr></thead><tbody><tr><td>启用自动回收</td><td>开关</td><td>沿用业务线现值</td><td>关闭后停止新的长期回收</td><td>不支持</td></tr><tr><td>从未预约回收天数</td><td>1–180 的整数，天</td><td>14</td><td>从最近分配起无预约时使用</td><td>不支持</td></tr><tr><td>已预约未成交回收天数</td><td>1–180 的整数，天</td><td>7</td><td>从最近预约结果起使用</td><td>不支持</td></tr><tr><td>支付待确认保护天数</td><td>0–30 的整数，天</td><td>7</td><td>支付链接无有效期时使用</td><td>不支持</td></tr><tr><td>有效预约保护</td><td>开关</td><td>开启且不可单独关闭</td><td>当天或未来预约存在时跳过回收</td><td>不支持</td></tr><tr><td>锁定额度默认值</td><td>0–200 的整数，条</td><td>50</td><td>新成员默认额度</td><td>不支持</td></tr></tbody></table>
+<p>本页为配置表单，不提供列表排序能力。</p>
+<h4>影响预演字段</h4>
+<table><thead><tr><th>字段</th><th>说明</th><th>排序</th></tr></thead><tbody><tr><td>线索 ID</td><td>稳定 Lead ID</td><td>不支持</td></tr><tr><td>用户姓名</td><td>用户识别信息</td><td>不支持</td></tr><tr><td>当前 CC</td><td>当前负责人</td><td>不支持</td></tr><tr><td>阶段</td><td>从未预约、已预约未成交、支付待确认</td><td>不支持</td></tr><tr><td>下次检查时间</td><td>按业务线时区展示</td><td>固定升序，不提供表头排序</td></tr><tr><td>判定结果</td><td>待回收、受保护、历史未知</td><td>不支持</td></tr><tr><td>原因码</td><td>规则或保护原因</td><td>不支持</td></tr></tbody></table>
+<p>影响预演按下次检查时间升序，同时间按线索 ID 升序。</p>
+<h4>回收记录字段</h4>
+<table><thead><tr><th>字段</th><th>说明</th><th>排序</th></tr></thead><tbody><tr><td>回收时间</td><td>自动回收实际发生时间</td><td>固定降序，不提供表头排序</td></tr><tr><td>线索 ID</td><td>稳定 Lead ID</td><td>不支持</td></tr><tr><td>业务线</td><td>线索所属业务线</td><td>不支持</td></tr><tr><td>回收原因</td><td>未预约超时、预约后未成交或人工处理</td><td>不支持</td></tr><tr><td>原 CC</td><td>回收前负责人快照</td><td>不支持</td></tr><tr><td>当前状态</td><td>公海待领取或已重新分配</td><td>不支持</td></tr><tr><td>支付归因 CC</td><td>有效支付链接锁定的 CC，无则为空</td><td>不支持</td></tr><tr><td>规则版本</td><td>触发回收时的规则版本</td><td>不支持</td></tr></tbody></table>
+<p>回收记录固定按时间降序展示，不新增排序能力。</p>
+<h3>页面与交互</h3>
+<h4>回收规则配置</h4>
+<p>入口：<code>销售管理 → 销售中心 → 分配与掉库设置 → 未成交回收</code>。</p>
+<ul><li>顶部选择业务线，并展示自动回收状态和下一轮检查时间。</li><li>三个规则区域分别配置从未预约、已预约未成交和支付待确认。</li><li>有效预约保护以固定保护项展示，不允许关闭。</li><li>保存前提供 <code>预览影响</code>，展示待回收、受保护和历史未知的线索。</li><li>预览使用当前未保存值；关闭预览不丢失表单内容。</li><li>保存前二次确认业务线、规则影响和生效时间。</li><li>保存成功后刷新状态和规则版本，并显示成功提示。</li><li>关闭自动回收时，规则字段保留但禁用执行，历史记录不回写。</li></ul>
+<h4>回收记录</h4>
+<p>入口：<code>销售管理 → 销售中心 → 分配与掉库设置 → 回收记录</code>。</p>
+<ul><li>支持按业务线、回收原因、原 CC 和日期范围筛选。</li><li>行内 <code>查看详情</code> 打开线索抽屉，展示回收事件及后续领取、转派、预约和付款。</li><li>导出当前筛选结果为 <code>.xls</code>，字段顺序与列表一致。</li><li>无结果、无权限、加载失败分别显示对应状态。</li></ul>
+<h4>锁定线索</h4>
+<p>入口：<code>销售管理 → 销售中心 → 分配与掉库设置 → 锁定线索</code>。</p>
+<ul><li>展示 CC、业务线、已用额度、总额度、最近锁定时间和停用状态。</li><li>管理员可调整额度并填写原因。</li><li>管理员可释放单条锁定并填写原因。</li><li>CC 在销售中心行内看到 <code>锁定</code> 或 <code>取消锁定</code>，额度不足时禁用并显示原因。</li></ul>
+<h3>指标口径</h3>
+<table><thead><tr><th>指标</th><th>分子 / 统计值</th><th>分母</th><th>单位</th><th>范围、时间与去重</th></tr></thead><tbody><tr><td>本批预计回收</td><td>当前预演判定为待回收的去重 Lead 数</td><td>—</td><td>条</td><td>当前业务线及未保存规则；按 Lead ID 去重</td></tr><tr><td>本批受保护</td><td>当前预演中命中任一保护条件的去重 Lead 数</td><td>—</td><td>条</td><td>当前业务线、当前规则和检查时点；按 Lead ID 去重</td></tr><tr><td>当前锁定线索</td><td>当前存在生效锁定的去重 Lead 数</td><td>—</td><td>条</td><td>当前业务线；按 Lead ID 去重</td></tr><tr><td>本月已回收</td><td>当前自然月成功产生自动回收事件的去重 Lead 数</td><td>—</td><td>条</td><td>按业务线当地自然月；同一 Lead 当月多次回收只计一次</td></tr><tr><td>额度使用率</td><td>当前锁定线索数</td><td>全部 CC 锁定额度之和</td><td>百分比</td><td>当前业务线；保留一位小数</td></tr></tbody></table>
+<p>额度分母为 0 时显示“—”，不显示 0%。所有日期按线索所属业务线当地时区计算。</p>
+<h3>下载</h3>
+<ul><li>回收记录导出为 <code>.xls</code>。</li><li>导出范围使用当前筛选、当前业务线权限和完整结果，不受分页限制。</li><li>字段顺序为：<code>回收时间、线索 ID、业务线、回收原因、原 CC、当前状态、支付归因 CC、规则版本</code>。</li><li>无回收记录时禁用导出；导出失败不生成空白或部分文件。</li><li>导出操作记录操作人、筛选条件、数据范围、行数和生成时间。</li></ul>
+<h3>RBAC 权限数据</h3>
+<h4>功能权限</h4>
+<table><thead><tr><th>页面 / 资源</th><th>操作</th><th>业务含义</th><th>默认角色</th><th>数据范围</th><th>审计</th></tr></thead><tbody><tr><td>未成交回收配置</td><td>查看</td><td>查看当前业务线规则</td><td>超级管理员、system manager、管理员</td><td>当前授权业务线</td><td>权限变更审计</td></tr><tr><td>未成交回收配置</td><td>预览</td><td>使用未保存值预演影响</td><td>同上</td><td>当前可配置业务线</td><td>记录预览规则版本和时间</td></tr><tr><td>未成交回收配置</td><td>保存</td><td>修改规则并生成版本</td><td>超级管理员、system manager、管理员</td><td>当前可编辑业务线</td><td>记录前后值和操作人</td></tr><tr><td>回收记录</td><td>查看</td><td>查看回收和后续归属</td><td>超级管理员、system manager、销售组长、管理员</td><td>本人、组织子树或授权节点</td><td>普通查询不记录</td></tr><tr><td>回收记录</td><td>导出</td><td>导出当前筛选结果</td><td>具备导出权限的查看角色</td><td>查看与导出权限交集</td><td>记录筛选、行数和时间</td></tr><tr><td>锁定线索</td><td>调整额度</td><td>修改 CC 锁定上限</td><td>超级管理员、system manager、管理员</td><td>当前授权业务线</td><td>记录原额度、新额度和原因</td></tr><tr><td>锁定线索</td><td>释放锁定</td><td>人工解除保护</td><td>销售组长、超级管理员、system manager、管理员</td><td>授权团队或业务线</td><td>记录原 CC、线索、原因和时间</td></tr><tr><td>销售中心</td><td>锁定线索</td><td>Favorite 或冻结本人线索</td><td>CC</td><td>本人当前负责线索</td><td>记录线索、CC 和时间</td></tr></tbody></table>
+<h4>字段与数据权限</h4>
+<table><thead><tr><th>字段组 / 列表</th><th>可见角色</th><th>编辑角色</th><th>脱敏 / 隐藏</th><th>可导出</th><th>候选范围限制</th></tr></thead><tbody><tr><td>回收规则与版本</td><td>有配置查看权限的角色</td><td>有配置保存权限的角色</td><td>无权限业务线不展示</td><td>否</td><td>当前授权业务线</td></tr><tr><td>预演线索和原因</td><td>有配置预览权限的角色</td><td>无</td><td>手机号等敏感信息按现有策略处理</td><td>否</td><td>当前授权业务线</td></tr><tr><td>回收记录及原 CC</td><td>有回收记录查看权限的角色</td><td>无</td><td>仅展示业务识别所需字段</td><td>需导出权限</td><td>授权组织节点</td></tr><tr><td>支付归因 CC</td><td>有订单或业绩查看权限的角色</td><td>无</td><td>无权限时不展示归因金额和订单信息</td><td>按回收记录导出权限</td><td>当前线索及授权业务线</td></tr><tr><td>锁定额度与锁定线索</td><td>CC 看本人；组长看团队；管理员看授权业务线</td><td>额度仅管理员；锁定仅当前 CC</td><td>不展示其他 CC 的客户联系方式</td><td>本需求不提供导出</td><td>本人、组织子树或授权节点</td></tr></tbody></table>
+<h4>三档数据范围与操作归属</h4>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见数据</td><td>CC 可查看本人负责线索及本人锁定记录</td><td>销售组长和 system manager 查看授权组织节点及全部下级</td><td>管理员和超级管理员查看当前账号获授权的全部业务线和节点，不等同全公司</td></tr><tr><td>筛选候选</td><td>本人业务线、本人 CC 和本人线索</td><td>授权节点内 CC、回收记录和锁定线索</td><td>全部授权节点内候选</td></tr><tr><td>详情与下钻</td><td>本人线索的回收、预约、支付和锁定事件</td><td>授权节点内线索详情</td><td>全部授权范围内线索详情</td></tr><tr><td>可执行动作</td><td>CC 仅可锁定或取消本人线索；不可改规则</td><td>销售组长可释放团队内锁定；system manager 可调整授权业务线规则和额度</td><td>管理员和超级管理员按功能权限及数据权限交集操作</td></tr><tr><td>可导出范围</td><td>不适用</td><td>授权组织子树的回收记录</td><td>全部授权节点的回收记录</td></tr><tr><td>操作后归属人、业务归属和组织快照</td><td>锁定保持原 CC；取消锁定保持原 CC</td><td>释放锁定不改变归属；离职交接改变当前负责人但保留历史快照</td><td>规则变更不改变线索归属；回收统一置为公海待领取，后续分配按现有策略记录新归属</td></tr></tbody></table>
+<h4>权限数据变更</h4>
+<table><thead><tr><th>变更类型</th><th>权限层级</th><th>权限项</th><th>业务说明</th><th>默认角色 / 数据范围</th><th>是否新增审计</th></tr></thead><tbody><tr><td>新增</td><td>页面</td><td><code>lead_recovery_config.view</code></td><td>查看未成交回收配置</td><td>超级管理员全业务线；system manager、管理员在授权业务线</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td><code>lead_recovery_config.preview</code></td><td>使用未保存规则预演影响</td><td>同查看角色</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td><code>lead_recovery_config.update</code></td><td>保存业务线回收规则</td><td>超级管理员、system manager、管理员</td><td>是</td></tr><tr><td>新增</td><td>页面</td><td><code>lead_recovery_record.view</code></td><td>查看回收和后续归属</td><td>销售组长、system manager、管理员、超级管理员</td><td>是</td></tr><tr><td>新增</td><td>导出</td><td><code>lead_recovery_record.export</code></td><td>导出回收记录</td><td>需显式导出权限</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td><code>lead_protection.favorite</code></td><td>锁定本人线索</td><td>CC</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td><code>lead_protection.quota_update</code></td><td>调整锁定额度</td><td>超级管理员、system manager、管理员</td><td>是</td></tr><tr><td>新增</td><td>动作</td><td><code>lead_protection.release</code></td><td>人工释放锁定</td><td>销售组长、system manager、管理员、超级管理员</td><td>是</td></tr><tr><td>复用</td><td>数据</td><td>现有业务线、组织架构和本人线索数据权限</td><td>限制配置、记录、候选和操作范围</td><td>沿用现有角色范围</td><td>否</td></tr></tbody></table>
+<h3>数据依赖与异常</h3>
+<table><thead><tr><th>数据 / 场景</th><th>处理</th></tr></thead><tbody><tr><td>预约记录延迟</td><td>先按最近成功数据判定；预约事件到达后刷新状态；未确认时不回补已发生的回收</td></tr><tr><td>支付链接状态</td><td>以当前有效链接和支付事实为准；重复支付回调幂等</td></tr><tr><td>付款与回收并发</td><td>回收提交前再次校验付款事实；已付款则不执行回收</td></tr><tr><td>支付链接归因冲突</td><td>同一用户存在多个有效链接时，以付款所关联链接的发送 CC 为准</td></tr><tr><td>配置并发修改</td><td>保存携带规则版本；版本已变化时提示重新加载，不覆盖新版本</td></tr><tr><td>重复回收</td><td>按线索、分配周期和规则版本幂等；同一周期只产生一次自动回收</td></tr><tr><td>历史状态未知</td><td>显示 <code>HISTORY_UNKNOWN</code>，不自动回收，管理员核对后人工处理</td></tr><tr><td>锁定额度并发</td><td>锁定前再次校验额度；并发导致超额时仅一笔成功</td></tr><tr><td>CC 离职或停用</td><td>线索进入主管交接，清除锁定并保留历史负责人和组织快照</td></tr><tr><td>权限撤销</td><td>配置、记录、锁定和导出权限在下次请求失效；明文敏感字段立即不可见</td></tr><tr><td>页面失败</td><td>配置读取失败保留上次成功版本并显示重试；保存失败不清空编辑内容</td></tr></tbody></table></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>
