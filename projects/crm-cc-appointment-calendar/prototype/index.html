@@ -406,8 +406,8 @@
     .member-menu {
       position: fixed;
       z-index: 58;
-      width: 320px;
-      max-height: 360px;
+      width: 360px;
+      max-height: 420px;
       overflow: auto;
       padding: 12px;
       border: 1px solid var(--line);
@@ -417,6 +417,58 @@
     }
     .member-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
     .member-menu-head strong { font-size: 12px; }
+    .org-search {
+      width: 100%;
+      min-height: 34px;
+      margin-bottom: 8px;
+      padding: 0 10px;
+      border: 1px solid #cfd8e3;
+      border-radius: 7px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    .org-search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .org-root {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 4px 5px;
+      color: #344054;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .org-checkbox {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+    .org-checkbox input { margin: 0; accent-color: var(--blue); }
+    .org-group { margin-top: 3px; }
+    .org-group-toggle {
+      width: 100%;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 6px;
+      border: 0;
+      border-radius: 6px;
+      color: #475467;
+      background: #f7f9fc;
+      font-size: 11px;
+      font-weight: 750;
+      text-align: left;
+    }
+    .org-group-toggle:hover { background: #eef4ff; }
+    .org-caret { display: inline-block; width: 12px; transition: transform .15s ease; }
+    .org-group.expanded .org-caret { transform: rotate(90deg); }
+    .org-members { display: grid; gap: 1px; margin: 2px 0 3px 22px; }
+    .org-empty { padding: 10px 6px; color: var(--muted); font-size: 11px; }
     .link-button { padding: 3px; border: 0; color: var(--blue); background: transparent; font-size: 11px; font-weight: 700; }
     .member-option { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 7px; cursor: pointer; }
     .member-option:hover { background: #f6f9fe; }
@@ -473,6 +525,7 @@
     .summary-divider { width: 1px; height: 18px; background: var(--line); }
     .summary-status { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 5px 8px; border-radius: 999px; color: var(--green); background: var(--green-soft); font-size: 10px; font-weight: 700; }
     .summary-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .query-time { color: #667085; font-size: 10px; white-space: nowrap; }
     .calendar-scroll { max-height: calc(100vh - 300px); min-height: 360px; overflow: auto; }
     .calendar-grid {
       width: max(100%, var(--calendar-min-width));
@@ -876,6 +929,7 @@
             <strong id="appointment-count"></strong>
             <div class="summary-divider"></div>
             <span id="calendar-hint"></span>
+            <span class="query-time" id="query-time"></span>
             <span class="summary-status" id="sync-status"><i></i><span></span></span>
           </div>
           <div id="calendar-root"></div>
@@ -956,9 +1010,11 @@
         scopeMembers: "自选成员",
         groupLabel: "销售组",
         memberLabel: "查看成员",
-        memberChoose: "选择成员",
+        memberChoose: "按组织选择人员",
         memberSelected: "已选 {n} 人",
-        memberMenuTitle: "同业务线成员",
+        memberMenuTitle: "按组织选择人员",
+        orgSearchPlaceholder: "搜索组织或员工",
+        orgSearchEmpty: "没有匹配的组织或员工",
         selectAll: "全选",
         clearAll: "清空",
         scopeNoteSelf: "仅显示你本人当前负责的有效预约。",
@@ -970,6 +1026,7 @@
         appointmentCount: "{n} 条已预约",
         calendarHint: "点击预约时间块查看只读详情",
         connected: "预约数据已同步",
+        queryTime: "本次查询 {time}",
         noBookings: "当天暂无已预约客户",
         noMembersTitle: "请选择至少一名成员",
         noMembersBody: "选择成员后将显示对应预约日历。",
@@ -1042,9 +1099,11 @@
         scopeMembers: "Select members",
         groupLabel: "Sales group",
         memberLabel: "Visible members",
-        memberChoose: "Select members",
+        memberChoose: "Select people by organization",
         memberSelected: "{n} selected",
-        memberMenuTitle: "Members in this business line",
+        memberMenuTitle: "Select people by organization",
+        orgSearchPlaceholder: "Search organization or employee",
+        orgSearchEmpty: "No matching organization or employee",
         selectAll: "Select all",
         clearAll: "Clear",
         scopeNoteSelf: "Shows only active booked appointments currently owned by you.",
@@ -1056,6 +1115,7 @@
         appointmentCount: "{n} booked",
         calendarHint: "Select an appointment block to view read-only details",
         connected: "Appointment data synced",
+        queryTime: "Queried at {time}",
         noBookings: "No booked customers for this date",
         noMembersTitle: "Select at least one member",
         noMembersBody: "Member calendars appear after you select a member.",
@@ -1189,6 +1249,9 @@
       selectedMembersByLine: initialMembersByLine,
       date: dateKey(TODAY),
       calendarOpen: false,
+      lastQueriedAt: Date.now(),
+      memberSearch: "",
+      expandedGroups: ["alpha", "beta", "siam"],
       memberMenuOpen: false,
       selectedAppointmentId: null,
       scrollTop: 520,
@@ -1346,6 +1409,24 @@
       const hours = Math.floor(Math.abs(offset) / 60);
       const mins = Math.abs(offset) % 60;
       return format("browserTimezone", { zone: `${zone} · GMT${sign}${hours}${mins ? `:${String(mins).padStart(2, "0")}` : ""}` });
+    }
+
+    function markCalendarQuery() {
+      state.lastQueriedAt = Date.now();
+    }
+
+    function queryTimeText() {
+      const locale = state.lang === "zh" ? "zh-CN" : "en-US";
+      const value = new Intl.DateTimeFormat(locale, {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false
+      }).format(new Date(state.lastQueriedAt));
+      return format("queryTime", { time: value });
     }
 
     function setText(id, value) {
@@ -1537,17 +1618,68 @@
       }
       const trigger = document.getElementById("member-trigger");
       const rect = trigger.getBoundingClientRect();
-      const left = Math.min(window.innerWidth - 332, Math.max(12, rect.left));
-      const top = Math.max(12, Math.min(window.innerHeight - 370, rect.bottom + 6));
+      const left = Math.min(window.innerWidth - 372, Math.max(12, rect.left));
+      const top = Math.max(12, Math.min(window.innerHeight - 430, rect.bottom + 6));
       const members = membersForLine(state.line);
+      const query = state.memberSearch.trim().toLowerCase();
+      const line = LINES.find((item) => item.id === state.line);
+      const groupBlocks = groupsForLine(state.line).map((group) => {
+        const groupMembers = membersForLine(state.line).filter((member) => member.group === group.id);
+        const matches = groupMembers.filter((member) => !query || member.name.toLowerCase().includes(query) || group.name.toLowerCase().includes(query));
+        if (!matches.length) return "";
+        const expanded = query || state.expandedGroups.includes(group.id);
+        return `<div class="org-group ${expanded ? "expanded" : ""}">
+          <div style="display:flex;align-items:center;gap:4px">
+            <label class="org-checkbox" aria-label="${escapeHtml(group.name)}"><input type="checkbox" data-org-select="${group.id}"></label>
+            <button class="org-group-toggle" type="button" data-org-toggle="${group.id}" aria-expanded="${expanded}"><span class="org-caret">›</span><span>${escapeHtml(group.name)}</span><span style="margin-left:auto;color:#98a2b3">${matches.length}</span></button>
+          </div>
+          ${expanded ? `<div class="org-members">${matches.map((member) => `<label class="member-option"><input type="checkbox" value="${member.id}" ${state.selectedMembers.includes(member.id) ? "checked" : ""}><span>${escapeHtml(member.name)} · ${escapeHtml(member.initials)}</span></label>`).join("")}</div>` : ""}
+        </div>`;
+      }).join("");
       root.innerHTML = `<div class="member-menu" role="dialog" aria-label="${escapeHtml(t("memberMenuTitle"))}" style="left:${left}px;top:${top}px">
         <div class="member-menu-head">
           <strong>${escapeHtml(t("memberMenuTitle"))}</strong>
           <div><button class="link-button" type="button" id="select-all-members">${escapeHtml(t("selectAll"))}</button><button class="link-button" type="button" id="clear-members">${escapeHtml(t("clearAll"))}</button></div>
         </div>
-        ${members.map((member) => `<label class="member-option"><input type="checkbox" value="${member.id}" ${state.selectedMembers.includes(member.id) ? "checked" : ""}><span>${escapeHtml(member.name)} · ${escapeHtml(member.initials)}</span></label>`).join("")}
+        <input class="org-search" id="org-search" value="${escapeHtml(state.memberSearch)}" placeholder="${escapeHtml(t("orgSearchPlaceholder"))}">
+        <div class="org-root"><label class="org-checkbox" aria-label="${escapeHtml(line?.[state.lang] || "")}"><input type="checkbox" data-org-select="__line__"></label><span>${escapeHtml(line?.[state.lang] || "")}</span></div>
+        ${groupBlocks || `<div class="org-empty">${escapeHtml(t("orgSearchEmpty"))}</div>`}
       </div>`;
 
+      const searchInput = document.getElementById("org-search");
+      searchInput.addEventListener("input", (event) => {
+        state.memberSearch = event.target.value;
+        renderMemberMenu();
+        const nextInput = document.getElementById("org-search");
+        nextInput?.focus();
+        nextInput?.setSelectionRange(nextInput.value.length, nextInput.value.length);
+      });
+      document.querySelectorAll("[data-org-toggle]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const groupId = button.dataset.orgToggle;
+          state.expandedGroups = state.expandedGroups.includes(groupId)
+            ? state.expandedGroups.filter((id) => id !== groupId)
+            : [...state.expandedGroups, groupId];
+          renderMemberMenu();
+        });
+      });
+      document.querySelectorAll("[data-org-select]").forEach((input) => {
+        const groupId = input.dataset.orgSelect;
+        const groupMemberIds = groupId === "__line__"
+          ? members.map((member) => member.id)
+          : members.filter((member) => member.group === groupId).map((member) => member.id);
+        const selectedCount = groupMemberIds.filter((id) => state.selectedMembers.includes(id)).length;
+        input.checked = groupMemberIds.length > 0 && selectedCount === groupMemberIds.length;
+        input.indeterminate = selectedCount > 0 && selectedCount < groupMemberIds.length;
+        input.addEventListener("change", () => {
+          state.selectedMembers = input.checked
+            ? [...new Set([...state.selectedMembers, ...groupMemberIds])]
+            : state.selectedMembers.filter((id) => !groupMemberIds.includes(id));
+          persistCalendarPreferences();
+          markCalendarQuery();
+          render();
+        });
+      });
       document.querySelectorAll(".member-option input").forEach((input) => {
         input.addEventListener("change", () => {
           if (input.checked) {
@@ -1556,17 +1688,20 @@
             state.selectedMembers = state.selectedMembers.filter((id) => id !== input.value);
           }
           persistCalendarPreferences();
+          markCalendarQuery();
           render();
         });
       });
       document.getElementById("select-all-members").addEventListener("click", () => {
         state.selectedMembers = members.map((member) => member.id);
         persistCalendarPreferences();
+        markCalendarQuery();
         render();
       });
       document.getElementById("clear-members").addEventListener("click", () => {
         state.selectedMembers = [];
         persistCalendarPreferences();
+        markCalendarQuery();
         render();
       });
     }
@@ -1609,6 +1744,7 @@
       const count = visibleAppointments().length;
       setText("appointment-count", format("appointmentCount", { n: count }));
       setText("calendar-hint", t("calendarHint"));
+      setText("query-time", queryTimeText());
       const syncStatus = document.getElementById("sync-status");
       syncStatus.innerHTML = `<i></i><span>${escapeHtml(t("connected"))}</span>`;
 
@@ -1779,13 +1915,16 @@
     function openCalendar() {
       state.calendarOpen = true;
       state.memberMenuOpen = false;
+      state.memberSearch = "";
       state.autoScrollToNow = true;
+      markCalendarQuery();
       render();
     }
 
     function closeCalendar() {
       state.calendarOpen = false;
       state.memberMenuOpen = false;
+      state.memberSearch = "";
       state.selectedAppointmentId = null;
       render();
     }
@@ -1819,6 +1958,7 @@
       state.followupNotes = "";
       state.calendarOpen = state.calendarRestorePending;
       state.autoScrollToNow = state.calendarOpen;
+      if (state.calendarOpen) markCalendarQuery();
       state.calendarRestorePending = false;
       render();
       showToast(message);
@@ -1845,6 +1985,7 @@
           state.selectedMembers = membersForLine(state.line).slice(0, 1).map((member) => member.id);
         }
         persistCalendarPreferences();
+        markCalendarQuery();
         render();
       });
       document.getElementById("scope-control").addEventListener("click", (event) => {
@@ -1863,12 +2004,14 @@
             state.selectedMembers = membersForLine(state.line).slice(0, 1).map((member) => member.id);
           }
           persistCalendarPreferences();
+          markCalendarQuery();
           render();
         }
       });
       document.getElementById("group-select").addEventListener("change", (event) => {
         state.group = event.target.value;
         persistCalendarPreferences();
+        markCalendarQuery();
         render();
       });
       document.getElementById("member-trigger").addEventListener("click", () => {
@@ -1879,18 +2022,21 @@
         state.date = addDays(state.date, -1);
         state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
+        markCalendarQuery();
         render();
       });
       document.getElementById("next-date").addEventListener("click", () => {
         state.date = addDays(state.date, 1);
         state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
+        markCalendarQuery();
         render();
       });
       document.getElementById("today-button").addEventListener("click", () => {
         state.date = dateKey(new Date());
         state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
+        markCalendarQuery();
         render();
       });
       document.getElementById("date-picker").addEventListener("change", (event) => {
@@ -1898,6 +2044,7 @@
         state.date = event.target.value;
         state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
+        markCalendarQuery();
         render();
       });
       document.querySelectorAll("[data-lang]").forEach((button) => {
