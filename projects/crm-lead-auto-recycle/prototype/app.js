@@ -84,6 +84,7 @@
   function applyChrome() {
     document.documentElement.lang = state.language === "zh" ? "zh-CN" : "en";
     const salesView = state.view === "sales";
+    document.body.classList.toggle("sales-mode", salesView);
     document.title = `Dino CRM · ${t(salesView ? "salesPageTitle" : "pageTitle")}`;
     document.querySelector("#brand-subtitle").textContent = t(salesView ? "brandSales" : "brandSubtitle");
     document.querySelector("#nav-settings-label").textContent = t("navSettings");
@@ -431,11 +432,34 @@
   function render() {
     applyChrome();
     if (state.view === "sales" && window.SalesCenter) {
-      window.SalesCenter.render({ t, esc, icon, lineLabel, showToast, locks: state.locks });
+      window.SalesCenter.render({
+        t,
+        esc,
+        icon,
+        lineLabel,
+        showToast,
+        locks: state.locks,
+        navigate: navigateTo,
+        toggleLanguage
+      });
     }
     else if (state.view === "records") renderRecords();
     else if (state.view === "locks") renderLocks();
     else renderRules();
+  }
+
+  function navigateTo(view) {
+    if (state.view === "sales" && window.SalesCenter) window.SalesCenter.closeOverlay();
+    state.view = view;
+    sidebar.classList.remove("open");
+    render();
+  }
+
+  function toggleLanguage() {
+    state.language = state.language === "zh" ? "en" : "zh";
+    try { localStorage.setItem(STORAGE_LANG, state.language); } catch {}
+    render();
+    if (state.view !== "sales") renderOverlay();
   }
 
   function renderPreviewList() {
@@ -755,10 +779,7 @@
   document.addEventListener("click", (event) => {
     const viewButton = event.target.closest(".nav-item[data-view]");
     if (viewButton) {
-      if (state.view === "sales" && window.SalesCenter) window.SalesCenter.closeOverlay();
-      state.view = viewButton.dataset.view;
-      sidebar.classList.remove("open");
-      render();
+      navigateTo(viewButton.dataset.view);
       return;
     }
     if (event.target.closest("#menu-toggle")) {
@@ -766,10 +787,7 @@
       return;
     }
     if (event.target.closest("#lang-switch")) {
-      state.language = state.language === "zh" ? "en" : "zh";
-      try { localStorage.setItem(STORAGE_LANG, state.language); } catch {}
-      render();
-      if (state.view !== "sales") renderOverlay();
+      toggleLanguage();
       return;
     }
     const actionTarget = event.target.closest("[data-action]");
