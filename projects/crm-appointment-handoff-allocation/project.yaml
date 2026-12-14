@@ -1,4 +1,4 @@
-id: REQ-ASSIGN-002
+id: REQ-ASSIGN-003
 name: 预约承接二次分配
 status: 待上传
 workflow:
@@ -14,5 +14,5 @@ artifacts:
   prd: prd/PRD.md
   prototype: prototype/index.html
 public:
-  prd: https://h3-ai-lab.github.io/hhhprd/projects/crm-appointment-handoff-allocation/prd/
+  prd: https://h3-ai-lab.github.io/hhhprd/prd-crm-appointment-handoff-allocation.html
   prototype: https://h3-ai-lab.github.io/hhhprd/projects/crm-appointment-handoff-allocation/prototype/

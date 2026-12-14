@@ -1,7 +1,12 @@
 version: 1
 updated_at: 2026-12-14
-source: "新增 CC GMV目标与出勤配置项目"
+source: "新增预约承接二次分配项目并关联 Lark CRM v6.4"
 projects:
+  - id: REQ-ASSIGN-003
+    slug: crm-appointment-handoff-allocation
+    name: 预约承接二次分配
+    status: 待上传
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/BedVwcy9yiKzo2kcpfbjzndFpJd
   - id: REQ-SALES-001
     slug: crm-gmv-target-attendance
     name: CC GMV目标与出勤配置
