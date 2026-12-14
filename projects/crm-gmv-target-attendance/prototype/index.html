@@ -791,6 +791,11 @@
         previous: "上一页",
         next: "下一页",
         attendanceHint: "计划出勤天数扣除休息日期后得到可用出勤天数。",
+        leadAssignment: "线索分配",
+        assignableToday: "今日可分配",
+        notAssignableToday: "今日不分配",
+        assignmentImmediate: "保存后立即影响线索分配，不等待 GMV 目标发布。",
+        existingOwnershipUnchanged: "已有线索和客户归属不自动改变。",
         batchAttendance: "批量设置",
         attendanceLockNote: "业务线当前日期为 {date}；今天以前为历史，只能查看。",
         batchAttendanceTitle: "批量设置出勤与休息",
@@ -824,7 +829,7 @@
         daysMustBePositive: "计划出勤天数必须大于 0。",
         targetSaved: "{name} 的目标已更新",
         restDrawer: "管理 CC 休息",
-        restDrawerSub: "休息日期只影响休息天数和可用出勤天数，不改变 CC GMV 目标。",
+        restDrawerSub: "休息日期不改变 GMV 目标；保存后立即暂停该 CC 接收新线索。",
         recordedRest: "已登记休息",
         noRecordedRest: "暂无休息记录",
         addRest: "新增休息",
@@ -868,7 +873,7 @@
         reasonTemporary: "临时休息",
         reasonOther: "其他",
         disabledReadOnly: "已停用 CC 的历史目标只读。",
-        statusDraftNotice: "发布前请检查 GMV 总目标、出勤天数和休息区间。",
+        statusDraftNotice: "GMV 目标草稿尚未发布；出勤与休息保存后立即影响线索分配。",
         statusEffectiveNotice: "当前配置已生效，调整需创建新版本。",
         gapHint: "业务线目标与 CC 目标不自动联动：正值表示尚未分配，负值表示超额分配。",
         coverageHint: "GMV 目标非空的在岗 CC ÷ 全部在岗 CC",
@@ -971,6 +976,11 @@
         previous: "Previous page",
         next: "Next page",
         attendanceHint: "Available attendance days equal planned attendance days minus rest dates.",
+        leadAssignment: "Lead assignment",
+        assignableToday: "Assignable today",
+        notAssignableToday: "Not assignable today",
+        assignmentImmediate: "Saving immediately affects lead assignment; no GMV target publication is required.",
+        existingOwnershipUnchanged: "Existing lead and customer ownership will not change automatically.",
         batchAttendance: "Batch set",
         attendanceLockNote: "Business-line date: {date}. Dates before today are historical and view-only.",
         batchAttendanceTitle: "Batch attendance and rest",
@@ -1004,7 +1014,7 @@
         daysMustBePositive: "Planned attendance days must be greater than 0.",
         targetSaved: "{name}'s target was updated",
         restDrawer: "Manage CC rest",
-        restDrawerSub: "Rest dates affect rest days and available attendance days only; they never change the CC GMV target.",
+        restDrawerSub: "Rest dates do not change the GMV target; saving immediately pauses new lead assignment for this CC.",
         recordedRest: "Recorded rest",
         noRecordedRest: "No rest periods",
         addRest: "Add rest",
@@ -1048,7 +1058,7 @@
         reasonTemporary: "Temporary rest",
         reasonOther: "Other",
         disabledReadOnly: "Historical targets for disabled CCs are read-only.",
-        statusDraftNotice: "Check the total GMV target, attendance days, and rest periods before publishing.",
+        statusDraftNotice: "The GMV target draft is not published yet; attendance and rest changes immediately affect lead assignment.",
         statusEffectiveNotice: "The current configuration is effective. Create a new version to adjust it.",
         gapHint: "Business-line and CC targets do not auto-link: positive means unassigned; negative means overallocated.",
         coverageHint: "Active CCs with a GMV target ÷ all active CCs",
@@ -1228,6 +1238,10 @@
 
     function isRestLocked(rest) {
       return rest.start < BUSINESS_TODAY;
+    }
+
+    function isRestingToday(cc) {
+      return restDates(cc).includes(BUSINESS_TODAY);
     }
 
     function shiftDate(value, days) {
@@ -1609,6 +1623,7 @@
           <th>${escapeHtml(t("restDays"))}</th>
           <th>${escapeHtml(t("availableDays"))}</th>
           <th>${escapeHtml(t("restRange"))}</th>
+          <th>${escapeHtml(t("leadAssignment"))}</th>
           <th>${escapeHtml(t("action"))}</th>
         </tr></thead>
         <tbody>${rows.map((cc) => `
@@ -1621,6 +1636,7 @@
             <td>${restDates(cc).length}</td>
             <td>${availableDays(cc)}</td>
             <td>${cc.rests.length ? `<div class="rest-periods">${cc.rests.map((rest) => `<span class="period-chip">${dateLabel(rest.start)}–${dateLabel(rest.end)} · ${escapeHtml(REASONS[rest.reason][state.lang])}${isRestLocked(rest) ? ` · ${escapeHtml(t("historyLocked"))}` : ""}</span>`).join("")}</div>` : escapeHtml(t("noRest"))}</td>
+            <td><span class="tag ${isRestingToday(cc) ? "pending" : "configured"}">${escapeHtml(t(isRestingToday(cc) ? "notAssignableToday" : "assignableToday"))}</span></td>
             <td><button class="link-button" type="button" data-rest-action="${cc.id}" ${cc.status === "active" && config().meta.status !== "archived" ? "" : "disabled"}>${escapeHtml(t("attendanceManual"))}</button></td>
           </tr>`).join("")}</tbody>
       </table>`;
@@ -1737,7 +1753,6 @@
       const cc = config().ccs.find((row) => row.id === id);
       if (!cc) return;
       if (config().meta.status === "archived") return toast(t("cannotEditHistory"), true);
-      if (config().meta.status !== "draft" && cc.status === "active") startAdjustment();
       state.drawerContext = { type: "rest", ccId: id };
       state.editingRestId = null;
       $("#drawer-title").textContent = t("restDrawer");
@@ -1772,7 +1787,7 @@
             <button class="btn btn-primary" type="button" id="save-rest" ${disabled ? "disabled" : ""}>${escapeHtml(editing ? t("saveRestButton") : t("addRestButton"))}</button>
           </div>
         </div>
-        <div class="formula-note">${escapeHtml(t("attendanceHint"))}</div>`;
+        <div class="formula-note">${escapeHtml(t("attendanceHint"))}<br>${escapeHtml(t("assignmentImmediate"))}<br>${escapeHtml(t("existingOwnershipUnchanged"))}</div>`;
       $("#drawer-footer").innerHTML = `<button class="btn" type="button" id="rest-close">${escapeHtml(t("close"))}</button>`;
       $("#rest-close").addEventListener("click", closeDrawer);
       $$("[data-edit-rest]").forEach((button) => button.addEventListener("click", () => {
@@ -1858,7 +1873,6 @@
       if (config().meta.status === "archived") return toast(t("cannotEditHistory"), true);
       const selected = config().ccs.filter((cc) => state.attendanceSelected.has(cc.id) && cc.status === "active");
       if (!selected.length) return toast(t("selectFirst"), true);
-      if (config().meta.status !== "draft") startAdjustment();
       const defaultDate = editableStart();
       showModal({
         context: { kind: "attendance-batch" },
@@ -1874,7 +1888,7 @@
             <div class="input-group field"><label for="batch-attendance-reason">${escapeHtml(t("restReason"))}</label><select class="control" id="batch-attendance-reason"><option value="">${escapeHtml(t("restReason"))}</option>${Object.entries(REASONS).map(([id, value]) => `<option value="${id}" ${id === "temporary" ? "selected" : ""}>${escapeHtml(value[state.lang])}</option>`).join("")}</select></div>
             <div class="input-group field"><label for="batch-attendance-note">${escapeHtml(t("restNote"))} · ${escapeHtml(t("optional"))}</label><textarea class="control" id="batch-attendance-note" maxlength="200" placeholder="${escapeHtml(t("notePlaceholder"))}"></textarea></div>
           </div>
-          <div class="modal-warning">${escapeHtml(t("batchAttendanceHint"))}<br>${escapeHtml(t("editableFrom", { date: dateLabel(defaultDate) }))}</div>`,
+          <div class="modal-warning">${escapeHtml(t("batchAttendanceHint"))}<br>${escapeHtml(t("assignmentImmediate"))}<br>${escapeHtml(t("existingOwnershipUnchanged"))}<br>${escapeHtml(t("editableFrom", { date: dateLabel(defaultDate) }))}</div>`,
         confirm: t("save"),
         onConfirm: () => {
           const start = $("#batch-attendance-start").value;
@@ -1913,7 +1927,7 @@
         t("businessLine"), t("month"), t("currency"), t("configStatus"), t("targetVersion"),
         t("ccName"), t("email"), t("team"), t("accountStatus"), t("standardTarget"),
         t("planDays"), t("restDays"), t("availableDays"),
-        t("restRange"), t("restReason")
+        t("restRange"), t("restReason"), t("leadAssignment")
       ];
       const body = rows.map((cc) => [
         lineName(), state.month, LINES[state.line].currency,
@@ -1921,7 +1935,8 @@
         `v${config().meta.version}`, cc.name, cc.email, cc.team, t(cc.status),
         cc.standard ?? "", cc.days, restDates(cc).length, availableDays(cc),
         cc.rests.map((rest) => `${rest.start}~${rest.end}`).join("; "),
-        cc.rests.map((rest) => REASONS[rest.reason][state.lang]).join("; ")
+        cc.rests.map((rest) => REASONS[rest.reason][state.lang]).join("; "),
+        t(isRestingToday(cc) ? "notAssignableToday" : "assignableToday")
       ]);
       const table = `<table><thead><tr>${headers.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead><tbody>${body.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       const blob = new Blob(["\ufeff", `<html><meta charset="utf-8"><body>${table}</body></html>`], { type: "application/vnd.ms-excel;charset=utf-8" });
