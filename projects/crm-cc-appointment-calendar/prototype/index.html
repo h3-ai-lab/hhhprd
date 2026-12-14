@@ -130,6 +130,21 @@
     .breadcrumb { color: var(--muted); font-size: 11px; }
     .page-title { margin: 2px 0 0; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
     .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .quick-calendar {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 12px;
+      border: 1px solid #b9cdf0;
+      border-radius: 8px;
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .quick-calendar:hover, .quick-calendar.active { border-color: var(--blue); background: #e4eeff; }
+    .quick-calendar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
     .system-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
     .system-status i { width: 7px; height: 7px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 3px #eafaf2; }
     .language-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
@@ -145,6 +160,208 @@
     }
     .language-switch button.active { color: var(--blue); background: #fff; box-shadow: 0 1px 4px rgba(15,34,63,.1); }
     .content { min-height: 0; flex: 1; overflow: auto; padding: 18px 22px 24px; }
+    .sales-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .sales-toolbar-title { font-size: 14px; font-weight: 800; }
+    .queue-count { padding: 3px 7px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 10px; font-weight: 750; }
+    .sales-search {
+      min-width: 260px;
+      flex: 1;
+      min-height: 36px;
+      padding: 0 11px;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .sales-summary { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--muted); font-size: 11px; }
+    .sales-summary strong { color: var(--ink); font-size: 13px; }
+    .lead-panel {
+      margin-top: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .lead-table-head, .lead-row {
+      display: grid;
+      grid-template-columns: minmax(210px, 1.5fr) minmax(130px, .8fr) minmax(160px, 1fr) 110px;
+      gap: 14px;
+      align-items: center;
+      padding: 11px 16px;
+    }
+    .lead-table-head {
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      background: #f8fafc;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .03em;
+    }
+    .lead-row { min-height: 64px; border-bottom: 1px solid #edf0f4; }
+    .lead-row:last-child { border-bottom: 0; }
+    .lead-row:hover { background: #fbfcfe; }
+    .lead-identity strong, .lead-identity span { display: block; }
+    .lead-identity strong { font-size: 12px; }
+    .lead-identity span { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .lead-status {
+      width: fit-content;
+      padding: 4px 7px;
+      border-radius: 999px;
+      color: var(--green);
+      background: var(--green-soft);
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .lead-time { color: #344054; font-size: 11px; }
+    .call-button {
+      min-height: 32px;
+      padding: 0 12px;
+      border: 1px solid #9fc0f1;
+      border-radius: 7px;
+      color: var(--blue-dark);
+      background: #f4f8ff;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .call-button:hover { border-color: var(--blue); background: #eaf2ff; }
+    .call-button:disabled { cursor: default; opacity: .62; }
+    .calendar-overlay {
+      position: fixed;
+      z-index: 40;
+      left: 224px;
+      top: 68px;
+      right: 0;
+      bottom: 0;
+      padding: 12px 18px 18px;
+      background: rgba(15, 34, 63, .34);
+    }
+    .calendar-sheet {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #ccd8e8;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgba(12, 27, 48, .25);
+    }
+    .calendar-sheet-head {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .calendar-sheet-title span, .calendar-sheet-title strong { display: block; }
+    .calendar-sheet-title span { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .calendar-sheet-title strong { margin-top: 1px; font-size: 17px; }
+    .calendar-sheet-actions { display: flex; align-items: center; gap: 8px; }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #475467;
+      background: #fff;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .sheet-close:hover { color: var(--red); border-color: #f0b8b2; background: #fff6f5; }
+    .calendar-sheet-body { min-height: 0; flex: 1; overflow: auto; padding: 14px 16px 18px; }
+    .calendar-overlay .calendar-scroll { max-height: calc(100vh - 410px); }
+    .call-dock {
+      position: fixed;
+      z-index: 90;
+      right: 22px;
+      bottom: 20px;
+      width: min(360px, calc(100vw - 28px));
+      padding: 13px 14px;
+      border: 1px solid #b9d6c9;
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(135deg, #0d5f49, #0b7a5d);
+      box-shadow: 0 18px 44px rgba(10, 47, 37, .3);
+    }
+    .call-dock-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .call-dock-copy span, .call-dock-copy strong { display: block; }
+    .call-dock-copy span { color: #c9f2e4; font-size: 10px; font-weight: 750; letter-spacing: .04em; }
+    .call-dock-copy strong { margin-top: 2px; font-size: 14px; }
+    .call-timer { color: #effcf7; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .call-dock-actions { display: flex; justify-content: flex-end; margin-top: 11px; }
+    .hangup-button {
+      min-height: 34px;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.34);
+      border-radius: 7px;
+      color: #fff;
+      background: rgba(255,255,255,.14);
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .hangup-button:hover { background: rgba(255,255,255,.22); }
+    .followup-layer {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      background: rgba(12, 27, 48, .34);
+    }
+    .followup-drawer {
+      width: min(460px, 96vw);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .followup-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .followup-head span { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .04em; }
+    .followup-head h2 { margin: 2px 0 0; font-size: 18px; }
+    .followup-body { overflow: auto; padding: 20px; }
+    .followup-field { display: grid; gap: 6px; margin-bottom: 16px; }
+    .followup-field label { color: #475467; font-size: 11px; font-weight: 700; }
+    .followup-field input, .followup-field select, .followup-field textarea {
+      width: 100%;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    .followup-field textarea { min-height: 100px; resize: vertical; }
+    .followup-field input:focus, .followup-field select:focus, .followup-field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .followup-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .primary-button {
+      min-height: 34px;
+      padding: 0 14px;
+      border: 1px solid var(--blue);
+      border-radius: 7px;
+      color: #fff;
+      background: var(--blue);
+      font-size: 11px;
+      font-weight: 750;
+    }
     .toolbar, .datebar, .calendar-panel {
       border: 1px solid var(--line);
       border-radius: var(--radius);
@@ -188,7 +405,7 @@
     .member-trigger span { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .member-menu {
       position: fixed;
-      z-index: 35;
+      z-index: 58;
       width: 320px;
       max-height: 360px;
       overflow: auto;
@@ -460,7 +677,7 @@
     .drawer-foot { display: flex; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--line); }
     .toast {
       position: fixed;
-      z-index: 70;
+      z-index: 120;
       right: 22px;
       bottom: 22px;
       max-width: 340px;
@@ -482,6 +699,7 @@
       .content { overflow: visible; }
       .calendar-scroll { max-height: 65vh; }
       .scope-note { display: none; }
+      .calendar-overlay { left: 68px; top: 68px; }
     }
     @media (max-width: 680px) {
       .app { display: block; }
@@ -498,6 +716,19 @@
       .system-status { display: none; }
       .page-title { font-size: 18px; }
       .content { padding: 12px; }
+      .quick-calendar span { display: none; }
+      .quick-calendar { width: 36px; padding: 0; justify-content: center; }
+      .sales-search { min-width: 0; width: 100%; }
+      .sales-summary { margin-left: 0; }
+      .lead-table-head { display: none; }
+      .lead-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+      .lead-row .lead-status, .lead-row .lead-time { grid-column: 1; }
+      .lead-row .call-button { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+      .calendar-overlay { left: 0; top: 56px; padding: 0; background: #fff; }
+      .calendar-sheet { border: 0; border-radius: 0; box-shadow: none; }
+      .calendar-sheet-head { min-height: 54px; }
+      .calendar-sheet-body { padding: 12px; }
+      .calendar-overlay .calendar-scroll { max-height: calc(100vh - 430px); }
       .toolbar { align-items: stretch; }
       .field, .segmented { width: 100%; }
       .segmented button { flex: 1; padding: 0 8px; }
@@ -524,13 +755,13 @@
         </div>
       </div>
       <div class="sidebar-section">
-        <p class="sidebar-label" id="sidebar-label">Sales Management</p>
+        <p class="sidebar-label" id="sidebar-label">Sales management</p>
         <a class="nav-item active" href="#" aria-current="page" id="active-nav">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <rect x="3.5" y="5" width="17" height="15" rx="2"></rect>
             <path d="M7 3v4M17 3v4M3.5 9.5h17M8 13h3M8 16.5h6"></path>
           </svg>
-          <span id="nav-label">Appointment calendar</span>
+          <span id="nav-label">Sales Center</span>
         </a>
       </div>
       <div class="sidebar-user">
@@ -545,10 +776,14 @@
     <main class="workspace">
       <header class="topbar">
         <div>
-          <div class="breadcrumb" id="breadcrumb">Sales Management / Appointment calendar</div>
-          <h1 class="page-title" id="page-title">Appointment calendar</h1>
+          <div class="breadcrumb" id="breadcrumb">Sales Management / Sales Center</div>
+          <h1 class="page-title" id="page-title">Sales Center</h1>
         </div>
         <div class="topbar-right">
+          <button class="quick-calendar" type="button" id="open-calendar-top" aria-haspopup="dialog" aria-controls="calendar-overlay" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 3v4M17 3v4M3.5 9.5h17M8 13h3M8 16.5h6"></path></svg>
+            <span id="quick-calendar-label">Appointment calendar</span>
+          </button>
           <div class="system-status"><i></i><span id="system-status">System operational</span></div>
           <div class="language-switch" aria-label="Language">
             <button type="button" data-lang="zh" id="lang-zh">中</button>
@@ -558,6 +793,41 @@
       </header>
 
       <div class="content">
+        <section class="sales-toolbar" aria-label="Lead queues">
+          <div class="sales-toolbar-title" id="my-followup-label">My follow-ups</div>
+          <span class="queue-count">126</span>
+          <input class="sales-search" id="sales-search" placeholder="Search phone, user ID, or name">
+          <div class="sales-summary">
+            <span id="today-label">Today</span>
+            <strong>24</strong>
+            <span id="pending-label">to follow up</span>
+          </div>
+        </section>
+        <section class="lead-panel">
+          <div class="lead-table-head">
+            <span id="customer-column-label">Customer</span>
+            <span id="status-column-label">Status</span>
+            <span id="appointment-column-label">Appointment</span>
+            <span id="action-column-label">Action</span>
+          </div>
+          <div id="sales-lead-rows"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <section class="calendar-overlay" id="calendar-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="calendar-sheet-title">
+    <div class="calendar-sheet">
+      <header class="calendar-sheet-head">
+        <div class="calendar-sheet-title">
+          <span id="calendar-sheet-breadcrumb">Sales Center / Quick view</span>
+          <strong id="calendar-sheet-title">Appointment calendar</strong>
+        </div>
+        <div class="calendar-sheet-actions">
+          <button class="sheet-close" type="button" id="close-calendar-top" aria-label="Close">×</button>
+        </div>
+      </header>
+      <div class="calendar-sheet-body">
         <section class="toolbar" aria-label="Calendar scope">
           <label class="field">
             <span class="field-label" id="line-label">Business line</span>
@@ -611,11 +881,13 @@
           <div id="calendar-root"></div>
         </section>
       </div>
-    </main>
-  </div>
+    </div>
+  </section>
 
   <div id="member-menu-root"></div>
   <div id="drawer-root"></div>
+  <div id="call-dock-root"></div>
+  <div id="followup-root"></div>
   <div id="toast-root"></div>
 
   <script>
@@ -645,11 +917,38 @@
     const COPY = {
       zh: {
         sidebarSection: "销售管理",
-        nav: "预约日历",
+        nav: "销售中心",
         role: "销售组长",
-        breadcrumb: "销售管理 / 预约日历",
-        pageTitle: "预约日历",
+        breadcrumb: "销售管理 / 销售中心",
+        pageTitle: "销售中心",
         systemStatus: "系统运行正常",
+        quickCalendar: "预约日历",
+        calendarSheetBreadcrumb: "销售中心 / 快捷查看",
+        myFollowups: "我的跟进",
+        today: "今天",
+        pendingFollowups: "条待跟进",
+        customerColumn: "客户",
+        statusColumn: "状态",
+        appointmentColumn: "预约时间",
+        actionColumn: "操作",
+        call: "外呼",
+        calling: "通话中",
+        activeCall: "正在通话",
+        hangup: "挂断",
+        followupTitle: "本次跟进",
+        followupBreadcrumb: "通话结束 / 填写跟进",
+        callResult: "沟通结果",
+        resultConnected: "已接通",
+        resultNoAnswer: "未接通",
+        followupNotes: "跟进描述",
+        followupPlaceholder: "记录客户反馈、异议或下一步安排",
+        saveFollowup: "保存跟进",
+        cancel: "取消",
+        followupSaved: "跟进已保存",
+        followupCancelled: "已取消本次跟进",
+        statusBooked: "已预约",
+        statusDue: "待跟进",
+        noLeadRows: "没有匹配的客户",
         lineLabel: "业务线",
         scopeLabel: "查看范围",
         scopeSelf: "本人",
@@ -704,11 +1003,38 @@
       },
       en: {
         sidebarSection: "Sales management",
-        nav: "Appointment calendar",
+        nav: "Sales Center",
         role: "Sales manager",
-        breadcrumb: "Sales Management / Appointment calendar",
-        pageTitle: "Appointment calendar",
+        breadcrumb: "Sales Management / Sales Center",
+        pageTitle: "Sales Center",
         systemStatus: "System operational",
+        quickCalendar: "Appointment calendar",
+        calendarSheetBreadcrumb: "Sales Center / Quick view",
+        myFollowups: "My follow-ups",
+        today: "Today",
+        pendingFollowups: "to follow up",
+        customerColumn: "Customer",
+        statusColumn: "Status",
+        appointmentColumn: "Appointment",
+        actionColumn: "Action",
+        call: "Call",
+        calling: "On call",
+        activeCall: "On an active call",
+        hangup: "Hang up",
+        followupTitle: "Follow-up",
+        followupBreadcrumb: "Call ended / Complete follow-up",
+        callResult: "Call result",
+        resultConnected: "Connected",
+        resultNoAnswer: "Not connected",
+        followupNotes: "Follow-up notes",
+        followupPlaceholder: "Record customer feedback, objections, or next steps",
+        saveFollowup: "Save follow-up",
+        cancel: "Cancel",
+        followupSaved: "Follow-up saved",
+        followupCancelled: "Follow-up cancelled",
+        statusBooked: "Booked",
+        statusDue: "Due",
+        noLeadRows: "No matching customers",
         lineLabel: "Business line",
         scopeLabel: "View scope",
         scopeSelf: "My calendar",
@@ -808,6 +1134,13 @@
       { member: "ploy", offset: 2, start: "09:00", end: "09:45", customer: "c11" }
     ];
 
+    const SALES_ROWS = [
+      { customer: "c1", phone: "+60 12 700 0181", status: "statusBooked", time: "09:30–10:15" },
+      { customer: "c2", phone: "+60 12 700 0182", status: "statusDue", time: "11:00–11:45" },
+      { customer: "c3", phone: "+60 12 700 0183", status: "statusBooked", time: "15:30–16:15" },
+      { customer: "c6", phone: "+60 12 700 0186", status: "statusDue", time: "13:30–14:15" }
+    ];
+
     const TODAY = new Date();
     const state = {
       lang: localStorage.getItem("crm-appointment-calendar-language") || "zh",
@@ -816,9 +1149,19 @@
       group: "alpha",
       selectedMembers: ["aina"],
       date: dateKey(TODAY),
+      calendarOpen: false,
       memberMenuOpen: false,
       selectedAppointmentId: null,
-      scrollTop: 520
+      scrollTop: 520,
+      salesSearch: "",
+      callActive: false,
+      callCustomerId: null,
+      callStartedAt: null,
+      followupOpen: false,
+      followupCustomerId: null,
+      followupResult: "resultConnected",
+      followupNotes: "",
+      calendarRestorePending: false
     };
 
     function t(key) {
@@ -978,6 +1321,16 @@
       setText("breadcrumb", t("breadcrumb"));
       setText("page-title", t("pageTitle"));
       setText("system-status", t("systemStatus"));
+      setText("quick-calendar-label", t("quickCalendar"));
+      setText("calendar-sheet-breadcrumb", t("calendarSheetBreadcrumb"));
+      setText("calendar-sheet-title", t("quickCalendar"));
+      setText("my-followup-label", t("myFollowups"));
+      setText("today-label", t("today"));
+      setText("pending-label", t("pendingFollowups"));
+      setText("customer-column-label", t("customerColumn"));
+      setText("status-column-label", t("statusColumn"));
+      setText("appointment-column-label", t("appointmentColumn"));
+      setText("action-column-label", t("actionColumn"));
       setText("line-label", t("lineLabel"));
       setText("scope-label", t("scopeLabel"));
       setText("group-label", t("groupLabel"));
@@ -985,9 +1338,95 @@
       setText("today-button", t("today"));
       document.getElementById("previous-date").setAttribute("aria-label", t("previousDate"));
       document.getElementById("next-date").setAttribute("aria-label", t("nextDate"));
+      document.getElementById("close-calendar-top").setAttribute("aria-label", t("close"));
+      document.getElementById("sales-search").placeholder = state.lang === "zh" ? "搜索手机号、用户 ID 或姓名" : "Search phone, user ID, or name";
       document.getElementById("lang-zh").classList.toggle("active", state.lang === "zh");
       document.getElementById("lang-en").classList.toggle("active", state.lang === "en");
       setText("timezone", timezoneLabel());
+    }
+
+    function renderSalesRows() {
+      const root = document.getElementById("sales-lead-rows");
+      const query = state.salesSearch.trim().toLowerCase();
+      const rows = SALES_ROWS.filter((row) => {
+        const customer = CUSTOMERS[row.customer];
+        return !query || customer[state.lang].toLowerCase().includes(query) || customer.leadId.toLowerCase().includes(query) || row.phone.includes(query);
+      });
+      if (!rows.length) {
+        root.innerHTML = `<div class="empty-state" style="min-height:220px"><div><strong>${escapeHtml(t("noLeadRows"))}</strong></div></div>`;
+        return;
+      }
+      root.innerHTML = rows.map((row) => {
+        const customer = CUSTOMERS[row.customer];
+        const isCurrentCall = state.callCustomerId === row.customer;
+        return `<div class="lead-row">
+          <div class="lead-identity"><strong>${escapeHtml(customer[state.lang])}</strong><span>${escapeHtml(customer.leadId)} · ${escapeHtml(row.phone)}</span></div>
+          <div><span class="lead-status">${escapeHtml(t(row.status))}</span></div>
+          <div class="lead-time">${escapeHtml(row.time)}</div>
+          <button class="call-button" type="button" data-call-customer="${row.customer}" ${state.callActive ? "disabled" : ""}>${escapeHtml(isCurrentCall ? t("calling") : t("call"))}</button>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-call-customer]").forEach((button) => {
+        button.addEventListener("click", () => startCall(button.dataset.callCustomer));
+      });
+    }
+
+    function renderCalendarOverlay() {
+      const overlay = document.getElementById("calendar-overlay");
+      const topButton = document.getElementById("open-calendar-top");
+      overlay.hidden = !state.calendarOpen;
+      topButton.classList.toggle("active", state.calendarOpen);
+      topButton.setAttribute("aria-expanded", String(state.calendarOpen));
+    }
+
+    function callDuration() {
+      if (!state.callStartedAt) return "00:00";
+      const seconds = Math.max(0, Math.floor((Date.now() - state.callStartedAt) / 1000));
+      return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+    }
+
+    function renderCallDock() {
+      const root = document.getElementById("call-dock-root");
+      if (!state.callActive) {
+        root.innerHTML = "";
+        return;
+      }
+      const customer = CUSTOMERS[state.callCustomerId];
+      root.innerHTML = `<aside class="call-dock" aria-label="${escapeHtml(t("activeCall"))}">
+        <div class="call-dock-top">
+          <div class="call-dock-copy"><span>${escapeHtml(t("activeCall"))}</span><strong>${escapeHtml(customer?.[state.lang] || "")}</strong></div>
+          <time class="call-timer" id="call-timer">${escapeHtml(callDuration())}</time>
+        </div>
+        <div class="call-dock-actions"><button class="hangup-button" type="button" id="hangup-call">${escapeHtml(t("hangup"))}</button></div>
+      </aside>`;
+      document.getElementById("hangup-call").addEventListener("click", hangUp);
+    }
+
+    function renderFollowup() {
+      const root = document.getElementById("followup-root");
+      if (!state.followupOpen) {
+        root.innerHTML = "";
+        return;
+      }
+      const customer = CUSTOMERS[state.followupCustomerId];
+      root.innerHTML = `<div class="followup-layer">
+        <aside class="followup-drawer" role="dialog" aria-modal="true" aria-labelledby="followup-title">
+          <div class="followup-head">
+            <div><span>${escapeHtml(t("followupBreadcrumb"))}</span><h2 id="followup-title">${escapeHtml(t("followupTitle"))} · ${escapeHtml(customer?.[state.lang] || "")}</h2></div>
+            <button class="close-button" type="button" id="cancel-followup-top" aria-label="${escapeHtml(t("close"))}">×</button>
+          </div>
+          <div class="followup-body">
+            <div class="followup-field"><label for="followup-result">${escapeHtml(t("callResult"))}</label><select id="followup-result"><option value="resultConnected" ${state.followupResult === "resultConnected" ? "selected" : ""}>${escapeHtml(t("resultConnected"))}</option><option value="resultNoAnswer" ${state.followupResult === "resultNoAnswer" ? "selected" : ""}>${escapeHtml(t("resultNoAnswer"))}</option></select></div>
+            <div class="followup-field"><label for="followup-notes">${escapeHtml(t("followupNotes"))}</label><textarea id="followup-notes" placeholder="${escapeHtml(t("followupPlaceholder"))}">${escapeHtml(state.followupNotes)}</textarea></div>
+          </div>
+          <div class="followup-foot"><button class="soft-button" type="button" id="cancel-followup">${escapeHtml(t("cancel"))}</button><button class="primary-button" type="button" id="save-followup">${escapeHtml(t("saveFollowup"))}</button></div>
+        </aside>
+      </div>`;
+      document.getElementById("followup-result").addEventListener("change", (event) => { state.followupResult = event.target.value; });
+      document.getElementById("followup-notes").addEventListener("input", (event) => { state.followupNotes = event.target.value; });
+      document.getElementById("cancel-followup").addEventListener("click", () => finishFollowup(t("followupCancelled")));
+      document.getElementById("cancel-followup-top").addEventListener("click", () => finishFollowup(t("followupCancelled")));
+      document.getElementById("save-followup").addEventListener("click", () => finishFollowup(t("followupSaved")));
     }
 
     function renderLineSelect() {
@@ -1270,7 +1709,59 @@
       state.selectedMembers = validSelected;
     }
 
+    function openCalendar() {
+      state.calendarOpen = true;
+      state.memberMenuOpen = false;
+      render();
+    }
+
+    function closeCalendar() {
+      state.calendarOpen = false;
+      state.memberMenuOpen = false;
+      state.selectedAppointmentId = null;
+      render();
+    }
+
+    function startCall(customerId) {
+      if (state.callActive) return;
+      state.callActive = true;
+      state.callCustomerId = customerId;
+      state.callStartedAt = Date.now();
+      render();
+    }
+
+    function hangUp() {
+      const customerId = state.callCustomerId;
+      state.callActive = false;
+      state.callStartedAt = null;
+      state.calendarRestorePending = state.calendarOpen;
+      state.calendarOpen = false;
+      state.memberMenuOpen = false;
+      state.selectedAppointmentId = null;
+      state.followupOpen = true;
+      state.followupCustomerId = customerId;
+      state.followupResult = "resultConnected";
+      state.followupNotes = "";
+      render();
+    }
+
+    function finishFollowup(message) {
+      state.followupOpen = false;
+      state.followupCustomerId = null;
+      state.followupNotes = "";
+      state.calendarOpen = state.calendarRestorePending;
+      state.calendarRestorePending = false;
+      render();
+      showToast(message);
+    }
+
     function bindStaticEvents() {
+      document.getElementById("open-calendar-top").addEventListener("click", openCalendar);
+      document.getElementById("close-calendar-top").addEventListener("click", closeCalendar);
+      document.getElementById("sales-search").addEventListener("input", (event) => {
+        state.salesSearch = event.target.value;
+        renderSalesRows();
+      });
       document.getElementById("line-select").addEventListener("change", (event) => {
         state.line = event.target.value;
         state.memberMenuOpen = false;
@@ -1338,11 +1829,15 @@
       });
       document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
-          if (state.selectedAppointmentId) {
+          if (state.followupOpen) {
+            return;
+          } else if (state.selectedAppointmentId) {
             closeDrawer();
           } else if (state.memberMenuOpen) {
             state.memberMenuOpen = false;
             render();
+          } else if (state.calendarOpen) {
+            closeCalendar();
           }
         }
       });
@@ -1355,11 +1850,17 @@
         state.memberMenuOpen = false;
         render();
       });
+      window.setInterval(() => {
+        const timer = document.getElementById("call-timer");
+        if (timer && state.callActive) timer.textContent = callDuration();
+      }, 1000);
     }
 
     function render() {
       normalizeStateForLine();
       renderStaticLabels();
+      renderSalesRows();
+      renderCalendarOverlay();
       renderLineSelect();
       renderScopeControl();
       renderGroupField();
@@ -1369,6 +1870,8 @@
       renderCalendar();
       renderMemberMenu();
       renderDrawer();
+      renderCallDock();
+      renderFollowup();
     }
 
     bindStaticEvents();
