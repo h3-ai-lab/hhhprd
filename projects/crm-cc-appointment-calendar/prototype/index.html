@@ -258,20 +258,24 @@
     .summary-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .calendar-scroll { max-height: calc(100vh - 300px); min-height: 360px; overflow: auto; }
     .calendar-grid {
-      min-width: calc(76px + max(1, var(--member-count)) * 270px);
+      width: max(100%, var(--calendar-min-width));
       background: #fff;
     }
     .calendar-head, .calendar-body {
       display: grid;
-      grid-template-columns: 76px repeat(var(--member-count), minmax(270px, 1fr));
+      grid-template-columns: 70px repeat(var(--member-count), minmax(116px, 1fr));
     }
     .calendar-head { position: sticky; top: 0; z-index: 16; border-bottom: 1px solid var(--line); background: #fff; }
     .timezone-corner {
+      position: sticky;
+      left: 0;
+      z-index: 18;
       display: grid;
       place-items: center;
       min-height: 58px;
       border-right: 1px solid var(--line);
       color: #98a2b3;
+      background: #fff;
       font-size: 9px;
       font-weight: 700;
       text-transform: uppercase;
@@ -294,7 +298,9 @@
     .member-count { margin-left: auto; padding: 2px 7px; border-radius: 999px; color: #475467; background: #f1f4f8; font-size: 9px; font-weight: 750; }
     .calendar-body { min-height: 1728px; }
     .time-axis {
-      position: relative;
+      position: sticky;
+      left: 0;
+      z-index: 11;
       height: 1728px;
       border-right: 1px solid var(--line);
       background: #fbfcfe;
@@ -343,9 +349,9 @@
       z-index: 4;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 1px;
       min-height: 30px;
-      padding: 6px 8px;
+      padding: 5px 7px;
       overflow: hidden;
       border: 1px solid color-mix(in srgb, var(--event-color) 32%, white);
       border-left: 4px solid var(--event-color);
@@ -358,9 +364,7 @@
     .appointment:hover, .appointment:focus-visible { z-index: 8; outline: 2px solid color-mix(in srgb, var(--event-color) 34%, transparent); outline-offset: 1px; }
     .appointment.conflict { border-color: #f4b9b5; border-left-color: var(--red); background: #fff6f5; }
     .appointment strong { overflow: hidden; font-size: 10px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-    .appointment span { overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-    .appointment small { width: fit-content; padding: 1px 5px; border-radius: 999px; color: var(--green); background: var(--green-soft); font-size: 8px; font-weight: 750; }
-    .appointment.conflict small { color: var(--red); background: var(--red-soft); }
+    .appointment span { overflow: hidden; color: #475467; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
     .no-events {
       position: sticky;
       top: 86px;
@@ -1097,16 +1101,16 @@
     function renderAppointment(appointment, conflicts, conflictIndex) {
       const start = (appointment.startMinutes / 60) * 72;
       const height = Math.max(30, ((appointment.endMinutes - appointment.startMinutes) / 60) * 72 - 3);
-      const width = appointment.conflict ? (conflicts.length > 1 ? "calc(50% - 5px)" : "calc(50% - 5px)") : "calc(100% - 12px)";
+      const width = appointment.conflict ? "calc(50% - 5px)" : "calc(100% - 12px)";
       const left = appointment.conflict ? (conflictIndex % 2 === 0 ? "6px" : "calc(50% + 1px)") : "6px";
       const customer = appointment.customer[state.lang];
       return `<button class="appointment ${appointment.conflict ? "conflict" : ""}" type="button"
         data-appointment="${appointment.id}"
         aria-label="${escapeHtml(format("detailAria", { time: `${appointment.start}–${appointment.end}` }))}"
+        title="${escapeHtml(`${appointment.start}–${appointment.end} · ${customer} · ${appointment.customer.leadId}`)}"
         style="top:${start}px;height:${height}px;left:${left};width:${width};--event-color:${appointment.member.color}">
-        <strong>${escapeHtml(appointment.start)}–${escapeHtml(appointment.end)} · ${escapeHtml(customer)}</strong>
-        <span>${escapeHtml(appointment.customer.leadId)}</span>
-        <small>${escapeHtml(appointment.conflict ? t("conflict") : t("booked"))}</small>
+        <strong>${escapeHtml(appointment.start)}–${escapeHtml(appointment.end)}</strong>
+        <span>${escapeHtml(customer)}${appointment.conflict ? ` · ${escapeHtml(t("conflict"))}` : ""}</span>
       </button>`;
     }
 
@@ -1167,7 +1171,7 @@
       }).join("");
 
       root.innerHTML = `<div class="calendar-scroll" id="calendar-scroll">
-        <div class="calendar-grid" style="--member-count:${members.length}">
+        <div class="calendar-grid" style="--member-count:${members.length};--calendar-min-width:${70 + members.length * 116}px">
           <div class="calendar-head">
             <div class="timezone-corner">LOCAL</div>
             ${head}
