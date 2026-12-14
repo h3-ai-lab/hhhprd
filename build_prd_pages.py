@@ -37,8 +37,7 @@ PROJECTS = {
     "lp-promo-code-entry-visibility": "LP 支付落地页优惠资格与优惠码入口控制",
     "lp-youtube-video-playback": "LP视频支持 YouTube 与点击原位播放",
     "crm-lead-import-cc-assignment": "CRM导入线索按CC邮箱分配",
-    "crm-gmv-target-attendance": "CC GMV目标与出勤配置",
-    "crm-appointment-handoff-allocation": "预约承接二次分配",
+    "crm-gmv-target-attendance": "CC GMV目标与休假配置",
 }
 STATIC_ARCHITECTURE_PAGES = {
     "call-center-self-built-roadmap.html",

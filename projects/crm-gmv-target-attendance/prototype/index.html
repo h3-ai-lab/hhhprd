@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dino CRM GMV目标与出勤配置">
-  <title>GMV目标与出勤 · Dino CRM</title>
+  <meta name="description" content="Dino CRM GMV目标与休假配置">
+  <title>GMV目标与休假 · Dino CRM</title>
   <style>
     :root {
       --nav: #10233f;
@@ -567,7 +567,7 @@
         <div class="nav-item"><span class="nav-icon">▤</span><span data-i18n="managementDashboard">管理看板</span></div>
         <div class="nav-item"><span class="nav-icon">◎</span><span data-i18n="salesCenter">销售中心</span></div>
         <div class="nav-item"><span class="nav-icon">⌁</span><span data-i18n="teamMonitor">团队监控</span></div>
-        <div class="nav-item active"><span class="nav-icon">◫</span><span data-i18n="navTitle">GMV目标与出勤</span></div>
+        <div class="nav-item active"><span class="nav-icon">◫</span><span data-i18n="navTitle">GMV目标与休假</span></div>
       </div>
       <div class="nav-section">
         <div class="nav-label" data-i18n="system">系统</div>
@@ -582,8 +582,8 @@
     <main class="workspace">
       <header class="topbar">
         <div>
-          <div class="breadcrumb" data-i18n="breadcrumb">销售管理 / GMV目标与出勤</div>
-          <h1 data-i18n="navTitle">GMV目标与出勤</h1>
+          <div class="breadcrumb" data-i18n="breadcrumb">销售管理 / GMV目标与休假</div>
+          <h1 data-i18n="navTitle">GMV目标与休假</h1>
         </div>
         <div class="topbar-right">
           <div class="language-switch" role="group" aria-label="Language">
@@ -619,7 +619,7 @@
         <nav class="tabs" aria-label="GMV target views">
           <button class="tab active" type="button" data-tab="month" data-i18n="tabMonth">本月目标</button>
           <button class="tab" type="button" data-tab="cc" data-i18n="tabCc">CC本月目标</button>
-          <button class="tab" type="button" data-tab="attendance" data-i18n="tabAttendance">出勤与休息</button>
+          <button class="tab" type="button" data-tab="attendance" data-i18n="tabAttendance">休假配置</button>
         </nav>
 
         <section class="view" id="view-month"></section>
@@ -710,18 +710,18 @@
         managementDashboard: "管理看板",
         salesCenter: "销售中心",
         teamMonitor: "团队监控",
-        navTitle: "GMV目标与出勤",
+        navTitle: "GMV目标与休假",
         system: "系统",
         systemConfig: "系统配置",
         businessOwner: "业务负责人",
-        breadcrumb: "销售管理 / GMV目标与出勤",
+        breadcrumb: "销售管理 / GMV目标与休假",
         businessLine: "业务线",
         month: "月份",
         currency: "币种",
         configStatus: "配置状态",
         tabMonth: "本月目标",
         tabCc: "CC本月目标",
-        tabAttendance: "出勤与休息",
+        tabAttendance: "休假配置",
         draft: "草稿",
         effective: "已生效",
         archived: "历史",
@@ -729,7 +729,6 @@
         monthTargetTitle: "业务线月度 GMV 目标",
         monthTargetSub: "业务线目标与 CC 目标独立保存，修改任一侧都不会自动改写另一侧。",
         totalTarget: "GMV总目标",
-        defaultDays: "默认计划出勤天数",
         formula: "业务线目标 - CC目标合计 = 目标差额；目标差额只用于核对，不自动回写。",
         saveDraft: "保存草稿",
         adjust: "调整配置",
@@ -750,9 +749,8 @@
         versionNote: "版本 v{v} · 最近更新 {time}",
         savedDraft: "草稿已保存",
         invalidTarget: "请填写大于 0 的 GMV 总目标。",
-        invalidDays: "默认计划出勤天数必须大于 0。",
         publishTitle: "发布本月配置？",
-        publishBody: "发布后，销售看板将读取本次业务线 GMV 目标和 CC GMV 目标；出勤数据独立保存。",
+        publishBody: "发布后，销售看板将读取本次业务线 GMV 目标和 CC GMV 目标；休假记录独立保存。",
         publishWarnings: "{n} 个提示不会阻止发布。",
         published: "配置 v{v} 已发布",
         adjustStarted: "已基于 v{v} 创建调整草稿，原版本继续生效。",
@@ -770,18 +768,16 @@
         ccName: "CC姓名",
         email: "邮箱",
         standardTarget: "CC GMV目标",
-        planDays: "计划出勤天数",
-        restDays: "休息天数",
-        availableDays: "可用出勤天数",
+        restDays: "休假天数",
         ccConfigStatus: "配置状态",
         action: "操作",
         configured: "已配置",
         pending: "待配置",
         disabledStatus: "已停用",
         editTarget: "编辑目标",
-        manageAttendance: "管理出勤",
-        registerRest: "登记休息",
-        editRest: "编辑休息",
+        manageAttendance: "管理休假",
+        registerRest: "登记休假",
+        editRest: "编辑休假",
         selectedCount: "已选择 {n} 位 CC",
         selectAll: "全选",
         resultCount: "共 {n} 位 CC",
@@ -790,7 +786,7 @@
         clearFilters: "清除筛选",
         previous: "上一页",
         next: "下一页",
-        attendanceHint: "计划出勤天数扣除休息日期后得到可用出勤天数。",
+        attendanceHint: "所有 CC 默认全部出勤，仅登记实际休假例外。",
         leadAssignment: "线索分配",
         assignableToday: "今日可分配",
         notAssignableToday: "今日不分配",
@@ -798,68 +794,62 @@
         existingOwnershipUnchanged: "已有线索和客户归属不自动改变。",
         batchAttendance: "批量设置",
         attendanceLockNote: "业务线当前日期为 {date}；今天以前为历史，只能查看。",
-        batchAttendanceTitle: "批量设置出勤与休息",
-        batchAttendanceBody: "统一设置已勾选在岗 CC 的日期状态。",
+        batchAttendanceTitle: "批量设置休假",
+        batchAttendanceBody: "统一登记或取消已勾选在岗 CC 的休假。",
         batchAttendanceScope: "已勾选 {n} 位在岗 CC",
-        batchAttendanceStatus: "设置状态",
-        fullAttendance: "出勤",
-        fullRest: "休息",
-        batchAttendanceHint: "出勤会清除日期范围内已有休息；休息只补齐尚未休息的日期。",
-        batchAttendanceResult: "已更新 {n} 位在岗 CC 的 {days} 天状态",
+        batchAttendanceStatus: "操作类型",
+        fullAttendance: "取消休假",
+        fullRest: "登记休假",
+        batchAttendanceHint: "登记休假会补齐尚未休假的日期；取消休假会清除日期范围内已有休假并恢复默认出勤。",
+        batchAttendanceResult: "已完成 {n} 位在岗 CC 的 {days} 天休假设置",
         batchDatesRequired: "请选择开始日期和结束日期。",
         batchPastDate: "只能设置业务线今天及以后的日期。",
-        batchRestReasonRequired: "设置休息时请选择休息原因。",
+        batchRestReasonRequired: "登记休假时请选择休假原因。",
         historyLocked: "历史锁定",
-        historyLockedHint: "包含今天以前日期的休息记录不可修改或删除。",
-        attendanceManual: "管理出勤",
+        historyLockedHint: "包含今天以前日期的休假记录不可修改或删除。",
+        attendanceManual: "管理休假",
         editableFrom: "可编辑日期从 {date} 起",
-        restRange: "休息区间",
+        restRange: "休假区间",
         noRest: "—",
         targetDrawer: "编辑 CC GMV 目标",
         targetDrawerSub: "{month} · {team}",
         standardTargetLabel: "CC GMV目标",
-        planDaysLabel: "计划出勤天数",
-        calcRest: "休息天数",
-        calcAvailable: "可用出勤天数",
-        calcFinal: "CC GMV目标",
-        targetIndependentAttendance: "修改出勤记录不会改变 CC GMV 目标。",
+        targetIndependentAttendance: "休假不会改变 CC GMV 目标。",
         save: "保存",
         saveChanges: "保存修改",
         targetMustBePositive: "CC GMV目标不得小于 0。",
-        daysMustBePositive: "计划出勤天数必须大于 0。",
         targetSaved: "{name} 的目标已更新",
-        restDrawer: "管理 CC 休息",
-        restDrawerSub: "休息日期不改变 GMV 目标；保存后立即暂停该 CC 接收新线索。",
-        recordedRest: "已登记休息",
-        noRecordedRest: "暂无休息记录",
-        addRest: "新增休息",
+        restDrawer: "管理 CC 休假",
+        restDrawerSub: "休假不改变 GMV 目标；保存后立即暂停该 CC 接收新线索。",
+        recordedRest: "已登记休假",
+        noRecordedRest: "暂无休假记录",
+        addRest: "新增休假",
         editInterval: "编辑",
         deleteInterval: "删除",
         startDate: "开始日期",
         endDate: "结束日期",
-        restReason: "休息原因",
+        restReason: "休假原因",
         restNote: "备注",
         notePlaceholder: "选填，最多 200 字",
-        addRestButton: "添加休息",
+        addRestButton: "添加休假",
         saveRestButton: "保存修改",
         cancelEdit: "取消编辑",
-        restAdded: "休息区间已添加",
-        restUpdated: "休息区间已更新",
-        restDeleted: "休息区间已删除",
-        restRequired: "请选择开始日期、结束日期和休息原因。",
+        restAdded: "休假区间已添加",
+        restUpdated: "休假区间已更新",
+        restDeleted: "休假区间已删除",
+        restRequired: "请选择开始日期、结束日期和休假原因。",
         restDateOrder: "开始日期不得晚于结束日期。",
-        restOutOfMonth: "休息日期必须位于所选月份内。",
-        restOverlap: "该休息区间与已有区间重叠。",
+        restOutOfMonth: "休假日期必须位于所选月份内。",
+        restOverlap: "该休假区间与已有区间重叠。",
         noteTooLong: "备注不能超过 200 字。",
-        deleteRestTitle: "删除休息区间？",
-        deleteRestBody: "删除后将立即重算该 CC 的休息天数和可用出勤天数，不改变 CC GMV 目标。",
+        deleteRestTitle: "删除休假区间？",
+        deleteRestBody: "删除后该 CC 恢复默认出勤并恢复线索分配资格，不改变 CC GMV 目标。",
         delete: "删除",
         monthlyPlan: "月度计划",
         unavailable: "当前月份无法编辑",
         batchTitle: "批量设置 CC GMV 目标",
-        batchBody: "仅更新当前勾选且在岗 CC 的 GMV 目标和计划出勤天数；出勤记录不会改变目标。",
+        batchBody: "仅更新当前勾选且在岗 CC 的 GMV 目标；休假记录不会改变目标。",
         applyTo: "应用到 {n} 位 CC",
-        batchDays: "计划出勤天数",
         batchUpdated: "已更新 {n} 位 CC 的目标",
         selectFirst: "请先勾选需要设置的 CC。",
         exportSuccess: "已完成 .xls 导出",
@@ -870,15 +860,15 @@
         reasonAnnual: "年假",
         reasonSick: "病假",
         reasonComp: "调休",
-        reasonTemporary: "临时休息",
+        reasonTemporary: "临时休假",
         reasonOther: "其他",
         disabledReadOnly: "已停用 CC 的历史目标只读。",
-        statusDraftNotice: "GMV 目标草稿尚未发布；出勤与休息保存后立即影响线索分配。",
+        statusDraftNotice: "GMV 目标草稿尚未发布；休假保存后立即影响线索分配。",
         statusEffectiveNotice: "当前配置已生效，调整需创建新版本。",
         gapHint: "业务线目标与 CC 目标不自动联动：正值表示尚未分配，负值表示超额分配。",
         coverageHint: "GMV 目标非空的在岗 CC ÷ 全部在岗 CC",
         dueCount: "待配置 CC",
-        restIssue: "休息冲突",
+        restIssue: "休假冲突",
         noRestIssue: "无冲突",
         publishBlocked: "存在阻断项，请先修正后再发布。",
         targetVersion: "目标版本",
@@ -895,18 +885,18 @@
         managementDashboard: "Management Dashboard",
         salesCenter: "Sales Center",
         teamMonitor: "Team Monitor",
-        navTitle: "GMV Targets & Attendance",
+        navTitle: "GMV Targets & Leave",
         system: "System",
         systemConfig: "System Configuration",
         businessOwner: "Business Owner",
-        breadcrumb: "Sales Management / GMV Targets & Attendance",
+        breadcrumb: "Sales Management / GMV Targets & Leave",
         businessLine: "Business Line",
         month: "Month",
         currency: "Currency",
         configStatus: "Configuration Status",
         tabMonth: "Monthly Target",
         tabCc: "CC Monthly Targets",
-        tabAttendance: "Attendance & Rest",
+        tabAttendance: "Leave Configuration",
         draft: "Draft",
         effective: "Effective",
         archived: "History",
@@ -914,7 +904,6 @@
         monthTargetTitle: "Business line monthly GMV target",
         monthTargetSub: "Business-line and CC targets are stored independently. Changing one never rewrites the other.",
         totalTarget: "Total GMV target",
-        defaultDays: "Default planned attendance days",
         formula: "Business-line target − CC target total = Target gap; the gap is reconciliation only and never writes back automatically.",
         saveDraft: "Save draft",
         adjust: "Adjust configuration",
@@ -935,9 +924,8 @@
         versionNote: "Version v{v} · Last updated {time}",
         savedDraft: "Draft saved",
         invalidTarget: "Enter a total GMV target greater than 0.",
-        invalidDays: "Default planned attendance days must be greater than 0.",
         publishTitle: "Publish this monthly configuration?",
-        publishBody: "After publishing, the sales dashboard will use the business-line and CC GMV targets; attendance data stays independent.",
+        publishBody: "After publishing, the sales dashboard will use the business-line and CC GMV targets; leave records stay independent.",
         publishWarnings: "{n} warning(s) will not block publishing.",
         published: "Configuration v{v} published",
         adjustStarted: "An adjustment draft was created from v{v}; the prior version remains effective.",
@@ -955,18 +943,16 @@
         ccName: "CC name",
         email: "Email",
         standardTarget: "CC GMV target",
-        planDays: "Planned attendance days",
-        restDays: "Rest days",
-        availableDays: "Available attendance days",
+        restDays: "Leave days",
         ccConfigStatus: "Configuration",
         action: "Action",
         configured: "Configured",
         pending: "Pending",
         disabledStatus: "Disabled",
         editTarget: "Edit target",
-        manageAttendance: "Manage attendance",
-        registerRest: "Add rest",
-        editRest: "Edit rest",
+        manageAttendance: "Manage leave",
+        registerRest: "Add leave",
+        editRest: "Edit leave",
         selectedCount: "{n} CC selected",
         selectAll: "Select all",
         resultCount: "{n} CCs",
@@ -975,7 +961,7 @@
         clearFilters: "Clear filters",
         previous: "Previous page",
         next: "Next page",
-        attendanceHint: "Available attendance days equal planned attendance days minus rest dates.",
+        attendanceHint: "All CCs are on duty by default. Only actual leave exceptions are recorded.",
         leadAssignment: "Lead assignment",
         assignableToday: "Assignable today",
         notAssignableToday: "Not assignable today",
@@ -983,68 +969,62 @@
         existingOwnershipUnchanged: "Existing lead and customer ownership will not change automatically.",
         batchAttendance: "Batch set",
         attendanceLockNote: "Business-line date: {date}. Dates before today are historical and view-only.",
-        batchAttendanceTitle: "Batch attendance and rest",
-        batchAttendanceBody: "Set the same date status for the selected active CCs.",
+        batchAttendanceTitle: "Batch leave settings",
+        batchAttendanceBody: "Register or cancel leave for the selected active CCs.",
         batchAttendanceScope: "{n} active CCs selected",
-        batchAttendanceStatus: "Status",
-        fullAttendance: "Attendance",
-        fullRest: "Rest",
-        batchAttendanceHint: "Attendance clears existing rest in the date range; rest only fills dates not already set as rest.",
+        batchAttendanceStatus: "Action",
+        fullAttendance: "Cancel leave",
+        fullRest: "Register leave",
+        batchAttendanceHint: "Register leave fills uncovered dates. Cancel leave clears existing leave in the range and restores default attendance.",
         batchAttendanceResult: "Updated {days} days for {n} active CCs",
         batchDatesRequired: "Select a start date and end date.",
         batchPastDate: "Only today and future dates can be set in this business line.",
-        batchRestReasonRequired: "Select a reason when setting the selected CCs to rest.",
+        batchRestReasonRequired: "Select a reason when registering leave.",
         historyLocked: "History locked",
-        historyLockedHint: "Rest records containing a date before today cannot be edited or deleted.",
-        attendanceManual: "Manage attendance",
+        historyLockedHint: "Leave records containing a date before today cannot be edited or deleted.",
+        attendanceManual: "Manage leave",
         editableFrom: "Editable from {date}",
-        restRange: "Rest periods",
+        restRange: "Leave periods",
         noRest: "—",
         targetDrawer: "Edit CC GMV target",
         targetDrawerSub: "{month} · {team}",
         standardTargetLabel: "CC GMV target",
-        planDaysLabel: "Planned attendance days",
-        calcRest: "Rest days",
-        calcAvailable: "Available attendance days",
-        calcFinal: "CC GMV target",
-        targetIndependentAttendance: "Changing attendance records never changes the CC GMV target.",
+        targetIndependentAttendance: "Leave never changes the CC GMV target.",
         save: "Save",
         saveChanges: "Save changes",
         targetMustBePositive: "The CC GMV target cannot be less than 0.",
-        daysMustBePositive: "Planned attendance days must be greater than 0.",
         targetSaved: "{name}'s target was updated",
-        restDrawer: "Manage CC rest",
-        restDrawerSub: "Rest dates do not change the GMV target; saving immediately pauses new lead assignment for this CC.",
-        recordedRest: "Recorded rest",
-        noRecordedRest: "No rest periods",
-        addRest: "Add rest",
+        restDrawer: "Manage CC leave",
+        restDrawerSub: "Leave does not change the GMV target; saving immediately pauses new lead assignment for this CC.",
+        recordedRest: "Recorded leave",
+        noRecordedRest: "No leave periods",
+        addRest: "Add leave",
         editInterval: "Edit",
         deleteInterval: "Delete",
         startDate: "Start date",
         endDate: "End date",
-        restReason: "Reason",
+        restReason: "Leave reason",
         restNote: "Note",
         notePlaceholder: "Optional, up to 200 characters",
-        addRestButton: "Add rest",
+        addRestButton: "Add leave",
         saveRestButton: "Save changes",
         cancelEdit: "Cancel edit",
-        restAdded: "Rest period added",
-        restUpdated: "Rest period updated",
-        restDeleted: "Rest period deleted",
+        restAdded: "Leave period added",
+        restUpdated: "Leave period updated",
+        restDeleted: "Leave period deleted",
         restRequired: "Select a start date, end date, and reason.",
         restDateOrder: "The start date cannot be later than the end date.",
-        restOutOfMonth: "Rest dates must fall within the selected month.",
-        restOverlap: "This rest period overlaps an existing period.",
+        restOutOfMonth: "Leave dates must fall within the selected month.",
+        restOverlap: "This leave period overlaps an existing period.",
         noteTooLong: "The note cannot exceed 200 characters.",
-        deleteRestTitle: "Delete this rest period?",
-        deleteRestBody: "The CC's rest days and available attendance days will be recalculated immediately; the CC GMV target will not change.",
+        deleteRestTitle: "Delete this leave period?",
+        deleteRestBody: "The CC will return to default attendance and become eligible for lead assignment again. The CC GMV target will not change.",
         delete: "Delete",
         monthlyPlan: "Monthly plan",
         unavailable: "This month cannot be edited",
         batchTitle: "Batch set CC GMV targets",
-        batchBody: "Only the selected active CCs' GMV targets and planned attendance days are updated. Attendance records never change targets.",
+        batchBody: "Only the selected active CCs' GMV targets are updated. Leave records never change targets.",
         applyTo: "Apply to {n} CCs",
-        batchDays: "Planned attendance days",
         batchUpdated: "{n} CC targets updated",
         selectFirst: "Select at least one CC first.",
         exportSuccess: ".xls export completed",
@@ -1055,15 +1035,15 @@
         reasonAnnual: "Annual leave",
         reasonSick: "Sick leave",
         reasonComp: "Time off in lieu",
-        reasonTemporary: "Temporary rest",
+        reasonTemporary: "Temporary leave",
         reasonOther: "Other",
         disabledReadOnly: "Historical targets for disabled CCs are read-only.",
-        statusDraftNotice: "The GMV target draft is not published yet; attendance and rest changes immediately affect lead assignment.",
+        statusDraftNotice: "The GMV target draft is not published yet; leave changes immediately affect lead assignment.",
         statusEffectiveNotice: "The current configuration is effective. Create a new version to adjust it.",
         gapHint: "Business-line and CC targets do not auto-link: positive means unassigned; negative means overallocated.",
         coverageHint: "Active CCs with a GMV target ÷ all active CCs",
         dueCount: "Pending CC",
-        restIssue: "Rest conflicts",
+        restIssue: "Leave conflicts",
         noRestIssue: "No conflicts",
         publishBlocked: "Resolve the blocking issues before publishing.",
         targetVersion: "Target version",
@@ -1196,7 +1176,6 @@
       return {
         meta: {
           target: line.total,
-          days: line.days,
           status: state.month < "2026-12" ? "archived" : "draft",
           version: 1,
           adjustedFrom: null,
@@ -1209,7 +1188,6 @@
           team: row[3],
           status: row[4],
           standard: row[5],
-          days: row[6],
           rests: state.month === "2026-12" ? row[8].map((rest, index) => ({
             id: `${row[0]}-R${index + 1}`,
             start: rest[0],
@@ -1288,10 +1266,6 @@
 
     function restDates(cc) {
       return [...new Set(cc.rests.flatMap((rest) => eachDate(rest.start, rest.end)))];
-    }
-
-    function availableDays(cc) {
-      return Math.max(0, cc.days - restDates(cc).length);
     }
 
     function ccTarget(cc) {
@@ -1394,17 +1368,13 @@
               <span class="status-pill ${statusClass(meta)}">${escapeHtml(statusLabel(meta))}</span>
             </div>
             <div class="panel-body">
-              <div class="form-grid">
+              <div class="form-grid" style="grid-template-columns:minmax(260px, 440px)">
                 <div class="field">
                   <label for="month-target">${escapeHtml(t("totalTarget"))}</label>
                   <div class="input-with-unit">
                     <input class="control" id="month-target" type="number" min="0" step="0.01" value="${editable ? meta.target : ""}" ${editable ? "" : "disabled"}>
                     <span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span>
                   </div>
-                </div>
-                <div class="field">
-                  <label for="default-days">${escapeHtml(t("defaultDays"))}</label>
-                  <input class="control" id="default-days" type="number" min="1" step="1" value="${editable ? meta.days : ""}" ${editable ? "" : "disabled"}>
                 </div>
               </div>
               <div class="formula-note">${escapeHtml(t("formula"))}</div>
@@ -1443,10 +1413,6 @@
         if (config().meta.status === "draft") config().meta.target = Number($("#month-target").value);
       });
       $("#month-target")?.addEventListener("change", () => { if (config().meta.status === "draft") renderMonth(); });
-      $("#default-days")?.addEventListener("input", () => {
-        if (config().meta.status === "draft") config().meta.days = Number($("#default-days").value);
-      });
-      $("#default-days")?.addEventListener("change", () => { if (config().meta.status === "draft") renderMonth(); });
       $("#save-draft")?.addEventListener("click", saveDraft);
       $("#publish-config")?.addEventListener("click", openPublishModal);
       $("#adjust-config")?.addEventListener("click", startAdjustment);
@@ -1455,11 +1421,8 @@
     function saveDraft() {
       const meta = config().meta;
       const targetInput = $("#month-target");
-      const daysInput = $("#default-days");
       if (targetInput) meta.target = Number(targetInput.value);
-      if (daysInput) meta.days = Number(daysInput.value);
       if (!meta.target || meta.target <= 0) return showNotice(t("invalidTarget"), true);
-      if (!meta.days || meta.days <= 0) return showNotice(t("invalidDays"), true);
       meta.updatedAt = new Date().toISOString();
       showNotice("");
       renderMonth();
@@ -1489,7 +1452,6 @@
     function openPublishModal() {
       const meta = config().meta;
       if (!meta.target || meta.target <= 0) return showNotice(t("invalidTarget"), true);
-      if (!meta.days || meta.days <= 0) return showNotice(t("invalidDays"), true);
       if (!activeCCs().some((cc) => ccTarget(cc) !== null && ccTarget(cc) > 0)) return showNotice(t("publishBlocked"), true);
       const warnings = publishChecks();
       showModal({
@@ -1555,9 +1517,6 @@
           <th>${escapeHtml(t("team"))}</th>
           <th>${escapeHtml(t("accountStatus"))}</th>
           <th>${escapeHtml(t("standardTarget"))}</th>
-          <th>${escapeHtml(t("planDays"))}</th>
-          <th>${escapeHtml(t("restDays"))}</th>
-          <th>${escapeHtml(t("availableDays"))}</th>
           <th>${escapeHtml(t("ccConfigStatus"))}</th>
           <th>${escapeHtml(t("action"))}</th>
         </tr></thead>
@@ -1568,13 +1527,9 @@
             <td>${escapeHtml(cc.team)}</td>
             <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
             <td class="money">${money(cc.standard)}</td>
-            <td>${cc.days}</td>
-            <td>${restDates(cc).length}</td>
-            <td>${availableDays(cc)}</td>
             <td>${ccStatusTag(cc)}</td>
             <td><div class="row-actions">
               <button class="link-button" type="button" data-edit-target="${cc.id}" ${cc.status === "active" ? "" : "disabled"}>${escapeHtml(t("editTarget"))}</button>
-              <button class="link-button" type="button" data-manage-rest="${cc.id}">${escapeHtml(t(cc.rests.length ? "editRest" : "registerRest"))}</button>
             </div></td>
           </tr>`).join("")}</tbody>
       </table>`;
@@ -1593,7 +1548,6 @@
         renderCCBody();
       }));
       $$("[data-edit-target]").forEach((button) => button.addEventListener("click", () => openTargetDrawer(button.dataset.editTarget)));
-      $$("[data-manage-rest]").forEach((button) => button.addEventListener("click", () => openRestDrawer(button.dataset.manageRest)));
     }
 
     function renderAttendanceBody() {
@@ -1619,9 +1573,7 @@
           <th>${escapeHtml(t("ccName"))}</th>
           <th>${escapeHtml(t("team"))}</th>
           <th>${escapeHtml(t("accountStatus"))}</th>
-          <th>${escapeHtml(t("planDays"))}</th>
           <th>${escapeHtml(t("restDays"))}</th>
-          <th>${escapeHtml(t("availableDays"))}</th>
           <th>${escapeHtml(t("restRange"))}</th>
           <th>${escapeHtml(t("leadAssignment"))}</th>
           <th>${escapeHtml(t("action"))}</th>
@@ -1632,9 +1584,7 @@
             <td><div class="cc-cell"><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)}</span></div></td>
             <td>${escapeHtml(cc.team)}</td>
             <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
-            <td>${cc.days}</td>
             <td>${restDates(cc).length}</td>
-            <td>${availableDays(cc)}</td>
             <td>${cc.rests.length ? `<div class="rest-periods">${cc.rests.map((rest) => `<span class="period-chip">${dateLabel(rest.start)}–${dateLabel(rest.end)} · ${escapeHtml(REASONS[rest.reason][state.lang])}${isRestLocked(rest) ? ` · ${escapeHtml(t("historyLocked"))}` : ""}</span>`).join("")}</div>` : escapeHtml(t("noRest"))}</td>
             <td><span class="tag ${isRestingToday(cc) ? "pending" : "configured"}">${escapeHtml(t(isRestingToday(cc) ? "notAssignableToday" : "assignableToday"))}</span></td>
             <td><button class="link-button" type="button" data-rest-action="${cc.id}" ${cc.status === "active" && config().meta.status !== "archived" ? "" : "disabled"}>${escapeHtml(t("attendanceManual"))}</button></td>
@@ -1668,33 +1618,15 @@
       $("#drawer-body").innerHTML = `
         <div class="identity-block"><div class="avatar">${escapeHtml(cc.name.slice(0, 1))}</div><div><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)} · ${escapeHtml(cc.team)}</span></div></div>
         <div class="input-group field"><label for="edit-standard">${escapeHtml(t("standardTargetLabel"))}</label><div class="input-with-unit"><input class="control" id="edit-standard" type="number" min="0" step="0.01" value="${cc.standard ?? ""}"><span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span></div></div>
-        <div class="input-group field"><label for="edit-days">${escapeHtml(t("planDaysLabel"))}</label><input class="control" id="edit-days" type="number" min="1" step="1" value="${cc.days}"></div>
-        <div class="calc-preview" id="target-preview"></div>
         <div class="formula-note">${escapeHtml(t("targetIndependentAttendance"))}</div>`;
       $("#drawer-footer").innerHTML = `<button class="btn" type="button" id="target-cancel">${escapeHtml(t("cancel"))}</button><button class="btn btn-primary" type="button" id="target-save">${escapeHtml(t("save"))}</button>`;
       showDrawer();
-      const updatePreview = () => {
-        const standardValue = $("#edit-standard").value;
-        const standard = standardValue === "" ? null : Number(standardValue);
-        const days = Number($("#edit-days").value);
-        const rest = restDates(cc).length;
-        const available = Math.max(0, days - rest);
-        $("#target-preview").innerHTML = `
-          <div><span>${escapeHtml(t("calcRest"))}</span><strong>${rest}</strong></div>
-          <div><span>${escapeHtml(t("calcAvailable"))}</span><strong>${available}</strong></div>
-          <div><span>${escapeHtml(t("calcFinal"))}</span><strong>${money(standard)}</strong></div>`;
-      };
-      ["edit-standard", "edit-days"].forEach((id) => $(`#${id}`).addEventListener("input", updatePreview));
-      updatePreview();
       $("#target-cancel").addEventListener("click", closeDrawer);
       $("#target-save").addEventListener("click", () => {
         const standardValue = $("#edit-standard").value;
         const standard = standardValue === "" ? null : Number(standardValue);
-        const days = Number($("#edit-days").value);
         if (standard !== null && standard < 0) return drawerError(t("targetMustBePositive"));
-        if (!days || days <= 0) return drawerError(t("daysMustBePositive"));
         cc.standard = standard;
-        cc.days = days;
         config().meta.updatedAt = new Date().toISOString();
         closeDrawer();
         renderAll();
@@ -1851,15 +1783,12 @@
         title: t("batchTitle"),
         body: `<p>${escapeHtml(t("batchBody"))}</p>
           <div class="input-group field"><label for="batch-target">${escapeHtml(t("standardTargetLabel"))}</label><div class="input-with-unit"><input class="control" id="batch-target" type="number" min="0" step="0.01"><span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span></div></div>
-          <div class="input-group field"><label for="batch-days">${escapeHtml(t("batchDays"))}</label><input class="control" id="batch-days" type="number" min="1" step="1" value="${config().meta.days}"></div>
           <div class="modal-warning">${escapeHtml(t("applyTo", { n: selected.length }))}</div>`,
         confirm: t("save"),
         onConfirm: () => {
           const targetValue = $("#batch-target").value;
-          const days = Number($("#batch-days").value);
           if (targetValue === "" || Number(targetValue) < 0) return modalError(t("targetMustBePositive"));
-          if (!days || days <= 0) return modalError(t("daysMustBePositive"));
-          selected.forEach((cc) => { cc.standard = Number(targetValue); cc.days = days; });
+          selected.forEach((cc) => { cc.standard = Number(targetValue); });
           config().meta.updatedAt = new Date().toISOString();
           state.selected.clear();
           closeModal();
@@ -1926,14 +1855,13 @@
       const headers = [
         t("businessLine"), t("month"), t("currency"), t("configStatus"), t("targetVersion"),
         t("ccName"), t("email"), t("team"), t("accountStatus"), t("standardTarget"),
-        t("planDays"), t("restDays"), t("availableDays"),
-        t("restRange"), t("restReason"), t("leadAssignment")
+        t("restDays"), t("restRange"), t("restReason"), t("leadAssignment")
       ];
       const body = rows.map((cc) => [
         lineName(), state.month, LINES[state.line].currency,
         config().meta.status === "effective" ? t("effective") : t("draft"),
         `v${config().meta.version}`, cc.name, cc.email, cc.team, t(cc.status),
-        cc.standard ?? "", cc.days, restDates(cc).length, availableDays(cc),
+        cc.standard ?? "", restDates(cc).length,
         cc.rests.map((rest) => `${rest.start}~${rest.end}`).join("; "),
         cc.rests.map((rest) => REASONS[rest.reason][state.lang]).join("; "),
         t(isRestingToday(cc) ? "notAssignableToday" : "assignableToday")
@@ -2148,7 +2076,6 @@
         context: { ...state.drawerContext },
         editingRestId: state.editingRestId,
         standard: $("#edit-standard")?.value,
-        days: $("#edit-days")?.value,
         restStart: $("#rest-start")?.value,
         restEnd: $("#rest-end")?.value,
         restReason: $("#rest-reason")?.value,
@@ -2161,7 +2088,6 @@
       return {
         context: { ...state.modalContext },
         batchTarget: $("#batch-target")?.value,
-        batchDays: $("#batch-days")?.value,
         attendanceStatus: $("#batch-attendance-status")?.value,
         attendanceStart: $("#batch-attendance-start")?.value,
         attendanceEnd: $("#batch-attendance-end")?.value,
@@ -2177,7 +2103,6 @@
       } else if (snapshot.context.kind === "batch") {
         renderBatchModal();
         if ($("#batch-target")) $("#batch-target").value = snapshot.batchTarget ?? "";
-        if ($("#batch-days")) $("#batch-days").value = snapshot.batchDays ?? "";
       } else if (snapshot.context.kind === "attendance-batch") {
         renderAttendanceBatchModal();
         if ($("#batch-attendance-status")) $("#batch-attendance-status").value = snapshot.attendanceStatus ?? "attendance";
@@ -2199,7 +2124,6 @@
       if (snapshot.context.type === "target") {
         openTargetDrawer(cc.id);
         if ($("#edit-standard")) $("#edit-standard").value = snapshot.standard ?? "";
-        if ($("#edit-days")) $("#edit-days").value = snapshot.days ?? cc.days;
         $("#edit-standard")?.dispatchEvent(new Event("input"));
       } else {
         state.editingRestId = snapshot.editingRestId;
