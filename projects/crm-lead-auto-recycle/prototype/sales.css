@@ -1,0 +1,247 @@
+.sales-page .page-intro {
+  align-items: center;
+}
+
+.sales-page .intro-actions {
+  align-items: stretch;
+}
+
+.sales-quota-pill {
+  min-height: 46px;
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #cbd9e9;
+  border-radius: 11px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(22, 39, 64, 0.03);
+}
+
+.sales-quota-pill > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.sales-quota-pill > div {
+  display: grid;
+}
+
+.sales-quota-pill span {
+  color: var(--muted);
+  font-size: 8px;
+}
+
+.sales-quota-pill strong {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.sales-quota-pill small {
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.sales-panel {
+  box-shadow: var(--shadow);
+}
+
+.sales-freeze-summary {
+  min-height: 25px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  color: var(--green);
+  background: var(--green-soft);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.sales-freeze-summary svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sales-filters {
+  gap: 7px;
+}
+
+.sales-filters .search-box {
+  min-width: 240px;
+}
+
+.sales-filters select {
+  max-width: 148px;
+}
+
+.sales-table-wrap table {
+  min-width: 1060px;
+}
+
+.sales-table-wrap td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.freeze-badge {
+  width: fit-content;
+  min-height: 23px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: 8.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.freeze-badge svg {
+  width: 12px;
+  height: 12px;
+}
+
+.freeze-badge.frozen {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+.freeze-badge.unfrozen {
+  color: var(--muted);
+  background: #edf1f5;
+}
+
+.row-action {
+  min-height: 29px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 8.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.row-action svg {
+  width: 12px;
+  height: 12px;
+}
+
+.row-action.freeze {
+  color: var(--accent);
+  border-color: #c9d8eb;
+  background: var(--accent-soft);
+}
+
+.row-action.freeze:hover {
+  color: #ffffff;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.row-action.release {
+  color: var(--red);
+  border-color: #efd0d3;
+  background: var(--red-soft);
+}
+
+.row-action.release:hover {
+  color: #ffffff;
+  border-color: var(--red);
+  background: var(--red);
+}
+
+.sales-action-note {
+  color: var(--muted-2);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.sales-modal {
+  width: min(510px, 100%);
+}
+
+.effect-note {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: 1px solid #c9ddd7;
+  border-radius: 11px;
+  background: var(--green-soft);
+}
+
+.effect-note.is-warning {
+  border-color: #efd9ae;
+  background: var(--amber-soft);
+}
+
+.effect-note strong {
+  display: block;
+  color: var(--ink);
+  font-size: 9.5px;
+}
+
+.effect-note p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  line-height: 1.55;
+}
+
+.quota-full-state {
+  padding: 15px;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  border-radius: 12px;
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+.quota-full-state svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.quota-full-state p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+@media (max-width: 780px) {
+  .sales-page .intro-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sales-quota-pill {
+    justify-content: space-between;
+  }
+
+  .sales-quota-pill small {
+    margin-left: auto;
+  }
+
+  .sales-filters select {
+    max-width: none;
+    min-width: calc(50% - 4px);
+  }
+}
+
+@media (max-width: 480px) {
+  .sales-filters select {
+    min-width: 100%;
+  }
+}

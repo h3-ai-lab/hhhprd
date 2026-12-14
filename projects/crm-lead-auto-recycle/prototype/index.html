@@ -9,8 +9,10 @@
   <link rel="preconnect" href="https://miaoda.feishu.cn">
   <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./rules.css">
   <link rel="stylesheet" href="./components.css">
   <link rel="stylesheet" href="./overlays.css">
+  <link rel="stylesheet" href="./sales.css">
 </head>
 <body>
   <svg class="svg-sprite" aria-hidden="true">
@@ -45,12 +47,12 @@
         </div>
       </div>
       <nav class="side-nav" aria-label="主导航">
-        <div class="nav-group-label" id="nav-settings-label">销售设置</div>
+        <div class="nav-group-label" id="nav-settings-label">销售管理</div>
+        <button class="nav-item" data-view="sales">
+          <svg><use href="#i-user"></use></svg><span id="nav-sales">我的跟进</span>
+        </button>
         <button class="nav-item" data-view="rules">
           <svg><use href="#i-sliders"></use></svg><span id="nav-rules">回收规则</span>
-        </button>
-        <button class="nav-item" data-view="records">
-          <svg><use href="#i-history"></use></svg><span id="nav-records">回收记录</span>
         </button>
         <button class="nav-item" data-view="locks">
           <svg><use href="#i-lock"></use></svg><span id="nav-locks">锁定线索</span>
@@ -99,6 +101,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./data.js"></script>
+  <script src="./sales.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

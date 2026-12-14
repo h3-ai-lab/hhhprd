@@ -32,9 +32,14 @@
     }
   })();
 
+  const initialView = (() => {
+    const requested = new URLSearchParams(window.location.search).get("view");
+    return ["sales", "rules", "locks"].includes(requested) ? requested : "rules";
+  })();
+
   const state = {
     language: initialLanguage,
-    view: "rules",
+    view: initialView,
     line: "thailand",
     saved: clone(initialConfigs),
     drafts: clone(initialConfigs),
@@ -78,17 +83,19 @@
 
   function applyChrome() {
     document.documentElement.lang = state.language === "zh" ? "zh-CN" : "en";
-    document.title = `Dino CRM · ${t("pageTitle")}`;
-    document.querySelector("#brand-subtitle").textContent = t("brandSubtitle");
+    const salesView = state.view === "sales";
+    document.title = `Dino CRM · ${t(salesView ? "salesPageTitle" : "pageTitle")}`;
+    document.querySelector("#brand-subtitle").textContent = t(salesView ? "brandSales" : "brandSubtitle");
     document.querySelector("#nav-settings-label").textContent = t("navSettings");
+    document.querySelector("#nav-sales").textContent = t("navSales");
     document.querySelector("#nav-rules").textContent = t("navRules");
-    document.querySelector("#nav-records").textContent = t("navRecords");
     document.querySelector("#nav-locks").textContent = t("navLocks");
     document.querySelector("#nav-note-title").textContent = t("navNoteTitle");
     document.querySelector("#nav-note-copy").textContent = t("navNoteCopy");
-    document.querySelector("#breadcrumb").textContent = t("breadcrumb");
-    document.querySelector("#page-title").textContent = t("pageTitle");
-    document.querySelector("#account-role").textContent = t("accountRole");
+    document.querySelector("#breadcrumb").textContent = t(salesView ? "salesCrumb" : "breadcrumb");
+    document.querySelector("#page-title").textContent = t(salesView ? "salesPageTitle" : "pageTitle");
+    document.querySelector("#account-name").textContent = salesView ? t("accountNameSales") : "Kelly Wu";
+    document.querySelector("#account-role").textContent = t(salesView ? "accountRoleSales" : "accountRole");
     document.querySelector("#menu-toggle").setAttribute("aria-label", t("menu"));
     document.querySelector("#lang-switch").setAttribute("aria-label", state.language === "zh" ? "Switch to English" : "切换到中文");
     document.querySelectorAll("#lang-switch span").forEach((element) => {
@@ -423,7 +430,10 @@
 
   function render() {
     applyChrome();
-    if (state.view === "records") renderRecords();
+    if (state.view === "sales" && window.SalesCenter) {
+      window.SalesCenter.render({ t, esc, icon, lineLabel, showToast, locks: state.locks });
+    }
+    else if (state.view === "records") renderRecords();
     else if (state.view === "locks") renderLocks();
     else renderRules();
   }
@@ -745,6 +755,7 @@
   document.addEventListener("click", (event) => {
     const viewButton = event.target.closest(".nav-item[data-view]");
     if (viewButton) {
+      if (state.view === "sales" && window.SalesCenter) window.SalesCenter.closeOverlay();
       state.view = viewButton.dataset.view;
       sidebar.classList.remove("open");
       render();
@@ -758,7 +769,7 @@
       state.language = state.language === "zh" ? "en" : "zh";
       try { localStorage.setItem(STORAGE_LANG, state.language); } catch {}
       render();
-      renderOverlay();
+      if (state.view !== "sales") renderOverlay();
       return;
     }
     const actionTarget = event.target.closest("[data-action]");
