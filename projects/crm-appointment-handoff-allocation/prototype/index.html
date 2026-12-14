@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#6735c3">
+  <title>预约承接分配 · Dino CRM</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航" data-aria-zh="主导航" data-aria-en="Main navigation">
+      <div class="brand">
+        <span class="brand-mark">D</span>
+        <span class="brand-name">Dino CRM</span>
+      </div>
+      <div class="nav-group-label" data-zh="销售管理" data-en="Sales Management">销售管理</div>
+      <nav class="nav-list">
+        <button class="nav-item active" type="button" id="currentNav" aria-current="page">
+          <span class="nav-icon">⇄</span>
+          <span data-zh="预约承接分配" data-en="Appointment Handoff">预约承接分配</span>
+        </button>
+      </nav>
+      <div class="sidebar-note">
+        <span class="status-dot"></span>
+        <span data-zh="服务运行正常" data-en="Service operational">服务运行正常</span>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="menuToggle" type="button" aria-label="展开导航" data-aria-zh="展开导航" data-aria-en="Open navigation">☰</button>
+          <div class="breadcrumbs">
+            <span data-zh="销售管理" data-en="Sales Management">销售管理</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current" data-zh="预约承接分配" data-en="Appointment Handoff">预约承接分配</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="language-switch" role="group" aria-label="语言切换" data-aria-zh="语言切换" data-aria-en="Language switch">
+            <button type="button" class="lang-button" data-lang="zh">中</button>
+            <button type="button" class="lang-button" data-lang="en">EN</button>
+          </div>
+          <div class="account-chip">
+            <span class="account-avatar">H</span>
+            <span class="account-copy">
+              <strong>huhaihao</strong>
+              <small data-zh="销售负责人" data-en="Sales Lead">销售负责人</small>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-heading">
+          <div>
+            <h1 data-zh="预约承接分配" data-en="Appointment Handoff">预约承接分配</h1>
+            <p data-zh="在 TMK 确认预约后，把已预约线索分配给具备履约容量和承接梯度的 CC。" data-en="Assign booked leads to CCs with available capacity and handoff weight after TMK confirms the appointment.">在 TMK 确认预约后，把已预约线索分配给具备履约容量和承接梯度的 CC。</p>
+          </div>
+          <div class="sync-meta">
+            <span data-zh="最近同步" data-en="Last synced">最近同步</span>
+            <strong>2026-12-14 19:04</strong>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="预约承接分配页签" data-aria-zh="预约承接分配页签" data-aria-en="Appointment handoff tabs">
+          <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="tasks" data-zh="分配任务" data-en="Assignment Tasks">分配任务</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="capacity" data-zh="CC 承接情况" data-en="CC Capacity">CC 承接情况</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="rules" data-zh="规则设置" data-en="Rule Settings">规则设置</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="logs" data-zh="操作记录" data-en="Activity Log">操作记录</button>
+        </div>
+
+        <section class="panel active" id="panel-tasks" role="tabpanel">
+          <div class="metric-grid" id="taskMetrics"></div>
+          <div class="card">
+            <div class="filter-grid task-filters">
+              <label class="field">
+                <span data-zh="业务线" data-en="Business Line">业务线</span>
+                <select id="taskBusiness"></select>
+              </label>
+              <label class="field">
+                <span data-zh="承接团队" data-en="Handoff Team">承接团队</span>
+                <select id="taskTeam"></select>
+              </label>
+              <label class="field">
+                <span data-zh="任务状态" data-en="Task Status">任务状态</span>
+                <select id="taskStatus"></select>
+              </label>
+              <label class="field">
+                <span data-zh="分配方式" data-en="Assignment Mode">分配方式</span>
+                <select id="taskMode"></select>
+              </label>
+              <label class="field">
+                <span data-zh="预约开始日期" data-en="Appointment From">预约开始日期</span>
+                <input type="date" id="taskDateFrom">
+              </label>
+              <label class="field">
+                <span data-zh="预约结束日期" data-en="Appointment To">预约结束日期</span>
+                <input type="date" id="taskDateTo">
+              </label>
+              <label class="field field-search">
+                <span data-zh="搜索" data-en="Search">搜索</span>
+                <input type="search" id="taskSearch" placeholder="用户 ID、学生姓名或预约编号" data-ph-zh="用户 ID、学生姓名或预约编号" data-ph-en="User ID, student name, or appointment ID">
+              </label>
+              <div class="filter-actions">
+                <button class="button ghost" type="button" id="resetTaskFilters" data-zh="重置" data-en="Reset">重置</button>
+                <button class="button secondary" type="button" id="exportTasks" data-zh="导出 .xls" data-en="Export .xls">导出 .xls</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="taskTableWrap"></div>
+            <div class="pagination" id="taskPagination"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-capacity" role="tabpanel">
+          <div class="card">
+            <div class="filter-grid capacity-filters">
+              <label class="field">
+                <span data-zh="业务线" data-en="Business Line">业务线</span>
+                <select id="capacityBusiness"></select>
+              </label>
+              <label class="field">
+                <span data-zh="承接团队" data-en="Handoff Team">承接团队</span>
+                <select id="capacityTeam"></select>
+              </label>
+              <label class="field">
+                <span data-zh="业务日期" data-en="Business Date">业务日期</span>
+                <input type="date" id="capacityDate" value="2026-12-14">
+              </label>
+              <div class="filter-actions">
+                <button class="button secondary" type="button" id="exportCapacity" data-zh="导出 .xls" data-en="Export .xls">导出 .xls</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="capacityTableWrap"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-rules" role="tabpanel">
+          <div class="rules-layout">
+            <div class="card rules-form-card">
+              <div class="card-head">
+                <div>
+                  <h2 data-zh="业务线承接规则" data-en="Business Line Handoff Rules">业务线承接规则</h2>
+                  <p data-zh="修改只影响之后产生的新分配和人工改派。" data-en="Changes only affect new assignments and manual reassignments created afterward.">修改只影响之后产生的新分配和人工改派。</p>
+                </div>
+                <span class="version-pill" id="ruleVersion"></span>
+              </div>
+              <div class="form-section">
+                <label class="field">
+                  <span data-zh="业务线" data-en="Business Line">业务线</span>
+                  <select id="ruleBusiness"></select>
+                </label>
+                <div class="switch-row">
+                  <div>
+                    <strong data-zh="启用自动承接" data-en="Enable automatic handoff">启用自动承接</strong>
+                    <p data-zh="关闭后，新预约不再自动分配，已分配任务不受影响。" data-en="When off, new appointments are not auto-assigned. Existing assignments remain unchanged.">关闭后，新预约不再自动分配，已分配任务不受影响。</p>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="ruleEnabled">
+                    <span class="switch-track"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-section">
+                <h3 data-zh="承接团队" data-en="Handoff Teams">承接团队</h3>
+                <div class="team-options" id="ruleTeams"></div>
+                <p class="field-error" id="ruleTeamsError"></p>
+              </div>
+              <div class="form-section">
+                <h3 data-zh="时间与容量" data-en="Time and Capacity">时间与容量</h3>
+                <div class="form-grid">
+                  <label class="field">
+                    <span data-zh="每日开始时间" data-en="Daily Start Time">每日开始时间</span>
+                    <input type="time" id="ruleStart">
+                  </label>
+                  <label class="field">
+                    <span data-zh="每日结束时间" data-en="Daily End Time">每日结束时间</span>
+                    <input type="time" id="ruleEnd">
+                  </label>
+                  <div class="field">
+                    <span data-zh="预约时长口径" data-en="Appointment Duration Source">预约时长口径</span>
+                    <div class="readonly-value" data-zh="以预约计划起止时间为准" data-en="Use appointment start and end time">以预约计划起止时间为准</div>
+                  </div>
+                  <label class="field">
+                    <span data-zh="前后缓冲时间（分钟）" data-en="Buffer Before/After (min)">前后缓冲时间（分钟）</span>
+                    <input type="number" id="ruleBuffer" min="0" max="60" step="5">
+                  </label>
+                  <label class="field">
+                    <span data-zh="最大并行数" data-en="Max Concurrent">最大并行数</span>
+                    <input type="number" id="ruleParallel" min="1" max="3" step="1">
+                  </label>
+                </div>
+                <div class="form-error" id="ruleError" role="alert"></div>
+              </div>
+              <div class="form-footer">
+                <span class="dirty-state" id="ruleDirtyState"></span>
+                <div class="footer-actions">
+                  <button class="button ghost" type="button" id="ruleReset" data-zh="恢复已保存" data-en="Restore Saved">恢复已保存</button>
+                  <button class="button primary" type="button" id="ruleSave" data-zh="保存设置" data-en="Save Settings">保存设置</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="card policy-card">
+              <h2 data-zh="固定承接规则" data-en="Fixed Handoff Policy">固定承接规则</h2>
+              <div class="policy-block">
+                <span class="policy-label" data-zh="梯度来源" data-en="Weight Source">梯度来源</span>
+                <strong data-zh="前 7 个完整自然日综合排名" data-en="Composite ranking over the last 7 complete days">前 7 个完整自然日综合排名</strong>
+                <p data-zh="GMV / Leads、Orders / Leads、Appointments / Leads 三项排名取平均。" data-en="Average rank across GMV / Leads, Orders / Leads, and Appointments / Leads.">GMV / Leads、Orders / Leads、Appointments / Leads 三项排名取平均。</p>
+              </div>
+              <div class="tier-list">
+                <div><span class="tier-badge tier-4">4</span><span data-zh="前 33%" data-en="Top 33%">前 33%</span></div>
+                <div><span class="tier-badge tier-3">3</span><span data-zh="中间 33%" data-en="Middle 33%">中间 33%</span></div>
+                <div><span class="tier-badge tier-1">1</span><span data-zh="后 33%" data-en="Bottom 33%">后 33%</span></div>
+                <div><span class="tier-badge tier-0">0</span><span data-zh="新人与停配人员" data-en="New hires and paused CCs">新人与停配人员</span></div>
+              </div>
+              <div class="policy-block compact">
+                <span class="policy-label" data-zh="刷新时间" data-en="Refresh Time">刷新时间</span>
+                <strong data-zh="每天 19:00 计算，次日 00:00 生效" data-en="Calculated daily at 19:00, effective at 00:00 next day">每天 19:00 计算，次日 00:00 生效</strong>
+              </div>
+              <div class="policy-block compact">
+                <span class="policy-label" data-zh="自动承接限制" data-en="Automatic Limits">自动承接限制</span>
+                <strong data-zh="近 5 日无成交每日最多 5 条" data-en="No sales in 5 days: max 5 per day">近 5 日无成交每日最多 5 条</strong>
+                <p data-zh="包括新线索分配和预约二次分配；近 14 日无成交停止自动分配。" data-en="Includes new lead routing and appointment handoff. No sales in 14 days pauses automatic allocation.">包括新线索分配和预约二次分配；近 14 日无成交停止自动分配。</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-logs" role="tabpanel">
+          <div class="card">
+            <div class="filter-grid log-filters">
+              <label class="field">
+                <span data-zh="业务线" data-en="Business Line">业务线</span>
+                <select id="logBusiness"></select>
+              </label>
+              <label class="field">
+                <span data-zh="操作类型" data-en="Action">操作类型</span>
+                <select id="logAction"></select>
+              </label>
+              <label class="field">
+                <span data-zh="操作人" data-en="Operator">操作人</span>
+                <select id="logOperator"></select>
+              </label>
+              <label class="field">
+                <span data-zh="操作日期" data-en="Action Date">操作日期</span>
+                <input type="date" id="logDate">
+              </label>
+              <label class="field field-search">
+                <span data-zh="搜索" data-en="Search">搜索</span>
+                <input type="search" id="logSearch" placeholder="预约编号、原因或 CC" data-ph-zh="预约编号、原因或 CC" data-ph-en="Appointment ID, reason, or CC">
+              </label>
+              <div class="filter-actions">
+                <button class="button ghost" type="button" id="resetLogFilters" data-zh="重置" data-en="Reset">重置</button>
+                <button class="button secondary" type="button" id="exportLogs" data-zh="导出 .xls" data-en="Export .xls">导出 .xls</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="logTableWrap"></div>
+            <div class="pagination" id="logPagination"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="mobile-backdrop" id="mobileBackdrop"></div>
+  <div class="overlay" id="drawerOverlay" hidden>
+    <div class="overlay-backdrop" data-close="drawer"></div>
+    <aside class="drawer" id="detailDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle"></aside>
+  </div>
+  <div class="overlay" id="modalOverlay" hidden>
+    <div class="overlay-backdrop" data-close="modal"></div>
+    <div class="modal" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

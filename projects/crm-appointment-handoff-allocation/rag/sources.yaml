@@ -1,0 +1,26 @@
+version: 1
+sources:
+  - id: lark-tracy-lead-allocation-20261207
+    type: lark_message
+    name: Tracy 12 月 7 日线索分配规则说明
+    purpose: 近期 7 天指标、4/3/1 权重、TMK 权重和新人与无成交限制
+  - id: lark-lead-allocation-7d
+    type: lark_sheet
+    name: "[202612 - VN] Sales Team Performance / Lead Allocation 7D"
+    purpose: 权重计算字段、公式、刷新时点与人员分组
+  - id: crm-live-sales-center-20261214
+    type: crm_snapshot
+    name: 线上 CRM 销售中心与分配设置
+    purpose: current_cc、销售预约时间、权重配置与列表实际操作
+  - id: crm-calendar-and-attendance-prototypes
+    type: local_reference
+    name: 预约日历与出勤休息交互参考
+    purpose: 45 分钟预约块、休假阻断自动分配和按时间查看承接占用
+  - id: req-sales-001
+    type: local_repo
+    path: ../../crm-gmv-target-attendance/prd/PRD.md
+    purpose: 出勤与休息区间、休息仅阻止新分配且不自动转派已有线索
+  - id: req-cc-006
+    type: local_repo
+    path: ../../crm-cc-appointment-calendar/prd/PRD.md
+    purpose: 有效预约的计划开始与结束时间、出勤休假状态和时间冲突口径
