@@ -783,6 +783,7 @@
         registerRest: "登记休息",
         editRest: "编辑休息",
         selectedCount: "已选择 {n} 位 CC",
+        selectAll: "全选",
         resultCount: "共 {n} 位 CC",
         noResults: "没有符合筛选条件的 CC",
         noResultsHint: "调整搜索或筛选条件后重试。",
@@ -793,16 +794,16 @@
         batchAttendance: "批量设置",
         attendanceLockNote: "业务线当前日期为 {date}；今天以前为历史，只能查看。",
         batchAttendanceTitle: "批量设置出勤与休息",
-        batchAttendanceBody: "统一设置当前业务线全部在岗 CC 的日期状态，不受列表搜索和团队筛选影响。",
-        batchAttendanceScope: "适用 {n} 位在岗 CC",
+        batchAttendanceBody: "统一设置已勾选在岗 CC 的日期状态。",
+        batchAttendanceScope: "已勾选 {n} 位在岗 CC",
         batchAttendanceStatus: "设置状态",
-        fullAttendance: "全员出勤",
-        fullRest: "全员休息",
-        batchAttendanceHint: "全员出勤会清除日期范围内已有休息；全员休息只补齐尚未休息的日期。",
+        fullAttendance: "出勤",
+        fullRest: "休息",
+        batchAttendanceHint: "出勤会清除日期范围内已有休息；休息只补齐尚未休息的日期。",
         batchAttendanceResult: "已更新 {n} 位在岗 CC 的 {days} 天状态",
         batchDatesRequired: "请选择开始日期和结束日期。",
         batchPastDate: "只能设置业务线今天及以后的日期。",
-        batchRestReasonRequired: "全员休息时请选择休息原因。",
+        batchRestReasonRequired: "设置休息时请选择休息原因。",
         historyLocked: "历史锁定",
         historyLockedHint: "包含今天以前日期的休息记录不可修改或删除。",
         attendanceManual: "管理出勤",
@@ -962,6 +963,7 @@
         registerRest: "Add rest",
         editRest: "Edit rest",
         selectedCount: "{n} CC selected",
+        selectAll: "Select all",
         resultCount: "{n} CCs",
         noResults: "No CC matches the current filters",
         noResultsHint: "Adjust the search or filters and try again.",
@@ -972,16 +974,16 @@
         batchAttendance: "Batch set",
         attendanceLockNote: "Business-line date: {date}. Dates before today are historical and view-only.",
         batchAttendanceTitle: "Batch attendance and rest",
-        batchAttendanceBody: "Set the same date status for all active CCs in the current business line, regardless of list search or team filters.",
-        batchAttendanceScope: "Applies to {n} active CCs",
+        batchAttendanceBody: "Set the same date status for the selected active CCs.",
+        batchAttendanceScope: "{n} active CCs selected",
         batchAttendanceStatus: "Status",
-        fullAttendance: "All attend",
-        fullRest: "All rest",
-        batchAttendanceHint: "All attend clears existing rest in the date range; all rest only fills dates not already set as rest.",
+        fullAttendance: "Attendance",
+        fullRest: "Rest",
+        batchAttendanceHint: "Attendance clears existing rest in the date range; rest only fills dates not already set as rest.",
         batchAttendanceResult: "Updated {days} days for {n} active CCs",
         batchDatesRequired: "Select a start date and end date.",
         batchPastDate: "Only today and future dates can be set in this business line.",
-        batchRestReasonRequired: "Select a reason when setting all CCs to rest.",
+        batchRestReasonRequired: "Select a reason when setting the selected CCs to rest.",
         historyLocked: "History locked",
         historyLockedHint: "Rest records containing a date before today cannot be edited or deleted.",
         attendanceManual: "Manage attendance",
@@ -1140,6 +1142,7 @@
       attendanceTeam: "ALL",
       attendanceAccount: "active",
       selected: new Set(),
+      attendanceSelected: new Set(),
       loading: false,
       editingRestId: null,
       drawerContext: null,
@@ -1533,7 +1536,7 @@
       const editable = config().meta.status === "draft";
       $("#cc-table").innerHTML = `<table>
         <thead><tr>
-          <th><input type="checkbox" class="check" id="select-all" aria-label="Select all"></th>
+          <th><input type="checkbox" class="check" id="select-all" aria-label="${escapeHtml(t("selectAll"))}"></th>
           <th>${escapeHtml(t("ccName"))}</th>
           <th>${escapeHtml(t("team"))}</th>
           <th>${escapeHtml(t("accountStatus"))}</th>
@@ -1584,11 +1587,12 @@
       $("#attendance-lock-note").textContent = t("attendanceLockNote", { date: dateLabel(BUSINESS_TODAY) });
       if (!rows.length) {
         $("#attendance-table").innerHTML = `<div class="empty-state"><strong>${escapeHtml(t("noResults"))}</strong><span>${escapeHtml(t("noResultsHint"))}</span><button class="btn" type="button" id="clear-attendance">${escapeHtml(t("clearFilters"))}</button></div>`;
-        $("#attendance-count").textContent = t("resultCount", { n: 0 });
+        $("#attendance-count").textContent = `${t("selectedCount", { n: state.attendanceSelected.size })} · ${t("resultCount", { n: 0 })}`;
         $("#clear-attendance")?.addEventListener("click", () => {
           state.attendanceSearch = "";
           state.attendanceTeam = "ALL";
           state.attendanceAccount = "ALL";
+          state.attendanceSelected.clear();
           $("#attendance-search").value = "";
           renderTeamOptions();
           renderAttendanceBody();
@@ -1597,6 +1601,7 @@
       }
       $("#attendance-table").innerHTML = `<table>
         <thead><tr>
+          <th><input type="checkbox" class="check" id="select-all-attendance" aria-label="${escapeHtml(t("selectAll"))}"></th>
           <th>${escapeHtml(t("ccName"))}</th>
           <th>${escapeHtml(t("team"))}</th>
           <th>${escapeHtml(t("accountStatus"))}</th>
@@ -1608,6 +1613,7 @@
         </tr></thead>
         <tbody>${rows.map((cc) => `
           <tr>
+            <td><input type="checkbox" class="check attendance-row-check" data-id="${cc.id}" aria-label="${escapeHtml(cc.name)}" ${state.attendanceSelected.has(cc.id) ? "checked" : ""} ${cc.status === "active" ? "" : "disabled"}></td>
             <td><div class="cc-cell"><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)}</span></div></td>
             <td>${escapeHtml(cc.team)}</td>
             <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
@@ -1618,7 +1624,20 @@
             <td><button class="link-button" type="button" data-rest-action="${cc.id}" ${cc.status === "active" && config().meta.status !== "archived" ? "" : "disabled"}>${escapeHtml(t("attendanceManual"))}</button></td>
           </tr>`).join("")}</tbody>
       </table>`;
-      $("#attendance-count").textContent = t("resultCount", { n: rows.length });
+      $("#attendance-count").textContent = `${t("selectedCount", { n: state.attendanceSelected.size })} · ${t("resultCount", { n: rows.length })}`;
+      const selectableRows = rows.filter((cc) => cc.status === "active");
+      $("#select-all-attendance").checked = selectableRows.length > 0 && selectableRows.every((cc) => state.attendanceSelected.has(cc.id));
+      $("#select-all-attendance").disabled = selectableRows.length === 0;
+      $("#select-all-attendance").addEventListener("change", (event) => {
+        if (event.target.checked) selectableRows.forEach((cc) => state.attendanceSelected.add(cc.id));
+        else selectableRows.forEach((cc) => state.attendanceSelected.delete(cc.id));
+        renderAttendanceBody();
+      });
+      $$(".attendance-row-check").forEach((checkbox) => checkbox.addEventListener("change", () => {
+        if (checkbox.checked) state.attendanceSelected.add(checkbox.dataset.id);
+        else state.attendanceSelected.delete(checkbox.dataset.id);
+        renderAttendanceBody();
+      }));
       $$("[data-rest-action]").forEach((button) => button.addEventListener("click", () => openRestDrawer(button.dataset.restAction)));
     }
 
@@ -1837,15 +1856,15 @@
 
     function renderAttendanceBatchModal() {
       if (config().meta.status === "archived") return toast(t("cannotEditHistory"), true);
-      const active = activeCCs();
-      if (!active.length) return toast(t("exportEmpty"), true);
+      const selected = config().ccs.filter((cc) => state.attendanceSelected.has(cc.id) && cc.status === "active");
+      if (!selected.length) return toast(t("selectFirst"), true);
       if (config().meta.status !== "draft") startAdjustment();
       const defaultDate = editableStart();
       showModal({
         context: { kind: "attendance-batch" },
         title: t("batchAttendanceTitle"),
         body: `<p>${escapeHtml(t("batchAttendanceBody"))}</p>
-          <div class="identity-block"><div class="avatar">${active.length}</div><div><strong>${escapeHtml(t("batchAttendanceScope", { n: active.length }))}</strong><span>${escapeHtml(lineName())} · ${escapeHtml(monthLabel(state.month))}</span></div></div>
+          <div class="identity-block"><div class="avatar">${selected.length}</div><div><strong>${escapeHtml(t("batchAttendanceScope", { n: selected.length }))}</strong><span>${escapeHtml(lineName())} · ${escapeHtml(monthLabel(state.month))}</span></div></div>
           <div class="inline-grid">
             <div class="field"><label for="batch-attendance-start">${escapeHtml(t("startDate"))}</label><input class="control" id="batch-attendance-start" type="date" min="${defaultDate}" max="${monthBounds().end}" value="${defaultDate}"></div>
             <div class="field"><label for="batch-attendance-end">${escapeHtml(t("endDate"))}</label><input class="control" id="batch-attendance-end" type="date" min="${defaultDate}" max="${monthBounds().end}" value="${defaultDate}"></div>
@@ -1868,15 +1887,16 @@
           if (start < monthBounds().start || end > monthBounds().end) return modalError(t("restOutOfMonth"));
           if (start < editableStart()) return modalError(t("batchPastDate"));
           if (status === "rest" && !reason) return modalError(t("batchRestReasonRequired"));
-          active.forEach((cc) => {
+          selected.forEach((cc) => {
             if (status === "attendance") clearRestRange(cc, start, end);
             else fillRestRange(cc, start, end, reason, note);
           });
           config().meta.updatedAt = new Date().toISOString();
           const days = eachDate(start, end).length;
+          state.attendanceSelected.clear();
           closeModal();
           renderAll();
-          toast(t("batchAttendanceResult", { n: active.length, days }));
+          toast(t("batchAttendanceResult", { n: selected.length, days }));
         }
       });
       const toggleReason = () => {
@@ -2028,6 +2048,7 @@
 
     function resetForContext() {
       state.selected.clear();
+      state.attendanceSelected.clear();
       state.team = "ALL";
       state.attendanceTeam = "ALL";
       state.ccSearch = "";
@@ -2077,14 +2098,17 @@
       });
       $("#attendance-search").addEventListener("input", () => {
         state.attendanceSearch = $("#attendance-search").value;
+        state.attendanceSelected.clear();
         renderAttendanceBody();
       });
       $("#attendance-team-filter").addEventListener("change", () => {
         state.attendanceTeam = $("#attendance-team-filter").value;
+        state.attendanceSelected.clear();
         renderAttendanceBody();
       });
       $("#attendance-account-filter").addEventListener("change", () => {
         state.attendanceAccount = $("#attendance-account-filter").value;
+        state.attendanceSelected.clear();
         renderAttendanceBody();
       });
       $("#batch-button").addEventListener("click", renderBatchModal);
