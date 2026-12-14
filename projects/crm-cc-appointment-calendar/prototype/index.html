@@ -532,6 +532,9 @@
     .summary-status { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 5px 8px; border-radius: 999px; color: var(--green); background: var(--green-soft); font-size: 10px; font-weight: 700; }
     .summary-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
     .query-time { color: #667085; font-size: 10px; white-space: nowrap; }
+    .attendance-legend { display: inline-flex; align-items: center; gap: 8px; color: #667085; font-size: 10px; }
+    .attendance-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .attendance-legend i { width: 6px; height: 6px; border-radius: 50%; }
     .calendar-scroll { max-height: calc(100vh - 300px); min-height: 360px; overflow: auto; }
     .calendar-grid {
       width: max(100%, var(--calendar-min-width));
@@ -548,7 +551,7 @@
       z-index: 18;
       display: grid;
       place-items: center;
-      min-height: 58px;
+      min-height: 72px;
       border-right: 1px solid var(--line);
       color: #98a2b3;
       background: #fff;
@@ -557,9 +560,9 @@
       text-transform: uppercase;
     }
     .member-head {
-      min-height: 58px;
+      min-height: 72px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 9px;
       padding: 9px 12px;
       border-right: 1px solid var(--line);
@@ -567,10 +570,26 @@
     }
     .member-head:last-child { border-right: 0; }
     .member-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--member-color, var(--blue)); }
-    .member-head-copy { min-width: 0; }
+    .member-head-copy { min-width: 0; flex: 1; }
     .member-head strong, .member-head span { display: block; }
     .member-head strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
     .member-head span { margin-top: 1px; color: var(--muted); font-size: 10px; }
+    .attendance-pill {
+      width: fit-content;
+      display: inline-flex !important;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px !important;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 8px !important;
+      font-weight: 750;
+      line-height: 1.5;
+    }
+    .attendance-pill::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .attendance-pill.present { color: var(--green); background: var(--green-soft); }
+    .attendance-pill.leave { color: var(--amber); background: var(--amber-soft); }
+    .attendance-pill.unknown { color: #667085; background: #f2f4f7; }
     .member-count { margin-left: auto; padding: 2px 7px; border-radius: 999px; color: #475467; background: #f1f4f8; font-size: 9px; font-weight: 750; }
     .calendar-body { min-height: 1728px; }
     .time-axis {
@@ -936,6 +955,7 @@
             <div class="summary-divider"></div>
             <span id="calendar-hint"></span>
             <span class="query-time" id="query-time"></span>
+            <span class="attendance-legend" id="attendance-legend"></span>
             <span class="summary-status" id="sync-status"><i></i><span></span></span>
           </div>
           <div id="calendar-root"></div>
@@ -1042,6 +1062,12 @@
         chooseMembers: "选择成员",
         booked: "已预约",
         conflict: "时间冲突",
+        attendancePresent: "出勤",
+        attendanceLeave: "休假",
+        attendanceUnknown: "状态未知",
+        attendanceReasonAnnual: "年假",
+        attendanceReasonSick: "病假",
+        attendanceReasonTemporary: "临时休息",
         appointmentDetail: "预约详情",
         range: "预约时间",
         appointmentId: "预约 ID",
@@ -1132,6 +1158,12 @@
         chooseMembers: "Select members",
         booked: "Booked",
         conflict: "Time conflict",
+        attendancePresent: "Working",
+        attendanceLeave: "On leave",
+        attendanceUnknown: "Status unavailable",
+        attendanceReasonAnnual: "Annual leave",
+        attendanceReasonSick: "Sick leave",
+        attendanceReasonTemporary: "Temporary leave",
         appointmentDetail: "Appointment details",
         range: "Appointment time",
         appointmentId: "Appointment ID",
@@ -1210,6 +1242,11 @@
     ];
 
     const TODAY = new Date();
+    const LEAVE_INTERVALS = [
+      { memberId: "kumar", start: dateKey(TODAY), end: dateKey(TODAY), reasonKey: "attendanceReasonAnnual" },
+      { memberId: "nurul", start: dateKey(TODAY), end: addDays(dateKey(TODAY), 1), reasonKey: "attendanceReasonSick" },
+      { memberId: "mei", start: addDays(dateKey(TODAY), 2), end: addDays(dateKey(TODAY), 2), reasonKey: "attendanceReasonTemporary" }
+    ];
     const CALENDAR_PREF_KEY = "crm-appointment-calendar-preferences-v1";
 
     function readCalendarPreferences() {
@@ -1304,6 +1341,17 @@
       const date = new Date(`${key}T12:00:00`);
       date.setDate(date.getDate() + amount);
       return dateKey(date);
+    }
+
+    function attendanceForMember(memberId, date) {
+      const leave = LEAVE_INTERVALS.find((interval) => (
+        interval.memberId === memberId &&
+        date >= interval.start &&
+        date <= interval.end
+      ));
+      return leave
+        ? { state: "leave", reasonKey: leave.reasonKey }
+        : { state: "present", reasonKey: null };
     }
 
     function currentUser() {
@@ -1460,6 +1508,7 @@
       setText("status-column-label", t("statusColumn"));
       setText("appointment-column-label", t("appointmentColumn"));
       setText("action-column-label", t("actionColumn"));
+      document.getElementById("attendance-legend").innerHTML = `<span><i style="background:#087a55"></i>${escapeHtml(t("attendancePresent"))}</span><span><i style="background:#9a6700"></i>${escapeHtml(t("attendanceLeave"))}</span>`;
       setText("line-label", t("lineLabel"));
       setText("scope-label", t("scopeLabel"));
       setText("group-label", t("groupLabel"));
@@ -1774,11 +1823,16 @@
       const hours = Array.from({ length: 25 }, (_, index) => index);
       const head = members.map((member) => {
         const memberCount = visibleAppointmentsFor(member.id).length;
+        const attendance = attendanceForMember(member.id, state.date);
+        const attendanceLabel = attendance.state === "leave"
+          ? `${t("attendanceLeave")} · ${t(attendance.reasonKey)}`
+          : t(attendance.state === "present" ? "attendancePresent" : "attendanceUnknown");
         return `<div class="member-head" style="--member-color:${member.color}">
           <i class="member-dot"></i>
           <div class="member-head-copy">
             <strong>${escapeHtml(member.name)}</strong>
             <span>${escapeHtml(groupById(member.group)?.name || "")}</span>
+            <span class="attendance-pill ${attendance.state}" title="${escapeHtml(attendanceLabel)}">${escapeHtml(attendanceLabel)}</span>
           </div>
           <em class="member-count">${escapeHtml(format("memberCount", { n: memberCount }))}</em>
         </div>`;
