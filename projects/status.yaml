@@ -1,7 +1,12 @@
 version: 1
 updated_at: 2026-12-14
-source: "新增 CC 预约日历项目并从 CC 跟进工作台拆分预约日历能力；保留 LP 皮肤价格展示配置项目"
+source: "新增 CC GMV目标与出勤配置项目"
 projects:
+  - id: REQ-SALES-001
+    slug: crm-gmv-target-attendance
+    name: CC GMV目标与出勤配置
+    status: 待上传
+    lark_url: null
   - id: REQ-CC-006
     slug: crm-cc-appointment-calendar
     name: CC 预约日历

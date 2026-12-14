@@ -62,6 +62,7 @@ jobs:
           test -f hhhprd-site/prd-crm-cc-followup-workbench.html
           test -f hhhprd-site/prd-crm-cc-work-summary-notifications.html
           test -f hhhprd-site/prd-crm-cc-appointment-calendar.html
+          test -f hhhprd-site/prd-crm-gmv-target-attendance.html
           for project in projects/*/; do
             test -f "$project/project.yaml"
             test -f "$project/workflow/overrides.md"
@@ -85,6 +86,7 @@ jobs:
           cp hhhprd-site/prd-crm-cc-followup-workbench.html public/prd-crm-cc-followup-workbench.html
           cp hhhprd-site/prd-crm-cc-work-summary-notifications.html public/prd-crm-cc-work-summary-notifications.html
           cp hhhprd-site/prd-crm-cc-appointment-calendar.html public/prd-crm-cc-appointment-calendar.html
+          cp hhhprd-site/prd-crm-gmv-target-attendance.html public/prd-crm-gmv-target-attendance.html
           cp hhhprd-site/assets/dino-system-architecture.png public/assets/dino-system-architecture.png
           cp hhhprd-site/prd-referrals-rewards.html public/prd-referrals-rewards.html
           cp hhhprd-site/prd-first-contact.html public/prd-first-contact.html

@@ -1,0 +1,2038 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dino CRM GMV目标与出勤配置">
+  <title>GMV目标与出勤 · Dino CRM</title>
+  <style>
+    :root {
+      --nav: #10233f;
+      --nav-soft: #19395e;
+      --primary: #2f64d8;
+      --primary-dark: #244fae;
+      --primary-soft: #edf3ff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #dfe5ed;
+      --line-soft: #edf1f6;
+      --canvas: #f4f6f9;
+      --surface: #fff;
+      --green: #087a55;
+      --green-soft: #e8f8f1;
+      --amber: #9a6700;
+      --amber-soft: #fff7df;
+      --red: #b42318;
+      --red-soft: #fff0ee;
+      --purple: #6941c6;
+      --purple-soft: #f3efff;
+      --shadow: 0 16px 45px rgba(15, 34, 63, .18);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 224px minmax(0, 1fr); }
+    .sidebar {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #0c1d35 0%, #112c4b 100%);
+      color: #fff;
+    }
+    .brand {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--nav);
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 15px; }
+    .brand small { color: #a9bad1; font-size: 10px; }
+    .nav-section { margin-top: 16px; padding: 0 12px; }
+    .nav-label {
+      margin: 0 9px 8px;
+      color: #8297b1;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      color: #d6e0ed;
+      font-size: 13px;
+    }
+    .nav-item + .nav-item { margin-top: 3px; }
+    .nav-item.active { color: #fff; background: var(--nav-soft); box-shadow: inset 3px 0 0 #79a9ff; }
+    .nav-icon {
+      width: 18px;
+      color: #8fb5ef;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .sidebar-user {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 72px;
+      padding: 14px 18px;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+    }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      color: var(--nav);
+      background: #e5edfb;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sidebar-user strong, .sidebar-user span { display: block; }
+    .sidebar-user strong { font-size: 12px; }
+    .sidebar-user span { color: #9eb0c7; font-size: 10px; }
+    .workspace { min-width: 0; height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .breadcrumb { color: var(--muted); font-size: 11px; }
+    h1 { margin: 2px 0 0; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .language-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+    .language-switch button {
+      min-width: 38px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .language-switch button.active { color: var(--primary); background: #fff; box-shadow: 0 1px 4px rgba(15, 34, 63, .1); }
+    .content { min-height: 0; flex: 1; overflow: auto; padding: 18px 22px 28px; }
+    .context-card {
+      display: grid;
+      grid-template-columns: minmax(150px, .9fr) minmax(160px, .9fr) minmax(120px, .6fr) minmax(140px, .7fr);
+      gap: 16px;
+      align-items: end;
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .control {
+      width: 100%;
+      min-height: 37px;
+      padding: 7px 10px;
+      border: 1px solid #ced8e4;
+      border-radius: 8px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+    }
+    .control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 100, 216, .12); }
+    .control:disabled { color: #475467; background: #f6f8fb; }
+    .static-value {
+      min-height: 37px;
+      display: flex;
+      align-items: center;
+      padding: 7px 11px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    .status-pill {
+      display: inline-flex;
+      min-height: 26px;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-pill.draft { color: var(--amber); background: var(--amber-soft); }
+    .status-pill.effective { color: var(--green); background: var(--green-soft); }
+    .status-pill.archived { color: var(--muted); background: #eef2f6; }
+    .tabs {
+      display: flex;
+      gap: 2px;
+      margin-top: 13px;
+      padding: 0 4px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .tab {
+      position: relative;
+      min-height: 48px;
+      padding: 0 18px;
+      border: 0;
+      color: var(--muted);
+      background: transparent;
+      font-weight: 650;
+    }
+    .tab.active { color: var(--primary); }
+    .tab.active::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      bottom: -1px;
+      left: 12px;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--primary);
+    }
+    .notice {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border: 1px solid #f2d48d;
+      border-radius: 9px;
+      color: #744f00;
+      background: #fffaf0;
+      font-size: 12px;
+    }
+    .notice.error { border-color: #f2bbb5; color: var(--red); background: var(--red-soft); }
+    .view { margin-top: 14px; }
+    .month-layout { display: grid; grid-template-columns: minmax(440px, 1.1fr) minmax(350px, .9fr); gap: 14px; align-items: start; }
+    .panel { border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .panel-head {
+      min-height: 61px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-title { font-size: 15px; font-weight: 800; }
+    .panel-sub { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .panel-body { padding: 17px; }
+    .form-grid { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(170px, .8fr); gap: 15px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .input-with-unit { position: relative; }
+    .input-with-unit .control { padding-right: 56px; }
+    .unit-suffix {
+      position: absolute;
+      top: 50%;
+      right: 11px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 13px;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #f8fafc;
+    }
+    .switch-copy strong, .switch-copy span { display: block; }
+    .switch-copy strong { font-size: 12px; }
+    .switch-copy span { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+    .switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .track { width: 40px; height: 23px; border-radius: 99px; background: #cbd5e1; transition: .18s; position: relative; }
+    .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+      transition: .18s;
+    }
+    .switch input:checked + .track { background: var(--primary); }
+    .switch input:checked + .track::after { transform: translateX(17px); }
+    .switch input:disabled + .track { opacity: .5; }
+    .formula-note {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-left: 3px solid #9bb8ec;
+      border-radius: 0 8px 8px 0;
+      color: #40516a;
+      background: #f4f8ff;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 18px; }
+    .btn {
+      min-height: 36px;
+      padding: 7px 13px;
+      border: 1px solid #ced8e4;
+      border-radius: 8px;
+      color: #344054;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn:hover { border-color: #9fb0c5; background: #f9fbfd; }
+    .btn-primary { border-color: var(--primary); color: #fff; background: var(--primary); }
+    .btn-primary:hover { border-color: var(--primary-dark); background: var(--primary-dark); }
+    .btn-soft { border-color: #b9cdf2; color: var(--primary); background: var(--primary-soft); }
+    .btn-danger { border-color: #e8aaa4; color: var(--red); background: #fff; }
+    .btn-small { min-height: 29px; padding: 4px 9px; font-size: 11px; }
+    .btn:disabled { cursor: not-allowed; opacity: .5; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .summary-card {
+      min-height: 104px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .summary-card .label { color: var(--muted); font-size: 11px; }
+    .summary-card strong { display: block; margin-top: 9px; font-size: 22px; letter-spacing: -.03em; }
+    .summary-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .summary-card.primary { border-color: #c9d9f6; background: linear-gradient(180deg, #f7faff, #fff); }
+    .summary-card.warn strong { color: var(--amber); }
+    .health-list { margin-top: 14px; border-top: 1px solid var(--line); }
+    .health-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 1px; border-bottom: 1px solid var(--line-soft); font-size: 11px; }
+    .health-row:last-child { border-bottom: 0; }
+    .health-row span { color: var(--muted); }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .search-wrap { position: relative; min-width: 230px; flex: 1 1 280px; }
+    .search-wrap .control { padding-left: 32px; }
+    .search-icon { position: absolute; top: 50%; left: 11px; transform: translateY(-50%); color: #8a97a8; font-size: 13px; }
+    .toolbar select { width: auto; min-width: 142px; }
+    .toolbar-spacer { flex: 1; }
+    .table-panel { margin-top: 11px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; white-space: nowrap; }
+    th { color: var(--muted); background: #f8fafc; font-size: 10px; font-weight: 750; letter-spacing: .02em; }
+    tbody tr:hover { background: #fbfcfe; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .check { width: 15px; height: 15px; accent-color: var(--primary); }
+    .cc-cell strong, .cc-cell span { display: block; }
+    .cc-cell strong { font-size: 12px; }
+    .cc-cell span { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .money { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .tag.configured, .tag.active { color: var(--green); background: var(--green-soft); }
+    .tag.pending { color: var(--amber); background: var(--amber-soft); }
+    .tag.disabled { color: var(--muted); background: #eef2f6; }
+    .row-actions { display: flex; gap: 6px; }
+    .link-button { border: 0; padding: 2px; color: var(--primary); background: transparent; font-size: 11px; font-weight: 700; }
+    .table-footer {
+      min-height: 49px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      font-size: 11px;
+    }
+    .pager { display: flex; align-items: center; gap: 7px; }
+    .pager button { min-width: 28px; min-height: 28px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: #fff; }
+    .pager button.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+    .empty-state { padding: 58px 20px; text-align: center; color: var(--muted); }
+    .empty-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 14px; }
+    .empty-state .btn { margin-top: 13px; }
+    .rest-periods { display: flex; flex-wrap: wrap; gap: 5px; }
+    .period-chip { padding: 4px 7px; border-radius: 6px; color: #5d4a8e; background: var(--purple-soft); font-size: 10px; }
+    .overlay {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      background: rgba(15, 34, 63, .42);
+    }
+    .drawer {
+      width: min(540px, 100%);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: var(--shadow);
+      animation: slideIn .18s ease-out;
+    }
+    @keyframes slideIn { from { transform: translateX(18px); opacity: .6; } to { transform: translateX(0); opacity: 1; } }
+    .drawer-head {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 19px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head h2 { margin: 0; font-size: 18px; }
+    .drawer-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .icon-button { width: 32px; height: 32px; border: 0; border-radius: 8px; color: var(--muted); background: #f4f6f9; font-size: 19px; }
+    .drawer-body { min-height: 0; flex: 1; overflow: auto; padding: 19px; }
+    .drawer-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 13px 19px; border-top: 1px solid var(--line); }
+    .identity-block {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 18px;
+      padding: 12px;
+      border: 1px solid var(--line-soft);
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .identity-block .avatar { color: var(--primary); background: var(--primary-soft); }
+    .identity-block strong, .identity-block span { display: block; }
+    .identity-block span { color: var(--muted); font-size: 11px; }
+    .input-group { margin-top: 13px; }
+    .input-group textarea { min-height: 78px; resize: vertical; }
+    .inline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .calc-preview {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid #c9d9f6;
+      border-radius: 9px;
+      background: #f7faff;
+    }
+    .calc-preview div { display: flex; justify-content: space-between; gap: 14px; padding: 4px 0; font-size: 12px; }
+    .calc-preview div:last-child { margin-top: 5px; padding-top: 9px; border-top: 1px solid #dbe6f7; }
+    .calc-preview strong { font-size: 14px; }
+    .validation-error { margin-top: 8px; color: var(--red); font-size: 11px; }
+    .rest-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+    }
+    .rest-card strong, .rest-card span { display: block; }
+    .rest-card span { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .rest-form { margin-top: 17px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .rest-form h3 { margin: 0 0 12px; font-size: 14px; }
+    .modal-overlay {
+      position: fixed;
+      z-index: 80;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 34, 63, .5);
+    }
+    .modal {
+      width: min(500px, 100%);
+      overflow: hidden;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .modal-head { padding: 17px 18px 4px; }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .modal-body { padding: 11px 18px 18px; color: #475467; }
+    .modal-body p { margin: 0; }
+    .modal-warning {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      color: #744f00;
+      background: var(--amber-soft);
+      font-size: 11px;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 12px 18px; border-top: 1px solid var(--line); }
+    .toast {
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: 25px;
+      max-width: min(520px, calc(100vw - 28px));
+      padding: 10px 14px;
+      transform: translate(-50%, 16px);
+      border-radius: 9px;
+      color: #fff;
+      background: #17233a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+      opacity: 0;
+      pointer-events: none;
+      transition: .18s ease;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .toast.error { background: #842a23; }
+    @media (max-width: 1100px) {
+      .month-layout { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(4, minmax(150px, 1fr)); }
+    }
+    @media (max-width: 820px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar { min-height: auto; }
+      .brand { min-height: 58px; }
+      .nav-section { display: none; }
+      .sidebar-user { min-height: 56px; padding: 9px 16px; }
+      .workspace { height: auto; min-height: calc(100vh - 114px); }
+      .content { overflow: visible; padding: 12px; }
+      .topbar { padding: 11px 14px; align-items: flex-start; }
+      .context-card { grid-template-columns: 1fr 1fr; }
+      .tabs { overflow-x: auto; }
+      .tab { flex: 0 0 auto; }
+      .form-grid, .inline-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar-spacer { display: none; }
+      .search-wrap { flex-basis: 100%; }
+    }
+    @media (max-width: 520px) {
+      .context-card { grid-template-columns: 1fr; }
+      .topbar-right .language-switch { margin-left: 0; }
+      .breadcrumb { display: none; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .toolbar select { flex: 1; }
+      .table-footer { align-items: flex-start; flex-direction: column; }
+      .drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div><strong>Dino CRM</strong><small data-i18n="brandSub">客户经营工作台</small></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label" data-i18n="salesManagement">销售管理</div>
+        <div class="nav-item"><span class="nav-icon">▤</span><span data-i18n="managementDashboard">管理看板</span></div>
+        <div class="nav-item"><span class="nav-icon">◎</span><span data-i18n="salesCenter">销售中心</span></div>
+        <div class="nav-item"><span class="nav-icon">⌁</span><span data-i18n="teamMonitor">团队监控</span></div>
+        <div class="nav-item active"><span class="nav-icon">◫</span><span data-i18n="navTitle">GMV目标与出勤</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label" data-i18n="system">系统</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span><span data-i18n="systemConfig">系统配置</span></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="avatar">H</div>
+        <div><strong>huhaihao</strong><span data-i18n="businessOwner">业务负责人</span></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb" data-i18n="breadcrumb">销售管理 / GMV目标与出勤</div>
+          <h1 data-i18n="navTitle">GMV目标与出勤</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="language-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="zh" id="lang-zh">中</button>
+            <button type="button" data-lang="en" id="lang-en">EN</button>
+          </div>
+          <div class="avatar">H</div>
+        </div>
+      </header>
+
+      <section class="content">
+        <section class="context-card" aria-label="Configuration context">
+          <div class="field">
+            <label for="business-line" data-i18n="businessLine">业务线</label>
+            <select class="control" id="business-line"></select>
+          </div>
+          <div class="field">
+            <label for="month" data-i18n="month">月份</label>
+            <input class="control" id="month" type="month" value="2026-12">
+          </div>
+          <div class="field">
+            <label data-i18n="currency">币种</label>
+            <div class="static-value" id="currency-value">MYR</div>
+          </div>
+          <div class="field">
+            <label data-i18n="configStatus">配置状态</label>
+            <div><span class="status-pill draft" id="config-status"></span></div>
+          </div>
+        </section>
+
+        <div class="notice" id="notice" hidden></div>
+
+        <nav class="tabs" aria-label="GMV target views">
+          <button class="tab active" type="button" data-tab="month" data-i18n="tabMonth">本月目标</button>
+          <button class="tab" type="button" data-tab="cc" data-i18n="tabCc">CC本月目标</button>
+          <button class="tab" type="button" data-tab="attendance" data-i18n="tabAttendance">出勤与休息</button>
+        </nav>
+
+        <section class="view" id="view-month"></section>
+
+        <section class="view" id="view-cc" hidden>
+          <div class="toolbar">
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input class="control" id="cc-search" type="search" autocomplete="off">
+            </div>
+            <select class="control" id="team-filter" aria-label="Team"></select>
+            <select class="control" id="account-filter" aria-label="Account status"></select>
+            <span class="toolbar-spacer"></span>
+            <button class="btn btn-soft" type="button" id="batch-button" data-i18n="batchSet">批量设置</button>
+            <button class="btn" type="button" id="export-cc" data-i18n="export">导出</button>
+          </div>
+          <div class="table-panel">
+            <div class="table-wrap" id="cc-table"></div>
+            <div class="table-footer">
+              <span id="cc-count"></span>
+              <div class="pager">
+                <button type="button" disabled aria-label="Previous page">‹</button>
+                <button type="button" class="active">1</button>
+                <button type="button" disabled aria-label="Next page">›</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-attendance" hidden>
+          <div class="toolbar">
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input class="control" id="attendance-search" type="search" autocomplete="off">
+            </div>
+            <select class="control" id="attendance-team-filter" aria-label="Team"></select>
+            <select class="control" id="attendance-account-filter" aria-label="Account status"></select>
+            <span class="toolbar-spacer"></span>
+            <button class="btn" type="button" id="export-attendance" data-i18n="export">导出</button>
+          </div>
+          <div class="table-panel">
+            <div class="table-wrap" id="attendance-table"></div>
+            <div class="table-footer">
+              <span id="attendance-count"></span>
+              <div class="pager">
+                <button type="button" disabled aria-label="Previous page">‹</button>
+                <button type="button" class="active">1</button>
+                <button type="button" disabled aria-label="Next page">›</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="drawer-overlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <header class="drawer-head">
+        <div><h2 id="drawer-title"></h2><p id="drawer-subtitle"></p></div>
+        <button class="icon-button" type="button" id="drawer-close" aria-label="Close">×</button>
+      </header>
+      <div class="drawer-body" id="drawer-body"></div>
+      <footer class="drawer-footer" id="drawer-footer"></footer>
+    </aside>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay" hidden>
+    <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-head"><h2 id="modal-title"></h2></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn" type="button" id="modal-cancel"></button>
+        <button class="btn btn-primary" type="button" id="modal-confirm"></button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const COPY = {
+      zh: {
+        brandSub: "客户经营工作台",
+        salesManagement: "销售管理",
+        managementDashboard: "管理看板",
+        salesCenter: "销售中心",
+        teamMonitor: "团队监控",
+        navTitle: "GMV目标与出勤",
+        system: "系统",
+        systemConfig: "系统配置",
+        businessOwner: "业务负责人",
+        breadcrumb: "销售管理 / GMV目标与出勤",
+        businessLine: "业务线",
+        month: "月份",
+        currency: "币种",
+        configStatus: "配置状态",
+        tabMonth: "本月目标",
+        tabCc: "CC本月目标",
+        tabAttendance: "出勤与休息",
+        draft: "草稿",
+        effective: "已生效",
+        archived: "历史",
+        adjusting: "草稿 · 基于 v{v}",
+        monthTargetTitle: "业务线月度 GMV 目标",
+        monthTargetSub: "目标独立保存，不根据 CC 合计自动调整。",
+        totalTarget: "GMV总目标",
+        defaultDays: "默认计划出勤天数",
+        proration: "按休息折算 CC 目标",
+        prorationHint: "休息区间改变时，自动重算 CC 最终目标。",
+        formula: "CC 最终目标 = 标准目标 × 可用出勤天数 ÷ 计划出勤天数 + 目标调整额",
+        saveDraft: "保存草稿",
+        adjust: "调整配置",
+        publish: "发布配置",
+        summaryTitle: "配置概览",
+        summarySub: "按当前业务线、月份与授权范围汇总。",
+        assigned: "已分配CC目标",
+        gap: "目标差额",
+        coverage: "目标覆盖率",
+        configureHint: "未配置 {n} 位",
+        gapBelow: "低于总目标",
+        gapAbove: "超出总目标",
+        gapEqual: "已平衡",
+        inProgress: "当前为草稿，看板尚未读取最新修改。",
+        effectiveHint: "当前版本已对销售看板生效。如需调整，请创建新草稿。",
+        historyReadOnly: "历史配置只读",
+        cannotEditHistory: "历史配置不可直接调整。",
+        versionNote: "版本 v{v} · 最近更新 {time}",
+        savedDraft: "草稿已保存",
+        invalidTarget: "请填写大于 0 的 GMV 总目标。",
+        invalidDays: "默认计划出勤天数必须大于 0。",
+        publishTitle: "发布本月配置？",
+        publishBody: "发布后，销售看板将读取本次 GMV 目标、CC 休息和最终目标。",
+        publishWarnings: "{n} 个提示不会阻止发布。",
+        published: "配置 v{v} 已发布",
+        adjustStarted: "已基于 v{v} 创建调整草稿，原版本继续生效。",
+        cancel: "取消",
+        confirmPublish: "确认发布",
+        searchCc: "搜索 CC 姓名或邮箱",
+        team: "所属团队",
+        allTeams: "全部团队",
+        accountStatus: "账号状态",
+        active: "在岗",
+        disabled: "已停用",
+        allAccounts: "全部状态",
+        batchSet: "批量设置",
+        export: "导出",
+        ccName: "CC姓名",
+        email: "邮箱",
+        standardTarget: "标准GMV目标",
+        planDays: "计划出勤天数",
+        restDays: "休息天数",
+        availableDays: "可用出勤天数",
+        adjustment: "目标调整额",
+        finalTarget: "最终GMV目标",
+        ccConfigStatus: "配置状态",
+        action: "操作",
+        configured: "已配置",
+        pending: "待配置",
+        disabledStatus: "已停用",
+        editTarget: "编辑目标",
+        manageAttendance: "管理出勤",
+        registerRest: "登记休息",
+        editRest: "编辑休息",
+        selectedCount: "已选择 {n} 位 CC",
+        resultCount: "共 {n} 位 CC",
+        noResults: "没有符合筛选条件的 CC",
+        noResultsHint: "调整搜索或筛选条件后重试。",
+        clearFilters: "清除筛选",
+        previous: "上一页",
+        next: "下一页",
+        attendanceHint: "计划出勤天数扣除休息日期后得到可用出勤天数。",
+        restRange: "休息区间",
+        noRest: "—",
+        targetDrawer: "编辑 CC GMV 目标",
+        targetDrawerSub: "{month} · {team}",
+        standardTargetLabel: "标准 GMV 目标",
+        planDaysLabel: "计划出勤天数",
+        adjustmentLabel: "目标调整额",
+        adjustmentHelp: "可输入负数或正数；最终目标最低为 0。",
+        calcRest: "休息天数",
+        calcAvailable: "可用出勤天数",
+        calcFinal: "最终 GMV 目标",
+        save: "保存",
+        saveChanges: "保存修改",
+        targetMustBePositive: "标准 GMV 目标不得小于 0。",
+        daysMustBePositive: "计划出勤天数必须大于 0。",
+        targetSaved: "{name} 的目标已更新",
+        restDrawer: "管理 CC 休息",
+        restDrawerSub: "休息日期只影响目标折算和可用出勤天数。",
+        recordedRest: "已登记休息",
+        noRecordedRest: "暂无休息记录",
+        addRest: "新增休息",
+        editInterval: "编辑",
+        deleteInterval: "删除",
+        startDate: "开始日期",
+        endDate: "结束日期",
+        restReason: "休息原因",
+        restNote: "备注",
+        notePlaceholder: "选填，最多 200 字",
+        addRestButton: "添加休息",
+        saveRestButton: "保存修改",
+        cancelEdit: "取消编辑",
+        restAdded: "休息区间已添加",
+        restUpdated: "休息区间已更新",
+        restDeleted: "休息区间已删除",
+        restRequired: "请选择开始日期、结束日期和休息原因。",
+        restDateOrder: "开始日期不得晚于结束日期。",
+        restOutOfMonth: "休息日期必须位于所选月份内。",
+        restOverlap: "该休息区间与已有区间重叠。",
+        noteTooLong: "备注不能超过 200 字。",
+        deleteRestTitle: "删除休息区间？",
+        deleteRestBody: "删除后将立即重算该 CC 的可用出勤天数和最终目标。",
+        delete: "删除",
+        monthlyPlan: "月度计划",
+        unavailable: "当前月份无法编辑",
+        batchTitle: "批量设置 CC GMV 目标",
+        batchBody: "仅更新当前勾选且在岗的 CC；目标调整额保持不变。",
+        applyTo: "应用到 {n} 位 CC",
+        batchDays: "计划出勤天数",
+        batchUpdated: "已更新 {n} 位 CC 的目标",
+        selectFirst: "请先勾选需要设置的 CC。",
+        exportSuccess: "已完成 .xls 导出",
+        exportEmpty: "当前没有可导出的 CC 数据。",
+        close: "关闭",
+        yes: "是",
+        no: "否",
+        reasonAnnual: "年假",
+        reasonSick: "病假",
+        reasonComp: "调休",
+        reasonTemporary: "临时休息",
+        reasonOther: "其他",
+        disabledReadOnly: "已停用 CC 的历史目标只读。",
+        statusDraftNotice: "发布前请检查 GMV 总目标、出勤天数和休息区间。",
+        statusEffectiveNotice: "当前配置已生效，调整需创建新版本。",
+        gapHint: "正值表示尚未分配，负值表示超额分配。",
+        coverageHint: "标准目标非空的在岗 CC ÷ 全部在岗 CC",
+        dueCount: "待配置 CC",
+        restIssue: "休息冲突",
+        noRestIssue: "无冲突",
+        publishBlocked: "存在阻断项，请先修正后再发布。",
+        targetVersion: "目标版本",
+        viewVersion: "v{v}",
+        fieldRequired: "必填",
+        optional: "选填",
+        teamFilterLabel: "团队筛选",
+        accountFilterLabel: "账号状态筛选",
+        pageSummary: "第 1 页，共 {n} 条"
+      },
+      en: {
+        brandSub: "Customer Operations",
+        salesManagement: "Sales Management",
+        managementDashboard: "Management Dashboard",
+        salesCenter: "Sales Center",
+        teamMonitor: "Team Monitor",
+        navTitle: "GMV Targets & Attendance",
+        system: "System",
+        systemConfig: "System Configuration",
+        businessOwner: "Business Owner",
+        breadcrumb: "Sales Management / GMV Targets & Attendance",
+        businessLine: "Business Line",
+        month: "Month",
+        currency: "Currency",
+        configStatus: "Configuration Status",
+        tabMonth: "Monthly Target",
+        tabCc: "CC Monthly Targets",
+        tabAttendance: "Attendance & Rest",
+        draft: "Draft",
+        effective: "Effective",
+        archived: "History",
+        adjusting: "Draft · Based on v{v}",
+        monthTargetTitle: "Business line monthly GMV target",
+        monthTargetSub: "The overall target is stored independently and is not adjusted from CC totals.",
+        totalTarget: "Total GMV target",
+        defaultDays: "Default planned attendance days",
+        proration: "Prorate CC targets for rest",
+        prorationHint: "CC final targets are recalculated when rest periods change.",
+        formula: "CC final target = Standard target × Available attendance days ÷ Planned attendance days + Target adjustment",
+        saveDraft: "Save draft",
+        adjust: "Adjust configuration",
+        publish: "Publish configuration",
+        summaryTitle: "Configuration Summary",
+        summarySub: "Calculated from the current business line, month, and authorized scope.",
+        assigned: "Assigned CC targets",
+        gap: "Target gap",
+        coverage: "Target coverage",
+        configureHint: "{n} pending",
+        gapBelow: "Below total target",
+        gapAbove: "Above total target",
+        gapEqual: "Balanced",
+        inProgress: "The current draft has not yet been read by the sales dashboard.",
+        effectiveHint: "The current version is effective on the sales dashboard. Create a new draft to adjust it.",
+        historyReadOnly: "Historical configuration is read-only",
+        cannotEditHistory: "Historical configuration cannot be adjusted directly.",
+        versionNote: "Version v{v} · Last updated {time}",
+        savedDraft: "Draft saved",
+        invalidTarget: "Enter a total GMV target greater than 0.",
+        invalidDays: "Default planned attendance days must be greater than 0.",
+        publishTitle: "Publish this monthly configuration?",
+        publishBody: "After publishing, the sales dashboard will use these GMV targets, CC rest periods, and final targets.",
+        publishWarnings: "{n} warning(s) will not block publishing.",
+        published: "Configuration v{v} published",
+        adjustStarted: "An adjustment draft was created from v{v}; the prior version remains effective.",
+        cancel: "Cancel",
+        confirmPublish: "Publish",
+        searchCc: "Search CC name or email",
+        team: "Team",
+        allTeams: "All teams",
+        accountStatus: "Account status",
+        active: "Active",
+        disabled: "Disabled",
+        allAccounts: "All statuses",
+        batchSet: "Batch set",
+        export: "Export",
+        ccName: "CC name",
+        email: "Email",
+        standardTarget: "Standard GMV target",
+        planDays: "Planned attendance days",
+        restDays: "Rest days",
+        availableDays: "Available attendance days",
+        adjustment: "Target adjustment",
+        finalTarget: "Final GMV target",
+        ccConfigStatus: "Configuration",
+        action: "Action",
+        configured: "Configured",
+        pending: "Pending",
+        disabledStatus: "Disabled",
+        editTarget: "Edit target",
+        manageAttendance: "Manage attendance",
+        registerRest: "Add rest",
+        editRest: "Edit rest",
+        selectedCount: "{n} CC selected",
+        resultCount: "{n} CCs",
+        noResults: "No CC matches the current filters",
+        noResultsHint: "Adjust the search or filters and try again.",
+        clearFilters: "Clear filters",
+        previous: "Previous page",
+        next: "Next page",
+        attendanceHint: "Available attendance days equal planned attendance days minus rest dates.",
+        restRange: "Rest periods",
+        noRest: "—",
+        targetDrawer: "Edit CC GMV target",
+        targetDrawerSub: "{month} · {team}",
+        standardTargetLabel: "Standard GMV target",
+        planDaysLabel: "Planned attendance days",
+        adjustmentLabel: "Target adjustment",
+        adjustmentHelp: "Enter a positive or negative amount; the final target cannot be below 0.",
+        calcRest: "Rest days",
+        calcAvailable: "Available attendance days",
+        calcFinal: "Final GMV target",
+        save: "Save",
+        saveChanges: "Save changes",
+        targetMustBePositive: "The standard GMV target cannot be less than 0.",
+        daysMustBePositive: "Planned attendance days must be greater than 0.",
+        targetSaved: "{name}'s target was updated",
+        restDrawer: "Manage CC rest",
+        restDrawerSub: "Rest dates affect target proration and available attendance days only.",
+        recordedRest: "Recorded rest",
+        noRecordedRest: "No rest periods",
+        addRest: "Add rest",
+        editInterval: "Edit",
+        deleteInterval: "Delete",
+        startDate: "Start date",
+        endDate: "End date",
+        restReason: "Reason",
+        restNote: "Note",
+        notePlaceholder: "Optional, up to 200 characters",
+        addRestButton: "Add rest",
+        saveRestButton: "Save changes",
+        cancelEdit: "Cancel edit",
+        restAdded: "Rest period added",
+        restUpdated: "Rest period updated",
+        restDeleted: "Rest period deleted",
+        restRequired: "Select a start date, end date, and reason.",
+        restDateOrder: "The start date cannot be later than the end date.",
+        restOutOfMonth: "Rest dates must fall within the selected month.",
+        restOverlap: "This rest period overlaps an existing period.",
+        noteTooLong: "The note cannot exceed 200 characters.",
+        deleteRestTitle: "Delete this rest period?",
+        deleteRestBody: "The CC's available attendance days and final target will be recalculated immediately.",
+        delete: "Delete",
+        monthlyPlan: "Monthly plan",
+        unavailable: "This month cannot be edited",
+        batchTitle: "Batch set CC GMV targets",
+        batchBody: "Only selected active CCs are updated. Target adjustments remain unchanged.",
+        applyTo: "Apply to {n} CCs",
+        batchDays: "Planned attendance days",
+        batchUpdated: "{n} CC targets updated",
+        selectFirst: "Select at least one CC first.",
+        exportSuccess: ".xls export completed",
+        exportEmpty: "No CC data is available to export.",
+        close: "Close",
+        yes: "Yes",
+        no: "No",
+        reasonAnnual: "Annual leave",
+        reasonSick: "Sick leave",
+        reasonComp: "Time off in lieu",
+        reasonTemporary: "Temporary rest",
+        reasonOther: "Other",
+        disabledReadOnly: "Historical targets for disabled CCs are read-only.",
+        statusDraftNotice: "Check the total GMV target, attendance days, and rest periods before publishing.",
+        statusEffectiveNotice: "The current configuration is effective. Create a new version to adjust it.",
+        gapHint: "A positive value is unassigned; a negative value is overallocated.",
+        coverageHint: "Active CCs with a standard target ÷ all active CCs",
+        dueCount: "Pending CC",
+        restIssue: "Rest conflicts",
+        noRestIssue: "No conflicts",
+        publishBlocked: "Resolve the blocking issues before publishing.",
+        targetVersion: "Target version",
+        viewVersion: "v{v}",
+        fieldRequired: "Required",
+        optional: "Optional",
+        teamFilterLabel: "Team filter",
+        accountFilterLabel: "Account status filter",
+        pageSummary: "Page 1 of 1 · {n} records"
+      }
+    };
+
+    const LINES = {
+      MY: { zh: "马来西亚", en: "Malaysia", currency: "MYR", total: 520000, days: 26, prorate: true },
+      TH: { zh: "泰国", en: "Thailand", currency: "THB", total: 3600000, days: 25, prorate: true },
+      VN: { zh: "越南", en: "Vietnam", currency: "VND", total: 8500000000, days: 26, prorate: true },
+      ID: { zh: "印度尼西亚", en: "Indonesia", currency: "IDR", total: 9000000000, days: 24, prorate: false },
+      SG: { zh: "新加坡", en: "Singapore", currency: "SGD", total: 180000, days: 22, prorate: true },
+      SA: { zh: "沙特阿拉伯", en: "Saudi Arabia", currency: "SAR", total: 650000, days: 24, prorate: false }
+    };
+
+    const ROSTER = {
+      MY: [
+        ["MY-001", "Alyssa Tan", "alyssa.tan", "Macie", "active", 120000, 26, 0, [["2026-12-08", "2026-12-09", "annual", ""]]],
+        ["MY-002", "Chloe Lim", "chloe.lim", "Macie", "active", 115000, 26, 5000, []],
+        ["MY-003", "Linh Nguyen", "linh.nguyen", "Macie", "active", 100000, 26, 0, [["2026-12-18", "2026-12-18", "comp", ""]]],
+        ["MY-004", "Thomas Lee", "thomas.lee", "Duy", "active", 90000, 26, 0, []],
+        ["MY-005", "Amy Wong", "amy.wong", "Duy", "active", null, 26, 0, []],
+        ["MY-006", "Lucy Ng", "lucy.ng", "Duy", "active", 95000, 26, 0, [["2026-12-22", "2026-12-24", "annual", "Family trip"]]],
+        ["MY-007", "Nora Lim", "nora.lim", "Duy", "disabled", 80000, 26, 0, []]
+      ],
+      TH: [
+        ["TH-001", "Pimnara S.", "pimnara.s", "Sales A", "active", 800000, 25, 0, [["2026-12-10", "2026-12-11", "sick", ""]]],
+        ["TH-002", "Rattanaporn K.", "rattanaporn.k", "Sales A", "active", 720000, 25, 20000, []],
+        ["TH-003", "Mantana P.", "mantana.p", "Sales A", "active", 760000, 25, 0, []],
+        ["TH-004", "Joanna L.", "joanna.l", "Sales B", "active", 680000, 25, 0, []],
+        ["TH-005", "Mia N.", "mia.n", "Sales B", "active", 640000, 25, 0, [["2026-12-28", "2026-12-29", "temporary", ""]]],
+        ["TH-006", "Anna S.", "anna.s", "Sales B", "disabled", 600000, 25, 0, []]
+      ],
+      VN: [
+        ["VN-001", "Trúc", "truc", "Macie", "active", 1800000000, 26, 0, []],
+        ["VN-002", "Thy", "thy", "Macie", "active", 1600000000, 26, 0, [["2026-12-15", "2026-12-16", "annual", ""]]],
+        ["VN-003", "Chloe", "chloe", "Macie", "active", 1500000000, 26, 50000000, []],
+        ["VN-004", "Vy Nguyễn", "vy.nguyen", "Duy", "active", 1450000000, 26, 0, []],
+        ["VN-005", "Thảo Lia", "thao.lia", "Duy", "active", 1400000000, 26, 0, [["2026-12-20", "2026-12-20", "comp", ""]]],
+        ["VN-006", "Finn", "finn", "Duy", "active", null, 26, 0, []]
+      ],
+      ID: [
+        ["ID-001", "Citra P.", "citra.p", "Jakarta", "active", 2200000000, 24, 0, []],
+        ["ID-002", "Ayu R.", "ayu.r", "Jakarta", "active", 2000000000, 24, 150000000, []],
+        ["ID-003", "Bima S.", "bima.s", "Surabaya", "active", 1800000000, 24, 0, []],
+        ["ID-004", "Dewi K.", "dewi.k", "Surabaya", "active", null, 24, 0, [["2026-12-05", "2026-12-06", "sick", ""]]]
+      ],
+      SG: [
+        ["SG-001", "Jia Wei", "jia.wei", "Growth", "active", 60000, 22, 0, []],
+        ["SG-002", "Mei Lin", "mei.lin", "Growth", "active", 55000, 22, 2000, []],
+        ["SG-003", "Xiao Qian", "xiao.qian", "Growth", "active", 50000, 22, 0, [["2026-12-23", "2026-12-26", "annual", ""]]],
+        ["SG-004", "Yan Wei", "yan.wei", "Growth", "active", null, 22, 0, []]
+      ],
+      SA: [
+        ["SA-001", "Basmah M.", "basmah.m", "Riyadh", "active", 230000, 24, 0, []],
+        ["SA-002", "Sara A.", "sara.a", "Riyadh", "active", 220000, 24, 10000, []],
+        ["SA-003", "Omar K.", "omar.k", "Jeddah", "active", 200000, 24, 0, [["2026-12-14", "2026-12-15", "temporary", ""]]],
+        ["SA-004", "Lina H.", "lina.h", "Jeddah", "disabled", 190000, 24, 0, []]
+      ]
+    };
+
+    const REASONS = {
+      annual: { zh: "年假", en: "Annual leave" },
+      sick: { zh: "病假", en: "Sick leave" },
+      comp: { zh: "调休", en: "Time off in lieu" },
+      temporary: { zh: "临时休息", en: "Temporary rest" },
+      other: { zh: "其他", en: "Other" }
+    };
+
+    const store = new Map();
+    const state = {
+      lang: localStorage.getItem("crm-gmv-target-attendance-language") || "zh",
+      line: "MY",
+      month: "2026-12",
+      tab: "month",
+      ccSearch: "",
+      team: "ALL",
+      account: "active",
+      attendanceSearch: "",
+      attendanceTeam: "ALL",
+      attendanceAccount: "active",
+      selected: new Set(),
+      loading: false,
+      editingRestId: null,
+      drawerContext: null,
+      modalContext: null
+    };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const t = (key, vars = {}) => {
+      let value = COPY[state.lang][key] ?? key;
+      Object.entries(vars).forEach(([name, replacement]) => { value = value.replaceAll(`{${name}}`, replacement); });
+      return value;
+    };
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[char]);
+    const lineName = (id = state.line) => LINES[id][state.lang];
+    const locale = () => state.lang === "zh" ? "zh-CN" : "en-US";
+    const money = (value) => {
+      if (value === null || value === undefined || Number.isNaN(Number(value))) return "—";
+      const currency = LINES[state.line].currency;
+      const digits = ["IDR", "VND"].includes(currency) ? 0 : 2;
+      return new Intl.NumberFormat(locale(), { style: "currency", currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(Number(value));
+    };
+    const integer = (value) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(value);
+    const dateLabel = (value) => {
+      if (!value) return "—";
+      const date = new Date(`${value}T00:00:00`);
+      return new Intl.DateTimeFormat(locale(), { month: "2-digit", day: "2-digit" }).format(date);
+    };
+    const monthLabel = (value) => {
+      const date = new Date(`${value}-01T00:00:00`);
+      return new Intl.DateTimeFormat(locale(), { year: "numeric", month: "long" }).format(date);
+    };
+    const nowTime = () => new Intl.DateTimeFormat(locale(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date("2026-12-14T10:20:00+08:00"));
+    const key = () => `${state.line}:${state.month}`;
+
+    function seedConfig() {
+      const line = LINES[state.line];
+      return {
+        meta: {
+          target: line.total,
+          days: line.days,
+          prorate: line.prorate,
+          status: state.month < "2026-12" ? "archived" : "draft",
+          version: 1,
+          adjustedFrom: null,
+          updatedAt: "2026-12-14T10:20:00+08:00"
+        },
+        ccs: ROSTER[state.line].map((row) => ({
+          id: row[0],
+          name: row[1],
+          email: `${row[2]}@dinoenglish.com`,
+          team: row[3],
+          status: row[4],
+          standard: row[5],
+          days: row[6],
+          adjustment: row[7],
+          rests: state.month === "2026-12" ? row[8].map((rest, index) => ({
+            id: `${row[0]}-R${index + 1}`,
+            start: rest[0],
+            end: rest[1],
+            reason: rest[2],
+            note: rest[3]
+          })) : []
+        }))
+      };
+    }
+
+    function config() {
+      if (!store.has(key())) store.set(key(), seedConfig());
+      return store.get(key());
+    }
+
+    function monthBounds() {
+      const [year, month] = state.month.split("-").map(Number);
+      const last = new Date(year, month, 0).getDate();
+      return { start: `${state.month}-01`, end: `${state.month}-${String(last).padStart(2, "0")}` };
+    }
+
+    function eachDate(start, end) {
+      const dates = [];
+      const current = new Date(`${start}T00:00:00`);
+      const finish = new Date(`${end}T00:00:00`);
+      while (current <= finish) {
+        const y = current.getFullYear();
+        const m = String(current.getMonth() + 1).padStart(2, "0");
+        const d = String(current.getDate()).padStart(2, "0");
+        dates.push(`${y}-${m}-${d}`);
+        current.setDate(current.getDate() + 1);
+      }
+      return dates;
+    }
+
+    function restDates(cc) {
+      return [...new Set(cc.rests.flatMap((rest) => eachDate(rest.start, rest.end)))];
+    }
+
+    function availableDays(cc) {
+      return Math.max(0, cc.days - restDates(cc).length);
+    }
+
+    function finalTarget(cc) {
+      if (cc.standard === null || cc.standard === undefined) return null;
+      const base = config().meta.prorate
+        ? Number(cc.standard) * availableDays(cc) / Math.max(1, Number(cc.days))
+        : Number(cc.standard);
+      return Math.max(0, base + Number(cc.adjustment || 0));
+    }
+
+    function assignedTotal() {
+      return config().ccs.filter((cc) => cc.status === "active").reduce((sum, cc) => sum + (finalTarget(cc) || 0), 0);
+    }
+
+    function activeCCs() {
+      return config().ccs.filter((cc) => cc.status === "active");
+    }
+
+    function configuredCCs() {
+      return activeCCs().filter((cc) => cc.standard !== null && cc.standard !== undefined);
+    }
+
+    function coverage() {
+      return activeCCs().length ? configuredCCs().length / activeCCs().length : null;
+    }
+
+    function statusLabel(meta = config().meta) {
+      if (meta.status === "draft" && meta.adjustedFrom) return t("adjusting", { v: meta.adjustedFrom });
+      return t(meta.status);
+    }
+
+    function statusClass(meta = config().meta) {
+      return meta.status === "draft" ? "draft" : meta.status === "effective" ? "effective" : "archived";
+    }
+
+    function teams() {
+      return [...new Set(config().ccs.map((cc) => cc.team))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function filteredCCs(mode = "cc") {
+      const search = (mode === "cc" ? state.ccSearch : state.attendanceSearch).trim().toLowerCase();
+      const team = mode === "cc" ? state.team : state.attendanceTeam;
+      const account = mode === "cc" ? state.account : state.attendanceAccount;
+      return config().ccs.filter((cc) => {
+        const searchMatch = !search || cc.name.toLowerCase().includes(search) || cc.email.toLowerCase().includes(search);
+        const teamMatch = team === "ALL" || cc.team === team;
+        const accountMatch = account === "ALL" || cc.status === account;
+        return searchMatch && teamMatch && accountMatch;
+      });
+    }
+
+    function updateContext() {
+      $("#business-line").innerHTML = Object.entries(LINES).map(([id, line]) =>
+        `<option value="${id}" ${id === state.line ? "selected" : ""}>${escapeHtml(line[state.lang])}</option>`
+      ).join("");
+      $("#month").value = state.month;
+      $("#currency-value").textContent = LINES[state.line].currency;
+      const meta = config().meta;
+      const pill = $("#config-status");
+      pill.className = `status-pill ${statusClass(meta)}`;
+      pill.textContent = statusLabel(meta);
+      $("#config-status").closest(".field")?.setAttribute("title", t("versionNote", { v: meta.version, time: nowTime() }));
+    }
+
+    function applyStaticText() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      $$("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
+      $("#lang-zh").classList.toggle("active", state.lang === "zh");
+      $("#lang-en").classList.toggle("active", state.lang === "en");
+      $("#cc-search").placeholder = t("searchCc");
+      $("#attendance-search").placeholder = t("searchCc");
+      $("#team-filter").setAttribute("aria-label", t("teamFilterLabel"));
+      $("#attendance-team-filter").setAttribute("aria-label", t("teamFilterLabel"));
+      $("#account-filter").setAttribute("aria-label", t("accountFilterLabel"));
+      $("#attendance-account-filter").setAttribute("aria-label", t("accountFilterLabel"));
+      $$(".pager button").forEach((button) => {
+        if (button.textContent === "‹") button.setAttribute("aria-label", t("previous"));
+        if (button.textContent === "›") button.setAttribute("aria-label", t("next"));
+      });
+      $("#drawer-close").setAttribute("aria-label", t("close"));
+    }
+
+    function renderTabState() {
+      $$(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === state.tab));
+      $("#view-month").hidden = state.tab !== "month";
+      $("#view-cc").hidden = state.tab !== "cc";
+      $("#view-attendance").hidden = state.tab !== "attendance";
+    }
+
+    function renderMonth() {
+      const { meta } = config();
+      const assigned = assignedTotal();
+      const coverageValue = coverage();
+      const gap = meta.target - assigned;
+      const pending = activeCCs().length - configuredCCs().length;
+      const gapLabel = gap > 0 ? t("gapBelow") : gap < 0 ? t("gapAbove") : t("gapEqual");
+      const editable = meta.status === "draft";
+      const notice = meta.status === "draft" ? t("statusDraftNotice") : t("statusEffectiveNotice");
+      $("#view-month").innerHTML = `
+        <div class="month-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title">${escapeHtml(t("monthTargetTitle"))}</div><div class="panel-sub">${escapeHtml(t("monthTargetSub"))}</div></div>
+              <span class="status-pill ${statusClass(meta)}">${escapeHtml(statusLabel(meta))}</span>
+            </div>
+            <div class="panel-body">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="month-target">${escapeHtml(t("totalTarget"))}</label>
+                  <div class="input-with-unit">
+                    <input class="control" id="month-target" type="number" min="0" step="0.01" value="${editable ? meta.target : ""}" ${editable ? "" : "disabled"}>
+                    <span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="default-days">${escapeHtml(t("defaultDays"))}</label>
+                  <input class="control" id="default-days" type="number" min="1" step="1" value="${editable ? meta.days : ""}" ${editable ? "" : "disabled"}>
+                </div>
+                <div class="full">
+                  <div class="switch-row">
+                    <div class="switch-copy"><strong>${escapeHtml(t("proration"))}</strong><span>${escapeHtml(t("prorationHint"))}</span></div>
+                    <label class="switch">
+                      <input id="proration" type="checkbox" ${meta.prorate ? "checked" : ""} ${editable ? "" : "disabled"}>
+                      <span class="track"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div class="formula-note">${escapeHtml(t("formula"))}</div>
+              <div class="notice" style="margin-top:12px;background:#f8fafc;border-color:var(--line);color:var(--muted)">${escapeHtml(notice)} · ${escapeHtml(t("versionNote", { v: meta.version, time: nowTime() }))}</div>
+              <div class="form-actions">
+                ${editable
+                  ? `<button class="btn" type="button" id="save-draft">${escapeHtml(t("saveDraft"))}</button>
+                     <button class="btn btn-primary" type="button" id="publish-config">${escapeHtml(t("publish"))}</button>`
+                  : meta.status === "effective"
+                    ? `<button class="btn btn-primary" type="button" id="adjust-config">${escapeHtml(t("adjust"))}</button>`
+                    : `<span class="tag disabled">${escapeHtml(t("historyReadOnly"))}</span>`}
+              </div>
+            </div>
+          </section>
+          <aside class="panel">
+            <div class="panel-head">
+              <div><div class="panel-title">${escapeHtml(t("summaryTitle"))}</div><div class="panel-sub">${escapeHtml(t("summarySub"))}</div></div>
+              <span class="tag configured">${escapeHtml(t("viewVersion", { v: meta.version }))}</span>
+            </div>
+            <div class="panel-body">
+              <div class="summary-grid">
+                <article class="summary-card primary"><span class="label">${escapeHtml(t("totalTarget"))}</span><strong>${money(meta.target)}</strong><small>${escapeHtml(LINES[state.line].currency)}</small></article>
+                <article class="summary-card"><span class="label">${escapeHtml(t("assigned"))}</span><strong>${money(assigned)}</strong><small>${escapeHtml(t("resultCount", { n: activeCCs().length }))}</small></article>
+                <article class="summary-card ${Math.abs(gap) > 0 ? "warn" : ""}"><span class="label">${escapeHtml(t("gap"))}</span><strong>${money(gap)}</strong><small>${escapeHtml(gapLabel)}</small></article>
+                <article class="summary-card"><span class="label">${escapeHtml(t("coverage"))}</span><strong>${coverageValue === null ? "—" : `${(coverageValue * 100).toFixed(1)}%`}</strong><small>${escapeHtml(configuredCCs().length)} / ${escapeHtml(activeCCs().length)}</small></article>
+              </div>
+              <div class="health-list">
+                <div class="health-row"><span>${escapeHtml(t("dueCount"))}</span><strong>${pending}</strong></div>
+                <div class="health-row"><span>${escapeHtml(t("restIssue"))}</span><strong>${t("noRestIssue")}</strong></div>
+                <div class="health-row"><span>${escapeHtml(t("gapHint"))}</span><strong>${escapeHtml(gapLabel)}</strong></div>
+              </div>
+            </div>
+          </aside>
+        </div>`;
+      $("#month-target")?.addEventListener("input", () => {
+        if (config().meta.status === "draft") config().meta.target = Number($("#month-target").value);
+      });
+      $("#month-target")?.addEventListener("change", () => { if (config().meta.status === "draft") renderMonth(); });
+      $("#default-days")?.addEventListener("input", () => {
+        if (config().meta.status === "draft") config().meta.days = Number($("#default-days").value);
+      });
+      $("#default-days")?.addEventListener("change", () => { if (config().meta.status === "draft") renderMonth(); });
+      $("#proration")?.addEventListener("change", () => {
+        if (config().meta.status === "draft") {
+          config().meta.prorate = $("#proration").checked;
+          renderMonth();
+        }
+      });
+      $("#save-draft")?.addEventListener("click", saveDraft);
+      $("#publish-config")?.addEventListener("click", openPublishModal);
+      $("#adjust-config")?.addEventListener("click", startAdjustment);
+    }
+
+    function saveDraft() {
+      const meta = config().meta;
+      const targetInput = $("#month-target");
+      const daysInput = $("#default-days");
+      if (targetInput) meta.target = Number(targetInput.value);
+      if (daysInput) meta.days = Number(daysInput.value);
+      if (!meta.target || meta.target <= 0) return showNotice(t("invalidTarget"), true);
+      if (!meta.days || meta.days <= 0) return showNotice(t("invalidDays"), true);
+      meta.updatedAt = new Date().toISOString();
+      showNotice("");
+      renderMonth();
+      toast(t("savedDraft"));
+    }
+
+    function startAdjustment() {
+      const meta = config().meta;
+      const version = meta.version;
+      meta.adjustedFrom = version;
+      meta.status = "draft";
+      meta.updatedAt = new Date().toISOString();
+      renderAll();
+      toast(t("adjustStarted", { v: version }));
+    }
+
+    function publishChecks() {
+      const warnings = [];
+      const meta = config().meta;
+      const pending = activeCCs().length - configuredCCs().length;
+      if (pending > 0) warnings.push(t("configureHint", { n: pending }));
+      const gap = meta.target - assignedTotal();
+      if (Math.abs(gap) > 0.009) warnings.push(`${t("gap")}: ${money(gap)}`);
+      return warnings;
+    }
+
+    function openPublishModal() {
+      const meta = config().meta;
+      if (!meta.target || meta.target <= 0) return showNotice(t("invalidTarget"), true);
+      if (!meta.days || meta.days <= 0) return showNotice(t("invalidDays"), true);
+      if (!activeCCs().some((cc) => finalTarget(cc) !== null && finalTarget(cc) > 0)) return showNotice(t("publishBlocked"), true);
+      const warnings = publishChecks();
+      showModal({
+        context: { kind: "publish" },
+        title: t("publishTitle"),
+        body: `<p>${escapeHtml(t("publishBody"))}</p>${warnings.length ? `<div class="modal-warning">${escapeHtml(t("publishWarnings", { n: warnings.length }))}<br>${warnings.map(escapeHtml).join("<br>")}</div>` : ""}`,
+        confirm: t("confirmPublish"),
+        onConfirm: () => {
+          meta.status = "effective";
+          if (meta.adjustedFrom) meta.version += 1;
+          meta.adjustedFrom = null;
+          meta.updatedAt = new Date().toISOString();
+          closeModal();
+          renderAll();
+          toast(t("published", { v: meta.version }));
+        }
+      });
+    }
+
+    function renderTeamOptions() {
+      const options = [`<option value="ALL">${escapeHtml(t("allTeams"))}</option>`]
+        .concat(teams().map((team) => `<option value="${escapeHtml(team)}">${escapeHtml(team)}</option>`));
+      $("#team-filter").innerHTML = options.join("");
+      $("#team-filter").value = teams().includes(state.team) ? state.team : "ALL";
+      $("#attendance-team-filter").innerHTML = options.join("");
+      $("#attendance-team-filter").value = teams().includes(state.attendanceTeam) ? state.attendanceTeam : "ALL";
+      const accountOptions = `
+        <option value="active">${escapeHtml(t("active"))}</option>
+        <option value="disabled">${escapeHtml(t("disabled"))}</option>
+        <option value="ALL">${escapeHtml(t("allAccounts"))}</option>`;
+      $("#account-filter").innerHTML = accountOptions;
+      $("#account-filter").value = state.account;
+      $("#attendance-account-filter").innerHTML = accountOptions;
+      $("#attendance-account-filter").value = state.attendanceAccount;
+    }
+
+    function ccStatusTag(cc) {
+      if (cc.status === "disabled") return `<span class="tag disabled">${escapeHtml(t("disabledStatus"))}</span>`;
+      if (cc.standard === null || cc.standard === undefined) return `<span class="tag pending">${escapeHtml(t("pending"))}</span>`;
+      return `<span class="tag configured">${escapeHtml(t("configured"))}</span>`;
+    }
+
+    function renderCCBody() {
+      const rows = filteredCCs("cc");
+      if (!rows.length) {
+        $("#cc-table").innerHTML = `<div class="empty-state"><strong>${escapeHtml(t("noResults"))}</strong><span>${escapeHtml(t("noResultsHint"))}</span><button class="btn" type="button" id="clear-cc">${escapeHtml(t("clearFilters"))}</button></div>`;
+        $("#cc-count").textContent = t("resultCount", { n: 0 });
+        $("#clear-cc")?.addEventListener("click", () => {
+          state.ccSearch = "";
+          state.team = "ALL";
+          state.account = "ALL";
+          $("#cc-search").value = "";
+          renderTeamOptions();
+          renderCCBody();
+        });
+        return;
+      }
+      const editable = config().meta.status === "draft";
+      $("#cc-table").innerHTML = `<table>
+        <thead><tr>
+          <th><input type="checkbox" class="check" id="select-all" aria-label="Select all"></th>
+          <th>${escapeHtml(t("ccName"))}</th>
+          <th>${escapeHtml(t("team"))}</th>
+          <th>${escapeHtml(t("accountStatus"))}</th>
+          <th>${escapeHtml(t("standardTarget"))}</th>
+          <th>${escapeHtml(t("planDays"))}</th>
+          <th>${escapeHtml(t("restDays"))}</th>
+          <th>${escapeHtml(t("availableDays"))}</th>
+          <th>${escapeHtml(t("adjustment"))}</th>
+          <th>${escapeHtml(t("finalTarget"))}</th>
+          <th>${escapeHtml(t("ccConfigStatus"))}</th>
+          <th>${escapeHtml(t("action"))}</th>
+        </tr></thead>
+        <tbody>${rows.map((cc) => `
+          <tr data-cc="${cc.id}">
+            <td><input type="checkbox" class="check row-check" data-id="${cc.id}" aria-label="${escapeHtml(cc.name)}" ${state.selected.has(cc.id) ? "checked" : ""} ${editable && cc.status === "active" ? "" : "disabled"}></td>
+            <td><div class="cc-cell"><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)}</span></div></td>
+            <td>${escapeHtml(cc.team)}</td>
+            <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
+            <td class="money">${money(cc.standard)}</td>
+            <td>${cc.days}</td>
+            <td>${restDates(cc).length}</td>
+            <td>${availableDays(cc)}</td>
+            <td class="money">${money(cc.adjustment)}</td>
+            <td class="money">${money(finalTarget(cc))}</td>
+            <td>${ccStatusTag(cc)}</td>
+            <td><div class="row-actions">
+              <button class="link-button" type="button" data-edit-target="${cc.id}" ${cc.status === "active" ? "" : "disabled"}>${escapeHtml(t("editTarget"))}</button>
+              <button class="link-button" type="button" data-manage-rest="${cc.id}">${escapeHtml(t(cc.rests.length ? "editRest" : "registerRest"))}</button>
+            </div></td>
+          </tr>`).join("")}</tbody>
+      </table>`;
+      $("#cc-count").textContent = `${t("selectedCount", { n: state.selected.size })} · ${t("resultCount", { n: rows.length })}`;
+      const selectableRows = rows.filter((cc) => cc.status === "active");
+      $("#select-all").checked = selectableRows.length > 0 && selectableRows.every((cc) => state.selected.has(cc.id));
+      $("#select-all").disabled = !editable || selectableRows.length === 0;
+      $("#select-all").addEventListener("change", (event) => {
+        if (event.target.checked) selectableRows.forEach((cc) => state.selected.add(cc.id));
+        else selectableRows.forEach((cc) => state.selected.delete(cc.id));
+        renderCCBody();
+      });
+      $$(".row-check").forEach((checkbox) => checkbox.addEventListener("change", () => {
+        if (checkbox.checked) state.selected.add(checkbox.dataset.id);
+        else state.selected.delete(checkbox.dataset.id);
+        renderCCBody();
+      }));
+      $$("[data-edit-target]").forEach((button) => button.addEventListener("click", () => openTargetDrawer(button.dataset.editTarget)));
+      $$("[data-manage-rest]").forEach((button) => button.addEventListener("click", () => openRestDrawer(button.dataset.manageRest)));
+    }
+
+    function renderAttendanceBody() {
+      const rows = filteredCCs("attendance");
+      if (!rows.length) {
+        $("#attendance-table").innerHTML = `<div class="empty-state"><strong>${escapeHtml(t("noResults"))}</strong><span>${escapeHtml(t("noResultsHint"))}</span><button class="btn" type="button" id="clear-attendance">${escapeHtml(t("clearFilters"))}</button></div>`;
+        $("#attendance-count").textContent = t("resultCount", { n: 0 });
+        $("#clear-attendance")?.addEventListener("click", () => {
+          state.attendanceSearch = "";
+          state.attendanceTeam = "ALL";
+          state.attendanceAccount = "ALL";
+          $("#attendance-search").value = "";
+          renderTeamOptions();
+          renderAttendanceBody();
+        });
+        return;
+      }
+      $("#attendance-table").innerHTML = `<table>
+        <thead><tr>
+          <th>${escapeHtml(t("ccName"))}</th>
+          <th>${escapeHtml(t("team"))}</th>
+          <th>${escapeHtml(t("accountStatus"))}</th>
+          <th>${escapeHtml(t("planDays"))}</th>
+          <th>${escapeHtml(t("restDays"))}</th>
+          <th>${escapeHtml(t("availableDays"))}</th>
+          <th>${escapeHtml(t("restRange"))}</th>
+          <th>${escapeHtml(t("action"))}</th>
+        </tr></thead>
+        <tbody>${rows.map((cc) => `
+          <tr>
+            <td><div class="cc-cell"><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)}</span></div></td>
+            <td>${escapeHtml(cc.team)}</td>
+            <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
+            <td>${cc.days}</td>
+            <td>${restDates(cc).length}</td>
+            <td>${availableDays(cc)}</td>
+            <td>${cc.rests.length ? `<div class="rest-periods">${cc.rests.map((rest) => `<span class="period-chip">${dateLabel(rest.start)}–${dateLabel(rest.end)} · ${escapeHtml(REASONS[rest.reason][state.lang])}</span>`).join("")}</div>` : escapeHtml(t("noRest"))}</td>
+            <td><button class="link-button" type="button" data-rest-action="${cc.id}" ${cc.status === "active" ? "" : "disabled"}>${escapeHtml(t(cc.rests.length ? "editRest" : "registerRest"))}</button></td>
+          </tr>`).join("")}</tbody>
+      </table>`;
+      $("#attendance-count").textContent = t("resultCount", { n: rows.length });
+      $$("[data-rest-action]").forEach((button) => button.addEventListener("click", () => openRestDrawer(button.dataset.restAction)));
+    }
+
+    function openTargetDrawer(id) {
+      const cc = config().ccs.find((row) => row.id === id);
+      if (!cc || cc.status !== "active") return;
+      if (config().meta.status === "archived") return toast(t("cannotEditHistory"), true);
+      if (config().meta.status !== "draft") startAdjustment();
+      state.drawerContext = { type: "target", ccId: id };
+      $("#drawer-title").textContent = t("targetDrawer");
+      $("#drawer-subtitle").textContent = t("targetDrawerSub", { month: monthLabel(state.month), team: cc.team });
+      $("#drawer-body").innerHTML = `
+        <div class="identity-block"><div class="avatar">${escapeHtml(cc.name.slice(0, 1))}</div><div><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)} · ${escapeHtml(cc.team)}</span></div></div>
+        <div class="input-group field"><label for="edit-standard">${escapeHtml(t("standardTargetLabel"))}</label><div class="input-with-unit"><input class="control" id="edit-standard" type="number" min="0" step="0.01" value="${cc.standard ?? ""}"><span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span></div></div>
+        <div class="input-group field"><label for="edit-days">${escapeHtml(t("planDaysLabel"))}</label><input class="control" id="edit-days" type="number" min="1" step="1" value="${cc.days}"></div>
+        <div class="input-group field"><label for="edit-adjustment">${escapeHtml(t("adjustmentLabel"))}</label><div class="input-with-unit"><input class="control" id="edit-adjustment" type="number" step="0.01" value="${cc.adjustment}"><span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span></div><div class="panel-sub" style="margin-top:5px">${escapeHtml(t("adjustmentHelp"))}</div></div>
+        <div class="calc-preview" id="target-preview"></div>`;
+      $("#drawer-footer").innerHTML = `<button class="btn" type="button" id="target-cancel">${escapeHtml(t("cancel"))}</button><button class="btn btn-primary" type="button" id="target-save">${escapeHtml(t("save"))}</button>`;
+      showDrawer();
+      const updatePreview = () => {
+        const standardValue = $("#edit-standard").value;
+        const standard = standardValue === "" ? null : Number(standardValue);
+        const days = Number($("#edit-days").value);
+        const adjustment = Number($("#edit-adjustment").value || 0);
+        const rest = restDates(cc).length;
+        const available = Math.max(0, days - rest);
+        const final = standard === null ? null : Math.max(0, (config().meta.prorate ? standard * available / Math.max(1, days) : standard) + adjustment);
+        $("#target-preview").innerHTML = `
+          <div><span>${escapeHtml(t("calcRest"))}</span><strong>${rest}</strong></div>
+          <div><span>${escapeHtml(t("calcAvailable"))}</span><strong>${available}</strong></div>
+          <div><span>${escapeHtml(t("calcFinal"))}</span><strong>${money(final)}</strong></div>`;
+      };
+      ["edit-standard", "edit-days", "edit-adjustment"].forEach((id) => $(`#${id}`).addEventListener("input", updatePreview));
+      updatePreview();
+      $("#target-cancel").addEventListener("click", closeDrawer);
+      $("#target-save").addEventListener("click", () => {
+        const standardValue = $("#edit-standard").value;
+        const standard = standardValue === "" ? null : Number(standardValue);
+        const days = Number($("#edit-days").value);
+        const adjustment = Number($("#edit-adjustment").value || 0);
+        if (standard !== null && standard < 0) return drawerError(t("targetMustBePositive"));
+        if (!days || days <= 0) return drawerError(t("daysMustBePositive"));
+        cc.standard = standard;
+        cc.days = days;
+        cc.adjustment = adjustment;
+        config().meta.updatedAt = new Date().toISOString();
+        closeDrawer();
+        renderAll();
+        toast(t("targetSaved", { name: cc.name }));
+      });
+    }
+
+    function overlaps(cc, candidate, ignoreId = null) {
+      const start = new Date(`${candidate.start}T00:00:00`).getTime();
+      const end = new Date(`${candidate.end}T00:00:00`).getTime();
+      return cc.rests.some((rest) => {
+        if (rest.id === ignoreId) return false;
+        const existingStart = new Date(`${rest.start}T00:00:00`).getTime();
+        const existingEnd = new Date(`${rest.end}T00:00:00`).getTime();
+        return start <= existingEnd && end >= existingStart;
+      });
+    }
+
+    function openRestDrawer(id, focusForm = false) {
+      const cc = config().ccs.find((row) => row.id === id);
+      if (!cc) return;
+      if (config().meta.status === "archived") return toast(t("cannotEditHistory"), true);
+      if (config().meta.status !== "draft" && cc.status === "active") startAdjustment();
+      state.drawerContext = { type: "rest", ccId: id };
+      state.editingRestId = null;
+      $("#drawer-title").textContent = t("restDrawer");
+      $("#drawer-subtitle").textContent = t("restDrawerSub");
+      showDrawer();
+      renderRestDrawer(cc, focusForm);
+    }
+
+    function renderRestDrawer(cc, focusForm = false) {
+      const editing = cc.rests.find((rest) => rest.id === state.editingRestId) || null;
+      const disabled = cc.status !== "active";
+      $("#drawer-body").innerHTML = `
+        <div class="identity-block"><div class="avatar">${escapeHtml(cc.name.slice(0, 1))}</div><div><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)} · ${escapeHtml(cc.team)}</span></div></div>
+        <h3 style="margin:0 0 10px;font-size:14px">${escapeHtml(t("recordedRest"))}</h3>
+        <div id="rest-list">${cc.rests.length ? cc.rests.map((rest) => `
+          <div class="rest-card">
+            <div><strong>${dateLabel(rest.start)} – ${dateLabel(rest.end)}</strong><span>${escapeHtml(REASONS[rest.reason][state.lang])}${rest.note ? ` · ${escapeHtml(rest.note)}` : ""}</span></div>
+            <div class="row-actions"><button class="link-button" type="button" data-edit-rest="${rest.id}" ${disabled ? "disabled" : ""}>${escapeHtml(t("editInterval"))}</button><button class="link-button" type="button" data-delete-rest="${rest.id}" ${disabled ? "disabled" : ""}>${escapeHtml(t("deleteInterval"))}</button></div>
+          </div>`).join("") : `<div class="muted" style="padding:12px 0">${escapeHtml(t("noRecordedRest"))}</div>`}</div>
+        <div class="rest-form">
+          <h3>${escapeHtml(editing ? t("editInterval") : t("addRest"))}</h3>
+          <div class="inline-grid">
+            <div class="field"><label for="rest-start">${escapeHtml(t("startDate"))}</label><input class="control" id="rest-start" type="date" min="${monthBounds().start}" max="${monthBounds().end}" value="${editing?.start || ""}" ${disabled ? "disabled" : ""}></div>
+            <div class="field"><label for="rest-end">${escapeHtml(t("endDate"))}</label><input class="control" id="rest-end" type="date" min="${monthBounds().start}" max="${monthBounds().end}" value="${editing?.end || ""}" ${disabled ? "disabled" : ""}></div>
+          </div>
+          <div class="input-group field"><label for="rest-reason">${escapeHtml(t("restReason"))}</label><select class="control" id="rest-reason" ${disabled ? "disabled" : ""}><option value="">${escapeHtml(t("restReason"))}</option>${Object.entries(REASONS).map(([id, value]) => `<option value="${id}" ${editing?.reason === id ? "selected" : ""}>${escapeHtml(value[state.lang])}</option>`).join("")}</select></div>
+          <div class="input-group field"><label for="rest-note">${escapeHtml(t("restNote"))} · ${escapeHtml(t("optional"))}</label><textarea class="control" id="rest-note" maxlength="200" placeholder="${escapeHtml(t("notePlaceholder"))}" ${disabled ? "disabled" : ""}>${escapeHtml(editing?.note || "")}</textarea></div>
+          <div class="validation-error" id="rest-error" hidden></div>
+          <div class="form-actions" style="margin-top:12px">
+            ${editing ? `<button class="btn" type="button" id="cancel-rest-edit">${escapeHtml(t("cancelEdit"))}</button>` : ""}
+            <button class="btn btn-primary" type="button" id="save-rest" ${disabled ? "disabled" : ""}>${escapeHtml(editing ? t("saveRestButton") : t("addRestButton"))}</button>
+          </div>
+        </div>
+        <div class="formula-note">${escapeHtml(t("attendanceHint"))}</div>`;
+      $("#drawer-footer").innerHTML = `<button class="btn" type="button" id="rest-close">${escapeHtml(t("close"))}</button>`;
+      $("#rest-close").addEventListener("click", closeDrawer);
+      $$("[data-edit-rest]").forEach((button) => button.addEventListener("click", () => {
+        state.editingRestId = button.dataset.editRest;
+        renderRestDrawer(cc, true);
+      }));
+      $$("[data-delete-rest]").forEach((button) => button.addEventListener("click", () => {
+        openDeleteRestModal(cc, button.dataset.deleteRest);
+      }));
+      $("#cancel-rest-edit")?.addEventListener("click", () => {
+        state.editingRestId = null;
+        renderRestDrawer(cc);
+      });
+      $("#save-rest")?.addEventListener("click", () => {
+        const candidate = {
+          start: $("#rest-start").value,
+          end: $("#rest-end").value,
+          reason: $("#rest-reason").value,
+          note: $("#rest-note").value.trim()
+        };
+        const error = $("#rest-error");
+        error.hidden = true;
+        if (!candidate.start || !candidate.end || !candidate.reason) {
+          error.textContent = t("restRequired"); error.hidden = false; return;
+        }
+        if (candidate.start > candidate.end) {
+          error.textContent = t("restDateOrder"); error.hidden = false; return;
+        }
+        if (candidate.start < monthBounds().start || candidate.end > monthBounds().end) {
+          error.textContent = t("restOutOfMonth"); error.hidden = false; return;
+        }
+        if (candidate.note.length > 200) {
+          error.textContent = t("noteTooLong"); error.hidden = false; return;
+        }
+        if (overlaps(cc, candidate, editing?.id)) {
+          error.textContent = t("restOverlap"); error.hidden = false; return;
+        }
+        if (editing) {
+          Object.assign(editing, candidate);
+          state.editingRestId = null;
+          toast(t("restUpdated"));
+        } else {
+          cc.rests.push({ id: `${cc.id}-R${Date.now()}`, ...candidate });
+          toast(t("restAdded"));
+        }
+        config().meta.updatedAt = new Date().toISOString();
+        renderAll();
+        openRestDrawer(cc.id);
+      });
+      if (focusForm) setTimeout(() => $("#rest-start")?.focus(), 0);
+    }
+
+    function renderBatchModal() {
+      const selected = config().ccs.filter((cc) => state.selected.has(cc.id) && cc.status === "active");
+      if (!selected.length) return toast(t("selectFirst"), true);
+      showModal({
+        context: { kind: "batch" },
+        title: t("batchTitle"),
+        body: `<p>${escapeHtml(t("batchBody"))}</p>
+          <div class="input-group field"><label for="batch-target">${escapeHtml(t("standardTargetLabel"))}</label><div class="input-with-unit"><input class="control" id="batch-target" type="number" min="0" step="0.01"><span class="unit-suffix">${escapeHtml(LINES[state.line].currency)}</span></div></div>
+          <div class="input-group field"><label for="batch-days">${escapeHtml(t("batchDays"))}</label><input class="control" id="batch-days" type="number" min="1" step="1" value="${config().meta.days}"></div>
+          <div class="modal-warning">${escapeHtml(t("applyTo", { n: selected.length }))}</div>`,
+        confirm: t("save"),
+        onConfirm: () => {
+          const targetValue = $("#batch-target").value;
+          const days = Number($("#batch-days").value);
+          if (targetValue === "" || Number(targetValue) < 0) return modalError(t("targetMustBePositive"));
+          if (!days || days <= 0) return modalError(t("daysMustBePositive"));
+          selected.forEach((cc) => { cc.standard = Number(targetValue); cc.days = days; });
+          config().meta.updatedAt = new Date().toISOString();
+          state.selected.clear();
+          closeModal();
+          renderAll();
+          toast(t("batchUpdated", { n: selected.length }));
+        }
+      });
+    }
+
+    function exportRows(mode) {
+      const rows = filteredCCs(mode);
+      if (!rows.length) return toast(t("exportEmpty"), true);
+      const headers = [
+        t("businessLine"), t("month"), t("currency"), t("configStatus"), t("targetVersion"),
+        t("ccName"), t("email"), t("team"), t("accountStatus"), t("standardTarget"),
+        t("planDays"), t("restDays"), t("availableDays"), t("adjustment"),
+        t("finalTarget"), t("restRange"), t("restReason")
+      ];
+      const body = rows.map((cc) => [
+        lineName(), state.month, LINES[state.line].currency,
+        config().meta.status === "effective" ? t("effective") : t("draft"),
+        `v${config().meta.version}`, cc.name, cc.email, cc.team, t(cc.status),
+        cc.standard ?? "", cc.days, restDates(cc).length, availableDays(cc),
+        cc.adjustment, finalTarget(cc) ?? "", cc.rests.map((rest) => `${rest.start}~${rest.end}`).join("; "),
+        cc.rests.map((rest) => REASONS[rest.reason][state.lang]).join("; ")
+      ]);
+      const table = `<table><thead><tr>${headers.map((cell) => `<th>${escapeHtml(cell)}</th>`).join("")}</tr></thead><tbody>${body.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      const blob = new Blob(["\ufeff", `<html><meta charset="utf-8"><body>${table}</body></html>`], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${state.line}-${state.month}-gmv-targets.xls`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      toast(t("exportSuccess"));
+    }
+
+    function showDrawer() {
+      $("#drawer-overlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      setTimeout(() => $("#drawer-close")?.focus(), 0);
+    }
+
+    function closeDrawer() {
+      $("#drawer-overlay").hidden = true;
+      $("#drawer-body").innerHTML = "";
+      $("#drawer-footer").innerHTML = "";
+      state.editingRestId = null;
+      state.drawerContext = null;
+      document.body.style.overflow = "";
+    }
+
+    function drawerError(message) {
+      const existing = $("#drawer-error");
+      if (existing) existing.remove();
+      const node = document.createElement("div");
+      node.id = "drawer-error";
+      node.className = "validation-error";
+      node.textContent = message;
+      $("#drawer-body").appendChild(node);
+    }
+
+    function modalError(message) {
+      const existing = $("#modal-error");
+      if (existing) existing.remove();
+      const node = document.createElement("div");
+      node.id = "modal-error";
+      node.className = "validation-error";
+      node.textContent = message;
+      $("#modal-body").appendChild(node);
+    }
+
+    function openDeleteRestModal(cc, restId) {
+      showModal({
+        context: { kind: "delete-rest", ccId: cc.id, restId },
+        title: t("deleteRestTitle"),
+        body: `<p>${escapeHtml(t("deleteRestBody"))}</p>`,
+        confirm: t("delete"),
+        danger: true,
+        onConfirm: () => {
+          cc.rests = cc.rests.filter((rest) => rest.id !== restId);
+          config().meta.updatedAt = new Date().toISOString();
+          closeModal();
+          renderAll();
+          openRestDrawer(cc.id);
+          toast(t("restDeleted"));
+        }
+      });
+    }
+
+    let modalAction = null;
+    function showModal({ title, body, confirm, onConfirm, danger = false, context = null }) {
+      $("#modal-title").textContent = title;
+      $("#modal-body").innerHTML = body;
+      $("#modal-cancel").textContent = t("cancel");
+      $("#modal-confirm").textContent = confirm;
+      $("#modal-confirm").className = `btn ${danger ? "btn-danger" : "btn-primary"}`;
+      modalAction = onConfirm;
+      state.modalContext = context;
+      $("#modal-overlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      setTimeout(() => $("#modal-confirm")?.focus(), 0);
+    }
+
+    function closeModal() {
+      $("#modal-overlay").hidden = true;
+      modalAction = null;
+      state.modalContext = null;
+      if ($("#drawer-overlay").hidden) document.body.style.overflow = "";
+    }
+
+    let toastTimer = null;
+    function toast(message, error = false) {
+      const node = $("#toast");
+      node.textContent = message;
+      node.className = `toast show${error ? " error" : ""}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove("show"), 2400);
+    }
+
+    function showNotice(message, error = false) {
+      const node = $("#notice");
+      if (!message) { node.hidden = true; node.textContent = ""; return; }
+      node.hidden = false;
+      node.className = `notice${error ? " error" : ""}`;
+      node.textContent = message;
+    }
+
+    function renderFilters() {
+      $("#cc-search").value = state.ccSearch;
+      $("#attendance-search").value = state.attendanceSearch;
+      renderTeamOptions();
+    }
+
+    function renderAll() {
+      applyStaticText();
+      updateContext();
+      renderTabState();
+      renderFilters();
+      renderMonth();
+      renderCCBody();
+      renderAttendanceBody();
+      showNotice("");
+    }
+
+    function resetForContext() {
+      state.selected.clear();
+      state.team = "ALL";
+      state.attendanceTeam = "ALL";
+      state.ccSearch = "";
+      state.attendanceSearch = "";
+      state.editingRestId = null;
+      if (!$("#drawer-overlay").hidden) closeDrawer();
+      if (!$("#modal-overlay").hidden) closeModal();
+    }
+
+    function bindEvents() {
+      $$("[data-lang]").forEach((button) => button.addEventListener("click", () => {
+        const drawerSnapshot = captureDrawerDraft();
+        const modalSnapshot = captureModalDraft();
+        state.lang = button.dataset.lang;
+        localStorage.setItem("crm-gmv-target-attendance-language", state.lang);
+        renderAll();
+        restoreDrawer(drawerSnapshot);
+        restoreModal(modalSnapshot);
+      }));
+      $("#business-line").addEventListener("change", () => {
+        state.line = $("#business-line").value;
+        resetForContext();
+        renderAll();
+      });
+      $("#month").addEventListener("change", () => {
+        state.month = $("#month").value || "2026-12";
+        resetForContext();
+        renderAll();
+      });
+      $$(".tab").forEach((button) => button.addEventListener("click", () => {
+        state.tab = button.dataset.tab;
+        renderAll();
+      }));
+      $("#cc-search").addEventListener("input", () => {
+        state.ccSearch = $("#cc-search").value;
+        renderCCBody();
+      });
+      $("#team-filter").addEventListener("change", () => {
+        state.team = $("#team-filter").value;
+        state.selected.clear();
+        renderCCBody();
+      });
+      $("#account-filter").addEventListener("change", () => {
+        state.account = $("#account-filter").value;
+        state.selected.clear();
+        renderCCBody();
+      });
+      $("#attendance-search").addEventListener("input", () => {
+        state.attendanceSearch = $("#attendance-search").value;
+        renderAttendanceBody();
+      });
+      $("#attendance-team-filter").addEventListener("change", () => {
+        state.attendanceTeam = $("#attendance-team-filter").value;
+        renderAttendanceBody();
+      });
+      $("#attendance-account-filter").addEventListener("change", () => {
+        state.attendanceAccount = $("#attendance-account-filter").value;
+        renderAttendanceBody();
+      });
+      $("#batch-button").addEventListener("click", renderBatchModal);
+      $("#export-cc").addEventListener("click", () => exportRows("cc"));
+      $("#export-attendance").addEventListener("click", () => exportRows("attendance"));
+      $("#drawer-close").addEventListener("click", closeDrawer);
+      $("#drawer-overlay").addEventListener("click", (event) => { if (event.target === $("#drawer-overlay")) closeDrawer(); });
+      $("#modal-cancel").addEventListener("click", closeModal);
+      $("#modal-confirm").addEventListener("click", () => { if (typeof modalAction === "function") modalAction(); });
+      $("#modal-overlay").addEventListener("click", (event) => { if (event.target === $("#modal-overlay")) closeModal(); });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (!$("#modal-overlay").hidden) closeModal();
+        else if (!$("#drawer-overlay").hidden) closeDrawer();
+      });
+    }
+
+    function captureDrawerDraft() {
+      if (!state.drawerContext || $("#drawer-overlay").hidden) return null;
+      return {
+        context: { ...state.drawerContext },
+        editingRestId: state.editingRestId,
+        standard: $("#edit-standard")?.value,
+        days: $("#edit-days")?.value,
+        adjustment: $("#edit-adjustment")?.value,
+        restStart: $("#rest-start")?.value,
+        restEnd: $("#rest-end")?.value,
+        restReason: $("#rest-reason")?.value,
+        restNote: $("#rest-note")?.value
+      };
+    }
+
+    function captureModalDraft() {
+      if (!state.modalContext || $("#modal-overlay").hidden) return null;
+      return {
+        context: { ...state.modalContext },
+        batchTarget: $("#batch-target")?.value,
+        batchDays: $("#batch-days")?.value
+      };
+    }
+
+    function restoreModal(snapshot) {
+      if (!snapshot) return;
+      if (snapshot.context.kind === "publish") {
+        openPublishModal();
+      } else if (snapshot.context.kind === "batch") {
+        renderBatchModal();
+        if ($("#batch-target")) $("#batch-target").value = snapshot.batchTarget ?? "";
+        if ($("#batch-days")) $("#batch-days").value = snapshot.batchDays ?? "";
+      } else if (snapshot.context.kind === "delete-rest") {
+        const cc = config().ccs.find((row) => row.id === snapshot.context.ccId);
+        if (cc) openDeleteRestModal(cc, snapshot.context.restId);
+      }
+    }
+
+    function restoreDrawer(snapshot) {
+      if (!snapshot) return;
+      const cc = config().ccs.find((row) => row.id === snapshot.context.ccId);
+      if (!cc) return;
+      if (snapshot.context.type === "target") {
+        openTargetDrawer(cc.id);
+        if ($("#edit-standard")) $("#edit-standard").value = snapshot.standard ?? "";
+        if ($("#edit-days")) $("#edit-days").value = snapshot.days ?? cc.days;
+        if ($("#edit-adjustment")) $("#edit-adjustment").value = snapshot.adjustment ?? cc.adjustment;
+        $("#edit-standard")?.dispatchEvent(new Event("input"));
+      } else {
+        state.editingRestId = snapshot.editingRestId;
+        renderRestDrawer(cc);
+        if ($("#rest-start")) $("#rest-start").value = snapshot.restStart ?? "";
+        if ($("#rest-end")) $("#rest-end").value = snapshot.restEnd ?? "";
+        if ($("#rest-reason")) $("#rest-reason").value = snapshot.restReason ?? "";
+        if ($("#rest-note")) $("#rest-note").value = snapshot.restNote ?? "";
+      }
+    }
+
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+version: 1
+sources:
+  - id: live-crm-sales-center
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/sales/sales-center
+    observed_at: 2026-12-14
+    purpose: 确认销售管理导航、业务线选择、配置页签、表格和保存交互
+    priority: authoritative
+  - id: live-crm-team-monitor
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/sales/team-monitor
+    observed_at: 2026-12-14
+    purpose: 确认销售管理下的现有筛选顺序、指标和导出位置
+    priority: authoritative
+  - id: live-crm-dashboard
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/management/dashboard
+    observed_at: 2026-12-14
+    purpose: 确认业务线、CC、金额展示和现有指标口径入口
+    priority: authoritative
+  - id: live-crm-system-config
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/system/config
+    observed_at: 2026-12-14
+    purpose: 确认现有系统角色、数据权限和操作日志管理边界
+    priority: authoritative
+  - id: vn-sales-dashboard-prd
+    type: project-document
+    path: ../vn-sales-ops-dashboard/prd/PRD.md
+    purpose: 确认业务线本地币种展示和版本化目标配置原则
+    priority: high
+  - id: cc-activity-dashboard-prd
+    type: project-document
+    path: ../cc-activity-dashboard/prd/PRD.md
+    purpose: 确认休息 CC 在活跃度看板中不进入指标分母
+    priority: high
+  - id: payment-sales-gmv
+    type: workspace-data-definition
+    path: ../../../../source-payments-sales.ndjson
+    purpose: 确认 cc_owned_gmv、shared_gmv 和有效付费订单金额基础字段
+    priority: high
