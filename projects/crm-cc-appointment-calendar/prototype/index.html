@@ -1142,17 +1142,57 @@
     ];
 
     const TODAY = new Date();
+    const CALENDAR_PREF_KEY = "crm-appointment-calendar-preferences-v1";
+
+    function readCalendarPreferences() {
+      try {
+        return JSON.parse(localStorage.getItem(CALENDAR_PREF_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function validMemberIds(ids, line) {
+      if (!Array.isArray(ids)) return [];
+      return [...new Set(ids)].filter((id) => memberById(id)?.line === line && memberById(id)?.enabled);
+    }
+
+    const savedCalendarPreferences = readCalendarPreferences();
+    const initialLine = LINES.some((line) => line.id === savedCalendarPreferences.line)
+      ? savedCalendarPreferences.line
+      : currentUser().line;
+    const initialScope = ["self", "group", "members"].includes(savedCalendarPreferences.scope)
+      ? savedCalendarPreferences.scope
+      : "self";
+    const initialGroups = groupsForLine(initialLine);
+    const initialGroup = initialGroups.some((group) => group.id === savedCalendarPreferences.group)
+      ? savedCalendarPreferences.group
+      : initialGroups[0]?.id || "";
+    const initialMembersByLine = {};
+    LINES.forEach((line) => {
+      const savedMembers = savedCalendarPreferences.selectedMembersByLine?.[line.id];
+      if (Array.isArray(savedMembers)) {
+        initialMembersByLine[line.id] = validMemberIds(savedMembers, line.id);
+      }
+    });
+    const hasSavedLineMembers = Object.prototype.hasOwnProperty.call(initialMembersByLine, initialLine);
+    const initialSelectedMembers = hasSavedLineMembers
+      ? initialMembersByLine[initialLine]
+      : [currentUser().id];
+    initialMembersByLine[initialLine] = initialSelectedMembers;
     const state = {
       lang: localStorage.getItem("crm-appointment-calendar-language") || "zh",
-      line: "MY",
-      scope: "self",
-      group: "alpha",
-      selectedMembers: ["aina"],
+      line: initialScope === "self" ? currentUser().line : initialLine,
+      scope: initialScope,
+      group: initialGroup,
+      selectedMembers: initialSelectedMembers,
+      selectedMembersByLine: initialMembersByLine,
       date: dateKey(TODAY),
       calendarOpen: false,
       memberMenuOpen: false,
       selectedAppointmentId: null,
       scrollTop: 520,
+      autoScrollToNow: false,
       salesSearch: "",
       callActive: false,
       callCustomerId: null,
@@ -1515,15 +1555,18 @@
           } else {
             state.selectedMembers = state.selectedMembers.filter((id) => id !== input.value);
           }
+          persistCalendarPreferences();
           render();
         });
       });
       document.getElementById("select-all-members").addEventListener("click", () => {
         state.selectedMembers = members.map((member) => member.id);
+        persistCalendarPreferences();
         render();
       });
       document.getElementById("clear-members").addEventListener("click", () => {
         state.selectedMembers = [];
+        persistCalendarPreferences();
         render();
       });
     }
@@ -1625,6 +1668,20 @@
       </div>`;
 
       const scroll = document.getElementById("calendar-scroll");
+      scroll.scrollTop = 0;
+      if (state.autoScrollToNow && !document.getElementById("calendar-overlay").hidden) {
+        const workdayStart = 8 * 72;
+        if (state.date === dateKey(new Date())) {
+          const currentLine = scroll.querySelector(".current-time");
+          const scrollRect = scroll.getBoundingClientRect();
+          const currentLineRect = currentLine.getBoundingClientRect();
+          const currentTop = currentLineRect.top - scrollRect.top + scroll.scrollTop;
+          state.scrollTop = Math.max(0, Math.min(currentTop - scroll.clientHeight / 2, scroll.scrollHeight - scroll.clientHeight));
+        } else {
+          state.scrollTop = workdayStart;
+        }
+        state.autoScrollToNow = false;
+      }
       scroll.scrollTop = state.scrollTop;
       scroll.addEventListener("scroll", () => {
         state.scrollTop = scroll.scrollTop;
@@ -1709,9 +1766,20 @@
       state.selectedMembers = validSelected;
     }
 
+    function persistCalendarPreferences() {
+      state.selectedMembersByLine[state.line] = [...state.selectedMembers];
+      localStorage.setItem(CALENDAR_PREF_KEY, JSON.stringify({
+        line: state.line,
+        scope: state.scope,
+        group: state.group,
+        selectedMembersByLine: state.selectedMembersByLine
+      }));
+    }
+
     function openCalendar() {
       state.calendarOpen = true;
       state.memberMenuOpen = false;
+      state.autoScrollToNow = true;
       render();
     }
 
@@ -1750,6 +1818,7 @@
       state.followupCustomerId = null;
       state.followupNotes = "";
       state.calendarOpen = state.calendarRestorePending;
+      state.autoScrollToNow = state.calendarOpen;
       state.calendarRestorePending = false;
       render();
       showToast(message);
@@ -1763,32 +1832,43 @@
         renderSalesRows();
       });
       document.getElementById("line-select").addEventListener("change", (event) => {
-        state.line = event.target.value;
+        const previousLine = state.line;
+        state.selectedMembersByLine[previousLine] = [...state.selectedMembers];
+        const nextLine = event.target.value;
+        const hadStoredMembers = Object.prototype.hasOwnProperty.call(state.selectedMembersByLine, nextLine);
+        state.line = nextLine;
+        state.selectedMembers = hadStoredMembers ? [...state.selectedMembersByLine[nextLine]] : [];
         state.memberMenuOpen = false;
         normalizeStateForLine();
         if (state.scope === "self" && currentUser().line !== state.line) state.scope = "group";
-        if (state.scope === "members" && !state.selectedMembers.length) {
+        if (state.scope === "members" && !state.selectedMembers.length && !hadStoredMembers) {
           state.selectedMembers = membersForLine(state.line).slice(0, 1).map((member) => member.id);
         }
+        persistCalendarPreferences();
         render();
       });
       document.getElementById("scope-control").addEventListener("click", (event) => {
         const button = event.target.closest("[data-scope]");
         if (button) {
-          state.scope = button.dataset.scope;
+          const nextScope = button.dataset.scope;
+          if (state.scope === nextScope) return;
+          state.scope = nextScope;
           state.memberMenuOpen = false;
           if (state.scope === "self" && currentUser().line !== state.line) {
             state.line = currentUser().line;
+            state.selectedMembers = [...(state.selectedMembersByLine[state.line] || [currentUser().id])];
             normalizeStateForLine();
           }
           if (state.scope === "members" && !state.selectedMembers.length) {
             state.selectedMembers = membersForLine(state.line).slice(0, 1).map((member) => member.id);
           }
+          persistCalendarPreferences();
           render();
         }
       });
       document.getElementById("group-select").addEventListener("change", (event) => {
         state.group = event.target.value;
+        persistCalendarPreferences();
         render();
       });
       document.getElementById("member-trigger").addEventListener("click", () => {
@@ -1797,26 +1877,26 @@
       });
       document.getElementById("previous-date").addEventListener("click", () => {
         state.date = addDays(state.date, -1);
-        state.scrollTop = 520;
+        state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
         render();
       });
       document.getElementById("next-date").addEventListener("click", () => {
         state.date = addDays(state.date, 1);
-        state.scrollTop = 520;
+        state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
         render();
       });
       document.getElementById("today-button").addEventListener("click", () => {
         state.date = dateKey(new Date());
-        state.scrollTop = 520;
+        state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
         render();
       });
       document.getElementById("date-picker").addEventListener("change", (event) => {
         if (!event.target.value) return;
         state.date = event.target.value;
-        state.scrollTop = 520;
+        state.autoScrollToNow = true;
         state.selectedAppointmentId = null;
         render();
       });
