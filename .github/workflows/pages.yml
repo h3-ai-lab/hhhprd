@@ -59,6 +59,9 @@ jobs:
           test -f hhhprd-site/prd-lp-promo-code-entry-visibility.html
           test -f hhhprd-site/prd-lp-youtube-video-playback.html
           test -f hhhprd-site/prd-crm-lead-import-cc-assignment.html
+          test -f hhhprd-site/prd-crm-cc-followup-workbench.html
+          test -f hhhprd-site/prd-crm-cc-work-summary-notifications.html
+          test -f hhhprd-site/prd-crm-cc-appointment-calendar.html
           for project in projects/*/; do
             test -f "$project/project.yaml"
             test -f "$project/workflow/overrides.md"
@@ -81,6 +84,7 @@ jobs:
           cp hhhprd-site/crm-operating-closure.html public/crm-operating-closure.html
           cp hhhprd-site/prd-crm-cc-followup-workbench.html public/prd-crm-cc-followup-workbench.html
           cp hhhprd-site/prd-crm-cc-work-summary-notifications.html public/prd-crm-cc-work-summary-notifications.html
+          cp hhhprd-site/prd-crm-cc-appointment-calendar.html public/prd-crm-cc-appointment-calendar.html
           cp hhhprd-site/assets/dino-system-architecture.png public/assets/dino-system-architecture.png
           cp hhhprd-site/prd-referrals-rewards.html public/prd-referrals-rewards.html
           cp hhhprd-site/prd-first-contact.html public/prd-first-contact.html

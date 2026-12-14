@@ -1,0 +1,18 @@
+version: 1
+sources:
+  - id: crm-cc-followup-workbench
+    path: ../crm-cc-followup-workbench/prd/PRD.md
+    purpose: 预约、归属、浏览器时区和原有日历能力的来源
+    priority: authoritative
+  - id: crm-current-state
+    path: ../../../shared/memory/current-state.md
+    purpose: 销售中心、负责人、预约和权限现状
+    priority: authoritative
+  - id: crm-org-data-permissions
+    path: ../crm-org-data-permissions-phase2/prd/PRD.md
+    purpose: 个人、组织架构和全节点数据范围
+    priority: authoritative
+  - id: crm-project-inventory
+    path: ../README.md
+    purpose: 当前需求项目和能力边界
+    priority: secondary

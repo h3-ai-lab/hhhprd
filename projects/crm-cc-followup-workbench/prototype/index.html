@@ -378,19 +378,6 @@
     .more-menu button:hover { background: #f3f7fd; }
     .more-menu button.danger { color: var(--red); }
     .full-table { min-width: 2600px; }
-    .day-calendar { padding: 16px 20px 24px; }
-    .calendar-title { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 16px; font-weight: 750; }
-    .calendar-title span { padding: 1px 8px; border-radius: 999px; color: var(--blue); background: var(--blue-soft); font-size: 11px; }
-    .calendar-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); min-height: 56px; border-top: 1px solid var(--line); }
-    .calendar-row time { padding-top: 12px; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .calendar-events { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
-    .calendar-events button { min-width: 190px; padding: 8px 10px; border: 1px solid #cbdcf4; border-radius: 8px; color: var(--ink); background: #f5f9ff; text-align: left; }
-    .calendar-events button strong, .calendar-events button span { display: block; }
-    .calendar-events button span { margin-top: 3px; color: var(--muted); font-size: 10px; }
-    .calendar-events button em { width: fit-content; margin-top: 4px; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-style: normal; font-weight: 650; }
-    .calendar-labels { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-    .calendar-labels em { margin-top: 0; }
-    .calendar-empty { color: #b3bcc8; }
     .muted { color: var(--muted); }
     .table-wrap { overflow: auto; }
     table { width: 100%; min-width: 1020px; border-collapse: collapse; white-space: nowrap; }
@@ -545,16 +532,6 @@
     .filter-row.six { grid-template-columns: repeat(6, minmax(125px, 1fr)); }
     .filter-group-title { color: #667085; font-size: 11px; font-weight: 750; letter-spacing: .04em; }
     .range-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px; align-items: center; }
-    .calendar-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); background: #fbfcfe; }
-    .calendar-toolbar-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .calendar-date { width: 160px; }
-    .calendar-legend { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 11px; }
-    .calendar-legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .calendar-legend i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-    .calendar-event { min-width: 220px; border: 1px solid #cbdcf4; border-radius: 8px; background: #f5f9ff; }
-    .calendar-event button { width: 100%; border: 0; background: transparent; text-align: left; }
-    .calendar-event-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
-    .calendar-event-meta em { padding: 1px 6px; border-radius: 999px; font-size: 9px; font-style: normal; font-weight: 650; }
     .detail-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
     .detail-tab { flex: 0 0 auto; padding: 7px 10px; border: 1px solid #dce3ed; border-radius: 7px; color: #596678; background: #fff; font-size: 12px; }
     .detail-tab.active { color: #fff; border-color: var(--blue); background: var(--blue); }
@@ -729,7 +706,7 @@
         todayAppointment: "今日试听", noShow: "待改期",
         todayRegistered: "今日新客",
         otherTypes: "其他", ageRange: "客户画像", city: "城市", source: "渠道来源",
-        listView: "列表", calendarView: "日历", fullFields: "完整字段", smartFields: "当前队列字段",
+        listView: "列表", fullFields: "完整字段", smartFields: "当前队列字段",
         dial: "外呼", followup: "跟进", more: "更多",
         modifyTrialLevel: "修改试听课等级", reassignLead: "重新分配线索", addMembership: "添加会员时长",
         maintainReferral: "维护拉新关系", registerSocial: "登记社媒推荐", createFriendReferral: "新建好友推荐",
@@ -738,7 +715,6 @@
         historyConnectedUnbooked: "历史已接通未预约", historyNotCalled: "历史未外呼",
         historyNotConnected: "历史未接通", waitingCallback: "等待回拨", pausedFollowup: "暂不跟进", rejectedStatus: "明确拒绝", closedStatus: "主动关闭",
         invalidStatus: "无效号码", duplicateStatus: "重复客户", dataConflict: "状态冲突",
-        todaySchedule: "今日工作日程", noSchedule: "今日暂无时间安排",
         changeUserStatus: "变更用户状态", noIntent: "无意向", createLarkMeeting: "创建 Lark 会议",
         appointmentDateTime: "改期预约时间", firstAppointment: "首次预约时间", followupDateTime: "下次跟进时间", description: "描述",
         customerAppointment: "客户预约时间",
@@ -819,8 +795,6 @@
         endAndCall: "结束并呼叫", confirm: "确认", actionSuccess: "操作已完成", actionFailed: "操作失败，请重试",
         reassignSuccess: "线索已重新分配", returnPoolSuccess: "线索已退回公海", paymentLinkCreated: "专属支付链接已创建",
         meetingRequired: "请填写会议主题和开始时间", incompleteReason: "请填写补充原因",
-        calendarPrevious: "前一天", calendarNext: "后一天", calendarToday: "今天", calendarDate: "日期",
-        eventAppointment: "预约", eventFollowup: "跟进", eventRegistered: "注册", noCalendarEvents: "当天暂无工作安排",
         browserTimezoneHint: "页面时间按浏览器时区显示",
         notificationAssignment: "新线索已分配", notificationEnterClass: "客户进入课堂", notificationEarlyClass: "客户提前进入课堂",
         notificationExitClass: "客户退出课堂", notificationTrialDone: "体验课完成待判断", notificationOverdue: "预约逾期",
@@ -863,7 +837,7 @@
         todayAppointment: "Trial today", noShow: "Reschedule",
         todayRegistered: "New today",
         otherTypes: "Other", ageRange: "Customer profile", city: "City", source: "Source",
-        listView: "List", calendarView: "Calendar", fullFields: "Full fields", smartFields: "Queue fields",
+        listView: "List", fullFields: "Full fields", smartFields: "Queue fields",
         dial: "Call", followup: "Follow up", more: "More",
         modifyTrialLevel: "Change trial level", reassignLead: "Reassign lead", addMembership: "Add membership",
         maintainReferral: "Manage referral", registerSocial: "Register social referral", createFriendReferral: "Create friend referral",
@@ -872,7 +846,6 @@
         historyConnectedUnbooked: "Connected, unbooked", historyNotCalled: "History: not called",
         historyNotConnected: "History: not connected", waitingCallback: "Callback scheduled", pausedFollowup: "Paused", rejectedStatus: "Explicitly declined", closedStatus: "Manually closed",
         invalidStatus: "Invalid number", duplicateStatus: "Duplicate customer", dataConflict: "Status conflict",
-        todaySchedule: "Today's schedule", noSchedule: "No scheduled work today",
         changeUserStatus: "Change user status", noIntent: "Not interested", createLarkMeeting: "Create Lark Meeting",
         appointmentDateTime: "Reschedule appointment", firstAppointment: "First appointment", followupDateTime: "Next follow-up", description: "Description",
         customerAppointment: "Customer appointment",
@@ -953,8 +926,6 @@
         endAndCall: "End and call", confirm: "Confirm", actionSuccess: "Action completed", actionFailed: "Action failed; try again",
         reassignSuccess: "Lead reassigned", returnPoolSuccess: "Lead returned to pool", paymentLinkCreated: "Personal payment link created",
         meetingRequired: "Enter a meeting topic and start time", incompleteReason: "Enter additional details",
-        calendarPrevious: "Previous day", calendarNext: "Next day", calendarToday: "Today", calendarDate: "Date",
-        eventAppointment: "Appointment", eventFollowup: "Follow-up", eventRegistered: "Registration", noCalendarEvents: "No work scheduled for this date",
         browserTimezoneHint: "Page times are shown in the browser timezone",
         notificationAssignment: "New lead assigned", notificationEnterClass: "Customer entered class", notificationEarlyClass: "Customer entered class early",
         notificationExitClass: "Customer left class", notificationTrialDone: "Trial completed; intent pending", notificationOverdue: "Appointment overdue",
@@ -1406,7 +1377,6 @@
       selectedLeadTab: "overview",
       drawerMode: null,
       processing: false,
-      calendarDate: DEMO_TODAY,
       call: null,
       actionDialog: null,
       meetingReturnMode: "detail"
@@ -1686,62 +1656,6 @@
       </tr>`).join("")}</tbody></table>`;
     }
 
-    function calendarClock(value) {
-      if (!value || value === "—") return "";
-      if (isZoneAware(value)) {
-        const date = new Date(value);
-        return `${String(date.getHours()).padStart(2,"0")}:${String(date.getMinutes()).padStart(2,"0")}`;
-      }
-      const match = String(value).match(/(\d{1,2}):(\d{2})/);
-      return match ? `${String(match[1]).padStart(2,"0")}:${match[2]}` : "";
-    }
-
-    function calendarEvents(rows, date) {
-      const events = [];
-      rows.forEach((lead) => {
-        if (lead.appointment !== "—" && eventDateKey(lead.appointment) === date) {
-          events.push({ lead, type: "appointment", value: lead.appointment, label: t("eventAppointment") });
-        }
-        if (lead.nextFollowup && eventDateKey(lead.nextFollowup) === date) {
-          events.push({ lead, type: "followup", value: lead.nextFollowup, label: t("eventFollowup") });
-        }
-        if (eventDateKey(lead.registeredAt) === date) {
-          events.push({ lead, type: "registered", value: lead.registeredAt, label: t("eventRegistered") });
-        }
-      });
-      return events.sort((a, b) => String(a.value).localeCompare(String(b.value)));
-    }
-
-    function renderCalendar(rows) {
-      const date = state.calendarDate || DEMO_TODAY;
-      const events = calendarEvents(rows, date);
-      const slots = ["08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00"];
-      return `<div class="day-calendar">
-        <div class="calendar-toolbar">
-          <div class="calendar-toolbar-main">
-            <span class="calendar-title">${esc(t("todaySchedule"))}<span>${events.length}</span></span>
-            <button class="btn btn-small" type="button" id="calendar-prev">${esc(t("calendarPrevious"))}</button>
-            <input class="input calendar-date" id="calendar-date" type="date" value="${esc(date)}" aria-label="${esc(t("calendarDate"))}">
-            <button class="btn btn-small" type="button" id="calendar-next">${esc(t("calendarNext"))}</button>
-            <button class="btn btn-small" type="button" id="calendar-today">${esc(t("calendarToday"))}</button>
-          </div>
-          <div class="calendar-legend"><span style="color:#175cd3"><i></i>${esc(t("eventAppointment"))}</span><span style="color:#475467"><i></i>${esc(t("eventFollowup"))}</span><span style="color:#0e7490"><i></i>${esc(t("eventRegistered"))}</span></div>
-        </div>
-        ${!events.length ? `<div class="empty"><strong>${esc(t("noCalendarEvents"))}</strong></div>` : ""}
-        ${slots.map((slot) => {
-          const hour = slot.slice(0,2);
-          const slotEvents = events.filter((event) => calendarClock(event.value).slice(0,2) === hour);
-          return `<div class="calendar-row"><time>${slot}</time><div class="calendar-events">
-            ${slotEvents.map((event) => {
-              const [color, background] = STATUS_STYLE[event.lead.subStatus] || ["#64748b", "#f1f5f9"];
-              const [queueColor, queueBackground] = QUEUE_STYLE[event.lead.queue] || ["#667085", "#f2f4f7"];
-              return `<button type="button" data-detail="${event.lead.id}"><strong>${esc(event.lead.name)}</strong><div class="calendar-event-meta"><em style="color:${queueColor};background:${queueBackground}">${esc(queueMainLabel(event.lead.queue))}</em><em style="color:${color};background:${background}">${esc(t(event.lead.subStatus))}</em><em>${esc(event.label)}</em></div><span>${esc(calendarClock(event.value))}</span></button>`;
-            }).join("") || `<span class="calendar-empty">—</span>`}
-          </div></div>`;
-        }).join("")}
-      </div>`;
-    }
-
     function renderSelectFilter(label, key, values, allLabel, labeler = (value) => value) {
       return `<label>
         <span class="field-label">${esc(label)}</span>
@@ -1891,15 +1805,14 @@
           <div class="panel-head">
             <div class="panel-title">${esc(t("currentLeads"))}${state.primaryTab === "myFollowUp" ? ` · ${esc(activeLabel)}` : ""}</div>
             <div class="view-controls">
-              <button class="view-btn ${state.viewMode === "list" ? "active" : ""}" type="button" data-view="list">${esc(t("listView"))}</button>
-              <button class="view-btn ${state.viewMode === "calendar" ? "active" : ""}" type="button" data-view="calendar">${esc(t("calendarView"))}</button>
+              <button class="view-btn active" type="button" data-view="list">${esc(t("listView"))}</button>
               <button class="view-btn ${state.fieldView === "smart" ? "active" : ""}" type="button" data-fields="smart">${esc(t("smartFields"))}</button>
               <button class="view-btn ${state.fieldView === "full" ? "active" : ""}" type="button" data-fields="full">${esc(t("fullFields"))}</button>
               <button class="btn btn-small" id="export-current" type="button">${esc(t("export"))}</button>
               <span class="muted">${esc(fmt("total", { n: rows.length }))}</span>
             </div>
           </div>
-          ${state.viewMode === "calendar" ? renderCalendar(baseRows()) : pageRows.length ? `<div class="table-wrap">
+          ${pageRows.length ? `<div class="table-wrap">
             ${state.fieldView === "full" ? renderFullTable(pageRows) : renderLeadTable(pageRows)}
           </div>
           <div class="pagination">
@@ -1947,16 +1860,6 @@
       $("#empty-reset")?.addEventListener("click", resetFilters);
       $("#refresh-queues")?.addEventListener("click", () => showToast(t("queueRefreshed")));
       $("#export-current")?.addEventListener("click", exportCurrentRows);
-      $("#calendar-prev")?.addEventListener("click", () => shiftCalendarDate(-1));
-      $("#calendar-next")?.addEventListener("click", () => shiftCalendarDate(1));
-      $("#calendar-today")?.addEventListener("click", () => {
-        state.calendarDate = DEMO_TODAY;
-        render();
-      });
-      $("#calendar-date")?.addEventListener("change", (event) => {
-        state.calendarDate = event.target.value;
-        render();
-      });
       $("#prev-page")?.addEventListener("click", () => {
         state.page = Math.max(1, state.page - 1);
         render();
@@ -2038,13 +1941,6 @@
       }));
       updateMetrics();
       renderCallDock();
-    }
-
-    function shiftCalendarDate(days) {
-      const date = new Date(`${state.calendarDate}T12:00:00`);
-      date.setDate(date.getDate() + days);
-      state.calendarDate = localDateKey(date);
-      render();
     }
 
     function exportCurrentRows() {

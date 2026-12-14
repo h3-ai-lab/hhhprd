@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>预约日历 · Dino CRM</title>
+  <style>
+    :root {
+      --nav: #10233f;
+      --nav-soft: #183455;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #eef4ff;
+      --ink: #17202a;
+      --muted: #667085;
+      --line: #dfe5ec;
+      --surface: #fff;
+      --canvas: #f4f6f9;
+      --green: #087a55;
+      --green-soft: #e8f8f1;
+      --red: #b42318;
+      --red-soft: #fff0ee;
+      --amber: #9a6700;
+      --amber-soft: #fff7df;
+      --shadow: 0 18px 50px rgba(15, 34, 63, .22);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 224px minmax(0, 1fr); }
+    .sidebar {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #0d203b 0%, #102a4a 100%);
+      color: #fff;
+    }
+    .brand {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    .brand-mark {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      place-items: center;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--nav);
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 15px; letter-spacing: .01em; }
+    .brand small { margin-top: 1px; color: #a9bad1; font-size: 10px; }
+    .sidebar-section { margin-top: 18px; padding: 0 12px; }
+    .sidebar-label {
+      margin: 0 8px 8px;
+      color: #8195af;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 8px;
+      color: #d6e0ed;
+      text-decoration: none;
+    }
+    .nav-item.active {
+      color: #fff;
+      background: var(--nav-soft);
+      box-shadow: inset 3px 0 0 #78a9ff;
+    }
+    .nav-item svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .sidebar-user {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 72px;
+      padding: 14px 18px;
+      border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: #e4ecfb;
+      color: var(--nav);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sidebar-user strong, .sidebar-user span { display: block; }
+    .sidebar-user strong { font-size: 12px; }
+    .sidebar-user span { margin-top: 2px; color: #9eb0c7; font-size: 10px; }
+    .workspace { min-width: 0; height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .breadcrumb { color: var(--muted); font-size: 11px; }
+    .page-title { margin: 2px 0 0; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .system-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .system-status i { width: 7px; height: 7px; border-radius: 50%; background: #12b76a; box-shadow: 0 0 0 3px #eafaf2; }
+    .language-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+    .language-switch button {
+      min-width: 38px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .language-switch button.active { color: var(--blue); background: #fff; box-shadow: 0 1px 4px rgba(15,34,63,.1); }
+    .content { min-height: 0; flex: 1; overflow: auto; padding: 18px 22px 24px; }
+    .toolbar, .datebar, .calendar-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 13px 15px;
+    }
+    .field { display: grid; gap: 5px; }
+    .field-label { color: #475467; font-size: 10px; font-weight: 750; letter-spacing: .03em; }
+    .control {
+      min-height: 36px;
+      padding: 0 10px;
+      border: 1px solid #cfd8e3;
+      border-radius: 8px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    .control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+    .segmented { display: flex; padding: 3px; border: 1px solid #d6dee8; border-radius: 9px; background: #f7f9fc; }
+    .segmented button {
+      min-height: 30px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 6px;
+      color: #536174;
+      background: transparent;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .segmented button.active { color: var(--blue); background: #fff; box-shadow: 0 1px 5px rgba(15,34,63,.1); }
+    .toolbar-spacer { flex: 1; }
+    .scope-note { max-width: 280px; color: var(--muted); font-size: 10px; }
+    .member-trigger { min-width: 220px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .member-trigger span { max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .member-menu {
+      position: fixed;
+      z-index: 35;
+      width: 320px;
+      max-height: 360px;
+      overflow: auto;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .member-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .member-menu-head strong { font-size: 12px; }
+    .link-button { padding: 3px; border: 0; color: var(--blue); background: transparent; font-size: 11px; font-weight: 700; }
+    .member-option { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: 7px; cursor: pointer; }
+    .member-option:hover { background: #f6f9fe; }
+    .member-option input { accent-color: var(--blue); }
+    .member-option span { color: #344054; font-size: 12px; }
+    .datebar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding: 11px 14px;
+    }
+    .date-actions { display: flex; align-items: center; gap: 7px; }
+    .icon-button, .soft-button {
+      min-height: 34px;
+      border: 1px solid #d4dde8;
+      border-radius: 8px;
+      color: #344054;
+      background: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .icon-button { width: 34px; padding: 0; font-size: 18px; line-height: 1; }
+    .soft-button { padding: 0 11px; }
+    .icon-button:hover, .soft-button:hover { color: var(--blue); border-color: #a9c2ee; background: #f6f9ff; }
+    .date-picker { min-width: 156px; }
+    .date-heading { display: flex; align-items: baseline; gap: 9px; margin-left: 4px; }
+    .date-heading strong { font-size: 15px; }
+    .date-heading span { color: var(--muted); font-size: 11px; }
+    .datebar-spacer { flex: 1; }
+    .timezone {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      color: #475467;
+      background: #f5f7fa;
+      font-size: 10px;
+    }
+    .calendar-panel { margin-top: 12px; overflow: hidden; }
+    .calendar-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 15px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+    .calendar-summary strong { font-size: 13px; }
+    .calendar-summary span { color: var(--muted); font-size: 11px; }
+    .summary-divider { width: 1px; height: 18px; background: var(--line); }
+    .summary-status { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 5px 8px; border-radius: 999px; color: var(--green); background: var(--green-soft); font-size: 10px; font-weight: 700; }
+    .summary-status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .calendar-scroll { max-height: calc(100vh - 300px); min-height: 360px; overflow: auto; }
+    .calendar-grid {
+      min-width: calc(76px + max(1, var(--member-count)) * 270px);
+      background: #fff;
+    }
+    .calendar-head, .calendar-body {
+      display: grid;
+      grid-template-columns: 76px repeat(var(--member-count), minmax(270px, 1fr));
+    }
+    .calendar-head { position: sticky; top: 0; z-index: 16; border-bottom: 1px solid var(--line); background: #fff; }
+    .timezone-corner {
+      display: grid;
+      place-items: center;
+      min-height: 58px;
+      border-right: 1px solid var(--line);
+      color: #98a2b3;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .member-head {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-right: 1px solid var(--line);
+      background: #fff;
+    }
+    .member-head:last-child { border-right: 0; }
+    .member-dot { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 50%; background: var(--member-color, var(--blue)); }
+    .member-head-copy { min-width: 0; }
+    .member-head strong, .member-head span { display: block; }
+    .member-head strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .member-head span { margin-top: 1px; color: var(--muted); font-size: 10px; }
+    .member-count { margin-left: auto; padding: 2px 7px; border-radius: 999px; color: #475467; background: #f1f4f8; font-size: 9px; font-weight: 750; }
+    .calendar-body { min-height: 1728px; }
+    .time-axis {
+      position: relative;
+      height: 1728px;
+      border-right: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+    .hour-label {
+      position: absolute;
+      right: 9px;
+      color: #98a2b3;
+      font: 9px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      transform: translateY(-50%);
+    }
+    .member-lane {
+      position: relative;
+      height: 1728px;
+      border-right: 1px solid var(--line);
+      background-color: #fff;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 71px,
+        #edf0f4 71px,
+        #edf0f4 72px
+      );
+      overflow: hidden;
+    }
+    .member-lane:last-child { border-right: 0; }
+    .member-lane.half-hour::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 35px,
+        rgba(224,229,236,.55) 35px,
+        rgba(224,229,236,.55) 36px,
+        transparent 36px,
+        transparent 71px,
+        #edf0f4 71px,
+        #edf0f4 72px
+      );
+    }
+    .appointment {
+      position: absolute;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 30px;
+      padding: 6px 8px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--event-color) 32%, white);
+      border-left: 4px solid var(--event-color);
+      border-radius: 7px;
+      color: #17345e;
+      background: color-mix(in srgb, var(--event-color) 9%, white);
+      text-align: left;
+      box-shadow: 0 2px 7px rgba(23,32,42,.06);
+    }
+    .appointment:hover, .appointment:focus-visible { z-index: 8; outline: 2px solid color-mix(in srgb, var(--event-color) 34%, transparent); outline-offset: 1px; }
+    .appointment.conflict { border-color: #f4b9b5; border-left-color: var(--red); background: #fff6f5; }
+    .appointment strong { overflow: hidden; font-size: 10px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .appointment span { overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .appointment small { width: fit-content; padding: 1px 5px; border-radius: 999px; color: var(--green); background: var(--green-soft); font-size: 8px; font-weight: 750; }
+    .appointment.conflict small { color: var(--red); background: var(--red-soft); }
+    .no-events {
+      position: sticky;
+      top: 86px;
+      width: fit-content;
+      max-width: calc(100% - 24px);
+      margin: 14px 12px;
+      padding: 7px 9px;
+      border: 1px dashed #d8e0ea;
+      border-radius: 7px;
+      color: #98a2b3;
+      background: rgba(255,255,255,.92);
+      font-size: 10px;
+    }
+    .current-time {
+      position: absolute;
+      z-index: 7;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #ef6820;
+      pointer-events: none;
+    }
+    .current-time::before { content: ""; position: absolute; left: -3px; top: -3px; width: 7px; height: 7px; border-radius: 50%; background: #ef6820; }
+    .empty-state {
+      display: grid;
+      min-height: 390px;
+      place-items: center;
+      padding: 30px;
+      text-align: center;
+    }
+    .empty-state div { max-width: 390px; }
+    .empty-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .empty-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+    .empty-state strong { display: block; font-size: 14px; }
+    .empty-state p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+    .empty-state button { margin-top: 14px; }
+    .drawer-backdrop {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      background: rgba(12, 27, 48, .3);
+    }
+    .drawer {
+      width: min(420px, 94vw);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head span { color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+    .drawer-head h2 { margin: 3px 0 0; font-size: 18px; }
+    .close-button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; color: #475467; background: #fff; font-size: 20px; line-height: 1; }
+    .drawer-body { overflow: auto; padding: 20px; }
+    .status-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+    .status-pill { padding: 5px 8px; border-radius: 999px; color: var(--green); background: var(--green-soft); font-size: 10px; font-weight: 750; }
+    .conflict-pill { padding: 5px 8px; border-radius: 999px; color: var(--red); background: var(--red-soft); font-size: 10px; font-weight: 750; }
+    .detail-time {
+      margin-bottom: 18px;
+      padding: 14px;
+      border: 1px solid #d9e4f4;
+      border-radius: 10px;
+      background: #f7faff;
+    }
+    .detail-time span, .detail-time strong, .detail-time small { display: block; }
+    .detail-time span { color: var(--muted); font-size: 10px; font-weight: 700; }
+    .detail-time strong { margin-top: 5px; font-size: 18px; }
+    .detail-time small { margin-top: 4px; color: #536174; font-size: 11px; }
+    .detail-list { margin: 0; }
+    .detail-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid #edf0f4; }
+    .detail-row:last-child { border-bottom: 0; }
+    .detail-row dt { margin: 0; color: var(--muted); font-size: 11px; }
+    .detail-row dd { margin: 0; overflow-wrap: anywhere; color: #344054; font-size: 12px; font-weight: 650; }
+    .drawer-foot { display: flex; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .toast {
+      position: fixed;
+      z-index: 70;
+      right: 22px;
+      bottom: 22px;
+      max-width: 340px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      color: #fff;
+      background: #1d2939;
+      box-shadow: var(--shadow);
+      font-size: 12px;
+    }
+    @media (max-width: 980px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 68px minmax(0, 1fr); }
+      .brand { justify-content: center; padding: 0; }
+      .brand-copy, .sidebar-label, .nav-item span, .sidebar-user div { display: none; }
+      .nav-item { justify-content: center; }
+      .sidebar-user { justify-content: center; padding: 14px 0; }
+      .workspace { min-height: 100vh; height: auto; }
+      .content { overflow: visible; }
+      .calendar-scroll { max-height: 65vh; }
+      .scope-note { display: none; }
+    }
+    @media (max-width: 680px) {
+      .app { display: block; }
+      .sidebar { min-height: 56px; height: 56px; flex-direction: row; align-items: center; padding: 0 12px; }
+      .brand { min-height: 56px; border: 0; }
+      .brand-mark { width: 28px; height: 28px; }
+      .brand-copy { display: block; }
+      .brand-copy small { display: none; }
+      .sidebar-section { margin: 0 0 0 auto; padding: 0; }
+      .nav-item { min-height: 36px; }
+      .nav-item span { display: inline; }
+      .sidebar-user { display: none; }
+      .topbar { min-height: 60px; padding: 0 14px; }
+      .system-status { display: none; }
+      .page-title { font-size: 18px; }
+      .content { padding: 12px; }
+      .toolbar { align-items: stretch; }
+      .field, .segmented { width: 100%; }
+      .segmented button { flex: 1; padding: 0 8px; }
+      .member-trigger { width: 100%; }
+      .datebar { align-items: flex-start; }
+      .date-heading { width: 100%; margin: 2px 0; }
+      .datebar-spacer { display: none; }
+      .timezone { margin-left: 0; }
+      .calendar-summary .summary-status { margin-left: 0; }
+      .calendar-scroll { max-height: 62vh; min-height: 330px; }
+      .member-menu { left: 12px !important; right: 12px; width: auto; }
+      .drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div class="brand-copy">
+          <strong>Dino CRM</strong>
+          <small>Customer Operations</small>
+        </div>
+      </div>
+      <div class="sidebar-section">
+        <p class="sidebar-label" id="sidebar-label">Sales Management</p>
+        <a class="nav-item active" href="#" aria-current="page" id="active-nav">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3.5" y="5" width="17" height="15" rx="2"></rect>
+            <path d="M7 3v4M17 3v4M3.5 9.5h17M8 13h3M8 16.5h6"></path>
+          </svg>
+          <span id="nav-label">Appointment calendar</span>
+        </a>
+      </div>
+      <div class="sidebar-user">
+        <div class="avatar">AR</div>
+        <div>
+          <strong>Aina Rahman</strong>
+          <span id="role-label">Sales manager</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb" id="breadcrumb">Sales Management / Appointment calendar</div>
+          <h1 class="page-title" id="page-title">Appointment calendar</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="system-status"><i></i><span id="system-status">System operational</span></div>
+          <div class="language-switch" aria-label="Language">
+            <button type="button" data-lang="zh" id="lang-zh">中</button>
+            <button type="button" data-lang="en" id="lang-en">EN</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="toolbar" aria-label="Calendar scope">
+          <label class="field">
+            <span class="field-label" id="line-label">Business line</span>
+            <select class="control" id="line-select"></select>
+          </label>
+
+          <div class="field">
+            <span class="field-label" id="scope-label">View scope</span>
+            <div class="segmented" id="scope-control"></div>
+          </div>
+
+          <label class="field" id="group-field">
+            <span class="field-label" id="group-label">Sales group</span>
+            <select class="control" id="group-select"></select>
+          </label>
+
+          <div class="field" id="member-field">
+            <span class="field-label" id="member-label">Selected members</span>
+            <button class="control member-trigger" type="button" id="member-trigger" aria-haspopup="dialog" aria-expanded="false">
+              <span id="member-trigger-copy"></span>
+              <b>⌄</b>
+            </button>
+          </div>
+
+          <div class="toolbar-spacer"></div>
+          <div class="scope-note" id="scope-note"></div>
+        </section>
+
+        <section class="datebar" aria-label="Calendar date">
+          <div class="date-actions">
+            <button class="icon-button" type="button" id="previous-date" aria-label="Previous day">‹</button>
+            <input class="control date-picker" type="date" id="date-picker">
+            <button class="icon-button" type="button" id="next-date" aria-label="Next day">›</button>
+            <button class="soft-button" type="button" id="today-button"></button>
+          </div>
+          <div class="date-heading">
+            <strong id="date-heading-main"></strong>
+            <span id="date-heading-sub"></span>
+          </div>
+          <div class="datebar-spacer"></div>
+          <div class="timezone" id="timezone"></div>
+        </section>
+
+        <section class="calendar-panel">
+          <div class="calendar-summary">
+            <strong id="appointment-count"></strong>
+            <div class="summary-divider"></div>
+            <span id="calendar-hint"></span>
+            <span class="summary-status" id="sync-status"><i></i><span></span></span>
+          </div>
+          <div id="calendar-root"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="member-menu-root"></div>
+  <div id="drawer-root"></div>
+  <div id="toast-root"></div>
+
+  <script>
+    const GROUPS = [
+      { id: "alpha", line: "MY", name: "Team Alpha" },
+      { id: "beta", line: "MY", name: "Team Beta" },
+      { id: "siam", line: "TH", name: "Team Siam" }
+    ];
+
+    const MEMBERS = [
+      { id: "aina", name: "Aina Rahman", ccId: "MY-CC-001", initials: "AR", line: "MY", group: "alpha", color: "#2563eb", enabled: true },
+      { id: "kumar", name: "Kumar Raj", ccId: "MY-CC-002", initials: "KR", line: "MY", group: "alpha", color: "#7a5af8", enabled: true },
+      { id: "mei", name: "Mei Lin", ccId: "MY-CC-003", initials: "ML", line: "MY", group: "alpha", color: "#0e9384", enabled: true },
+      { id: "sofia", name: "Sofia Noor", ccId: "MY-CC-004", initials: "SN", line: "MY", group: "beta", color: "#dd6b20", enabled: true },
+      { id: "nurul", name: "Nurul Izzah", ccId: "MY-CC-005", initials: "NI", line: "MY", group: "beta", color: "#c01574", enabled: true },
+      { id: "jiawei", name: "Jia Wei Tan", ccId: "MY-CC-006", initials: "JT", line: "MY", group: "beta", color: "#0982a8", enabled: true },
+      { id: "mali", name: "Mali Chai", ccId: "TH-CC-001", initials: "MC", line: "TH", group: "siam", color: "#2563eb", enabled: true },
+      { id: "ploy", name: "Ploy Sirin", ccId: "TH-CC-002", initials: "PS", line: "TH", group: "siam", color: "#7a5af8", enabled: true },
+      { id: "than", name: "Thanakit P.", ccId: "TH-CC-003", initials: "TP", line: "TH", group: "siam", color: "#0e9384", enabled: true }
+    ];
+
+    const LINES = [
+      { id: "MY", zh: "马来西亚业务线", en: "Malaysia Business Line" },
+      { id: "TH", zh: "泰国业务线", en: "Thailand Business Line" }
+    ];
+
+    const COPY = {
+      zh: {
+        sidebarSection: "销售管理",
+        nav: "预约日历",
+        role: "销售组长",
+        breadcrumb: "销售管理 / 预约日历",
+        pageTitle: "预约日历",
+        systemStatus: "系统运行正常",
+        lineLabel: "业务线",
+        scopeLabel: "查看范围",
+        scopeSelf: "本人",
+        scopeGroup: "按组查看",
+        scopeMembers: "自选成员",
+        groupLabel: "销售组",
+        memberLabel: "查看成员",
+        memberChoose: "选择成员",
+        memberSelected: "已选 {n} 人",
+        memberMenuTitle: "同业务线成员",
+        selectAll: "全选",
+        clearAll: "清空",
+        scopeNoteSelf: "仅显示你本人当前负责的有效预约。",
+        scopeNoteGroup: "显示所选销售组内有效成员的全部已预约排期。",
+        scopeNoteMembers: "可多选同一业务线内有权查看的成员。",
+        previousDate: "前一天",
+        nextDate: "后一天",
+        today: "今天",
+        appointmentCount: "{n} 条已预约",
+        calendarHint: "点击预约时间块查看只读详情",
+        connected: "预约数据已同步",
+        noBookings: "当天暂无已预约客户",
+        noMembersTitle: "请选择至少一名成员",
+        noMembersBody: "选择成员后将显示对应预约日历。",
+        noGroupTitle: "该组暂无有效成员",
+        noGroupBody: "请选择其他销售组或切换查看范围。",
+        chooseMembers: "选择成员",
+        booked: "已预约",
+        conflict: "时间冲突",
+        appointmentDetail: "预约详情",
+        range: "预约时间",
+        appointmentId: "预约 ID",
+        leadId: "Lead ID",
+        customer: "客户",
+        owner: "当前负责人",
+        businessLine: "业务线",
+        salesGroup: "销售组",
+        status: "预约状态",
+        conflictDetail: "时间冲突",
+        yes: "是",
+        no: "否",
+        close: "关闭",
+        noPermission: "无查看权限",
+        sourceDate: "{weekday} · {date}",
+        browserTimezone: "浏览器时区 · {zone}",
+        appointmentsUnit: "{n} 条",
+        conflictHint: "存在重叠预约",
+        detailAria: "查看 {time} 的预约",
+        memberCount: "{n} 条",
+        lines: { MY: "马来西亚业务线", TH: "泰国业务线" },
+        weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+      },
+      en: {
+        sidebarSection: "Sales management",
+        nav: "Appointment calendar",
+        role: "Sales manager",
+        breadcrumb: "Sales Management / Appointment calendar",
+        pageTitle: "Appointment calendar",
+        systemStatus: "System operational",
+        lineLabel: "Business line",
+        scopeLabel: "View scope",
+        scopeSelf: "My calendar",
+        scopeGroup: "By group",
+        scopeMembers: "Select members",
+        groupLabel: "Sales group",
+        memberLabel: "Visible members",
+        memberChoose: "Select members",
+        memberSelected: "{n} selected",
+        memberMenuTitle: "Members in this business line",
+        selectAll: "Select all",
+        clearAll: "Clear",
+        scopeNoteSelf: "Shows only active booked appointments currently owned by you.",
+        scopeNoteGroup: "Shows all booked appointments for active members in the selected group.",
+        scopeNoteMembers: "Select one or more members you can view in this business line.",
+        previousDate: "Previous day",
+        nextDate: "Next day",
+        today: "Today",
+        appointmentCount: "{n} booked",
+        calendarHint: "Select an appointment block to view read-only details",
+        connected: "Appointment data synced",
+        noBookings: "No booked customers for this date",
+        noMembersTitle: "Select at least one member",
+        noMembersBody: "Member calendars appear after you select a member.",
+        noGroupTitle: "No active members in this group",
+        noGroupBody: "Choose another group or switch the view scope.",
+        chooseMembers: "Select members",
+        booked: "Booked",
+        conflict: "Time conflict",
+        appointmentDetail: "Appointment details",
+        range: "Appointment time",
+        appointmentId: "Appointment ID",
+        leadId: "Lead ID",
+        customer: "Customer",
+        owner: "Current owner",
+        businessLine: "Business line",
+        salesGroup: "Sales group",
+        status: "Appointment status",
+        conflictDetail: "Time conflict",
+        yes: "Yes",
+        no: "No",
+        close: "Close",
+        noPermission: "No access",
+        sourceDate: "{weekday} · {date}",
+        browserTimezone: "Browser timezone · {zone}",
+        appointmentsUnit: "{n}",
+        conflictHint: "Overlapping appointments",
+        detailAria: "View appointment at {time}",
+        memberCount: "{n}",
+        lines: { MY: "Malaysia Business Line", TH: "Thailand Business Line" },
+        weekdays: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+      }
+    };
+
+    const CUSTOMERS = {
+      c1: { zh: "林晓恩", en: "Lim Xiao En", leadId: "L-261214-01" },
+      c2: { zh: "Arun Patel", en: "Arun Patel", leadId: "L-261214-02" },
+      c3: { zh: "陈佳宁", en: "Tan Jia Ning", leadId: "L-261214-03" },
+      c4: { zh: "Nora Lee", en: "Nora Lee", leadId: "L-261214-04" },
+      c5: { zh: "何俊杰", en: "Ho Jun Kit", leadId: "L-261214-05" },
+      c6: { zh: "Siti Aminah", en: "Siti Aminah", leadId: "L-261214-06" },
+      c7: { zh: "周美琪", en: "Chew Mei Qi", leadId: "L-261214-07" },
+      c8: { zh: "Daniel Wong", en: "Daniel Wong", leadId: "L-261214-08" },
+      c9: { zh: "Pimchanok S.", en: "Pimchanok S.", leadId: "L-261214-09" },
+      c10: { zh: "Narin K.", en: "Narin K.", leadId: "L-261214-10" },
+      c11: { zh: "Kanya P.", en: "Kanya P.", leadId: "L-261214-11" }
+    };
+
+    const APPOINTMENT_SEEDS = [
+      { member: "aina", offset: -1, start: "10:00", end: "10:45", customer: "c7" },
+      { member: "aina", offset: 0, start: "09:30", end: "10:15", customer: "c1" },
+      { member: "aina", offset: 0, start: "11:00", end: "11:45", customer: "c2" },
+      { member: "aina", offset: 0, start: "15:30", end: "16:15", customer: "c3" },
+      { member: "kumar", offset: 0, start: "10:30", end: "11:15", customer: "c4" },
+      { member: "kumar", offset: 0, start: "10:45", end: "11:30", customer: "c5" },
+      { member: "kumar", offset: 0, start: "13:30", end: "14:15", customer: "c6" },
+      { member: "mei", offset: 0, start: "09:00", end: "09:45", customer: "c8" },
+      { member: "mei", offset: 0, start: "14:00", end: "14:45", customer: "c7" },
+      { member: "mei", offset: 0, start: "16:30", end: "17:15", customer: "c1" },
+      { member: "sofia", offset: 0, start: "09:15", end: "10:00", customer: "c3" },
+      { member: "sofia", offset: 0, start: "12:00", end: "12:45", customer: "c2" },
+      { member: "nurul", offset: 0, start: "10:00", end: "10:45", customer: "c6" },
+      { member: "nurul", offset: 0, start: "17:00", end: "17:45", customer: "c4" },
+      { member: "jiawei", offset: 0, start: "11:30", end: "12:15", customer: "c5" },
+      { member: "jiawei", offset: 0, start: "15:00", end: "15:45", customer: "c8" },
+      { member: "mali", offset: 0, start: "09:30", end: "10:15", customer: "c9" },
+      { member: "mali", offset: 0, start: "13:00", end: "13:45", customer: "c10" },
+      { member: "ploy", offset: 0, start: "10:30", end: "11:15", customer: "c11" },
+      { member: "than", offset: 0, start: "14:30", end: "15:15", customer: "c9" },
+      { member: "aina", offset: 1, start: "10:30", end: "11:15", customer: "c5" },
+      { member: "kumar", offset: 1, start: "09:30", end: "10:15", customer: "c6" },
+      { member: "mei", offset: 1, start: "15:00", end: "15:45", customer: "c2" },
+      { member: "sofia", offset: 2, start: "11:00", end: "11:45", customer: "c1" },
+      { member: "nurul", offset: 2, start: "14:00", end: "14:45", customer: "c3" },
+      { member: "jiawei", offset: 3, start: "10:00", end: "10:45", customer: "c8" },
+      { member: "mali", offset: 1, start: "16:00", end: "16:45", customer: "c10" },
+      { member: "ploy", offset: 2, start: "09:00", end: "09:45", customer: "c11" }
+    ];
+
+    const TODAY = new Date();
+    const state = {
+      lang: localStorage.getItem("crm-appointment-calendar-language") || "zh",
+      line: "MY",
+      scope: "self",
+      group: "alpha",
+      selectedMembers: ["aina"],
+      date: dateKey(TODAY),
+      memberMenuOpen: false,
+      selectedAppointmentId: null,
+      scrollTop: 520
+    };
+
+    function t(key) {
+      return COPY[state.lang][key] ?? key;
+    }
+
+    function format(key, vars) {
+      return t(key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[character]));
+    }
+
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function addDays(key, amount) {
+      const date = new Date(`${key}T12:00:00`);
+      date.setDate(date.getDate() + amount);
+      return dateKey(date);
+    }
+
+    function currentUser() {
+      return MEMBERS.find((member) => member.id === "aina");
+    }
+
+    function membersForLine(line) {
+      return MEMBERS.filter((member) => member.enabled && member.line === line);
+    }
+
+    function groupsForLine(line) {
+      return GROUPS.filter((group) => group.line === line);
+    }
+
+    function memberById(id) {
+      return MEMBERS.find((member) => member.id === id);
+    }
+
+    function groupById(id) {
+      return GROUPS.find((group) => group.id === id);
+    }
+
+    function visibleMembers() {
+      if (state.scope === "self") {
+        return currentUser() ? [currentUser()] : [];
+      }
+      if (state.scope === "group") {
+        return membersForLine(state.line).filter((member) => member.group === state.group);
+      }
+      return state.selectedMembers.map(memberById).filter((member) => member && member.line === state.line && member.enabled);
+    }
+
+    function selectedGroup() {
+      const group = groupById(state.group);
+      return group && group.line === state.line ? group : groupsForLine(state.line)[0];
+    }
+
+    function appointments() {
+      return APPOINTMENT_SEEDS.map((seed, index) => {
+        const member = memberById(seed.member);
+        const customer = CUSTOMERS[seed.customer];
+        const date = addDays(dateKey(TODAY), seed.offset);
+        return {
+          id: `APT-${String(index + 1).padStart(4, "0")}`,
+          memberId: seed.member,
+          member,
+          customer,
+          date,
+          start: seed.start,
+          end: seed.end,
+          startMinutes: minutes(seed.start),
+          endMinutes: minutes(seed.end),
+          status: "booked",
+          businessLine: member.line,
+          group: groupById(member.group)
+        };
+      });
+    }
+
+    function minutes(time) {
+      const [hour, minute] = time.split(":").map(Number);
+      return hour * 60 + minute;
+    }
+
+    function timeText(totalMinutes) {
+      const hour = String(Math.floor(totalMinutes / 60)).padStart(2, "0");
+      const minute = String(totalMinutes % 60).padStart(2, "0");
+      return `${hour}:${minute}`;
+    }
+
+    function overlaps(left, right) {
+      return left.startMinutes < right.endMinutes && right.startMinutes < left.endMinutes;
+    }
+
+    function visibleAppointmentsFor(memberId) {
+      const all = appointments().filter((appointment) => (
+        appointment.memberId === memberId &&
+        appointment.date === state.date &&
+        appointment.status === "booked"
+      ));
+      return all.map((appointment) => ({
+        ...appointment,
+        conflict: all.some((other) => other.id !== appointment.id && overlaps(appointment, other))
+      })).sort((left, right) => left.startMinutes - right.startMinutes);
+    }
+
+    function visibleAppointments() {
+      return visibleMembers().flatMap((member) => visibleAppointmentsFor(member.id));
+    }
+
+    function dateObject() {
+      return new Date(`${state.date}T12:00:00`);
+    }
+
+    function dateParts() {
+      const date = dateObject();
+      const locale = state.lang === "zh" ? "zh-CN" : "en-US";
+      const weekday = new Intl.DateTimeFormat(locale, { weekday: "short" }).format(date);
+      const formatted = new Intl.DateTimeFormat(locale, {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      }).format(date);
+      return { weekday, formatted };
+    }
+
+    function timezoneLabel() {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local time";
+      const offset = -new Date().getTimezoneOffset();
+      const sign = offset >= 0 ? "+" : "-";
+      const hours = Math.floor(Math.abs(offset) / 60);
+      const mins = Math.abs(offset) % 60;
+      return format("browserTimezone", { zone: `${zone} · GMT${sign}${hours}${mins ? `:${String(mins).padStart(2, "0")}` : ""}` });
+    }
+
+    function setText(id, value) {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    }
+
+    function renderStaticLabels() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      setText("sidebar-label", t("sidebarSection"));
+      setText("nav-label", t("nav"));
+      setText("role-label", t("role"));
+      setText("breadcrumb", t("breadcrumb"));
+      setText("page-title", t("pageTitle"));
+      setText("system-status", t("systemStatus"));
+      setText("line-label", t("lineLabel"));
+      setText("scope-label", t("scopeLabel"));
+      setText("group-label", t("groupLabel"));
+      setText("member-label", t("memberLabel"));
+      setText("today-button", t("today"));
+      document.getElementById("previous-date").setAttribute("aria-label", t("previousDate"));
+      document.getElementById("next-date").setAttribute("aria-label", t("nextDate"));
+      document.getElementById("lang-zh").classList.toggle("active", state.lang === "zh");
+      document.getElementById("lang-en").classList.toggle("active", state.lang === "en");
+      setText("timezone", timezoneLabel());
+    }
+
+    function renderLineSelect() {
+      const select = document.getElementById("line-select");
+      select.innerHTML = LINES.map((line) => (
+        `<option value="${line.id}">${escapeHtml(line[state.lang])}</option>`
+      )).join("");
+      select.value = state.line;
+    }
+
+    function renderScopeControl() {
+      const scopes = ["self", "group", "members"];
+      document.getElementById("scope-control").innerHTML = scopes.map((scope) => {
+        const label = scope === "self" ? t("scopeSelf") : scope === "group" ? t("scopeGroup") : t("scopeMembers");
+        return `<button type="button" data-scope="${scope}" class="${state.scope === scope ? "active" : ""}">${escapeHtml(label)}</button>`;
+      }).join("");
+    }
+
+    function renderGroupField() {
+      const groupField = document.getElementById("group-field");
+      const groups = groupsForLine(state.line);
+      if (state.scope !== "group") {
+        groupField.hidden = true;
+        return;
+      }
+      groupField.hidden = false;
+      const selected = selectedGroup();
+      if (selected) state.group = selected.id;
+      document.getElementById("group-select").innerHTML = groups.map((group) => (
+        `<option value="${group.id}">${escapeHtml(group.name)}</option>`
+      )).join("");
+      document.getElementById("group-select").value = state.group;
+    }
+
+    function renderMemberField() {
+      const field = document.getElementById("member-field");
+      if (state.scope !== "members") {
+        field.hidden = true;
+        return;
+      }
+      field.hidden = false;
+      const ids = state.selectedMembers.filter((id) => memberById(id)?.line === state.line);
+      state.selectedMembers = ids;
+      const copy = ids.length ? format("memberSelected", { n: ids.length }) : t("memberChoose");
+      setText("member-trigger-copy", copy);
+      const trigger = document.getElementById("member-trigger");
+      trigger.setAttribute("aria-expanded", String(state.memberMenuOpen));
+    }
+
+    function renderScopeNote() {
+      const key = state.scope === "self" ? "scopeNoteSelf" : state.scope === "group" ? "scopeNoteGroup" : "scopeNoteMembers";
+      setText("scope-note", t(key));
+    }
+
+    function renderDateBar() {
+      const { weekday, formatted } = dateParts();
+      document.getElementById("date-picker").value = state.date;
+      setText("date-heading-main", weekday);
+      setText("date-heading-sub", formatted);
+      setText("timezone", timezoneLabel());
+    }
+
+    function renderMemberMenu() {
+      const root = document.getElementById("member-menu-root");
+      if (!state.memberMenuOpen || state.scope !== "members") {
+        root.innerHTML = "";
+        return;
+      }
+      const trigger = document.getElementById("member-trigger");
+      const rect = trigger.getBoundingClientRect();
+      const left = Math.min(window.innerWidth - 332, Math.max(12, rect.left));
+      const top = Math.max(12, Math.min(window.innerHeight - 370, rect.bottom + 6));
+      const members = membersForLine(state.line);
+      root.innerHTML = `<div class="member-menu" role="dialog" aria-label="${escapeHtml(t("memberMenuTitle"))}" style="left:${left}px;top:${top}px">
+        <div class="member-menu-head">
+          <strong>${escapeHtml(t("memberMenuTitle"))}</strong>
+          <div><button class="link-button" type="button" id="select-all-members">${escapeHtml(t("selectAll"))}</button><button class="link-button" type="button" id="clear-members">${escapeHtml(t("clearAll"))}</button></div>
+        </div>
+        ${members.map((member) => `<label class="member-option"><input type="checkbox" value="${member.id}" ${state.selectedMembers.includes(member.id) ? "checked" : ""}><span>${escapeHtml(member.name)} · ${escapeHtml(member.initials)}</span></label>`).join("")}
+      </div>`;
+
+      document.querySelectorAll(".member-option input").forEach((input) => {
+        input.addEventListener("change", () => {
+          if (input.checked) {
+            state.selectedMembers = [...new Set([...state.selectedMembers, input.value])];
+          } else {
+            state.selectedMembers = state.selectedMembers.filter((id) => id !== input.value);
+          }
+          render();
+        });
+      });
+      document.getElementById("select-all-members").addEventListener("click", () => {
+        state.selectedMembers = members.map((member) => member.id);
+        render();
+      });
+      document.getElementById("clear-members").addEventListener("click", () => {
+        state.selectedMembers = [];
+        render();
+      });
+    }
+
+    function renderEmpty(title, body, showButton = false) {
+      return `<div class="empty-state"><div>
+        <div class="empty-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"></rect><path d="M7 3v4M17 3v4M3.5 9.5h17M8 13h3"></path></svg></div>
+        <strong>${escapeHtml(title)}</strong>
+        <p>${escapeHtml(body)}</p>
+        ${showButton ? `<button class="soft-button" type="button" id="empty-member-action">${escapeHtml(t("chooseMembers"))}</button>` : ""}
+      </div></div>`;
+    }
+
+    function renderAppointment(appointment, conflicts, conflictIndex) {
+      const start = (appointment.startMinutes / 60) * 72;
+      const height = Math.max(30, ((appointment.endMinutes - appointment.startMinutes) / 60) * 72 - 3);
+      const width = appointment.conflict ? (conflicts.length > 1 ? "calc(50% - 5px)" : "calc(50% - 5px)") : "calc(100% - 12px)";
+      const left = appointment.conflict ? (conflictIndex % 2 === 0 ? "6px" : "calc(50% + 1px)") : "6px";
+      const customer = appointment.customer[state.lang];
+      return `<button class="appointment ${appointment.conflict ? "conflict" : ""}" type="button"
+        data-appointment="${appointment.id}"
+        aria-label="${escapeHtml(format("detailAria", { time: `${appointment.start}–${appointment.end}` }))}"
+        style="top:${start}px;height:${height}px;left:${left};width:${width};--event-color:${appointment.member.color}">
+        <strong>${escapeHtml(appointment.start)}–${escapeHtml(appointment.end)} · ${escapeHtml(customer)}</strong>
+        <span>${escapeHtml(appointment.customer.leadId)}</span>
+        <small>${escapeHtml(appointment.conflict ? t("conflict") : t("booked"))}</small>
+      </button>`;
+    }
+
+    function currentTimeLine() {
+      if (state.date !== dateKey(new Date())) return "";
+      const now = new Date();
+      const top = ((now.getHours() * 60 + now.getMinutes()) / 60) * 72;
+      return `<div class="current-time" style="top:${top}px" aria-hidden="true"></div>`;
+    }
+
+    function renderCalendar() {
+      const members = visibleMembers();
+      const root = document.getElementById("calendar-root");
+      const count = visibleAppointments().length;
+      setText("appointment-count", format("appointmentCount", { n: count }));
+      setText("calendar-hint", t("calendarHint"));
+      const syncStatus = document.getElementById("sync-status");
+      syncStatus.innerHTML = `<i></i><span>${escapeHtml(t("connected"))}</span>`;
+
+      if (!members.length) {
+        root.innerHTML = state.scope === "group"
+          ? renderEmpty(t("noGroupTitle"), t("noGroupBody"))
+          : renderEmpty(t("noMembersTitle"), t("noMembersBody"), state.scope === "members");
+        const button = document.getElementById("empty-member-action");
+        if (button) {
+          button.addEventListener("click", () => {
+            state.memberMenuOpen = true;
+            render();
+          });
+        }
+        return;
+      }
+
+      const hours = Array.from({ length: 25 }, (_, index) => index);
+      const head = members.map((member) => {
+        const memberCount = visibleAppointmentsFor(member.id).length;
+        return `<div class="member-head" style="--member-color:${member.color}">
+          <i class="member-dot"></i>
+          <div class="member-head-copy">
+            <strong>${escapeHtml(member.name)}</strong>
+            <span>${escapeHtml(groupById(member.group)?.name || "")}</span>
+          </div>
+          <em class="member-count">${escapeHtml(format("memberCount", { n: memberCount }))}</em>
+        </div>`;
+      }).join("");
+
+      const lanes = members.map((member) => {
+        const events = visibleAppointmentsFor(member.id);
+        const conflicts = events.filter((event) => event.conflict);
+        const appointmentMarkup = events.map((event, index) => (
+          renderAppointment(event, conflicts, conflicts.findIndex((item) => item.id === event.id))
+        )).join("");
+        return `<div class="member-lane half-hour" data-member="${member.id}">
+          ${currentTimeLine()}
+          ${appointmentMarkup}
+          ${events.length ? "" : `<div class="no-events">${escapeHtml(t("noBookings"))}</div>`}
+        </div>`;
+      }).join("");
+
+      root.innerHTML = `<div class="calendar-scroll" id="calendar-scroll">
+        <div class="calendar-grid" style="--member-count:${members.length}">
+          <div class="calendar-head">
+            <div class="timezone-corner">LOCAL</div>
+            ${head}
+          </div>
+          <div class="calendar-body">
+            <div class="time-axis">
+              ${hours.map((hour) => `<span class="hour-label" style="top:${hour * 72}px">${String(hour).padStart(2, "0")}:00</span>`).join("")}
+            </div>
+            ${lanes}
+          </div>
+        </div>
+      </div>`;
+
+      const scroll = document.getElementById("calendar-scroll");
+      scroll.scrollTop = state.scrollTop;
+      scroll.addEventListener("scroll", () => {
+        state.scrollTop = scroll.scrollTop;
+      });
+      document.querySelectorAll("[data-appointment]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.selectedAppointmentId = button.dataset.appointment;
+          renderDrawer();
+        });
+      });
+    }
+
+    function selectedAppointment() {
+      const base = appointments().find((appointment) => appointment.id === state.selectedAppointmentId);
+      if (!base) return null;
+      return visibleAppointmentsFor(base.memberId).find((appointment) => appointment.id === base.id) || base;
+    }
+
+    function renderDrawer() {
+      const root = document.getElementById("drawer-root");
+      const appointment = selectedAppointment();
+      if (!appointment) {
+        root.innerHTML = "";
+        return;
+      }
+      const group = groupById(appointment.member.group);
+      const line = LINES.find((item) => item.id === appointment.businessLine);
+      root.innerHTML = `<div class="drawer-backdrop" id="drawer-backdrop">
+        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+          <div class="drawer-head">
+            <div><span>${escapeHtml(t("appointmentDetail"))}</span><h2 id="drawer-title">${escapeHtml(appointment.customer[state.lang])}</h2></div>
+            <button class="close-button" type="button" id="close-drawer" aria-label="${escapeHtml(t("close"))}">×</button>
+          </div>
+          <div class="drawer-body">
+            <div class="status-row">
+              <span class="status-pill">${escapeHtml(t("booked"))}</span>
+              ${appointment.conflict ? `<span class="conflict-pill">${escapeHtml(t("conflict"))}</span>` : ""}
+            </div>
+            <div class="detail-time">
+              <span>${escapeHtml(t("range"))}</span>
+              <strong>${escapeHtml(appointment.start)}–${escapeHtml(appointment.end)}</strong>
+              <small>${escapeHtml(dateParts().formatted)} · ${escapeHtml(appointment.member.name)}</small>
+            </div>
+            <dl class="detail-list">
+              <div class="detail-row"><dt>${escapeHtml(t("appointmentId"))}</dt><dd>${escapeHtml(appointment.id)}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("leadId"))}</dt><dd>${escapeHtml(appointment.customer.leadId)}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("customer"))}</dt><dd>${escapeHtml(appointment.customer[state.lang])}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("owner"))}</dt><dd>${escapeHtml(`${appointment.member.name} · ${appointment.member.ccId}`)}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("businessLine"))}</dt><dd>${escapeHtml(line?.[state.lang] || appointment.businessLine)}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("salesGroup"))}</dt><dd>${escapeHtml(group?.name || "—")}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("status"))}</dt><dd>${escapeHtml(t("booked"))}</dd></div>
+              <div class="detail-row"><dt>${escapeHtml(t("conflictDetail"))}</dt><dd>${escapeHtml(appointment.conflict ? t("yes") : t("no"))}</dd></div>
+            </dl>
+          </div>
+          <div class="drawer-foot"><button class="soft-button" type="button" id="close-drawer-foot">${escapeHtml(t("close"))}</button></div>
+        </aside>
+      </div>`;
+      document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+      document.getElementById("close-drawer-foot").addEventListener("click", closeDrawer);
+      document.getElementById("drawer-backdrop").addEventListener("click", (event) => {
+        if (event.target.id === "drawer-backdrop") closeDrawer();
+      });
+      document.getElementById("close-drawer").focus();
+    }
+
+    function closeDrawer() {
+      state.selectedAppointmentId = null;
+      renderDrawer();
+    }
+
+    function showToast(message) {
+      const root = document.getElementById("toast-root");
+      root.innerHTML = `<div class="toast" role="status">${escapeHtml(message)}</div>`;
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => { root.innerHTML = ""; }, 1800);
+    }
+
+    function normalizeStateForLine() {
+      const groups = groupsForLine(state.line);
+      if (!groups.some((group) => group.id === state.group)) state.group = groups[0]?.id || "";
+      const validSelected = state.selectedMembers.filter((id) => memberById(id)?.line === state.line);
+      state.selectedMembers = validSelected;
+    }
+
+    function bindStaticEvents() {
+      document.getElementById("line-select").addEventListener("change", (event) => {
+        state.line = event.target.value;
+        state.memberMenuOpen = false;
+        normalizeStateForLine();
+        if (state.scope === "self" && currentUser().line !== state.line) state.scope = "group";
+        if (state.scope === "members" && !state.selectedMembers.length) {
+          state.selectedMembers = membersForLine(state.line).slice(0, 1).map((member) => member.id);
+        }
+        render();
+      });
+      document.getElementById("scope-control").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-scope]");
+        if (button) {
+          state.scope = button.dataset.scope;
+          state.memberMenuOpen = false;
+          if (state.scope === "self" && currentUser().line !== state.line) {
+            state.line = currentUser().line;
+            normalizeStateForLine();
+          }
+          if (state.scope === "members" && !state.selectedMembers.length) {
+            state.selectedMembers = membersForLine(state.line).slice(0, 1).map((member) => member.id);
+          }
+          render();
+        }
+      });
+      document.getElementById("group-select").addEventListener("change", (event) => {
+        state.group = event.target.value;
+        render();
+      });
+      document.getElementById("member-trigger").addEventListener("click", () => {
+        state.memberMenuOpen = !state.memberMenuOpen;
+        render();
+      });
+      document.getElementById("previous-date").addEventListener("click", () => {
+        state.date = addDays(state.date, -1);
+        state.scrollTop = 520;
+        state.selectedAppointmentId = null;
+        render();
+      });
+      document.getElementById("next-date").addEventListener("click", () => {
+        state.date = addDays(state.date, 1);
+        state.scrollTop = 520;
+        state.selectedAppointmentId = null;
+        render();
+      });
+      document.getElementById("today-button").addEventListener("click", () => {
+        state.date = dateKey(new Date());
+        state.scrollTop = 520;
+        state.selectedAppointmentId = null;
+        render();
+      });
+      document.getElementById("date-picker").addEventListener("change", (event) => {
+        if (!event.target.value) return;
+        state.date = event.target.value;
+        state.scrollTop = 520;
+        state.selectedAppointmentId = null;
+        render();
+      });
+      document.querySelectorAll("[data-lang]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.lang = button.dataset.lang;
+          localStorage.setItem("crm-appointment-calendar-language", state.lang);
+          render();
+        });
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (state.selectedAppointmentId) {
+            closeDrawer();
+          } else if (state.memberMenuOpen) {
+            state.memberMenuOpen = false;
+            render();
+          }
+        }
+      });
+      window.addEventListener("resize", () => {
+        if (state.memberMenuOpen) renderMemberMenu();
+      });
+      document.addEventListener("click", (event) => {
+        if (!state.memberMenuOpen) return;
+        if (event.target.closest(".member-menu") || event.target.closest("#member-trigger")) return;
+        state.memberMenuOpen = false;
+        render();
+      });
+    }
+
+    function render() {
+      normalizeStateForLine();
+      renderStaticLabels();
+      renderLineSelect();
+      renderScopeControl();
+      renderGroupField();
+      renderMemberField();
+      renderScopeNote();
+      renderDateBar();
+      renderCalendar();
+      renderMemberMenu();
+      renderDrawer();
+    }
+
+    bindStaticEvents();
+    render();
+  </script>
+</body>
+</html>

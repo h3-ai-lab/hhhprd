@@ -10,6 +10,7 @@ PROJECTS = {
     "crm-priority-touch-workbench": "高优触达工作台",
     "crm-cc-followup-workbench": "CC 跟进工作台",
     "crm-cc-work-summary-notifications": "CC 工作概览与通知中心",
+    "crm-cc-appointment-calendar": "CC 预约日历",
     "referrals-rewards": "Referrals & Rewards",
     "first-contact": "引入首跟节点&首跟看板",
     "first-contact-concise": "引入首跟节点&首跟看板-2",
