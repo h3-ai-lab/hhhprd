@@ -16,7 +16,7 @@
 
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
-| CC GMV目标与出勤配置 | 待上传 | [PRD](projects/crm-gmv-target-attendance/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
+| CC GMV目标与出勤配置 | 待评审 | [PRD](projects/crm-gmv-target-attendance/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
 | LP 皮肤价格展示配置 | 待上传 | [PRD](projects/lp-skin-price-display-config/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/) |
 | CC 预约日历 | 待上传 | [PRD](projects/crm-cc-appointment-calendar/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-appointment-calendar/prototype/) |
 | CC 工作概览与通知中心 | 待上传 | [PRD](projects/crm-cc-work-summary-notifications/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-work-summary-notifications/prototype/) |

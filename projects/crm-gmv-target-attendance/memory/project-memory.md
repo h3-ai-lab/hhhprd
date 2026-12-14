@@ -3,6 +3,7 @@
 ## Confirmed Facts
 
 - 用户明确一期只配置 GMV KPI，过程数据暂不配置。
+- Lark 文档已创建并同步到当前 PRD：[CC GMV目标与出勤配置](https://qjphu5vphyf4.jp.larksuite.com/docx/HyKXd96Q8oofqRxIqQJj1QBqpPh)。
 - 功能需要跨业务线独立设置。
 - 现有 CRM 销售管理菜单包含销售中心和团队监控，未提供 GMV 目标或休息区间配置入口。
 - 现有销售中心“分配与掉库设置”弹窗先选择业务线，再通过页签维护配置并保存，可作为新配置页面的交互参考。

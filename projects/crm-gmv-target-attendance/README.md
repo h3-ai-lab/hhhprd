@@ -4,8 +4,9 @@
 
 | 项 | 内容 |
 |---|---|
-| 状态 | 待上传 |
+| 状态 | 待评审 |
 | 需求编号 | REQ-SALES-001 |
+| Lark 文档 | [CC GMV目标与出勤配置](https://qjphu5vphyf4.jp.larksuite.com/docx/HyKXd96Q8oofqRxIqQJj1QBqpPh) |
 | 正式 PRD | [PRD](prd/PRD.md) |
 | 交互原型 | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
 | 主要类型 | 表单、字段与列表 |

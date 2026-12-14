@@ -1,7 +1,7 @@
 id: REQ-SALES-001
 name: CC GMV目标与出勤配置
-status: 待上传
-stage: draft
+status: 待评审
+stage: review
 workflow:
   base: ../../shared/workflows/prd-2.0.md
   overrides: workflow/overrides.md
