@@ -127,7 +127,6 @@
     lang: localStorage.getItem(LANGUAGE_KEY) || "zh",
     tab: "tasks",
     taskFilters: { business: "vietnam", team: "all", status: "all", mode: "all", dateFrom: "", dateTo: "", search: "" },
-    capacityFilters: { business: "vietnam", team: "all", date: TODAY },
     logFilters: { business: "vietnam", action: "all", operator: "all", date: "", search: "" },
     taskPage: 1,
     logPage: 1,
@@ -369,9 +368,6 @@
       state.taskFilters.mode
     );
 
-    setSelectOptions(document.getElementById("capacityBusiness"), businessOptions(false), state.capacityFilters.business);
-    setSelectOptions(document.getElementById("capacityTeam"), teamOptions(state.capacityFilters.business, true), state.capacityFilters.team);
-
     setSelectOptions(document.getElementById("ruleBusiness"), businessOptions(false), state.ruleBusiness);
 
     setSelectOptions(document.getElementById("logBusiness"), businessOptions(true), state.logFilters.business);
@@ -402,7 +398,6 @@
     document.getElementById("taskDateFrom").value = state.taskFilters.dateFrom;
     document.getElementById("taskDateTo").value = state.taskFilters.dateTo;
     document.getElementById("taskSearch").value = state.taskFilters.search;
-    document.getElementById("capacityDate").value = state.capacityFilters.date;
     document.getElementById("logDate").value = state.logFilters.date;
     document.getElementById("logSearch").value = state.logFilters.search;
   }
@@ -1051,7 +1046,6 @@
     closeModal();
     loadRuleForm(business);
     renderTasks();
-    renderCapacity();
     renderLogs();
     showToast(L(`规则已保存，版本 ${nextVersion}`, `Rules saved as ${nextVersion}`), "success");
   }
@@ -1277,7 +1271,6 @@
     });
     closeModal();
     renderTasks();
-    renderCapacity();
     renderLogs();
     showToast(L(`已将 ${task.id} 分配给 ${candidate.cc.name}`, `${task.id} assigned to ${candidate.cc.name}`), "success");
   }
@@ -1428,7 +1421,6 @@
       snapshot: task.lastSnapshot
     });
     renderTasks();
-    renderCapacity();
     renderLogs();
     showToast(L(`${task.id} 已重新匹配给 ${chosen.cc.name}`, `${task.id} rematched to ${chosen.cc.name}`), "success");
   }
@@ -1829,7 +1821,6 @@
     });
     document.querySelectorAll(".panel").forEach((panel) => panel.classList.toggle("active", panel.id === `panel-${tab}`));
     if (tab === "tasks") renderTasks();
-    if (tab === "capacity") renderCapacity();
     if (tab === "rules") {
       if (!state.ruleDraft) loadRuleForm(state.ruleBusiness);
       else renderRuleChrome();
@@ -1861,12 +1852,6 @@
     state.taskFilters.search = document.getElementById("taskSearch").value;
   }
 
-  function readCapacityFilters() {
-    state.capacityFilters.business = document.getElementById("capacityBusiness").value;
-    state.capacityFilters.team = document.getElementById("capacityTeam").value;
-    state.capacityFilters.date = document.getElementById("capacityDate").value || TODAY;
-  }
-
   function readLogFilters() {
     state.logFilters.business = document.getElementById("logBusiness").value;
     state.logFilters.action = document.getElementById("logAction").value;
@@ -1882,7 +1867,6 @@
     applyStaticLanguage();
     populateAllSelects();
     renderTasks();
-    renderCapacity();
     if (state.tab === "rules") renderRuleChrome();
     renderLogs();
     if (state.drawer) renderDrawer();
@@ -1938,23 +1922,6 @@
     });
     document.getElementById("resetTaskFilters").addEventListener("click", resetTaskFilters);
     document.getElementById("exportTasks").addEventListener("click", exportTasks);
-
-    document.getElementById("capacityBusiness").addEventListener("change", (event) => {
-      state.capacityFilters.business = event.target.value;
-      state.capacityFilters.team = "all";
-      setSelectOptions(document.getElementById("capacityTeam"), teamOptions(state.capacityFilters.business, true), "all");
-      readCapacityFilters();
-      renderCapacity();
-    });
-    document.getElementById("capacityTeam").addEventListener("change", () => {
-      readCapacityFilters();
-      renderCapacity();
-    });
-    document.getElementById("capacityDate").addEventListener("change", () => {
-      readCapacityFilters();
-      renderCapacity();
-    });
-    document.getElementById("exportCapacity").addEventListener("click", exportCapacity);
 
     document.getElementById("ruleBusiness").addEventListener("change", (event) => {
       const target = event.target.value;
@@ -2059,10 +2026,6 @@
       state.taskPage = Number(button.dataset.page);
       renderTasks();
     });
-    document.getElementById("capacityTableWrap").addEventListener("click", (event) => {
-      const target = event.target.closest("[data-cc-view]");
-      if (target) openDrawer("schedule", { ccId: target.dataset.ccView });
-    });
     document.getElementById("logTableWrap").addEventListener("click", (event) => {
       const target = event.target.closest("[data-log-view]");
       if (target) openModal("logSnapshot", { logId: target.dataset.logView });
@@ -2103,7 +2066,6 @@
     bindEvents();
     applyLanguage(state.lang);
     renderTasks();
-    renderCapacity();
     renderLogs();
   }
 

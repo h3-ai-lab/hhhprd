@@ -67,7 +67,6 @@
 
         <div class="tabs" role="tablist" aria-label="预约承接分配页签" data-aria-zh="预约承接分配页签" data-aria-en="Appointment handoff tabs">
           <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="tasks" data-zh="分配任务" data-en="Assignment Tasks">分配任务</button>
-          <button class="tab" type="button" role="tab" aria-selected="false" data-tab="capacity" data-zh="CC 承接情况" data-en="CC Handoff Status">CC 承接情况</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="rules" data-zh="规则设置" data-en="Rule Settings">规则设置</button>
           <button class="tab" type="button" role="tab" aria-selected="false" data-tab="logs" data-zh="操作记录" data-en="Activity Log">操作记录</button>
         </div>
@@ -111,29 +110,6 @@
             </div>
             <div class="table-wrap" id="taskTableWrap"></div>
             <div class="pagination" id="taskPagination"></div>
-          </div>
-        </section>
-
-        <section class="panel" id="panel-capacity" role="tabpanel">
-          <div class="card">
-            <div class="filter-grid capacity-filters">
-              <label class="field">
-                <span data-zh="业务线" data-en="Business Line">业务线</span>
-                <select id="capacityBusiness"></select>
-              </label>
-              <label class="field">
-                <span data-zh="承接团队" data-en="Handoff Team">承接团队</span>
-                <select id="capacityTeam"></select>
-              </label>
-              <label class="field">
-                <span data-zh="业务日期" data-en="Business Date">业务日期</span>
-                <input type="date" id="capacityDate" value="2026-12-14">
-              </label>
-              <div class="filter-actions">
-                <button class="button secondary" type="button" id="exportCapacity" data-zh="导出 .xls" data-en="Export .xls">导出 .xls</button>
-              </div>
-            </div>
-            <div class="table-wrap" id="capacityTableWrap"></div>
           </div>
         </section>
 
