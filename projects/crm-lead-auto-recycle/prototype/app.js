@@ -23,12 +23,28 @@
     }
   })();
 
+  function normalizeConfigs(source) {
+    const output = {};
+    for (const line of DATA.businessLines) {
+      const saved = source?.[line] || {};
+      const merged = { ...clone(DATA.configs[line]), ...saved };
+      if (saved.enabled !== undefined && saved.unbookedEnabled === undefined) {
+        merged.unbookedEnabled = Boolean(saved.enabled);
+        merged.bookedEnabled = Boolean(saved.enabled);
+        merged.paymentEnabled = Boolean(saved.enabled);
+      }
+      delete merged.enabled;
+      output[line] = merged;
+    }
+    return output;
+  }
+
   const initialConfigs = (() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_CONFIG) || "null");
-      return saved && saved.thailand ? { ...DATA.configs, ...saved } : clone(DATA.configs);
+      return saved && saved.thailand ? normalizeConfigs(saved) : normalizeConfigs(DATA.configs);
     } catch {
-      return clone(DATA.configs);
+      return normalizeConfigs(DATA.configs);
     }
   })();
 
@@ -118,17 +134,21 @@
     </div>`;
   }
 
-  function statusPill(enabled) {
-    return `<span class="status-pill ${enabled ? "" : "off"}">${esc(t(enabled ? "statusEnabled" : "statusDisabled"))}</span>`;
+  function ruleCountPill(count) {
+    return `<span class="status-pill ${count ? "" : "off"}">${esc(tf("rulesOnCount", { count }))}</span>`;
   }
 
   function ruleText(config) {
-    return `${config.unbookedDays} / ${config.bookedDays} / ${config.paymentDays} ${t("days")}`;
+    const stateText = (enabled, value, prefix = "") => enabled ? `${prefix}${value}${t("daysShort")}` : t("offShort");
+    return [
+      `${t("unbookedTitle")} ${stateText(config.unbookedEnabled, config.unbookedDays)}`,
+      `${t("bookedTitle")} ${stateText(config.bookedEnabled, config.bookedDays)}`,
+      `${t("paymentTitle")} ${stateText(config.paymentEnabled, config.paymentDays, "+")}`
+    ].join(" · ");
   }
 
   function activeRuleCount(config) {
-    if (!config.enabled) return 0;
-    return [config.unbookedDays > 0, config.bookedDays > 0, config.paymentDays > 0].filter(Boolean).length;
+    return [config.unbookedEnabled, config.bookedEnabled, config.paymentEnabled].filter(Boolean).length;
   }
 
   function linePreviewRows(line = state.line) {
@@ -138,16 +158,25 @@
   function previewCounts(line = state.line) {
     const rows = linePreviewRows(line);
     const config = state.drafts[line];
+    const effectiveRows = rows.map((row) => ({ ...row, effectiveStatus: effectivePreviewStatus(row, config) }));
     return {
-      eligible: config.enabled ? rows.filter((row) => row.status === "eligible").length : 0,
-      protected: rows.filter((row) => row.status === "protected").length,
-      unknown: rows.filter((row) => row.status === "unknown").length,
+      eligible: effectiveRows.filter((row) => row.effectiveStatus === "eligible").length,
+      protected: effectiveRows.filter((row) => row.effectiveStatus === "protected").length,
+      unknown: effectiveRows.filter((row) => row.effectiveStatus === "unknown").length,
+      disabled: effectiveRows.filter((row) => row.effectiveStatus === "disabled").length,
       total: rows.length
     };
   }
 
+  function effectivePreviewStatus(row, config) {
+    if (row.status !== "eligible") return row.status;
+    if (row.reason === "ruleUnbookedTimeout" && !config.unbookedEnabled) return "disabled";
+    if (row.reason === "ruleBookedTimeout" && !config.bookedEnabled) return "disabled";
+    return "eligible";
+  }
+
   function numberInput(name, value, label, suffix, min, max, disabled) {
-    const invalid = value === "" || Number(value) < min || Number(value) > max || !Number.isInteger(Number(value));
+    const invalid = !disabled && (value === "" || Number(value) < min || Number(value) > max || !Number.isInteger(Number(value)));
     const errorKey = name === "favoriteQuota" ? "invalidQuota" : name === "paymentDays" ? "invalidPayment" : "invalidDays";
     return `<div class="duration-field ${invalid ? "has-error" : ""}">
       <label for="field-${name}">${esc(t(label))}</label>
@@ -159,21 +188,24 @@
   function renderRules() {
     const config = currentConfig();
     const counts = previewCounts();
-    const disabled = !config.enabled;
+    const enabledRules = activeRuleCount(config);
     const ruleCards = [
       {
         key: "unbooked", title: "unbookedTitle", copy: "unbookedCopy", label: "unbookedLabel",
         field: "unbookedDays", value: config.unbookedDays, icon: "clock", index: "01", min: 1, max: 180,
+        enabledField: "unbookedEnabled", enabled: config.unbookedEnabled,
         impact: tf("impactNeverBooked", { days: config.unbookedDays })
       },
       {
         key: "booked", title: "bookedTitle", copy: "bookedCopy", label: "bookedLabel",
         field: "bookedDays", value: config.bookedDays, icon: "calendar", index: "02", min: 1, max: 180,
+        enabledField: "bookedEnabled", enabled: config.bookedEnabled,
         impact: tf("impactBooked", { days: config.bookedDays })
       },
       {
         key: "payment", title: "paymentTitle", copy: "paymentCopy", label: "paymentLabel",
         field: "paymentDays", value: config.paymentDays, icon: "link", index: "03", min: 0, max: 30,
+        enabledField: "paymentEnabled", enabled: config.paymentEnabled,
         impact: config.paymentDays === 0
           ? t("impactPaymentZero")
           : tf("impactPayment", { days: config.paymentDays })
@@ -195,7 +227,7 @@
         <div class="line-facts">
           <div class="line-fact">
             <span>${esc(t("ruleSummary"))}</span>
-            <div>${statusPill(config.enabled)}</div>
+            <div>${ruleCountPill(enabledRules)}</div>
           </div>
           <div class="line-fact"><span>${esc(t("ruleVersion"))}</span><strong>${esc(config.version)}</strong></div>
           <div class="line-fact"><span>${esc(t("nextRun"))}</span><strong>${esc(nextRunForLine())}</strong></div>
@@ -207,15 +239,9 @@
         <div class="rule-layout-head">
           <div>
             <h3>${esc(t("lifecycleUnbooked"))} → ${esc(t("lifecycleBooked"))} → ${esc(t("lifecyclePayment"))}</h3>
-            <p>${esc(config.enabled ? nextRunForLine() : t("disabledHint"))}</p>
+            <p>${esc(nextRunForLine())} · ${esc(t("independentHint"))}</p>
           </div>
-          <label class="switch-wrap">
-            <span>${esc(t("enableRule"))}</span>
-            <span class="switch">
-              <input type="checkbox" data-rule-field="enabled" ${config.enabled ? "checked" : ""} aria-label="${esc(t("enableRule"))}">
-              <i></i>
-            </span>
-          </label>
+          <div class="rule-mode-note">${icon("sliders")}<span>${esc(t("independentHint"))}</span></div>
         </div>
 
         <div class="lifecycle-rail" aria-label="${esc(t("ruleSummary"))}">
@@ -226,7 +252,7 @@
           <div class="rail-item is-end"><span class="rail-dot">${icon("shield")}</span><span>${esc(t("lifecyclePaid"))}</span></div>
         </div>
 
-        <div class="decision-panel ${disabled ? "is-off" : ""}">
+        <div class="decision-panel">
           <div class="decision-head">
             <div>
               <h4>${esc(t("priorityTitle"))}</h4>
@@ -244,17 +270,26 @@
         </div>
 
         <div class="config-grid">
-          ${ruleCards.map((card) => `<article class="rule-card ${card.key === "payment" ? "is-payment" : ""}">
+          ${ruleCards.map((card) => `<article class="rule-card ${card.key === "payment" ? "is-payment" : ""} ${card.enabled ? "" : "is-off"}">
             <div class="rule-card-head">
               <span class="rule-icon ${card.key}">${icon(card.icon)}</span>
-              <span class="rule-index">${card.index}</span>
+              <div class="rule-card-controls">
+                <label class="rule-toggle">
+                  <span>${esc(t("enableThisRule"))}</span>
+                  <span class="switch">
+                    <input type="checkbox" data-rule-field="${card.enabledField}" ${card.enabled ? "checked" : ""} aria-label="${esc(t("enableThisRule"))}: ${esc(t(card.title))}">
+                    <i></i>
+                  </span>
+                </label>
+                <span class="rule-index">${card.index}</span>
+              </div>
             </div>
             <h4>${esc(t(card.title))}</h4>
             <p>${esc(t(card.copy))}</p>
-            ${numberInput(card.field, card.value, card.label, "daysShort", card.min, card.max, disabled)}
-            <div class="impact-box ${disabled ? "is-off" : ""}">
+            ${numberInput(card.field, card.value, card.label, "daysShort", card.min, card.max, !card.enabled)}
+            <div class="impact-box ${card.enabled ? "" : "is-off"}">
               <span>${esc(t("ruleImpact"))}</span>
-              <p>${esc(disabled ? t("impactDisabled") : card.impact)}</p>
+              <p>${esc(card.enabled ? card.impact : t("ruleOffImpact"))}</p>
             </div>
           </article>`).join("")}
         </div>
@@ -463,8 +498,9 @@
   }
 
   function renderPreviewList() {
-    const rows = linePreviewRows().filter((row) => {
-      if (state.preview.filter !== "all" && row.status !== state.preview.filter) return false;
+    const config = currentConfig();
+    const rows = linePreviewRows().map((row) => ({ ...row, effectiveStatus: effectivePreviewStatus(row, config) })).filter((row) => {
+      if (state.preview.filter !== "all" && row.effectiveStatus !== state.preview.filter) return false;
       if (state.preview.query) {
         const haystack = `${row.leadId} ${row.name} ${row.cc}`.toLowerCase();
         if (!haystack.includes(state.preview.query.toLowerCase())) return false;
@@ -473,12 +509,16 @@
     });
     if (!rows.length) return `<div class="preview-list">${emptyState("previewEmpty")}</div>`;
     return `<div class="preview-list">${rows.map((row) => {
-      const result = row.status === "eligible" ? t("eligible") : row.status === "protected" ? t("protected") : t("unknown");
-      const kind = row.status === "eligible" ? "amber" : row.status === "protected" ? "green" : "red";
+      const result = row.effectiveStatus === "eligible" ? t("eligible")
+        : row.effectiveStatus === "protected" ? t("protected")
+          : row.effectiveStatus === "disabled" ? t("ruleDisabledResult") : t("unknown");
+      const kind = row.effectiveStatus === "eligible" ? "amber"
+        : row.effectiveStatus === "protected" ? "green"
+          : row.effectiveStatus === "disabled" ? "" : "red";
       return `<div class="preview-row">
         <div class="cell-primary"><strong>${esc(row.name)}</strong><span class="mono">${esc(row.leadId)}</span></div>
         <div class="cell-primary"><strong>${esc(row.cc)}</strong><span>${esc(t(row.stage === "never" ? "stageNeverBooked" : row.stage === "booked" ? "stageBooked" : "stagePayment"))}</span></div>
-        <div>${badge(result, kind)}<div class="preview-reason">${esc(t(row.reason))}</div></div>
+        <div>${badge(result, kind)}<div class="preview-reason">${esc(row.effectiveStatus === "disabled" ? t("ruleOffImpact") : t(row.reason))}</div></div>
         <div>${esc(row.next)}</div>
       </div>`;
     }).join("")}</div>`;
@@ -563,6 +603,7 @@
         <div class="preview-metrics">
           <div class="preview-metric"><span>${esc(t("eligible"))}</span><strong>${counts.eligible}</strong></div>
           <div class="preview-metric"><span>${esc(t("protected"))}</span><strong>${counts.protected}</strong></div>
+          <div class="preview-metric"><span>${esc(t("ruleDisabledResult"))}</span><strong>${counts.disabled}</strong></div>
           <div class="preview-metric"><span>${esc(t("unknown"))}</span><strong>${counts.unknown}</strong></div>
           <div class="preview-metric"><span>${esc(t("total"))}</span><strong>${counts.total}</strong></div>
         </div>
@@ -572,6 +613,7 @@
             <option value="all" ${state.preview.filter === "all" ? "selected" : ""}>${esc(t("includeInPreview"))}</option>
             <option value="eligible" ${state.preview.filter === "eligible" ? "selected" : ""}>${esc(t("eligible"))}</option>
             <option value="protected" ${state.preview.filter === "protected" ? "selected" : ""}>${esc(t("protected"))}</option>
+            <option value="disabled" ${state.preview.filter === "disabled" ? "selected" : ""}>${esc(t("ruleDisabledResult"))}</option>
             <option value="unknown" ${state.preview.filter === "unknown" ? "selected" : ""}>${esc(t("unknown"))}</option>
           </select>
         </div>
@@ -609,9 +651,9 @@
 
   function validateConfig(config) {
     const validInt = (value, min, max) => Number.isInteger(Number(value)) && Number(value) >= min && Number(value) <= max;
-    return validInt(config.unbookedDays, 1, 180)
-      && validInt(config.bookedDays, 1, 180)
-      && validInt(config.paymentDays, 0, 30)
+    return (!config.unbookedEnabled || validInt(config.unbookedDays, 1, 180))
+      && (!config.bookedEnabled || validInt(config.bookedDays, 1, 180))
+      && (!config.paymentEnabled || validInt(config.paymentDays, 0, 30))
       && validInt(config.favoriteQuota, 0, 200);
   }
 
@@ -657,7 +699,7 @@
 
   function updateRuleField(field, element) {
     const config = currentConfig();
-    if (field === "enabled") config.enabled = element.checked;
+    if (field.endsWith("Enabled")) config[field] = element.checked;
     else config[field] = element.value === "" ? "" : Number(element.value);
     render();
   }

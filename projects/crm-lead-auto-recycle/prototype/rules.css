@@ -111,6 +111,11 @@
   background: var(--surface-warm);
 }
 
+.rule-card.is-off {
+  border-color: #e3e8ee;
+  background: #f7f9fb;
+}
+
 .rule-card-head {
   display: flex;
   align-items: flex-start;
@@ -137,6 +142,45 @@
 .rule-icon.payment {
   color: var(--amber);
   background: var(--amber-soft);
+}
+
+.rule-card.is-off .rule-icon {
+  color: #8d98a8;
+  background: #edf0f4;
+}
+
+.rule-card-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rule-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  font-size: 8.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.rule-toggle .switch {
+  width: 34px;
+  height: 19px;
+}
+
+.rule-toggle .switch i::after {
+  width: 13px;
+  height: 13px;
+}
+
+.rule-toggle .switch input:checked + i::after {
+  transform: translateX(15px);
+}
+
+.rule-card.is-off .rule-toggle {
+  color: var(--muted);
 }
 
 .rule-index {
@@ -238,6 +282,16 @@
 .duration-field.has-error {
   border-color: #e1a7ae;
   background: var(--red-soft);
+}
+
+.rule-card.is-off .duration-field {
+  border-color: #e1e6ed;
+  background: #eef1f5;
+}
+
+.duration-field input:disabled {
+  color: #97a2b0;
+  cursor: not-allowed;
 }
 
 .field-error {

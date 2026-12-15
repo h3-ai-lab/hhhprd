@@ -536,6 +536,26 @@ svg {
   font-size: 10.5px;
 }
 
+.rule-mode-note {
+  min-height: 28px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d8e2ee;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rule-mode-note svg {
+  width: 13px;
+  height: 13px;
+}
+
 .switch-wrap {
   display: flex;
   align-items: center;
