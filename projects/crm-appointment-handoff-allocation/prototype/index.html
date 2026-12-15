@@ -166,21 +166,8 @@
               <div class="form-section">
                 <div class="section-title-row">
                   <div>
-                    <h3 data-zh="免转移用户" data-en="Exempt Users">免转移用户</h3>
-                    <p data-zh="名单内用户的预约不参与二次分配，保持原 current_cc；仅影响保存后的新预约确认或改期。" data-en="Appointments for listed users skip automatic handoff and keep current_cc. Changes affect only future appointment confirmations or reschedules.">名单内用户的预约不参与二次分配，保持原 current_cc；仅影响保存后的新预约确认或改期。</p>
-                  </div>
-                  <div class="section-actions">
-                    <span class="count-chip" id="ruleExemptCount"></span>
-                    <button class="button secondary small" type="button" id="addExemptUsers" data-zh="添加用户" data-en="Add Users">添加用户</button>
-                  </div>
-                </div>
-                <div class="exempt-list" id="ruleExemptList"></div>
-              </div>
-              <div class="form-section">
-                <div class="section-title-row">
-                  <div>
                     <h3 data-zh="可承接人员与权重" data-en="Eligible People and Weights">可承接人员与权重</h3>
-                    <p data-zh="只有勾选的人员可以接收预约；生效权重用于自动分配排序，0 表示仅供人工分配。" data-en="Only checked people can receive appointments. Effective weight ranks automatic handoff; 0 means manual assignment only.">只有勾选的人员可以接收预约；生效权重用于自动分配排序，0 表示仅供人工分配。</p>
+                    <p data-zh="左侧勾选可承接人员，右侧勾选免转移 CC；生效权重用于自动分配排序，0 表示仅供人工分配。线索被 CC 锁定时一律不得转移。" data-en="Select eligible people on the left and exempt CCs on the right. Effective weight ranks automatic handoff; 0 means manual only. A locked lead cannot be transferred.">左侧勾选可承接人员，右侧勾选免转移 CC；生效权重用于自动分配排序，0 表示仅供人工分配。线索被 CC 锁定时一律不得转移。</p>
                   </div>
                   <span class="count-chip" id="rulePeopleCount"></span>
                 </div>

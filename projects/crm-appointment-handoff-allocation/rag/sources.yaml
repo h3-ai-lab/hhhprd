@@ -24,3 +24,7 @@ sources:
     type: local_repo
     path: ../../crm-cc-appointment-calendar/prd/PRD.md
     purpose: 有效预约的计划开始与结束时间、出勤休假状态和时间冲突口径
+  - id: req-cc-007
+    type: local_repo
+    path: ../../crm-lead-auto-recycle/prd/PRD.md
+    purpose: CC 锁定（自动回收冻结线索）、释放条件与锁定期间不可转移的保护口径
