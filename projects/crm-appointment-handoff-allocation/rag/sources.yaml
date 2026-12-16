@@ -12,6 +12,10 @@ sources:
     type: crm_snapshot
     name: 线上 CRM 销售中心与分配设置
     purpose: current_cc、销售预约时间、权重配置与列表实际操作
+  - id: crm-live-member-accounts-20261216
+    type: crm_snapshot
+    name: 线上 CRM 成员账号
+    purpose: 成员账号岗位字段现有多选值 CC、短链管理，以及表单和列表字段现状
   - id: crm-calendar-and-attendance-prototypes
     type: local_reference
     name: 预约日历与出勤休息交互参考
