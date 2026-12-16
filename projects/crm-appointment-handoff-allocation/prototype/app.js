@@ -82,7 +82,7 @@
     { id: "trixie.ta", name: "Trixie Ta", business: "vietnam", team: "macie", weight: 3, account: "active", leave: null, auto7d: 3, lastAutoTs: vnTs("2026-12-14", "18:32") },
     { id: "anna.nguyen", name: "Anna Nguyen", business: "vietnam", team: "macie", weight: 4, account: "active", leave: null, auto7d: 1, lastAutoTs: vnTs("2026-12-14", "17:20") },
     { id: "cherry.do", name: "Cherry Do", business: "vietnam", team: "macie", weight: 4, account: "active", leave: null, auto7d: 3, lastAutoTs: vnTs("2026-12-14", "18:02") },
-    { id: "tracy.dang", name: "Tracy Dang", business: "vietnam", team: "macie", weight: 1, account: "active", leave: null, auto7d: 1, lastAutoTs: vnTs("2026-12-14", "15:10") },
+    { id: "tracy.dang", name: "Tracy Dang", business: "vietnam", team: "macie", positions: ["cc", "tmk"], weight: 1, account: "active", leave: null, auto7d: 1, lastAutoTs: vnTs("2026-12-14", "15:10") },
     { id: "mei.nguyen", name: "Mei Nguyen", business: "vietnam", team: "trong", weight: 1, account: "active", leave: { fromTs: vnTs("2026-12-14", "00:00"), toTs: vnTs("2026-12-15", "00:00"), zh: "12/14 · 年假", en: "12/14 · Annual leave" }, auto7d: 1, lastAutoTs: vnTs("2026-12-13", "20:15") },
     { id: "bella.do", name: "Bella Do", business: "vietnam", team: "macie", weight: 3, account: "active", leave: { fromTs: vnTs("2026-12-14", "00:00"), toTs: vnTs("2026-12-15", "00:00"), zh: "12/14 · 年假", en: "12/14 · Annual leave" }, auto7d: 2, lastAutoTs: vnTs("2026-12-13", "19:30") },
     { id: "chloe.pham", name: "Chloe Pham", business: "vietnam", team: "macie", weight: 0, account: "active", training: true, leave: null, auto7d: 0, lastAutoTs: null },
@@ -123,7 +123,8 @@
     makeTask({ id: "AP-20261214-019", userId: "u_1280", student: "Diệu Linh", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "cherry.do", apptTs: vnTs("2026-12-14", "19:30"), createdTs: vnTs("2026-12-14", "17:50"), status: "assigned", reason: null, mode: "auto", lastAssignedTs: vnTs("2026-12-14", "17:56") }),
     makeTask({ id: "AP-20261214-020", userId: "u_1164", student: "Trung Hiếu", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "cherry.do", apptTs: vnTs("2026-12-14", "20:00"), createdTs: vnTs("2026-12-14", "18:04"), status: "exception", reason: "appointmentConflict", mode: "autoReassign", lastAssignedTs: vnTs("2026-12-14", "18:08") }),
     makeTask({ id: "AP-20261214-021", userId: "u_9021", student: "Kim Ngân", business: "vietnam", team: "macie", originalCC: "minh.thu", currentCC: "mia.nguyen", apptTs: vnTs("2026-12-14", "21:45"), createdTs: vnTs("2026-12-14", "18:02"), status: "exempt", reason: "ccLocked", mode: "exempt", lastAssignedTs: vnTs("2026-12-14", "18:06"), locked: true }),
-    makeTask({ id: "AP-20261214-022", userId: "u_9022", student: "Bảo Anh", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "jun.vo", apptTs: vnTs("2026-12-14", "21:30"), createdTs: vnTs("2026-12-14", "19:03"), status: "exempt", reason: "tmkExempt", mode: "exempt", lastAssignedTs: null, locked: false })
+    makeTask({ id: "AP-20261214-022", userId: "u_9022", student: "Bảo Anh", business: "vietnam", team: "macie", originalCC: "jun.vo", currentCC: "jun.vo", apptTs: vnTs("2026-12-14", "21:30"), createdTs: vnTs("2026-12-14", "19:03"), status: "exempt", reason: "tmkExempt", mode: "exempt", lastAssignedTs: null, locked: false }),
+    makeTask({ id: "AP-20261214-023", userId: "u_9023", student: "Minh Thư", business: "vietnam", team: "macie", originalCC: "tracy.dang", currentCC: "tracy.dang", apptTs: vnTs("2026-12-14", "21:15"), createdTs: vnTs("2026-12-14", "19:04"), status: "pending", reason: "waiting", mode: "none", lastAssignedTs: null, locked: false })
   ];
 
   const state = {
@@ -205,12 +206,23 @@
     return cc ? cc.name : id;
   }
 
+  function rolesFor(account) {
+    if (!account) return [];
+    if (Array.isArray(account.positions)) return account.positions;
+    if (account.position) return [account.position];
+    return ["cc"];
+  }
+
   function isTMKUser(account) {
-    return !!account && account.position === "tmk";
+    return rolesFor(account).includes("tmk");
   }
 
   function isCCUser(account) {
-    return !!account && account.position !== "tmk";
+    return rolesFor(account).includes("cc");
+  }
+
+  function isDualRoleUser(account) {
+    return isCCUser(account) && isTMKUser(account);
   }
 
   function accountById(id) {
@@ -673,7 +685,7 @@
 
   function ccStatusFor(cc, date, ruleOverride) {
     const rule = ruleOverride || getRule(cc.business);
-    if (isTMKUser(cc)) return "tmk";
+    if (!isCCUser(cc)) return "tmk";
     if (cc.account === "disabled") return "disabled";
     if (leaveForDate(cc, date)) return "leave";
     if (effectiveWeightFor(cc, rule) <= 0) return "manualOnly";
@@ -728,7 +740,7 @@
     const excluded = [];
     state.ccs.forEach((cc) => {
       if (cc.business !== task.business) return;
-      if (isTMKUser(cc)) {
+      if (!isCCUser(cc)) {
         excluded.push({ cc, reason: "tmk" });
         return;
       }
@@ -808,7 +820,7 @@
     document.getElementById("ruleVersion").textContent = `${saved.version} · ${saved.updatedAt}`;
     const draft = state.ruleDraft || state.rules[state.ruleBusiness];
     const accounts = state.ccs
-      .filter((cc) => cc.business === state.ruleBusiness && cc.account !== "disabled")
+      .filter((cc) => cc.business === state.ruleBusiness && cc.account !== "disabled" && (isCCUser(cc) || isTMKUser(cc)))
       .slice()
       .sort((a, b) => {
         const ta = (TEAMS[a.business] || []).findIndex((x) => x.id === a.team);
@@ -817,6 +829,7 @@
       });
     const ccAccounts = accounts.filter(isCCUser);
     const tmkAccounts = accounts.filter(isTMKUser);
+    const dualAccounts = accounts.filter(isDualRoleUser);
     const tmkExempt = new Set(draft.tmkExemptUsers || []);
     const container = document.getElementById("rulePeople");
     if (!accounts.length) {
@@ -832,41 +845,46 @@
             <th>${esc(L("系统梯度", "System"))}</th>
             <th>${esc(L("生效权重", "Effective"))}</th>
             <th>${esc(L("权重来源", "Source"))}</th>
-            <th>${esc(L("预约二次分配", "Handoff"))}</th>
+            <th>${esc(L("二次分配设置", "Handoff Setting"))}</th>
             <th>${esc(L("操作", "Actions"))}</th>
           </tr></thead>
           <tbody>
             ${accounts.map((cc) => {
-              const isTmk = isTMKUser(cc);
+              const canReceive = isCCUser(cc);
+              const canNotAccept = isTMKUser(cc);
+              const isDual = canReceive && canNotAccept;
               const manual = draft.manualWeights && Object.prototype.hasOwnProperty.call(draft.manualWeights, cc.id);
               const weightValue = manual ? draft.manualWeights[cc.id] : cc.weight;
               const leave = leaveForDate(cc, TODAY);
-              let status = isTmk ? L("在岗", "Active") : L("可承接", "Eligible");
-              let badge = isTmk ? "info" : "success";
+              let status = canReceive ? L("可承接", "Eligible") : L("在岗", "Active");
+              let badge = canReceive ? "success" : "info";
               if (cc.account === "disabled") { status = L("停用", "Disabled"); badge = "neutral"; }
-              else if (leave) { status = L("休假", "On leave"); badge = "warning"; }
-              else if (!isTmk && (weightValue === "" || Number(weightValue) <= 0)) { status = L("仅人工", "Manual only"); badge = "info"; }
+              else if (canReceive && leave) { status = L("休假", "On leave"); badge = "warning"; }
+              else if (canReceive && (weightValue === "" || Number(weightValue) <= 0)) { status = L("仅人工", "Manual only"); badge = "info"; }
+              const roleBadges = isDual
+                ? `<div class="role-badges"><span class="badge primary">CC</span><span class="badge info">TMK</span></div>`
+                : `<span class="badge ${canReceive ? "primary" : "info"}">${esc(canReceive ? "CC" : "TMK")}</span>`;
               return `
-                <tr class="${isTmk ? "tmk-row" : ""}">
-                  <td><span class="badge ${isTmk ? "info" : "primary"}">${esc(isTmk ? "TMK" : "CC")}</span></td>
+                <tr class="${isDual ? "dual-row" : canReceive ? "" : "tmk-row"}">
+                  <td>${roleBadges}</td>
                   <td><span class="cell-primary">${esc(cc.name)}</span><span class="cell-sub">${esc(cc.id)}</span></td>
                   <td>${esc(teamName(cc.business, cc.team))}</td>
                   <td><span class="badge ${badge}">${esc(status)}</span></td>
                   <td>
-                    ${isTmk ? `<span class="muted">—</span>` : `<span class="badge ${cc.weight >= 3 ? "primary" : cc.weight === 0 ? "neutral" : "info"}">${cc.weight}</span>`}
+                    ${canReceive ? `<span class="badge ${cc.weight >= 3 ? "primary" : cc.weight === 0 ? "neutral" : "info"}">${cc.weight}</span>` : `<span class="muted">—</span>`}
                   </td>
                   <td>
-                    ${isTmk
-                      ? `<span class="muted">—</span>`
-                      : `<div class="weight-control"><input class="weight-input" type="number" min="0" max="10" step="1" data-rule-weight="${esc(cc.id)}" value="${esc(weightValue)}" aria-label="${esc(L(`${cc.name} 生效权重`, `${cc.name} effective weight`))}"></div>`}
+                    ${canReceive
+                      ? `<div class="weight-control"><input class="weight-input" type="number" min="0" max="10" step="1" data-rule-weight="${esc(cc.id)}" value="${esc(weightValue)}" aria-label="${esc(L(`${cc.name} 生效权重`, `${cc.name} effective weight`))}"></div>`
+                      : `<span class="muted">—</span>`}
                   </td>
-                  <td>${isTmk ? `<span class="muted">—</span>` : `<span class="weight-source ${manual ? "manual" : "system"}">${esc(manual ? L("人工调整", "Manual") : L("跟随系统", "System"))}</span>`}</td>
+                  <td>${canReceive ? `<span class="weight-source ${manual ? "manual" : "system"}">${esc(manual ? L("人工调整", "Manual") : L("跟随系统", "System"))}</span>` : `<span class="muted">—</span>`}</td>
                   <td>
-                    ${isTmk
-                      ? `<label class="tmk-exempt-toggle"><input type="checkbox" data-rule-tmk-exempt="${esc(cc.id)}" ${tmkExempt.has(cc.id) ? "checked" : ""}><span>${esc(L("预约无需二次分配", "Skip handoff"))}</span></label>`
+                    ${canNotAccept
+                      ? `<div class="handoff-setting"><label class="tmk-exempt-toggle"><input type="checkbox" data-rule-tmk-exempt="${esc(cc.id)}" ${tmkExempt.has(cc.id) ? "checked" : ""}><span>${esc(L("不接受二次分配", "Skip handoff"))}</span></label>${isDual ? `<span class="dual-note">${esc(L("CC 身份仍可接收", "CC eligibility stays active"))}</span>` : ""}</div>`
                       : `<span class="badge success">${esc(L("岗位可接收", "Eligible"))}</span>`}
                   </td>
-                  <td>${!isTmk && manual ? `<button class="reset-weight" type="button" data-reset-weight="${esc(cc.id)}">${esc(L("恢复系统", "Use system"))}</button>` : `<span class="muted">—</span>`}</td>
+                  <td>${canReceive && manual ? `<button class="reset-weight" type="button" data-reset-weight="${esc(cc.id)}">${esc(L("恢复系统", "Use system"))}</button>` : `<span class="muted">—</span>`}</td>
                 </tr>
               `;
             }).join("")}
@@ -874,7 +892,10 @@
         </table>
       `;
     }
-    document.getElementById("rulePeopleCount").textContent = L(`在职 CC ${ccAccounts.length} 人 · 在职 TMK ${tmkAccounts.length} 人`, `${ccAccounts.length} active CC · ${tmkAccounts.length} active TMK`);
+    document.getElementById("rulePeopleCount").textContent = L(
+      `在职 CC ${ccAccounts.length} 人（含双身份 ${dualAccounts.length} 人） · 在职 TMK ${tmkAccounts.length} 人`,
+      `${ccAccounts.length} active CC (${dualAccounts.length} dual-role) · ${tmkAccounts.length} active TMK`
+    );
     document.getElementById("rulePeopleError").textContent = "";
     const dirtyText = document.getElementById("ruleDirtyState");
     dirtyText.textContent = state.rulesDirty ? L("有未保存的修改", "Unsaved changes") : L("已保存", "All changes saved");
@@ -935,8 +956,8 @@
     const weightChanges = [...keys].filter((id) => JSON.stringify(previous.manualWeights?.[id]) !== JSON.stringify(draft.manualWeights?.[id]));
     const changedZh = [
       draft.enabled !== previous.enabled ? `自动承接 ${previous.enabled ? "开启" : "关闭"} → ${draft.enabled ? "开启" : "关闭"}` : "",
-      addedExempt.length ? `新增 TMK 预约无需二次分配：${addedExempt.join("、")}` : "",
-      removedExempt.length ? `移除 TMK 预约无需二次分配：${removedExempt.join("、")}` : "",
+      addedExempt.length ? `新增不接受二次分配：${addedExempt.join("、")}` : "",
+      removedExempt.length ? `移除不接受二次分配：${removedExempt.join("、")}` : "",
       ...weightChanges.map((id) => {
         const cc = state.ccs.find((item) => item.id === id);
         const before = Object.prototype.hasOwnProperty.call(previous.manualWeights || {}, id) ? `${previous.manualWeights[id]}（人工）` : `跟随系统 ${cc ? cc.weight : "—"}`;
@@ -946,8 +967,8 @@
     ].filter(Boolean);
     const changedEn = [
       draft.enabled !== previous.enabled ? `Auto handoff ${previous.enabled ? "on" : "off"} → ${draft.enabled ? "on" : "off"}` : "",
-      addedExempt.length ? `TMKs configured to skip second handoff: ${addedExempt.join(", ")}` : "",
-      removedExempt.length ? `TMK skip-handoff setting removed: ${removedExempt.join(", ")}` : "",
+      addedExempt.length ? `Skip second handoff enabled: ${addedExempt.join(", ")}` : "",
+      removedExempt.length ? `Skip second handoff removed: ${removedExempt.join(", ")}` : "",
       ...weightChanges.map((id) => {
         const cc = state.ccs.find((item) => item.id === id);
         const before = Object.prototype.hasOwnProperty.call(previous.manualWeights || {}, id) ? `${previous.manualWeights[id]} (manual)` : `system ${cc ? cc.weight : "—"}`;
@@ -1022,13 +1043,13 @@
       const task = state.tasks.find((x) => x.id === payload.taskId);
       if (!task) return;
       const currentIsCC = isCCAccount(task.currentCC);
-      const excludeCurrent = currentIsCC;
+      const reallocating = currentIsCC && ["assigned", "exception"].includes(task.status);
+      const excludeCurrent = reallocating;
       const result = computeCandidates(task, { excludeCurrent, autoOnly: false });
       if (!state.modal.form) {
         state.modal.form = { candidateId: result.eligible[0] ? result.eligible[0].cc.id : "", reason: "", note: "" };
       }
       const form = state.modal.form;
-      const reallocating = currentIsCC;
       const title = reallocating ? L("重新分配预约", "Reassign appointment") : L("人工分配预约", "Assign appointment");
       const candidateHtml = result.eligible.length
         ? `<div class="candidate-list">${result.eligible.map((item) => `
@@ -1095,6 +1116,7 @@
       const draft = payload.draft;
       const activeCCs = state.ccs.filter((cc) => cc.business === payload.business && cc.account !== "disabled" && isCCUser(cc));
       const activeTMKs = state.ccs.filter((cc) => cc.business === payload.business && cc.account !== "disabled" && isTMKUser(cc));
+      const dualCount = state.ccs.filter((cc) => cc.business === payload.business && cc.account !== "disabled" && isDualRoleUser(cc)).length;
       const positiveCount = activeCCs.filter((cc) => effectiveWeightFor(cc, draft) > 0).length;
       const manualCount = Object.keys(draft.manualWeights || {}).filter((id) => activeCCs.some((cc) => cc.id === id)).length;
       const tmkExemptCount = (draft.tmkExemptUsers || []).filter((id) => activeTMKs.some((cc) => cc.id === id)).length;
@@ -1104,7 +1126,8 @@
           <div class="impact-item"><span>${esc(L("自动承接", "Automatic handoff"))}</span><strong>${esc(draft.enabled ? L("开启", "On") : L("关闭", "Off"))}</strong></div>
           <div class="impact-item"><span>${esc(L("在职 CC", "Active CCs"))}</span><strong>${esc(L(`${activeCCs.length} 人`, `${activeCCs.length} CCs`))}</strong></div>
           <div class="impact-item"><span>${esc(L("在职 TMK", "Active TMKs"))}</span><strong>${esc(L(`${activeTMKs.length} 人`, `${activeTMKs.length} TMKs`))}</strong></div>
-          <div class="impact-item"><span>${esc(L("TMK 预约无需二次分配", "TMKs exempt from handoff"))}</span><strong>${esc(L(`${tmkExemptCount} 人`, `${tmkExemptCount} TMKs`))}</strong></div>
+          <div class="impact-item"><span>${esc(L("双身份账号", "Dual-role accounts"))}</span><strong>${esc(L(`${dualCount} 人`, `${dualCount} accounts`))}</strong></div>
+          <div class="impact-item"><span>${esc(L("不接受二次分配", "Skip second handoff"))}</span><strong>${esc(L(`${tmkExemptCount} 人`, `${tmkExemptCount} TMKs`))}</strong></div>
           <div class="impact-item"><span>${esc(L("生效权重大于 0", "Effective weight above 0"))}</span><strong>${esc(L(`${positiveCount} 人`, `${positiveCount} people`))}</strong></div>
           <div class="impact-item"><span>${esc(L("人工调整权重", "Manual weight overrides"))}</span><strong>${esc(L(`${manualCount} 人`, `${manualCount} people`))}</strong></div>
         </div>
@@ -1156,7 +1179,8 @@
     if (!candidate) return;
     const beforeCC = task.currentCC;
     const currentIsCC = isCCAccount(beforeCC);
-    const mode = currentIsCC ? "manualReassign" : "manual";
+    const wasAssigned = ["assigned", "exception"].includes(task.status);
+    const mode = wasAssigned ? "manualReassign" : "manual";
     const ts = simTime();
     task.currentCC = candidate.cc.id;
     task.team = candidate.cc.team;
@@ -1175,8 +1199,8 @@
       noteEn: reasonOptionLabelIn(form.reason, "en") + ": " + form.note.trim()
     });
     task.lastSnapshot = {
-      titleZh: currentIsCC ? "人工改派" : "人工分配",
-      titleEn: currentIsCC ? "Manual reassignment" : "Manual assignment",
+      titleZh: mode === "manualReassign" ? "人工改派" : "人工分配",
+      titleEn: mode === "manualReassign" ? "Manual reassignment" : "Manual assignment",
       ruleVersion: getRule(task.business).version,
       candidates: candidateResult.eligible.map((item) => ({
         ccId: item.cc.id,
@@ -1193,7 +1217,7 @@
       ts,
       business: task.business,
       appointmentId: task.id,
-      action: currentIsCC ? "manualReassign" : "manualAssign",
+      action: mode === "manualReassign" ? "manualReassign" : "manualAssign",
       operator: "huhaihao",
       beforeCC,
       afterCC: candidate.cc.id,
@@ -1281,7 +1305,7 @@
     const ts = simTime();
     if (!result.eligible.length) {
       task.status = "exception";
-      task.reason = state.ccs.some((cc) => cc.id === task.currentCC) ? "reassignFailed" : "noCandidates";
+      task.reason = isCCAccount(task.currentCC) ? "reassignFailed" : "noCandidates";
       task.lastSnapshot = {
         titleZh: "重新匹配失败",
         titleEn: "Rematch failed",
@@ -1308,8 +1332,8 @@
     }
     const chosen = result.eligible[0];
     const beforeCC = task.currentCC;
-    const isReassignment = isCCAccount(beforeCC);
-    const mode = isReassignment ? "autoReassign" : "auto";
+    const wasAssigned = ["assigned", "exception"].includes(task.status);
+    const mode = wasAssigned ? "autoReassign" : "auto";
     task.currentCC = chosen.cc.id;
     task.team = chosen.cc.team;
     task.status = "assigned";

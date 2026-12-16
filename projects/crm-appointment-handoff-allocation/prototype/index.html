@@ -57,7 +57,7 @@
         <div class="page-heading">
           <div>
             <h1 data-zh="预约承接分配" data-en="Appointment Handoff">预约承接分配</h1>
-            <p data-zh="在 TMK 确认预约后，按账号岗位、生效权重、休假和预约时间，把已预约线索分配给在职 CC；可按 TMK 配置预约无需二次分配。" data-en="After TMK confirms an appointment, assign it to an active CC by account position, effective weight, leave, and appointment time. Specific TMKs can be configured to skip second handoff.">在 TMK 确认预约后，按账号岗位、生效权重、休假和预约时间，把已预约线索分配给在职 CC；可按 TMK 配置预约无需二次分配。</p>
+            <p data-zh="账号含 TMK 身份时预约默认需要二次分配；含 CC 身份即进入承接候选。双身份同时生效，并可逐人设置不接受二次分配。" data-en="Appointments owned by an account with a TMK role need second handoff by default. Any account with a CC role can receive leads. Dual-role accounts keep both rules, and skip-handoff can be configured per account.">账号含 TMK 身份时预约默认需要二次分配；含 CC 身份即进入承接候选。双身份同时生效，并可逐人设置不接受二次分配。</p>
           </div>
           <div class="sync-meta">
             <span data-zh="最近同步" data-en="Last synced">最近同步</span>
@@ -142,8 +142,8 @@
               <div class="form-section">
                 <div class="section-title-row">
                   <div>
-                    <h3 data-zh="在职 CC 与 TMK" data-en="Active CCs and TMKs">在职 CC 与 TMK</h3>
-                    <p data-zh="在职 CC 按岗位自动进入候选，可编辑生效权重；TMK 不接收二次分配，仅可逐人配置预约无需二次分配。生效权重 0 表示仅供人工分配，CC 锁定的线索一律不得转移。" data-en="Active CCs enter the candidate pool by position and can have an editable effective weight. TMKs never receive handoffs; you can choose which TMKs skip second handoff. Weight 0 means manual only. A locked lead cannot be transferred.">在职 CC 按岗位自动进入候选，可编辑生效权重；TMK 不接收二次分配，仅可逐人配置预约无需二次分配。生效权重 0 表示仅供人工分配，CC 锁定的线索一律不得转移。</p>
+                    <h3 data-zh="在职 CC、TMK 与双身份" data-en="Active CCs, TMKs, and Dual Roles">在职 CC、TMK 与双身份</h3>
+                    <p data-zh="含 CC 身份即按 CC 规则进入候选并可编辑权重；含 TMK 身份即可设置“不接受二次分配”。CC + TMK 双身份同时生效，两套配置都保留。生效权重 0 表示仅供人工分配，CC 锁定的线索一律不得转移。" data-en="Any account with a CC role follows CC eligibility and can have an editable weight. Any account with a TMK role can skip second handoff. A CC + TMK account keeps both rules and both settings. Weight 0 means manual only. A locked lead cannot be transferred.">含 CC 身份即按 CC 规则进入候选并可编辑权重；含 TMK 身份即可设置“不接受二次分配”。CC + TMK 双身份同时生效，两套配置都保留。生效权重 0 表示仅供人工分配，CC 锁定的线索一律不得转移。</p>
                   </div>
                   <span class="count-chip" id="rulePeopleCount"></span>
                 </div>
