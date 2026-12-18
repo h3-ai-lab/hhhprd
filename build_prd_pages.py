@@ -39,6 +39,7 @@ PROJECTS = {
     "crm-lead-import-cc-assignment": "CRM导入线索按CC邮箱分配",
     "crm-gmv-target-attendance": "CC GMV目标与休假配置",
     "crm-appointment-handoff-allocation": "预约承接二次分配",
+    "crm-whatsapp-messaging": "CRM WhatsApp 官方渠道接入与会话中心",
 }
 STATIC_ARCHITECTURE_PAGES = {
     "call-center-self-built-roadmap.html",

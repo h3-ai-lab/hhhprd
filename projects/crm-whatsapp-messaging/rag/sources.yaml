@@ -1,0 +1,28 @@
+version: 1
+sources:
+  - id: meta-cloud-api-overview
+    type: official_documentation
+    title: WhatsApp Cloud API overview
+    url: https://developers.facebook.com/docs/whatsapp/cloud-api
+    usage: 确认官方 Cloud API 的接入对象、消息和渠道能力边界。
+  - id: meta-cloud-api-messages
+    type: official_documentation
+    title: Send messages
+    url: https://developers.facebook.com/docs/whatsapp/cloud-api/guides/send-messages
+    usage: 确认自由文本、媒体、互动消息和模板消息能力。
+  - id: meta-cloud-api-webhooks
+    type: official_documentation
+    title: Webhooks
+    url: https://developers.facebook.com/docs/whatsapp/cloud-api/webhooks
+    usage: 确认消息和状态事件由 Webhook 异步进入 CRM，接入前历史不默认补录。
+  - id: meta-embedded-signup
+    type: official_documentation
+    title: Embedded Signup
+    url: https://developers.facebook.com/docs/whatsapp/embedded-signup
+    usage: 作为后续多租户 SaaS 的客户授权接入参考，不属于一期范围。
+  - id: meta-business-policy
+    type: official_policy
+    title: WhatsApp Business Messaging Policy
+    url: https://business.whatsapp.com/policy
+    usage: 确认用户授权、反垃圾、退订和企业消息发送边界。
+

@@ -1,7 +1,7 @@
 # Dino 产品需求与原型库
 
 > 本地主稿、飞书归档。按“公共能力 + 项目空间”组织需求、原型与知识资料。
-> 更新时间：2026-12-14
+> 更新时间：2026-12-18
 
 ## 先看这里
 
@@ -16,6 +16,7 @@
 
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
+| CRM WhatsApp 官方渠道接入与会话中心 | 待上传 | [PRD](projects/crm-whatsapp-messaging/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-whatsapp-messaging/prototype/) |
 | CC GMV目标与休假配置 | 待评审 | [PRD](projects/crm-gmv-target-attendance/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
 | LP 皮肤价格展示配置 | 待上传 | [PRD](projects/lp-skin-price-display-config/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/) |
 | CC 预约日历 | 待上传 | [PRD](projects/crm-cc-appointment-calendar/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-appointment-calendar/prototype/) |

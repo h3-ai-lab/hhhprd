@@ -64,6 +64,7 @@ jobs:
           test -f hhhprd-site/prd-crm-cc-appointment-calendar.html
           test -f hhhprd-site/prd-crm-gmv-target-attendance.html
           test -f hhhprd-site/prd-crm-appointment-handoff-allocation.html
+          test -f hhhprd-site/prd-crm-whatsapp-messaging.html
           for project in projects/*/; do
             test -f "$project/project.yaml"
             test -f "$project/workflow/overrides.md"
@@ -89,6 +90,7 @@ jobs:
           cp hhhprd-site/prd-crm-cc-appointment-calendar.html public/prd-crm-cc-appointment-calendar.html
           cp hhhprd-site/prd-crm-gmv-target-attendance.html public/prd-crm-gmv-target-attendance.html
           cp hhhprd-site/prd-crm-appointment-handoff-allocation.html public/prd-crm-appointment-handoff-allocation.html
+          cp hhhprd-site/prd-crm-whatsapp-messaging.html public/prd-crm-whatsapp-messaging.html
           cp hhhprd-site/assets/dino-system-architecture.png public/assets/dino-system-architecture.png
           cp hhhprd-site/prd-referrals-rewards.html public/prd-referrals-rewards.html
           cp hhhprd-site/prd-first-contact.html public/prd-first-contact.html
