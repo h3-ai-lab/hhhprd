@@ -386,12 +386,16 @@
     grid-template-columns: 1fr;
   }
 
+  .automation-grid {
+    grid-template-columns: 1fr;
+  }
+
   .decision-steps {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .decision-step.is-recovery {
-    grid-column: 1 / -1;
+    grid-column: auto;
   }
 
   .rule-card p {
@@ -489,6 +493,10 @@
   }
 
   .protection-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .automation-inputs {
     grid-template-columns: 1fr;
   }
 

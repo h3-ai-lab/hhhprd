@@ -33,7 +33,32 @@
   }
 
   function currentQuota() {
-    return state.context.locks.find((row) => row.cc === "Pim S." && row.line === "thailand");
+    const lock = state.context.locks.find((row) => row.cc === "Pim S." && row.line === "thailand");
+    return { used: lock.used, quota: state.context.quotaLimit };
+  }
+
+  function formatDateTime(date) {
+    const pad = (number) => String(number).padStart(2, "0");
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  function addDaysToText(text, days) {
+    const date = new Date(String(text).replace(" ", "T"));
+    if (Number.isNaN(date.getTime())) return "—";
+    date.setDate(date.getDate() + Number(days || 0));
+    return formatDateTime(date);
+  }
+
+  function expiryFor(row) {
+    if (!row.frozen || row.frozenAt === "—" || !state.context.autoUnfreezeEnabled) return "—";
+    return addDaysToText(row.frozenAt, state.context.autoUnfreezeDays);
+  }
+
+  function expiryAfterFreeze() {
+    if (!state.context.autoUnfreezeEnabled) return "—";
+    const date = new Date();
+    date.setDate(date.getDate() + Number(state.context.autoUnfreezeDays || 0));
+    return formatDateTime(date);
   }
 
   function valueLabel(group, key) {
@@ -170,7 +195,7 @@
 
           ${rows.length ? `<div class="crm-table-wrap"><table class="crm-table">
             <thead><tr>
-              <th>${esc(t("userId"))}</th><th>${esc(t("student"))}</th><th>${esc(t("intent"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("currentCc"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("freezeStatus"))}</th><th>${esc(t("frozenAt"))}</th><th>${esc(t("releasedAt"))}</th><th>${esc(t("lastFollowUp"))}</th><th class="crm-operation-head">${esc(t("operation"))}</th>
+              <th>${esc(t("userId"))}</th><th>${esc(t("student"))}</th><th>${esc(t("intent"))}</th><th>${esc(t("userStatus"))}</th><th>${esc(t("currentCc"))}</th><th>${esc(t("stage"))}</th><th>${esc(t("freezeStatus"))}</th><th>${esc(t("frozenAt"))}</th><th>${esc(t("frozenUntil"))}</th><th>${esc(t("releasedAt"))}</th><th>${esc(t("lastFollowUp"))}</th><th class="crm-operation-head">${esc(t("operation"))}</th>
             </tr></thead>
             <tbody>${rows.map((row) => `<tr data-lead-id="${esc(row.leadId)}">
               <td class="mono">${esc(row.userId)}</td>
@@ -181,6 +206,7 @@
               <td>${esc(valueLabel("stage", row.stage))}</td>
               <td>${row.frozen ? `<span class="crm-freeze-state frozen">${icon("lock")}${esc(t("frozen"))}</span>` : `<span class="crm-freeze-state">${esc(t("unfrozen"))}</span>`}</td>
               <td>${esc(row.frozenAt)}</td>
+              <td>${esc(expiryFor(row))}</td>
               <td>${esc(row.releasedAt)}</td>
               <td>${esc(row.lastFollowUp)}</td>
               <td class="crm-operation-cell">${rowActions(row)}</td>
@@ -230,6 +256,10 @@
       return;
     }
     if (modal.type === "freeze") {
+      const expiresAt = expiryAfterFreeze();
+      const freezeEffectText = state.context.autoUnfreezeEnabled
+        ? t("freezeEffectTimed").replace("{date}", expiresAt)
+        : t("freezeNoAutoUnfreeze");
       overlay.innerHTML = modalShell(
         t("freezeConfirmTitle"),
         `${row.name} · ${row.leadId}`,
@@ -239,8 +269,9 @@
           <div><span>${esc(t("currentCc"))}</span><strong>${esc(row.cc)}</strong></div>
           <div><span>${esc(t("freezeQuotaBefore"))}</span><strong>${quota.used} / ${quota.quota}</strong></div>
           <div><span>${esc(t("freezeQuotaAfter"))}</span><strong>${quota.used + 1} / ${quota.quota}</strong></div>
+          <div><span>${esc(t("frozenUntil"))}</span><strong>${esc(expiresAt)}</strong></div>
         </div>
-        <div class="crm-effect-note"><strong>${esc(t("freezeEffectLabel"))}</strong><p>${esc(t("freezeEffect"))}</p></div>`,
+        <div class="crm-effect-note"><strong>${esc(t("freezeEffectLabel"))}</strong><p>${esc(freezeEffectText)}</p></div>`,
         `<button class="modal-btn" data-sales-action="close">${esc(t("cancel"))}</button><button class="modal-btn primary" data-sales-action="confirm-freeze" data-id="${esc(row.leadId)}">${esc(t("confirmFreeze"))}</button>`
       );
       return;
@@ -273,7 +304,7 @@
       state.context.showToast(t("salesNoResults"));
       return;
     }
-    const headers = [t("userId"), t("student"), t("leadId"), t("businessLine"), t("intent"), t("userStatus"), t("currentCc"), t("stage"), t("freezeStatus"), t("frozenAt"), t("releasedAt"), t("lastFollowUp")];
+    const headers = [t("userId"), t("student"), t("leadId"), t("businessLine"), t("intent"), t("userStatus"), t("currentCc"), t("stage"), t("freezeStatus"), t("frozenAt"), t("frozenUntil"), t("releasedAt"), t("lastFollowUp")];
     const body = rows.map((row) => [
       row.userId,
       row.name,
@@ -285,6 +316,7 @@
       valueLabel("stage", row.stage),
       row.frozen ? t("frozen") : t("unfrozen"),
       row.frozenAt,
+      expiryFor(row),
       row.releasedAt,
       row.lastFollowUp
     ]);

@@ -60,9 +60,9 @@
     saved: clone(initialConfigs),
     drafts: clone(initialConfigs),
     modal: null,
-    recordFilters: { query: "", line: "all", reason: "all", status: "all" },
     preview: { query: "", filter: "all" },
     lockQuery: "",
+    lockLine: "thailand",
     locks: clone(DATA.locks)
   };
 
@@ -140,11 +140,16 @@
 
   function ruleText(config) {
     const stateText = (enabled, value, prefix = "") => enabled ? `${prefix}${value}${t("daysShort")}` : t("offShort");
-    return [
+    const recovery = [
       `${t("unbookedTitle")} ${stateText(config.unbookedEnabled, config.unbookedDays)}`,
       `${t("bookedTitle")} ${stateText(config.bookedEnabled, config.bookedDays)}`,
       `${t("paymentTitle")} ${stateText(config.paymentEnabled, config.paymentDays, "+")}`
     ].join(" · ");
+    const reassign = config.firstOutboundEnabled
+      ? `${config.firstOutboundHours}${t("hoursUnit")} / ${config.maxAutoReassign}${t("timesUnit")}`
+      : t("offShort");
+    const unfreeze = config.autoUnfreezeEnabled ? `${config.autoUnfreezeDays}${t("daysShort")}` : t("offShort");
+    return `${recovery} · ${t("reassignTitle")} ${reassign} · ${t("autoUnfreezeTitle")} ${unfreeze}`;
   }
 
   function activeRuleCount(config) {
@@ -177,7 +182,10 @@
 
   function numberInput(name, value, label, suffix, min, max, disabled) {
     const invalid = !disabled && (value === "" || Number(value) < min || Number(value) > max || !Number.isInteger(Number(value)));
-    const errorKey = name === "favoriteQuota" ? "invalidQuota" : name === "paymentDays" ? "invalidPayment" : "invalidDays";
+    const errorKey = name === "favoriteQuota" ? "invalidQuota"
+      : name === "paymentDays" ? "invalidPayment"
+        : name === "firstOutboundHours" ? "invalidHours"
+          : name === "maxAutoReassign" ? "invalidReassignCount" : "invalidDays";
     return `<div class="duration-field ${invalid ? "has-error" : ""}">
       <label for="field-${name}">${esc(t(label))}</label>
       <input id="field-${name}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" value="${esc(value)}" data-rule-field="${name}" ${disabled ? "disabled" : ""}>
@@ -189,6 +197,8 @@
     const config = currentConfig();
     const counts = previewCounts();
     const enabledRules = activeRuleCount(config);
+    const reassignImpact = tf("reassignImpact", { hours: config.firstOutboundHours, max: config.maxAutoReassign });
+    const unfreezeImpact = tf("autoUnfreezeImpact", { days: config.autoUnfreezeDays });
     const ruleCards = [
       {
         key: "unbooked", title: "unbookedTitle", copy: "unbookedCopy", label: "unbookedLabel",
@@ -265,7 +275,8 @@
             <div class="decision-step"><b>2</b><span>${esc(t("priorityLocked"))}</span></div>
             <div class="decision-step"><b>3</b><span>${esc(t("priorityPayment"))}</span></div>
             <div class="decision-step"><b>4</b><span>${esc(t("priorityBooking"))}</span></div>
-            <div class="decision-step is-recovery"><b>5</b><span>${esc(t("priorityTimers"))}</span></div>
+            <div class="decision-step is-reassign"><b>5</b><span>${esc(t("priorityReassign"))}</span></div>
+            <div class="decision-step is-recovery"><b>6</b><span>${esc(t("priorityTimers"))}</span></div>
           </div>
         </div>
 
@@ -292,6 +303,68 @@
               <p>${esc(card.enabled ? card.impact : t("ruleOffImpact"))}</p>
             </div>
           </article>`).join("")}
+        </div>
+
+        <div class="automation-section">
+          <div class="automation-section-title">
+            <div>
+              <h4>${esc(t("reassignTitle"))} · ${esc(t("autoUnfreezeTitle"))}</h4>
+              <p>${esc(t("independentHint"))}</p>
+            </div>
+          </div>
+          <div class="automation-grid">
+            <article class="rule-card automation-card ${config.firstOutboundEnabled ? "" : "is-off"}">
+              <div class="rule-card-head">
+                <span class="rule-icon reassign">${icon("phone")}</span>
+                <div class="rule-card-controls">
+                  <label class="rule-toggle">
+                    <span>${esc(t("enableThisRule"))}</span>
+                    <span class="switch">
+                      <input type="checkbox" data-rule-field="firstOutboundEnabled" ${config.firstOutboundEnabled ? "checked" : ""} aria-label="${esc(t("enableThisRule"))}: ${esc(t("reassignTitle"))}">
+                      <i></i>
+                    </span>
+                  </label>
+                  <span class="rule-index">04</span>
+                </div>
+              </div>
+              <h4>${esc(t("reassignTitle"))}</h4>
+              <p>${esc(t("reassignCopy"))}</p>
+              <div class="automation-inputs">
+                ${numberInput("firstOutboundHours", config.firstOutboundHours, "reassignLabel", "hoursUnit", 1, 24, !config.firstOutboundEnabled)}
+                ${numberInput("maxAutoReassign", config.maxAutoReassign, "maxReassignLabel", "timesUnit", 1, 10, !config.firstOutboundEnabled)}
+              </div>
+              <div class="work-time-note">${icon("clock")}<span>${esc(t("workTimeNote"))}</span></div>
+              <div class="impact-box ${config.firstOutboundEnabled ? "" : "is-off"}">
+                <span>${esc(t("ruleImpact"))}</span>
+                <p>${esc(config.firstOutboundEnabled ? reassignImpact : t("ruleOffImpact"))}</p>
+              </div>
+            </article>
+
+            <article class="rule-card automation-card ${config.autoUnfreezeEnabled ? "" : "is-off"}">
+              <div class="rule-card-head">
+                <span class="rule-icon unfreeze">${icon("lock")}</span>
+                <div class="rule-card-controls">
+                  <label class="rule-toggle">
+                    <span>${esc(t("enableThisRule"))}</span>
+                    <span class="switch">
+                      <input type="checkbox" data-rule-field="autoUnfreezeEnabled" ${config.autoUnfreezeEnabled ? "checked" : ""} aria-label="${esc(t("enableThisRule"))}: ${esc(t("autoUnfreezeTitle"))}">
+                      <i></i>
+                    </span>
+                  </label>
+                  <span class="rule-index">05</span>
+                </div>
+              </div>
+              <h4>${esc(t("autoUnfreezeTitle"))}</h4>
+              <p>${esc(t("autoUnfreezeCopy"))}</p>
+              <div class="automation-inputs single">
+                ${numberInput("autoUnfreezeDays", config.autoUnfreezeDays, "autoUnfreezeDaysLabel", "daysShort", 1, 180, !config.autoUnfreezeEnabled)}
+              </div>
+              <div class="impact-box ${config.autoUnfreezeEnabled ? "" : "is-off"}">
+                <span>${esc(t("ruleImpact"))}</span>
+                <p>${esc(config.autoUnfreezeEnabled ? unfreezeImpact : t("autoUnfreezeOffImpact"))}</p>
+              </div>
+            </article>
+          </div>
         </div>
 
         <div class="protection-panel">
@@ -421,45 +494,55 @@
   }
 
   function renderLocks() {
-    const rows = matchedLocks();
-    const used = state.locks.reduce((sum, row) => sum + row.used, 0);
-    const quota = state.locks.reduce((sum, row) => sum + row.quota, 0);
-    const rate = quota ? `${(used / quota * 100).toFixed(1)}%` : "—";
+    const line = state.lockLine;
+    const lineRows = state.locks.filter((row) => row.line === line);
+    const rows = matchedLocks().filter((row) => row.line === line);
+    const quota = state.saved[line].favoriteQuota;
+    const activeRows = lineRows.filter((row) => row.active);
+    const used = activeRows.reduce((sum, row) => sum + row.used, 0);
+    const capacity = activeRows.length * quota;
+    const rate = capacity ? `${(used / capacity * 100).toFixed(1)}%` : "—";
     content.innerHTML = `<section class="page-section" data-screen-label="Lead locks">
       ${pageIntro("locksEyebrow", "locksTitle", "locksDescription")}
       <div class="metrics">
-        <div class="metric-card accent"><span>${esc(t("currentLocks"))}</span><strong>${used}</strong><small>${esc(t("allLines"))}</small></div>
-        <div class="metric-card"><span>${esc(t("quotaUse"))}</span><strong>${rate}</strong><small>${used} / ${quota}</small></div>
-        <div class="metric-card"><span>${esc(t("ccCount"))}</span><strong>${state.locks.filter((row) => row.active).length}</strong><small>${esc(t("active"))}</small></div>
-        <div class="metric-card"><span>${esc(t("remaining"))}</span><strong>${Math.max(0, quota - used)}</strong><small>${esc(t("quotaPerCc"))}</small></div>
+        <div class="metric-card accent"><span>${esc(t("currentLocks"))}</span><strong>${used}</strong><small>${esc(lineLabel(line))}</small></div>
+        <div class="metric-card"><span>${esc(t("quotaUse"))}</span><strong>${rate}</strong><small>${used} / ${capacity}</small></div>
+        <div class="metric-card"><span>${esc(t("ccCount"))}</span><strong>${activeRows.length}</strong><small>${esc(t("active"))}</small></div>
+        <div class="metric-card"><span>${esc(t("quotaSetting"))}</span><strong>${quota}</strong><small>${esc(t("quotaPerCc"))}</small></div>
       </div>
       <div class="panel">
         <div class="panel-head">
           <div class="panel-title"><strong>${esc(t("locksTitle"))}</strong><span>${rows.length}</span></div>
-          <button class="btn" data-action="focus-lock-search">${icon("search")}${esc(t("searchLocks"))}</button>
+          <button class="btn primary" data-action="adjust-quota" data-line="${esc(line)}">${esc(t("adjustGlobalQuota"))}</button>
         </div>
         <div class="filter-row">
           <div class="search-box">${icon("search")}<input id="lock-search" value="${esc(state.lockQuery)}" data-filter="lock-query" placeholder="${esc(t("searchLocks"))}" aria-label="${esc(t("searchLocks"))}"></div>
+          <div class="select-wrap lock-line-select">
+            <select id="lock-line" data-lock-line aria-label="${esc(t("businessLine"))}">
+              ${DATA.businessLines.map((item) => `<option value="${item}" ${item === line ? "selected" : ""}>${esc(lineLabel(item))}</option>`).join("")}
+            </select>
+            ${icon("chevron")}
+          </div>
+          <span class="formula-note">${esc(t("globalQuotaEffective"))}</span>
         </div>
         ${rows.length ? `<div class="table-wrap"><table>
           <thead><tr><th>${esc(t("cc"))}</th><th>${esc(t("businessLine"))}</th><th class="quota-cell">${esc(t("quotaUse"))}</th><th>${esc(t("latestLock"))}</th><th>${esc(t("accountStatus"))}</th><th></th></tr></thead>
           <tbody>${rows.map((row) => {
-            const load = row.quota ? row.used / row.quota * 100 : 100;
+            const load = quota ? row.used / quota * 100 : (row.used ? 101 : 0);
             const tone = load >= 100 ? "full" : load >= 90 ? "warn" : "";
             return `<tr>
               <td><div class="cell-primary"><strong>${esc(row.cc)}</strong><span>${esc(lineLabel(row.line))}</span></div></td>
               <td>${badge(lineLabel(row.line), "blue")}</td>
-              <td class="quota-cell"><div class="quota-text"><span>${row.used} / ${row.quota}</span><span>${row.quota ? Math.round(load) : 100}%</span></div><div class="quota-track"><i class="${tone}" style="width:${Math.min(100, load)}%"></i></div></td>
+              <td class="quota-cell"><div class="quota-text"><span>${row.used} / ${quota}</span><span>${row.used > quota ? esc(t("overQuota")) : `${Math.round(load)}%`}</span></div><div class="quota-track"><i class="${tone}" style="width:${Math.min(100, load)}%"></i></div></td>
               <td>${esc(row.latest)}</td>
               <td>${badge(t(row.active ? "active" : "inactive"), row.active ? "green" : "")}</td>
               <td><div class="footer-actions">
-                <button class="link-button" data-action="adjust-quota" data-cc="${esc(row.cc)}">${esc(t("adjustQuota"))}</button>
                 <button class="link-button" data-action="release-locks" data-cc="${esc(row.cc)}" ${row.used === 0 || !row.active ? "disabled" : ""}>${esc(t("releaseLock"))}</button>
               </div></td>
             </tr>`;
           }).join("")}</tbody>
         </table></div>` : emptyState("tableEmpty")}
-        <div class="pagination"><span>${rows.length} / ${state.locks.length}</span><span>${esc(t("lockQuota"))} 0–200</span></div>
+        <div class="pagination"><span>${rows.length} / ${lineRows.length}</span><span>${esc(t("quotaSetting"))}: ${quota} ${esc(t("quotaPerCc"))}</span></div>
       </div>
     </section>`;
   }
@@ -474,6 +557,9 @@
         lineLabel,
         showToast,
         locks: state.locks,
+        quotaLimit: state.saved.thailand.favoriteQuota,
+        autoUnfreezeEnabled: state.saved.thailand.autoUnfreezeEnabled,
+        autoUnfreezeDays: state.saved.thailand.autoUnfreezeDays,
         navigate: navigateTo,
         toggleLanguage
       });
@@ -568,14 +654,16 @@
       return;
     }
     if (modal.type === "quota") {
-      const row = state.locks.find((item) => item.cc === modal.cc);
-      overlay.innerHTML = modalShell(t("quotaTitle"), `${row.cc} · ${lineLabel(row.line)}`,
-        `<div class="form-field"><label for="quota-input">${esc(t("quotaField"))}</label>
-          <input id="quota-input" type="number" min="0" max="200" step="1" value="${row.quota}">
+      const line = modal.line;
+      const currentQuota = state.saved[line].favoriteQuota;
+      overlay.innerHTML = modalShell(t("globalQuotaTitle"), `${lineLabel(line)} · ${t("globalQuotaEffective")}`,
+        `<div class="form-field"><label for="quota-input">${esc(t("globalQuotaField"))}</label>
+          <input id="quota-input" type="number" min="0" max="200" step="1" value="${currentQuota}">
         </div>
         <div class="form-field"><label for="quota-reason">${esc(t("quotaReason"))}</label>
           <textarea id="quota-reason" placeholder="${esc(t("quotaPlaceholder"))}"></textarea>
-        </div>`,
+        </div>
+        <p class="formula-note">${esc(t("globalQuotaBelowNote"))}</p>`,
         `<button class="btn" data-action="close-modal">${esc(t("cancel"))}</button><button class="btn primary" data-action="confirm-quota">${esc(t("confirmAdjust"))}</button>`);
       window.setTimeout(() => document.querySelector("#quota-input")?.focus(), 0);
       return;
@@ -654,6 +742,8 @@
     return (!config.unbookedEnabled || validInt(config.unbookedDays, 1, 180))
       && (!config.bookedEnabled || validInt(config.bookedDays, 1, 180))
       && (!config.paymentEnabled || validInt(config.paymentDays, 0, 30))
+      && (!config.firstOutboundEnabled || (validInt(config.firstOutboundHours, 1, 24) && validInt(config.maxAutoReassign, 1, 10)))
+      && (!config.autoUnfreezeEnabled || validInt(config.autoUnfreezeDays, 1, 180))
       && validInt(config.favoriteQuota, 0, 200);
   }
 
@@ -664,13 +754,6 @@
 
   function closeModal() {
     state.modal = null;
-    renderOverlay();
-  }
-
-  function openRecord(id) {
-    const record = DATA.records.find((row) => row.id === id);
-    if (!record) return;
-    state.modal = { type: "record", record };
     renderOverlay();
   }
 
@@ -757,25 +840,12 @@
       render();
       return;
     }
-    if (action === "record-detail") {
-      openRecord(target.dataset.id);
-      return;
-    }
-    if (action === "export-records") {
-      exportRecords();
-      return;
-    }
-    if (action === "clear-filters") {
-      state.recordFilters = { query: "", line: "all", reason: "all", status: "all" };
-      render();
-      return;
-    }
     if (action === "focus-lock-search") {
       document.querySelector("#lock-search")?.focus();
       return;
     }
     if (action === "adjust-quota") {
-      state.modal = { type: "quota", cc: target.dataset.cc };
+      state.modal = { type: "quota", line: target.dataset.line || state.lockLine };
       renderOverlay();
       return;
     }
@@ -785,18 +855,24 @@
       return;
     }
     if (action === "confirm-quota") {
-      const row = state.locks.find((item) => item.cc === state.modal.cc);
+      const line = state.modal.line;
       const input = document.querySelector("#quota-input");
       const reason = document.querySelector("#quota-reason");
       const quota = Number(input?.value);
-      const valid = Number.isInteger(quota) && quota >= 0 && quota <= 200 && quota >= row.used;
+      const valid = Number.isInteger(quota) && quota >= 0 && quota <= 200;
       if (!valid || !reason?.value.trim()) {
         input?.closest(".form-field")?.classList.toggle("has-error", !valid);
         reason?.closest(".form-field")?.classList.toggle("has-error", !reason.value.trim());
         if (!reason?.value.trim()) reason?.setAttribute("placeholder", t("quotaRequired"));
         return;
       }
-      row.quota = quota;
+      state.saved[line].favoriteQuota = quota;
+      state.drafts[line].favoriteQuota = quota;
+      state.saved[line].version = nextVersion(state.saved[line].version);
+      state.saved[line].savedAt = nowText();
+      state.drafts[line].version = state.saved[line].version;
+      state.drafts[line].savedAt = state.saved[line].savedAt;
+      persistConfigs();
       closeModal();
       render();
       showToast(t("quotaSuccess"));
@@ -856,6 +932,12 @@
         state.line = nextLine;
         render();
       }
+      return;
+    }
+    if (event.target.matches("[data-lock-line]")) {
+      state.lockLine = event.target.value;
+      state.lockQuery = "";
+      renderLocks();
       return;
     }
     const filter = event.target.closest("[data-filter]");
