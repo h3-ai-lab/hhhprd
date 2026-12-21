@@ -1,0 +1,26 @@
+version: 1
+sources:
+  - id: original-gmv-leave-prd
+    type: project-document
+    path: ../crm-gmv-target-attendance/prd/PRD.md
+    observed_at: 2026-12-21
+    purpose: 确认整日休假数据、休假不分配线索规则和一期项目边界
+    priority: authoritative
+  - id: live-crm-sales-center
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/sales/sales-center
+    observed_at: 2026-12-14
+    purpose: 确认销售管理导航、业务线优先和现有销售配置交互
+    priority: high
+  - id: live-crm-team-monitor
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/sales/team-monitor
+    observed_at: 2026-12-14
+    purpose: 确认业务线、CC、所属团队和账号状态等现有业务对象字段
+    priority: high
+  - id: live-crm-system-config
+    type: live-crm-page
+    url: https://crm.dinoai.ai/dino-omnicenter/system/config
+    observed_at: 2026-12-14
+    purpose: 确认角色、组织数据范围和操作审计边界
+    priority: high

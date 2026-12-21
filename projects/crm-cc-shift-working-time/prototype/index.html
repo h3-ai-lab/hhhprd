@@ -1,0 +1,1309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dino CRM CC班次与工作时间规则">
+  <link rel="icon" href="data:,">
+  <title>班次与工作时间 · Dino CRM</title>
+  <style>
+    :root {
+      --nav: #10233f;
+      --nav-soft: #19395e;
+      --primary: #2f64d8;
+      --primary-dark: #244fae;
+      --primary-soft: #edf3ff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #dfe5ed;
+      --line-soft: #edf1f6;
+      --canvas: #f4f6f9;
+      --surface: #fff;
+      --green: #087a55;
+      --green-soft: #e8f8f1;
+      --amber: #9a6700;
+      --amber-soft: #fff7df;
+      --red: #b42318;
+      --red-soft: #fff0ee;
+      --purple: #6941c6;
+      --purple-soft: #f3efff;
+      --blue-soft: #eef4ff;
+      --shadow: 0 16px 45px rgba(15, 34, 63, .18);
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 224px minmax(0, 1fr); }
+    .sidebar {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #0c1d35 0%, #112c4b 100%);
+      color: #fff;
+    }
+    .brand {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .1);
+    }
+    .brand-mark {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--nav);
+      font-size: 16px;
+      font-weight: 900;
+    }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 15px; }
+    .brand small { color: #a9bad1; font-size: 10px; }
+    .nav-section { margin-top: 16px; padding: 0 12px; }
+    .nav-label {
+      margin: 0 9px 8px;
+      color: #8297b1;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      color: #d6e0ed;
+      font-size: 13px;
+    }
+    .nav-item + .nav-item { margin-top: 3px; }
+    .nav-item.active { color: #fff; background: var(--nav-soft); box-shadow: inset 3px 0 0 #79a9ff; }
+    .nav-icon { width: 18px; color: #8fb5ef; text-align: center; font-size: 14px; font-weight: 800; }
+    .sidebar-user {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 72px;
+      padding: 14px 18px;
+      border-top: 1px solid rgba(255, 255, 255, .1);
+    }
+    .avatar {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      color: var(--nav);
+      background: #e5edfb;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sidebar-user strong, .sidebar-user span { display: block; }
+    .sidebar-user strong { font-size: 12px; }
+    .sidebar-user span { color: #9eb0c7; font-size: 10px; }
+    .workspace { min-width: 0; height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .breadcrumb { color: var(--muted); font-size: 11px; }
+    h1 { margin: 2px 0 0; font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .language-switch { display: flex; padding: 3px; border: 1px solid var(--line); border-radius: 8px; background: #f8fafc; }
+    .language-switch button {
+      min-width: 38px;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 5px;
+      color: var(--muted);
+      background: transparent;
+      font-size: 11px;
+      font-weight: 750;
+    }
+    .language-switch button.active { color: var(--primary); background: #fff; box-shadow: 0 1px 4px rgba(15, 34, 63, .1); }
+    .content { min-height: 0; flex: 1; overflow: auto; padding: 18px 22px 34px; }
+    .context-card {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(240px, 1.2fr) minmax(150px, .7fr);
+      gap: 16px;
+      align-items: end;
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .field label { display: block; margin-bottom: 6px; color: var(--muted); font-size: 11px; font-weight: 650; }
+    .control {
+      width: 100%;
+      min-height: 37px;
+      padding: 7px 10px;
+      border: 1px solid #ced8e4;
+      border-radius: 8px;
+      outline: none;
+      color: var(--ink);
+      background: #fff;
+    }
+    .control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(47, 100, 216, .12); }
+    .control:disabled { color: #475467; background: #f6f8fb; }
+    .static-value {
+      min-height: 37px;
+      display: flex;
+      align-items: center;
+      padding: 7px 11px;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    .status-pill {
+      display: inline-flex;
+      min-height: 26px;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .status-pill.enabled { color: var(--green); background: var(--green-soft); }
+    .status-pill.pending { color: var(--amber); background: var(--amber-soft); }
+    .panel { margin-top: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .panel-head {
+      min-height: 61px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 17px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-title { font-size: 15px; font-weight: 800; }
+    .panel-sub { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .panel-body { padding: 17px; }
+    .btn {
+      min-height: 36px;
+      padding: 7px 13px;
+      border: 1px solid #ced8e4;
+      border-radius: 8px;
+      color: #344054;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn:hover { border-color: #9fb0c5; background: #f9fbfd; }
+    .btn-primary { border-color: var(--primary); color: #fff; background: var(--primary); }
+    .btn-primary:hover { border-color: var(--primary-dark); background: var(--primary-dark); }
+    .btn-soft { border-color: #b9cdf2; color: var(--primary); background: var(--primary-soft); }
+    .btn-danger { border-color: #e8aaa4; color: var(--red); background: #fff; }
+    .btn-small { min-height: 29px; padding: 4px 9px; font-size: 11px; }
+    .btn:disabled { cursor: not-allowed; opacity: .5; }
+    .summary-grid { display: grid; grid-template-columns: 1.25fr .75fr 1fr; gap: 11px; }
+    .summary-card {
+      min-height: 92px;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .summary-card .label { color: var(--muted); font-size: 11px; }
+    .summary-card strong { display: block; margin-top: 9px; font-size: 17px; line-height: 1.35; letter-spacing: -.01em; }
+    .summary-card .time { font-size: 21px; font-variant-numeric: tabular-nums; }
+    .hint {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-left: 3px solid #9bb8ec;
+      border-radius: 0 8px 8px 0;
+      color: #40516a;
+      background: #f4f8ff;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+    .search-wrap { position: relative; min-width: 230px; flex: 1 1 280px; }
+    .search-wrap .control { padding-left: 32px; }
+    .search-icon { position: absolute; top: 50%; left: 11px; transform: translateY(-50%); color: #8a97a8; font-size: 13px; }
+    .toolbar select { width: auto; min-width: 142px; }
+    .table-panel { margin-top: 11px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; }
+    .table-wrap { overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: middle; white-space: nowrap; }
+    th { color: var(--muted); background: #f8fafc; font-size: 10px; font-weight: 750; letter-spacing: .02em; }
+    tbody tr:hover { background: #fbfcfe; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .cc-cell strong, .cc-cell span { display: block; }
+    .cc-cell strong { font-size: 12px; }
+    .cc-cell span { margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 750;
+    }
+    .tag.active, .tag.working { color: var(--green); background: var(--green-soft); }
+    .tag.pause { color: var(--amber); background: var(--amber-soft); }
+    .tag.disabled, .tag.inherited { color: var(--muted); background: #eef2f6; }
+    .tag.custom { color: var(--purple); background: var(--purple-soft); }
+    .tag.unconfigured { color: var(--red); background: var(--red-soft); }
+    .link-button { border: 0; padding: 2px; color: var(--primary); background: transparent; font-size: 11px; font-weight: 700; }
+    .link-button:disabled { color: #98a2b3; cursor: not-allowed; }
+    .table-footer {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      font-size: 11px;
+    }
+    .rest-periods { display: flex; flex-wrap: wrap; gap: 5px; }
+    .period-chip { padding: 4px 7px; border-radius: 6px; color: #5d4a8e; background: var(--purple-soft); font-size: 10px; }
+    .empty-state { padding: 48px 20px; text-align: center; color: var(--muted); }
+    .empty-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 14px; }
+    .empty-state .btn { margin-top: 13px; }
+    .overlay {
+      position: fixed;
+      z-index: 50;
+      inset: 0;
+      display: flex;
+      justify-content: flex-end;
+      background: rgba(15, 34, 63, .42);
+    }
+    .drawer {
+      width: min(540px, 100%);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: var(--shadow);
+      animation: slideIn .18s ease-out;
+    }
+    @keyframes slideIn { from { transform: translateX(18px); opacity: .6; } to { transform: translateX(0); opacity: 1; } }
+    .drawer-head {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 19px;
+      border-bottom: 1px solid var(--line);
+    }
+    .drawer-head h2 { margin: 0; font-size: 18px; }
+    .drawer-head p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
+    .icon-button { width: 32px; height: 32px; border: 0; border-radius: 8px; color: var(--muted); background: #f4f6f9; font-size: 19px; }
+    .drawer-body { min-height: 0; flex: 1; overflow: auto; padding: 19px; }
+    .drawer-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 13px 19px; border-top: 1px solid var(--line); }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 15px;
+      padding: 12px 13px;
+      border: 1px solid var(--line-soft);
+      border-radius: 9px;
+      background: #f8fafc;
+    }
+    .switch-copy strong, .switch-copy span { display: block; }
+    .switch-copy strong { font-size: 12px; }
+    .switch-copy span { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+    .switch input { position: absolute; opacity: 0; pointer-events: none; }
+    .track { width: 40px; height: 23px; border-radius: 99px; background: #cbd5e1; transition: .18s; position: relative; }
+    .track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+      transition: .18s;
+    }
+    .switch input:checked + .track { background: var(--primary); }
+    .switch input:checked + .track::after { transform: translateX(17px); }
+    .input-group { margin-top: 13px; }
+    .inline-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .rest-form { margin-top: 17px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .rest-form h3 { margin: 0 0 12px; font-size: 14px; }
+    .validation-error { margin-top: 9px; color: var(--red); font-size: 11px; }
+    .muted { color: var(--muted); }
+    .toast {
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: 25px;
+      max-width: min(520px, calc(100vw - 28px));
+      padding: 10px 14px;
+      transform: translate(-50%, 16px);
+      border-radius: 9px;
+      color: #fff;
+      background: #17233a;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+      opacity: 0;
+      pointer-events: none;
+      transition: .18s ease;
+    }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .toast.error { background: #842a23; }
+    @media (max-width: 1050px) {
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .summary-card:first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 820px) {
+      body { overflow: auto; }
+      .app { grid-template-columns: 1fr; }
+      .sidebar { min-height: auto; }
+      .brand { min-height: 58px; }
+      .nav-section { display: none; }
+      .sidebar-user { min-height: 56px; padding: 9px 16px; }
+      .workspace { height: auto; min-height: calc(100vh - 114px); }
+      .content { overflow: visible; padding: 12px; }
+      .topbar { padding: 11px 14px; align-items: flex-start; }
+      .context-card { grid-template-columns: 1fr 1fr; }
+      .context-card .field:last-child { grid-column: 1 / -1; }
+      .inline-grid { grid-template-columns: 1fr; }
+      .search-wrap { flex-basis: 100%; }
+      .panel-head { align-items: flex-start; }
+    }
+    @media (max-width: 520px) {
+      .context-card, .summary-grid { grid-template-columns: 1fr; }
+      .context-card .field:last-child, .summary-card:first-child { grid-column: auto; }
+      .topbar-right .language-switch { margin-left: 0; }
+      .breadcrumb { display: none; }
+      .toolbar select { flex: 1; }
+      .table-footer { align-items: flex-start; flex-direction: column; }
+      .drawer { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">D</div>
+        <div><strong>Dino CRM</strong><small data-i18n="brandSub">客户经营工作台</small></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label" data-i18n="salesManagement">销售管理</div>
+        <div class="nav-item"><span class="nav-icon">▤</span><span data-i18n="managementDashboard">管理看板</span></div>
+        <div class="nav-item"><span class="nav-icon">◎</span><span data-i18n="salesCenter">销售中心</span></div>
+        <div class="nav-item"><span class="nav-icon">⌁</span><span data-i18n="teamMonitor">团队监控</span></div>
+        <div class="nav-item"><span class="nav-icon">◷</span><span data-i18n="navTitle">班次与工作时间</span></div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label" data-i18n="system">系统</div>
+        <div class="nav-item"><span class="nav-icon">⚙</span><span data-i18n="systemConfig">系统配置</span></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="avatar">H</div>
+        <div><strong>huhaihao</strong><span data-i18n="businessOwner">业务负责人</span></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb" data-i18n="breadcrumb">销售管理 / 班次与工作时间</div>
+          <h1 data-i18n="navTitle">班次与工作时间</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="language-switch" role="group" aria-label="Language">
+            <button type="button" data-lang="zh" id="lang-zh">中</button>
+            <button type="button" data-lang="en" id="lang-en">EN</button>
+          </div>
+          <div class="avatar">H</div>
+        </div>
+      </header>
+
+      <section class="content">
+        <section class="context-card" aria-label="Configuration context">
+          <div class="field">
+            <label for="business-line" data-i18n="businessLine">业务线</label>
+            <select class="control" id="business-line"></select>
+          </div>
+          <div class="field">
+            <label data-i18n="currentBusinessTime">当前业务时间</label>
+            <div class="static-value" id="business-time"></div>
+          </div>
+          <div class="field">
+            <label data-i18n="timerRuleStatus">自动计时规则状态</label>
+            <div><span class="status-pill" id="rule-status"></span></div>
+          </div>
+        </section>
+
+        <section class="panel" id="default-shift-panel"></section>
+
+        <div class="toolbar" style="margin-top:14px">
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input class="control" id="cc-search" type="search" autocomplete="off">
+          </div>
+          <select class="control" id="team-filter"></select>
+          <select class="control" id="account-filter"></select>
+        </div>
+        <div class="table-panel">
+          <div class="table-wrap" id="cc-table"></div>
+          <div class="table-footer">
+            <span id="cc-count"></span>
+            <span data-i18n="noSortNote">当前列表不支持排序</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="overlay" id="drawer-overlay" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <header class="drawer-head">
+        <div><h2 id="drawer-title"></h2><p id="drawer-subtitle"></p></div>
+        <button class="icon-button" type="button" id="drawer-close">×</button>
+      </header>
+      <div class="drawer-body" id="drawer-body"></div>
+      <footer class="drawer-footer" id="drawer-footer"></footer>
+    </aside>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const COPY = {
+      zh: {
+        brandSub: "客户经营工作台",
+        salesManagement: "销售管理",
+        managementDashboard: "管理看板",
+        salesCenter: "销售中心",
+        teamMonitor: "团队监控",
+        navTitle: "班次与工作时间",
+        system: "系统",
+        systemConfig: "系统配置",
+        businessOwner: "业务负责人",
+        breadcrumb: "销售管理 / 班次与工作时间",
+        businessLine: "业务线",
+        currentBusinessTime: "当前业务时间",
+        timerRuleStatus: "自动计时规则状态",
+        enabled: "已启用",
+        pendingConfig: "待配置",
+        defaultShiftTitle: "业务线默认班次",
+        defaultShiftSub: "未单独配置班次的 CC 自动继承此班次。",
+        editDefaultShift: "编辑默认班次",
+        configureDefaultShift: "配置默认班次",
+        noDefaultShift: "默认班次尚未配置",
+        noDefaultShiftHint: "依赖班次的时间类自动规则已暂停，保存默认班次后启用。",
+        workdays: "工作日",
+        workTime: "工作时段",
+        breakPeriods: "班内休息",
+        noBreaks: "无班内休息",
+        effectiveTimeHint: "仅有效工作时间计入“2 小时未外呼”和自动调库/流转计时；下班、班内休息、非工作日和整日休假期间暂停计时。",
+        searchCc: "搜索 CC 姓名或邮箱",
+        teamFilter: "所属团队",
+        allTeams: "全部团队",
+        accountStatus: "账号状态",
+        active: "在岗",
+        disabled: "已停用",
+        allAccounts: "全部状态",
+        ccName: "CC姓名",
+        team: "所属团队",
+        shiftSource: "班次来源",
+        shiftName: "班次名称",
+        timerStatus: "当前计时状态",
+        action: "操作",
+        inherited: "继承默认",
+        custom: "自定义",
+        configureShift: "配置班次",
+        working: "计时中",
+        breakPause: "班内休息暂停",
+        offPause: "已下班暂停",
+        dayoffPause: "非工作日暂停",
+        leavePause: "整日休假暂停",
+        unconfigured: "规则未启用",
+        resultCount: "共 {n} 位 CC",
+        noResults: "没有符合筛选条件的 CC",
+        noResultsHint: "调整搜索或筛选条件后重试。",
+        clearFilters: "清除筛选",
+        noSortNote: "当前列表不支持排序",
+        defaultShiftDrawer: "编辑业务线默认班次",
+        ccShiftDrawer: "配置 CC 班次",
+        inheritShiftLabel: "继承业务线默认班次",
+        inheritShiftHint: "开启后，该 CC 跟随默认班次变化；关闭后可配置自定义班次。",
+        shiftNameLabel: "班次名称",
+        shiftNamePlaceholder: "请输入班次名称",
+        startLabel: "上班时间",
+        endLabel: "下班时间",
+        breaksLabel: "班内休息时段",
+        breakStartLabel: "开始时间",
+        breakEndLabel: "结束时间",
+        addBreak: "新增休息时段",
+        removeBreak: "删除",
+        noBreakRows: "暂无班内休息时段",
+        save: "保存",
+        cancel: "取消",
+        close: "关闭",
+        saveEffect: "保存后自当前业务时间起生效，已过去的时间和已累计时长不会追溯修改。",
+        defaultSaved: "业务线默认班次已保存",
+        customSaved: "{name} 的自定义班次已保存",
+        inheritedSaved: "{name} 已恢复继承默认班次",
+        requiredName: "请输入班次名称。",
+        nameTooLong: "班次名称不能超过 30 个字符。",
+        requiredWorkday: "请至少选择一个工作日。",
+        requiredTime: "请选择上班时间和下班时间。",
+        timeOrder: "下班时间必须晚于上班时间，班次不得跨自然日。",
+        breakRequired: "请完整填写每条休息时段的开始和结束时间。",
+        breakOrder: "休息时段的结束时间必须晚于开始时间。",
+        breakOutOfShift: "班内休息时段必须位于上班时间和下班时间之间。",
+        breakOverlap: "班内休息时段不得重叠。",
+        breakCoversShift: "班内休息时长必须小于工作时段时长。",
+        weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
+      },
+      en: {
+        brandSub: "Customer Operations",
+        salesManagement: "Sales Management",
+        managementDashboard: "Management Dashboard",
+        salesCenter: "Sales Center",
+        teamMonitor: "Team Monitor",
+        navTitle: "Shifts & Working Time",
+        system: "System",
+        systemConfig: "System Configuration",
+        businessOwner: "Business Owner",
+        breadcrumb: "Sales Management / Shifts & Working Time",
+        businessLine: "Business Line",
+        currentBusinessTime: "Current Business Time",
+        timerRuleStatus: "Automatic Timer Rules",
+        enabled: "Enabled",
+        pendingConfig: "Setup Required",
+        defaultShiftTitle: "Business-line Default Shift",
+        defaultShiftSub: "CCs without a custom shift inherit this schedule.",
+        editDefaultShift: "Edit Default Shift",
+        configureDefaultShift: "Configure Default Shift",
+        noDefaultShift: "The default shift is not configured",
+        noDefaultShiftHint: "Time-based automation is paused until a default shift is saved.",
+        workdays: "Workdays",
+        workTime: "Working Hours",
+        breakPeriods: "Breaks",
+        noBreaks: "No breaks",
+        effectiveTimeHint: "Only effective working time counts toward the 2-hour no-outbound timer and automatic recycling/routing timers. Timers pause during off-hours, breaks, non-working days, and full-day leave.",
+        searchCc: "Search CC name or email",
+        teamFilter: "Team",
+        allTeams: "All teams",
+        accountStatus: "Account Status",
+        active: "Active",
+        disabled: "Disabled",
+        allAccounts: "All statuses",
+        ccName: "CC Name",
+        team: "Team",
+        shiftSource: "Shift Source",
+        shiftName: "Shift Name",
+        timerStatus: "Current Timer Status",
+        action: "Action",
+        inherited: "Inherited",
+        custom: "Custom",
+        configureShift: "Configure Shift",
+        working: "Counting",
+        breakPause: "On break · Paused",
+        offPause: "Off hours · Paused",
+        dayoffPause: "Non-working day · Paused",
+        leavePause: "Full-day leave · Paused",
+        unconfigured: "Rules disabled",
+        resultCount: "{n} CCs",
+        noResults: "No CC matches the current filters",
+        noResultsHint: "Adjust the search or filters and try again.",
+        clearFilters: "Clear Filters",
+        noSortNote: "This list does not support sorting",
+        defaultShiftDrawer: "Edit Business-line Default Shift",
+        ccShiftDrawer: "Configure CC Shift",
+        inheritShiftLabel: "Inherit Business-line Default Shift",
+        inheritShiftHint: "When enabled, this CC follows future default-shift changes. Turn it off to configure a custom shift.",
+        shiftNameLabel: "Shift Name",
+        shiftNamePlaceholder: "Enter a shift name",
+        startLabel: "Start Time",
+        endLabel: "End Time",
+        breaksLabel: "Break Periods",
+        breakStartLabel: "Start Time",
+        breakEndLabel: "End Time",
+        addBreak: "Add Break",
+        removeBreak: "Remove",
+        noBreakRows: "No breaks configured",
+        save: "Save",
+        cancel: "Cancel",
+        close: "Close",
+        saveEffect: "Changes take effect from the current business time. Past time and accumulated timers are not recalculated.",
+        defaultSaved: "Business-line default shift saved",
+        customSaved: "{name}'s custom shift saved",
+        inheritedSaved: "{name} restored to the default shift",
+        requiredName: "Enter a shift name.",
+        nameTooLong: "The shift name cannot exceed 30 characters.",
+        requiredWorkday: "Select at least one workday.",
+        requiredTime: "Select a start time and an end time.",
+        timeOrder: "The end time must be later than the start time; shifts cannot cross midnight.",
+        breakRequired: "Complete the start and end time for every break.",
+        breakOrder: "A break must end after it starts.",
+        breakOutOfShift: "Break periods must fall within the working hours.",
+        breakOverlap: "Break periods cannot overlap.",
+        breakCoversShift: "Total break time must be shorter than the working hours.",
+        weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+      }
+    };
+
+    const LINES = {
+      MY: { zh: "马来西亚", en: "Malaysia", date: "2026-12-21", time: "10:30", zoneZh: "GMT+8", zoneEn: "GMT+8" },
+      TH: { zh: "泰国", en: "Thailand", date: "2026-12-21", time: "09:30", zoneZh: "GMT+7", zoneEn: "GMT+7" },
+      VN: { zh: "越南", en: "Vietnam", date: "2026-12-21", time: "09:30", zoneZh: "GMT+7", zoneEn: "GMT+7" },
+      ID: { zh: "印度尼西亚", en: "Indonesia", date: "2026-12-21", time: "09:30", zoneZh: "GMT+7", zoneEn: "GMT+7" },
+      SG: { zh: "新加坡", en: "Singapore", date: "2026-12-21", time: "10:30", zoneZh: "GMT+8", zoneEn: "GMT+8" },
+      SA: { zh: "沙特阿拉伯", en: "Saudi Arabia", date: "2026-12-21", time: "05:30", zoneZh: "GMT+3", zoneEn: "GMT+3" }
+    };
+
+    const ROSTER = {
+      MY: [
+        ["MY-001", "Alyssa Tan", "alyssa.tan", "Macie", "active"],
+        ["MY-002", "Chloe Lim", "chloe.lim", "Macie", "active"],
+        ["MY-003", "Linh Nguyen", "linh.nguyen", "Macie", "active"],
+        ["MY-004", "Thomas Lee", "thomas.lee", "Duy", "active"],
+        ["MY-005", "Amy Wong", "amy.wong", "Duy", "active"],
+        ["MY-006", "Lucy Ng", "lucy.ng", "Duy", "active"],
+        ["MY-007", "Nora Lim", "nora.lim", "Duy", "disabled"]
+      ],
+      TH: [
+        ["TH-001", "Pimnara S.", "pimnara.s", "Sales A", "active"],
+        ["TH-002", "Rattanaporn K.", "rattanaporn.k", "Sales A", "active"],
+        ["TH-003", "Mantana P.", "mantana.p", "Sales A", "active"],
+        ["TH-004", "Joanna L.", "joanna.l", "Sales B", "active"],
+        ["TH-005", "Mia N.", "mia.n", "Sales B", "active"],
+        ["TH-006", "Anna S.", "anna.s", "Sales B", "disabled"]
+      ],
+      VN: [
+        ["VN-001", "Trúc", "truc", "Macie", "active"],
+        ["VN-002", "Thy", "thy", "Macie", "active"],
+        ["VN-003", "Chloe", "chloe", "Macie", "active"],
+        ["VN-004", "Vy Nguyễn", "vy.nguyen", "Duy", "active"],
+        ["VN-005", "Thảo Lia", "thao.lia", "Duy", "active"],
+        ["VN-006", "Finn", "finn", "Duy", "active"]
+      ],
+      ID: [
+        ["ID-001", "Citra P.", "citra.p", "Jakarta", "active"],
+        ["ID-002", "Ayu R.", "ayu.r", "Jakarta", "active"],
+        ["ID-003", "Bima S.", "bima.s", "Surabaya", "active"],
+        ["ID-004", "Dewi K.", "dewi.k", "Surabaya", "disabled"]
+      ],
+      SG: [
+        ["SG-001", "Jia Wei", "jia.wei", "Growth", "active"],
+        ["SG-002", "Mei Lin", "mei.lin", "Growth", "active"],
+        ["SG-003", "Xiao Qian", "xiao.qian", "Growth", "active"],
+        ["SG-004", "Yan Wei", "yan.wei", "Growth", "active"]
+      ],
+      SA: [
+        ["SA-001", "Basmah M.", "basmah.m", "Riyadh", "active"],
+        ["SA-002", "Sara A.", "sara.a", "Riyadh", "active"],
+        ["SA-003", "Omar K.", "omar.k", "Jeddah", "active"],
+        ["SA-004", "Lina H.", "lina.h", "Jeddah", "disabled"]
+      ]
+    };
+
+    const LEAVE_TODAY = { MY: ["MY-005"], TH: [], VN: [], ID: [], SG: [], SA: [] };
+
+    const SHIFT_DEFAULTS = {
+      MY: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      TH: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      VN: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "08:30", end: "17:30", breaks: [{ start: "12:00", end: "13:00" }] },
+      ID: null,
+      SG: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      SA: { nameZh: "白班", nameEn: "Day shift", workdays: [0, 1, 2, 3, 4], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] }
+    };
+
+    const OVERRIDE_SEEDS = {
+      MY: {
+        "MY-002": { nameZh: "早班", nameEn: "Early shift", workdays: [1, 2, 3, 4, 5, 6], start: "08:00", end: "17:00", breaks: [{ start: "10:00", end: "11:00" }] },
+        "MY-003": { nameZh: "周二至周六班", nameEn: "Tue–Sat shift", workdays: [2, 3, 4, 5, 6], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+        "MY-004": { nameZh: "晚班", nameEn: "Late shift", workdays: [1, 2, 3, 4, 5], start: "13:00", end: "22:00", breaks: [{ start: "17:00", end: "17:30" }] }
+      },
+      TH: {},
+      VN: {},
+      ID: {},
+      SG: {},
+      SA: {}
+    };
+
+    const TimerLabels = {
+      working: "working",
+      break: "breakPause",
+      off: "offPause",
+      dayoff: "dayoffPause",
+      leave: "leavePause",
+      unconfigured: "unconfigured"
+    };
+
+    const shiftStore = new Map();
+    const state = {
+      lang: localStorage.getItem("crm-cc-shift-working-time-language") || "zh",
+      line: "MY",
+      search: "",
+      team: "ALL",
+      account: "active",
+      drawer: null,
+      shiftDraft: null
+    };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+    const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+    })[char]);
+    const t = (key, vars = {}) => {
+      let value = COPY[state.lang][key] ?? key;
+      Object.entries(vars).forEach(([name, replacement]) => { value = value.replaceAll(`{${name}}`, replacement); });
+      return value;
+    };
+    const clone = (value) => JSON.parse(JSON.stringify(value));
+    const lineName = () => LINES[state.line][state.lang];
+
+    function seedShiftConfig(line) {
+      return {
+        defaultShift: SHIFT_DEFAULTS[line] ? clone(SHIFT_DEFAULTS[line]) : null,
+        overrides: clone(OVERRIDE_SEEDS[line] || {})
+      };
+    }
+
+    function shiftConfig() {
+      if (!shiftStore.has(state.line)) shiftStore.set(state.line, seedShiftConfig(state.line));
+      return shiftStore.get(state.line);
+    }
+
+    function roster() {
+      return ROSTER[state.line].map((row) => ({
+        id: row[0],
+        name: row[1],
+        email: `${row[2]}@dinoenglish.com`,
+        team: row[3],
+        status: row[4]
+      }));
+    }
+
+    function effectiveShift(cc) {
+      return shiftConfig().overrides[cc.id] || shiftConfig().defaultShift;
+    }
+
+    function shiftName(shift) {
+      if (!shift) return t("unconfigured");
+      return state.lang === "zh" ? (shift.nameZh || shift.nameEn) : (shift.nameEn || shift.nameZh);
+    }
+
+    function formatWorkdays(days) {
+      return [1, 2, 3, 4, 5, 6, 0]
+        .filter((day) => days.includes(day))
+        .map((day) => t("weekdays")[day])
+        .join(state.lang === "zh" ? "、" : ", ");
+    }
+
+    function formatBreaks(breaks) {
+      if (!breaks?.length) return t("noBreaks");
+      return breaks.map((item) => `${item.start}–${item.end}`).join(state.lang === "zh" ? "；" : "; ");
+    }
+
+    function timeMinutes(value) {
+      if (!/^\d{2}:\d{2}$/.test(value || "")) return null;
+      const [hour, minute] = value.split(":").map(Number);
+      if (hour > 23 || minute > 59) return null;
+      return hour * 60 + minute;
+    }
+
+    function currentTimerState(cc) {
+      if (LEAVE_TODAY[state.line]?.includes(cc.id)) return "leave";
+      const shift = effectiveShift(cc);
+      if (!shift) return "unconfigured";
+      const weekday = new Date(`${LINES[state.line].date}T00:00:00`).getDay();
+      if (!shift.workdays.includes(weekday)) return "dayoff";
+      const current = timeMinutes(LINES[state.line].time);
+      const start = timeMinutes(shift.start);
+      const end = timeMinutes(shift.end);
+      if (current < start || current >= end) return "off";
+      if (shift.breaks.some((item) => current >= timeMinutes(item.start) && current < timeMinutes(item.end))) return "break";
+      return "working";
+    }
+
+    function teams() {
+      return [...new Set(roster().map((cc) => cc.team))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function filteredRows() {
+      const query = state.search.trim().toLowerCase();
+      return roster().filter((cc) => {
+        const searchMatch = !query || cc.name.toLowerCase().includes(query) || cc.email.toLowerCase().includes(query);
+        const teamMatch = state.team === "ALL" || cc.team === state.team;
+        const accountMatch = state.account === "ALL" || cc.status === state.account;
+        return searchMatch && teamMatch && accountMatch;
+      });
+    }
+
+    function businessTimeLabel() {
+      const line = LINES[state.line];
+      if (state.lang === "zh") return `${line.date} ${line.time}（${line.zoneZh}）`;
+      const date = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric" }).format(new Date(`${line.date}T00:00:00`));
+      return `${date}, ${line.time} (${line.zoneEn})`;
+    }
+
+    function applyStaticText() {
+      document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+      $$("[data-i18n]").forEach((node) => { node.textContent = t(node.dataset.i18n); });
+      $("#lang-zh").classList.toggle("active", state.lang === "zh");
+      $("#lang-en").classList.toggle("active", state.lang === "en");
+      $("#cc-search").placeholder = t("searchCc");
+      $("#cc-search").setAttribute("aria-label", t("searchCc"));
+      $("#team-filter").setAttribute("aria-label", t("teamFilter"));
+      $("#account-filter").setAttribute("aria-label", t("accountStatus"));
+      $("#business-line").setAttribute("aria-label", t("businessLine"));
+      $("#drawer-close").setAttribute("aria-label", t("close"));
+    }
+
+    function renderContext() {
+      $("#business-line").innerHTML = Object.entries(LINES).map(([id, line]) =>
+        `<option value="${id}" ${id === state.line ? "selected" : ""}>${escapeHtml(line[state.lang])}</option>`
+      ).join("");
+      $("#business-time").textContent = businessTimeLabel();
+      const enabled = Boolean(shiftConfig().defaultShift);
+      const pill = $("#rule-status");
+      pill.className = `status-pill ${enabled ? "enabled" : "pending"}`;
+      pill.textContent = t(enabled ? "enabled" : "pendingConfig");
+    }
+
+    function renderDefaultShift() {
+      const fallback = shiftConfig().defaultShift;
+      if (!fallback) {
+        $("#default-shift-panel").innerHTML = `
+          <div class="empty-state">
+            <strong>${escapeHtml(t("noDefaultShift"))}</strong>
+            <span>${escapeHtml(t("noDefaultShiftHint"))}</span>
+            <div><button class="btn btn-primary" type="button" id="configure-default">${escapeHtml(t("configureDefaultShift"))}</button></div>
+          </div>`;
+        $("#configure-default").addEventListener("click", () => openShiftDrawer("default"));
+        return;
+      }
+      $("#default-shift-panel").innerHTML = `
+        <div class="panel-head">
+          <div>
+            <div class="panel-title">${escapeHtml(t("defaultShiftTitle"))}</div>
+            <div class="panel-sub">${escapeHtml(t("defaultShiftSub"))}</div>
+          </div>
+          <button class="btn btn-soft" type="button" id="edit-default-shift">${escapeHtml(t("editDefaultShift"))}</button>
+        </div>
+        <div class="panel-body">
+          <div class="summary-grid">
+            <article class="summary-card"><span class="label">${escapeHtml(t("workdays"))}</span><strong>${escapeHtml(formatWorkdays(fallback.workdays))}</strong></article>
+            <article class="summary-card"><span class="label">${escapeHtml(t("workTime"))}</span><strong class="time">${escapeHtml(fallback.start)}–${escapeHtml(fallback.end)}</strong></article>
+            <article class="summary-card"><span class="label">${escapeHtml(t("breakPeriods"))}</span><strong>${escapeHtml(formatBreaks(fallback.breaks))}</strong></article>
+          </div>
+          <div class="hint">${escapeHtml(t("effectiveTimeHint"))}</div>
+        </div>`;
+      $("#edit-default-shift").addEventListener("click", () => openShiftDrawer("default"));
+    }
+
+    function renderFilters() {
+      const teamOptions = [`<option value="ALL">${escapeHtml(t("allTeams"))}</option>`]
+        .concat(teams().map((team) => `<option value="${escapeHtml(team)}">${escapeHtml(team)}</option>`));
+      $("#team-filter").innerHTML = teamOptions.join("");
+      $("#team-filter").value = teams().includes(state.team) ? state.team : "ALL";
+      $("#account-filter").innerHTML = `
+        <option value="active">${escapeHtml(t("active"))}</option>
+        <option value="disabled">${escapeHtml(t("disabled"))}</option>
+        <option value="ALL">${escapeHtml(t("allAccounts"))}</option>`;
+      $("#account-filter").value = state.account;
+      $("#cc-search").value = state.search;
+    }
+
+    function timerTagClass(timerState) {
+      if (timerState === "working") return "working";
+      if (timerState === "unconfigured") return "unconfigured";
+      return "pause";
+    }
+
+    function renderTable() {
+      const rows = filteredRows();
+      if (!rows.length) {
+        $("#cc-table").innerHTML = `
+          <div class="empty-state">
+            <strong>${escapeHtml(t("noResults"))}</strong>
+            <span>${escapeHtml(t("noResultsHint"))}</span>
+            <button class="btn" type="button" id="clear-filters">${escapeHtml(t("clearFilters"))}</button>
+          </div>`;
+        $("#cc-count").textContent = t("resultCount", { n: 0 });
+        $("#clear-filters").addEventListener("click", () => {
+          state.search = "";
+          state.team = "ALL";
+          state.account = "ALL";
+          renderFilters();
+          renderTable();
+        });
+        return;
+      }
+      const shifts = shiftConfig();
+      $("#cc-table").innerHTML = `<table>
+        <thead><tr>
+          <th>${escapeHtml(t("ccName"))}</th>
+          <th>${escapeHtml(t("team"))}</th>
+          <th>${escapeHtml(t("accountStatus"))}</th>
+          <th>${escapeHtml(t("shiftSource"))}</th>
+          <th>${escapeHtml(t("shiftName"))}</th>
+          <th>${escapeHtml(t("workdays"))}</th>
+          <th>${escapeHtml(t("workTime"))}</th>
+          <th>${escapeHtml(t("breakPeriods"))}</th>
+          <th>${escapeHtml(t("timerStatus"))}</th>
+          <th>${escapeHtml(t("action"))}</th>
+        </tr></thead>
+        <tbody>${rows.map((cc) => {
+          const hasOverride = Boolean(shifts.overrides[cc.id]);
+          const shift = effectiveShift(cc);
+          const timerState = currentTimerState(cc);
+          return `<tr>
+            <td><div class="cc-cell"><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)}</span></div></td>
+            <td>${escapeHtml(cc.team)}</td>
+            <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
+            <td><span class="tag ${hasOverride ? "custom" : "inherited"}">${escapeHtml(t(hasOverride ? "custom" : "inherited"))}</span></td>
+            <td>${escapeHtml(shift ? shiftName(shift) : "—")}</td>
+            <td>${escapeHtml(shift ? formatWorkdays(shift.workdays) : "—")}</td>
+            <td>${escapeHtml(shift ? `${shift.start}–${shift.end}` : "—")}</td>
+            <td>${shift?.breaks?.length
+              ? `<div class="rest-periods">${shift.breaks.map((item) => `<span class="period-chip">${escapeHtml(item.start)}–${escapeHtml(item.end)}</span>`).join("")}</div>`
+              : escapeHtml(shift ? t("noBreaks") : "—")}</td>
+            <td>${cc.status === "disabled" ? "—" : `<span class="tag ${timerTagClass(timerState)}">${escapeHtml(t(TimerLabels[timerState]))}</span>`}</td>
+            <td><button class="link-button" type="button" data-edit-shift="${cc.id}" ${cc.status === "active" ? "" : "disabled"}>${escapeHtml(t("configureShift"))}</button></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+      $("#cc-count").textContent = t("resultCount", { n: rows.length });
+      $$("[data-edit-shift]").forEach((button) => button.addEventListener("click", () => openShiftDrawer("cc", button.dataset.editShift)));
+    }
+
+    function openShiftDrawer(type, ccId = null) {
+      const shifts = shiftConfig();
+      const cc = ccId ? roster().find((item) => item.id === ccId) : null;
+      const existingOverride = ccId && shifts.overrides[ccId] ? clone(shifts.overrides[ccId]) : null;
+      const inherit = type === "cc" && !existingOverride;
+      const source = type === "default" ? shifts.defaultShift : (existingOverride || shifts.defaultShift);
+      state.drawer = { type, ccId };
+      state.shiftDraft = {
+        type,
+        ccId,
+        inherit,
+        nameZh: source?.nameZh || source?.nameEn || "",
+        nameEn: source?.nameEn || source?.nameZh || "",
+        workdays: clone(source?.workdays || []),
+        start: source?.start || "",
+        end: source?.end || "",
+        breaks: clone(source?.breaks || [])
+      };
+      $("#drawer-title").textContent = t(type === "default" ? "defaultShiftDrawer" : "ccShiftDrawer");
+      $("#drawer-subtitle").textContent = type === "default" ? lineName() : `${cc.name} · ${cc.team}`;
+      renderShiftDrawer();
+      $("#drawer-overlay").hidden = false;
+      document.body.style.overflow = "hidden";
+      setTimeout(() => $("#drawer-close")?.focus(), 0);
+    }
+
+    function closeDrawer() {
+      $("#drawer-overlay").hidden = true;
+      $("#drawer-body").innerHTML = "";
+      $("#drawer-footer").innerHTML = "";
+      state.drawer = null;
+      state.shiftDraft = null;
+      document.body.style.overflow = "";
+    }
+
+    function captureShiftDraft() {
+      if (!state.shiftDraft) return;
+      state.shiftDraft.nameZh = $("#shift-name-input")?.value.trim() ?? "";
+      state.shiftDraft.nameEn = state.shiftDraft.nameZh;
+      state.shiftDraft.workdays = $$(".shift-day:checked").map((input) => Number(input.value));
+      state.shiftDraft.start = $("#shift-start-input")?.value || "";
+      state.shiftDraft.end = $("#shift-end-input")?.value || "";
+      state.shiftDraft.breaks = $$(".shift-break-row").map((row) => ({
+        start: $(".break-start", row)?.value || "",
+        end: $(".break-end", row)?.value || ""
+      }));
+      if ($("#inherit-shift-input")) state.shiftDraft.inherit = $("#inherit-shift-input").checked;
+    }
+
+    function syncShiftFormState() {
+      if (!state.shiftDraft) return;
+      const disabled = state.drawer?.type === "cc" && state.shiftDraft.inherit;
+      $$("#drawer-body input, #drawer-body button").forEach((control) => {
+        if (control.id === "inherit-shift-input" || control.id === "shift-cancel" || control.id === "shift-save") return;
+        control.disabled = disabled;
+      });
+      $("#shift-form-section")?.classList.toggle("muted", disabled);
+    }
+
+    function renderShiftDrawer() {
+      const draft = state.shiftDraft;
+      if (!draft) return;
+      const inherited = draft.type === "cc" && draft.inherit;
+      const dayOrder = [1, 2, 3, 4, 5, 6, 0];
+      $("#drawer-body").innerHTML = `
+        ${draft.type === "cc" ? `
+          <div class="switch-row">
+            <div class="switch-copy">
+              <strong>${escapeHtml(t("inheritShiftLabel"))}</strong>
+              <span>${escapeHtml(t("inheritShiftHint"))}</span>
+            </div>
+            <label class="switch">
+              <input id="inherit-shift-input" type="checkbox" ${draft.inherit ? "checked" : ""}>
+              <span class="track"></span>
+            </label>
+          </div>` : ""}
+        <div id="shift-form-section" class="${inherited ? "muted" : ""}">
+          <div class="field">
+            <label for="shift-name-input">${escapeHtml(t("shiftNameLabel"))}</label>
+            <input class="control" id="shift-name-input" type="text" maxlength="30" placeholder="${escapeHtml(t("shiftNamePlaceholder"))}" value="${escapeHtml(state.lang === "zh" ? draft.nameZh : draft.nameEn)}" ${inherited ? "disabled" : ""}>
+          </div>
+          <div class="input-group field">
+            <label>${escapeHtml(t("workdays"))}</label>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              ${dayOrder.map((day) => `
+                <label class="tag ${draft.workdays.includes(day) ? "active" : "disabled"}" style="cursor:pointer;padding:6px 9px">
+                  <input class="shift-day" type="checkbox" value="${day}" ${draft.workdays.includes(day) ? "checked" : ""} ${inherited ? "disabled" : ""} style="margin-right:5px">
+                  ${escapeHtml(t("weekdays")[day])}
+                </label>`).join("")}
+            </div>
+          </div>
+          <div class="inline-grid input-group">
+            <div class="field">
+              <label for="shift-start-input">${escapeHtml(t("startLabel"))}</label>
+              <input class="control" id="shift-start-input" type="time" value="${escapeHtml(draft.start)}" ${inherited ? "disabled" : ""}>
+            </div>
+            <div class="field">
+              <label for="shift-end-input">${escapeHtml(t("endLabel"))}</label>
+              <input class="control" id="shift-end-input" type="time" value="${escapeHtml(draft.end)}" ${inherited ? "disabled" : ""}>
+            </div>
+          </div>
+          <div class="rest-form">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px">
+              <h3 style="margin:0">${escapeHtml(t("breaksLabel"))}</h3>
+              <button class="btn btn-small btn-soft" type="button" id="add-shift-break" ${inherited ? "disabled" : ""}>${escapeHtml(t("addBreak"))}</button>
+            </div>
+            <div id="shift-breaks">
+              ${draft.breaks.length ? draft.breaks.map((item, index) => `
+                <div class="shift-break-row inline-grid" data-index="${index}" style="margin-bottom:8px;align-items:end">
+                  <div class="field">
+                    <label>${escapeHtml(t("breakStartLabel"))}</label>
+                    <input class="control break-start" type="time" value="${escapeHtml(item.start)}" ${inherited ? "disabled" : ""}>
+                  </div>
+                  <div class="field">
+                    <label>${escapeHtml(t("breakEndLabel"))}</label>
+                    <div style="display:flex;gap:6px">
+                      <input class="control break-end" type="time" value="${escapeHtml(item.end)}" ${inherited ? "disabled" : ""}>
+                      <button class="btn btn-small btn-danger" type="button" data-remove-break="${index}" aria-label="${escapeHtml(t("removeBreak"))}" ${inherited ? "disabled" : ""}>×</button>
+                    </div>
+                  </div>
+                </div>`).join("") : `<div class="muted" style="padding:8px 0">${escapeHtml(t("noBreakRows"))}</div>`}
+            </div>
+          </div>
+          <div class="validation-error" id="shift-error" hidden></div>
+          <div class="hint">${escapeHtml(t("saveEffect"))}</div>
+        </div>`;
+      $("#drawer-footer").innerHTML = `
+        <button class="btn" type="button" id="shift-cancel">${escapeHtml(t("cancel"))}</button>
+        <button class="btn btn-primary" type="button" id="shift-save">${escapeHtml(t("save"))}</button>`;
+      $("#shift-cancel").addEventListener("click", closeDrawer);
+      $("#shift-save").addEventListener("click", saveShiftDraft);
+      $("#inherit-shift-input")?.addEventListener("change", () => {
+        captureShiftDraft();
+        const checked = $("#inherit-shift-input").checked;
+        const fallback = shiftConfig().defaultShift;
+        const custom = state.shiftDraft.type === "cc" ? shiftConfig().overrides[state.shiftDraft.ccId] : null;
+        const source = checked ? fallback : (custom || fallback);
+        state.shiftDraft.inherit = checked;
+        state.shiftDraft.nameZh = source?.nameZh || source?.nameEn || "";
+        state.shiftDraft.nameEn = source?.nameEn || source?.nameZh || "";
+        state.shiftDraft.workdays = clone(source?.workdays || []);
+        state.shiftDraft.start = source?.start || "";
+        state.shiftDraft.end = source?.end || "";
+        state.shiftDraft.breaks = clone(source?.breaks || []);
+        renderShiftDrawer();
+      });
+      $("#add-shift-break")?.addEventListener("click", () => {
+        captureShiftDraft();
+        state.shiftDraft.breaks.push({ start: "", end: "" });
+        renderShiftDrawer();
+      });
+      $$("[data-remove-break]").forEach((button) => button.addEventListener("click", () => {
+        captureShiftDraft();
+        state.shiftDraft.breaks.splice(Number(button.dataset.removeBreak), 1);
+        renderShiftDrawer();
+      }));
+    }
+
+    function shiftError(message) {
+      const node = $("#shift-error");
+      node.textContent = message;
+      node.hidden = false;
+      node.scrollIntoView({ block: "nearest" });
+    }
+
+    function saveShiftDraft() {
+      captureShiftDraft();
+      const draft = state.shiftDraft;
+      const shifts = shiftConfig();
+      const cc = draft.ccId ? roster().find((item) => item.id === draft.ccId) : null;
+      if (draft.type === "cc" && draft.inherit) {
+        delete shifts.overrides[draft.ccId];
+        closeDrawer();
+        renderAll();
+        showToast(t("inheritedSaved", { name: cc.name }));
+        return;
+      }
+      const name = (state.lang === "zh" ? draft.nameZh : draft.nameEn).trim();
+      if (!name) return shiftError(t("requiredName"));
+      if (name.length > 30) return shiftError(t("nameTooLong"));
+      if (!draft.workdays.length) return shiftError(t("requiredWorkday"));
+      if (!draft.start || !draft.end) return shiftError(t("requiredTime"));
+      const startMinutes = timeMinutes(draft.start);
+      const endMinutes = timeMinutes(draft.end);
+      if (startMinutes === null || endMinutes === null || startMinutes >= endMinutes) return shiftError(t("timeOrder"));
+      let breakMinutes = 0;
+      for (const item of draft.breaks) {
+        if (!item.start || !item.end) return shiftError(t("breakRequired"));
+        const breakStart = timeMinutes(item.start);
+        const breakEnd = timeMinutes(item.end);
+        if (breakStart === null || breakEnd === null || breakStart >= breakEnd) return shiftError(t("breakOrder"));
+        if (breakStart < startMinutes || breakEnd > endMinutes) return shiftError(t("breakOutOfShift"));
+        breakMinutes += breakEnd - breakStart;
+      }
+      if (breakMinutes >= endMinutes - startMinutes) return shiftError(t("breakCoversShift"));
+      const sortedBreaks = [...draft.breaks].sort((a, b) => timeMinutes(a.start) - timeMinutes(b.start));
+      for (let index = 1; index < sortedBreaks.length; index += 1) {
+        if (timeMinutes(sortedBreaks[index].start) < timeMinutes(sortedBreaks[index - 1].end)) {
+          return shiftError(t("breakOverlap"));
+        }
+      }
+      const saved = {
+        nameZh: name,
+        nameEn: name,
+        workdays: [...new Set(draft.workdays)],
+        start: draft.start,
+        end: draft.end,
+        breaks: clone(sortedBreaks)
+      };
+      if (draft.type === "default") {
+        shifts.defaultShift = saved;
+        closeDrawer();
+        renderAll();
+        showToast(t("defaultSaved"));
+        return;
+      }
+      shifts.overrides[draft.ccId] = saved;
+      closeDrawer();
+      renderAll();
+      showToast(t("customSaved", { name: cc.name }));
+    }
+
+    let toastTimer = null;
+    function showToast(message, error = false) {
+      const node = $("#toast");
+      node.textContent = message;
+      node.className = `toast show${error ? " error" : ""}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => node.classList.remove("show"), 2400);
+    }
+
+    function renderAll() {
+      const keepDraft = state.shiftDraft ? clone(state.shiftDraft) : null;
+      const keepDrawer = state.drawer ? { ...state.drawer } : null;
+      applyStaticText();
+      renderContext();
+      renderDefaultShift();
+      renderFilters();
+      renderTable();
+      if (keepDrawer && keepDraft) {
+        state.drawer = keepDrawer;
+        state.shiftDraft = keepDraft;
+        const cc = keepDrawer.ccId ? roster().find((item) => item.id === keepDrawer.ccId) : null;
+        $("#drawer-title").textContent = t(keepDrawer.type === "default" ? "defaultShiftDrawer" : "ccShiftDrawer");
+        $("#drawer-subtitle").textContent = keepDrawer.type === "default" ? lineName() : `${cc.name} · ${cc.team}`;
+        renderShiftDrawer();
+      }
+    }
+
+    function resetForLine() {
+      state.search = "";
+      state.team = "ALL";
+      state.account = "active";
+      if (!$("#drawer-overlay").hidden) closeDrawer();
+    }
+
+    function bindEvents() {
+      $$("[data-lang]").forEach((button) => button.addEventListener("click", () => {
+        if (state.shiftDraft) captureShiftDraft();
+        state.lang = button.dataset.lang;
+        localStorage.setItem("crm-cc-shift-working-time-language", state.lang);
+        renderAll();
+      }));
+      $("#business-line").addEventListener("change", () => {
+        state.line = $("#business-line").value;
+        resetForLine();
+        renderAll();
+      });
+      $("#cc-search").addEventListener("input", () => {
+        state.search = $("#cc-search").value;
+        renderTable();
+      });
+      $("#team-filter").addEventListener("change", () => {
+        state.team = $("#team-filter").value;
+        renderTable();
+      });
+      $("#account-filter").addEventListener("change", () => {
+        state.account = $("#account-filter").value;
+        renderTable();
+      });
+      $("#drawer-close").addEventListener("click", closeDrawer);
+      $("#drawer-overlay").addEventListener("click", (event) => {
+        if (event.target === $("#drawer-overlay")) closeDrawer();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !$("#drawer-overlay").hidden) closeDrawer();
+      });
+    }
+
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
