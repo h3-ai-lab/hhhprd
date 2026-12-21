@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Dino CRM GMV目标与休假配置">
-  <title>GMV目标与休假 · Dino CRM</title>
+  <meta name="description" content="Dino CRM GMV目标与考勤配置">
+  <title>GMV目标与考勤 · Dino CRM</title>
   <style>
     :root {
       --nav: #10233f;
@@ -567,7 +567,7 @@
         <div class="nav-item"><span class="nav-icon">▤</span><span data-i18n="managementDashboard">管理看板</span></div>
         <div class="nav-item"><span class="nav-icon">◎</span><span data-i18n="salesCenter">销售中心</span></div>
         <div class="nav-item"><span class="nav-icon">⌁</span><span data-i18n="teamMonitor">团队监控</span></div>
-        <div class="nav-item active"><span class="nav-icon">◫</span><span data-i18n="navTitle">GMV目标与休假</span></div>
+        <div class="nav-item active"><span class="nav-icon">◫</span><span data-i18n="navTitle">GMV目标与考勤</span></div>
       </div>
       <div class="nav-section">
         <div class="nav-label" data-i18n="system">系统</div>
@@ -582,8 +582,8 @@
     <main class="workspace">
       <header class="topbar">
         <div>
-          <div class="breadcrumb" data-i18n="breadcrumb">销售管理 / GMV目标与休假</div>
-          <h1 data-i18n="navTitle">GMV目标与休假</h1>
+          <div class="breadcrumb" data-i18n="breadcrumb">销售管理 / GMV目标与考勤</div>
+          <h1 data-i18n="navTitle">GMV目标与考勤</h1>
         </div>
         <div class="topbar-right">
           <div class="language-switch" role="group" aria-label="Language">
@@ -619,7 +619,8 @@
         <nav class="tabs" aria-label="GMV target views">
           <button class="tab active" type="button" data-tab="month" data-i18n="tabMonth">本月目标</button>
           <button class="tab" type="button" data-tab="cc" data-i18n="tabCc">CC本月目标</button>
-          <button class="tab" type="button" data-tab="attendance" data-i18n="tabAttendance">休假配置</button>
+          <button class="tab" type="button" data-tab="shift" data-i18n="tabShift">班次配置</button>
+          <button class="tab" type="button" data-tab="attendance" data-i18n="tabAttendance">整日休假</button>
         </nav>
 
         <section class="view" id="view-month"></section>
@@ -640,6 +641,32 @@
             <div class="table-wrap" id="cc-table"></div>
             <div class="table-footer">
               <span id="cc-count"></span>
+              <div class="pager">
+                <button type="button" disabled aria-label="Previous page">‹</button>
+                <button type="button" class="active">1</button>
+                <button type="button" disabled aria-label="Next page">›</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-shift" hidden>
+          <div class="formula-note" id="shift-rule-note" style="margin-top:0"></div>
+          <div id="shift-default-card" style="margin-top:12px"></div>
+          <div class="toolbar" style="margin-top:12px">
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input class="control" id="shift-search" type="search" autocomplete="off">
+            </div>
+            <select class="control" id="shift-team-filter" aria-label="Team"></select>
+            <select class="control" id="shift-account-filter" aria-label="Account status"></select>
+            <span class="toolbar-spacer"></span>
+            <button class="btn btn-soft" type="button" id="edit-default-shift" data-i18n="editDefaultShift">编辑默认班次</button>
+          </div>
+          <div class="table-panel">
+            <div class="table-wrap" id="shift-table"></div>
+            <div class="table-footer">
+              <span id="shift-count"></span>
               <div class="pager">
                 <button type="button" disabled aria-label="Previous page">‹</button>
                 <button type="button" class="active">1</button>
@@ -710,18 +737,64 @@
         managementDashboard: "管理看板",
         salesCenter: "销售中心",
         teamMonitor: "团队监控",
-        navTitle: "GMV目标与休假",
+        navTitle: "GMV目标与考勤",
         system: "系统",
         systemConfig: "系统配置",
         businessOwner: "业务负责人",
-        breadcrumb: "销售管理 / GMV目标与休假",
+        breadcrumb: "销售管理 / GMV目标与考勤",
         businessLine: "业务线",
         month: "月份",
         currency: "币种",
         configStatus: "配置状态",
         tabMonth: "本月目标",
         tabCc: "CC本月目标",
-        tabAttendance: "休假配置",
+        tabShift: "班次配置",
+        tabAttendance: "整日休假",
+        editDefaultShift: "编辑默认班次",
+        defaultShiftTitle: "业务线默认班次",
+        defaultShiftSub: "未单独配置班次的 CC 自动继承此班次。",
+        shiftRuleNote: "有效工作时间 = 工作时段 − 班内休息 − 整日休假。仅有效工作时间累计“2 小时未外呼”和自动调库/流转计时；下班、休息与整日休假均暂停计时。",
+        shiftSource: "班次来源",
+        inheritDefault: "继承默认",
+        customShift: "自定义",
+        shiftName: "班次名称",
+        workdays: "工作日",
+        workTime: "工作时段",
+        breakPeriods: "班内休息",
+        timerStatus: "计时状态",
+        configureShift: "配置班次",
+        workingTimer: "计时中",
+        breakTimer: "班内休息 · 暂停",
+        offTimer: "已下班 · 暂停",
+        dayoffTimer: "非工作日 · 暂停",
+        leaveTimer: "整日休假 · 暂停",
+        unconfiguredTimer: "规则未启用",
+        noShiftConfigured: "班次未配置",
+        defaultShiftDrawer: "编辑业务线默认班次",
+        ccShiftDrawer: "配置 CC 班次",
+        inheritShiftLabel: "继承业务线默认班次",
+        inheritShiftHint: "开启后，CC 不单独配置班次；默认班次变化会同步生效。",
+        shiftNameLabel: "班次名称",
+        shiftStartLabel: "上班时间",
+        shiftEndLabel: "下班时间",
+        breaksLabel: "班内休息时段",
+        breakStartLabel: "开始时间",
+        breakEndLabel: "结束时间",
+        addBreak: "新增休息时段",
+        removeBreak: "删除",
+        noBreaks: "暂无班内休息时段",
+        shiftSavedDefault: "业务线默认班次已保存",
+        shiftSavedCustom: "{name} 的自定义班次已保存",
+        shiftRestoredDefault: "{name} 已恢复继承默认班次",
+        shiftNameRequired: "请输入班次名称。",
+        shiftWorkdayRequired: "请至少选择一个工作日。",
+        shiftTimeRequired: "请选择上班时间和下班时间。",
+        shiftTimeOrder: "下班时间必须晚于上班时间，班次不得跨自然日。",
+        breakTimeRequired: "请完整填写每条休息时段的开始和结束时间。",
+        breakTimeOrder: "休息时段的结束时间必须晚于开始时间。",
+        breakOutOfShift: "班内休息时段必须位于上班时间和下班时间之间。",
+        breakOverlap: "班内休息时段不得重叠。",
+        weekdays: "周一、周二、周三、周四、周五、周六、周日",
         draft: "草稿",
         effective: "已生效",
         archived: "历史",
@@ -885,18 +958,64 @@
         managementDashboard: "Management Dashboard",
         salesCenter: "Sales Center",
         teamMonitor: "Team Monitor",
-        navTitle: "GMV Targets & Leave",
+        navTitle: "GMV Targets & Workforce",
         system: "System",
         systemConfig: "System Configuration",
         businessOwner: "Business Owner",
-        breadcrumb: "Sales Management / GMV Targets & Leave",
+        breadcrumb: "Sales Management / GMV Targets & Workforce",
         businessLine: "Business Line",
         month: "Month",
         currency: "Currency",
         configStatus: "Configuration Status",
         tabMonth: "Monthly Target",
         tabCc: "CC Monthly Targets",
-        tabAttendance: "Leave Configuration",
+        tabShift: "Shift Configuration",
+        tabAttendance: "Full-day Leave",
+        editDefaultShift: "Edit default shift",
+        defaultShiftTitle: "Business-line default shift",
+        defaultShiftSub: "CCs without a custom shift inherit this schedule.",
+        shiftRuleNote: "Effective working time = shift hours − breaks − full-day leave. Only effective working time counts toward the 2-hour no-outbound timer and automatic recycling/routing timers; off-hours, breaks, and full-day leave pause all timers.",
+        shiftSource: "Shift source",
+        inheritDefault: "Inherited",
+        customShift: "Custom",
+        shiftName: "Shift name",
+        workdays: "Workdays",
+        workTime: "Working hours",
+        breakPeriods: "Breaks",
+        timerStatus: "Timer status",
+        configureShift: "Configure shift",
+        workingTimer: "Counting",
+        breakTimer: "On break · Paused",
+        offTimer: "Off hours · Paused",
+        dayoffTimer: "Non-working day · Paused",
+        leaveTimer: "Full-day leave · Paused",
+        unconfiguredTimer: "Rules disabled",
+        noShiftConfigured: "Shift not configured",
+        defaultShiftDrawer: "Edit business-line default shift",
+        ccShiftDrawer: "Configure CC shift",
+        inheritShiftLabel: "Inherit business-line default shift",
+        inheritShiftHint: "When enabled, this CC does not use a custom shift and follows future default-shift changes.",
+        shiftNameLabel: "Shift name",
+        shiftStartLabel: "Start time",
+        shiftEndLabel: "End time",
+        breaksLabel: "Break periods",
+        breakStartLabel: "Start time",
+        breakEndLabel: "End time",
+        addBreak: "Add break",
+        removeBreak: "Remove",
+        noBreaks: "No breaks configured",
+        shiftSavedDefault: "Business-line default shift saved",
+        shiftSavedCustom: "{name}'s custom shift saved",
+        shiftRestoredDefault: "{name} restored to the default shift",
+        shiftNameRequired: "Enter a shift name.",
+        shiftWorkdayRequired: "Select at least one workday.",
+        shiftTimeRequired: "Select a start time and end time.",
+        shiftTimeOrder: "The end time must be later than the start time; shifts cannot cross midnight.",
+        breakTimeRequired: "Complete the start and end time for every break.",
+        breakTimeOrder: "A break must end after it starts.",
+        breakOutOfShift: "Break periods must fall within the working hours.",
+        breakOverlap: "Break periods cannot overlap.",
+        weekdays: "Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday",
         draft: "Draft",
         effective: "Effective",
         archived: "History",
@@ -1071,7 +1190,7 @@
         ["MY-002", "Chloe Lim", "chloe.lim", "Macie", "active", 115000, 26, 5000, []],
         ["MY-003", "Linh Nguyen", "linh.nguyen", "Macie", "active", 100000, 26, 0, [["2026-12-18", "2026-12-18", "comp", ""]]],
         ["MY-004", "Thomas Lee", "thomas.lee", "Duy", "active", 90000, 26, 0, []],
-        ["MY-005", "Amy Wong", "amy.wong", "Duy", "active", null, 26, 0, []],
+        ["MY-005", "Amy Wong", "amy.wong", "Duy", "active", null, 26, 0, [["2026-12-21", "2026-12-21", "temporary", ""]]],
         ["MY-006", "Lucy Ng", "lucy.ng", "Duy", "active", 95000, 26, 0, [["2026-12-22", "2026-12-24", "annual", "Family trip"]]],
         ["MY-007", "Nora Lim", "nora.lim", "Duy", "disabled", 80000, 26, 0, []]
       ],
@@ -1115,11 +1234,26 @@
       annual: { zh: "年假", en: "Annual leave" },
       sick: { zh: "病假", en: "Sick leave" },
       comp: { zh: "调休", en: "Time off in lieu" },
-      temporary: { zh: "临时休息", en: "Temporary rest" },
+      temporary: { zh: "临时休假", en: "Temporary leave" },
       other: { zh: "其他", en: "Other" }
     };
 
+    const WEEKDAYS = {
+      zh: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+      en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    };
+
+    const SHIFT_DEFAULTS = {
+      MY: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      TH: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      VN: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "08:30", end: "17:30", breaks: [{ start: "12:00", end: "13:00" }] },
+      ID: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      SG: { nameZh: "白班", nameEn: "Day shift", workdays: [1, 2, 3, 4, 5], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] },
+      SA: { nameZh: "白班", nameEn: "Day shift", workdays: [0, 1, 2, 3, 4], start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }] }
+    };
+
     const store = new Map();
+    const shiftStore = new Map();
     const state = {
       lang: localStorage.getItem("crm-gmv-target-attendance-language") || "zh",
       line: "MY",
@@ -1131,12 +1265,16 @@
       attendanceSearch: "",
       attendanceTeam: "ALL",
       attendanceAccount: "active",
+      shiftSearch: "",
+      shiftTeam: "ALL",
+      shiftAccount: "active",
       selected: new Set(),
       attendanceSelected: new Set(),
       loading: false,
       editingRestId: null,
       drawerContext: null,
-      modalContext: null
+      modalContext: null,
+      shiftDraft: null
     };
 
     const $ = (selector, root = document) => root.querySelector(selector);
@@ -1167,9 +1305,10 @@
       const date = new Date(`${value}-01T00:00:00`);
       return new Intl.DateTimeFormat(locale(), { year: "numeric", month: "long" }).format(date);
     };
-    const nowTime = () => new Intl.DateTimeFormat(locale(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date("2026-12-14T10:20:00+08:00"));
+    const nowTime = () => new Intl.DateTimeFormat(locale(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date("2026-12-21T10:30:00+08:00"));
     const key = () => `${state.line}:${state.month}`;
-    const BUSINESS_TODAY = "2026-12-14";
+    const BUSINESS_TODAY = "2026-12-21";
+    const BUSINESS_TIME = "10:30";
 
     function seedConfig() {
       const line = LINES[state.line];
@@ -1203,6 +1342,75 @@
       if (!store.has(key())) store.set(key(), seedConfig());
       return store.get(key());
     }
+
+    function seedShiftConfig() {
+      const source = SHIFT_DEFAULTS[state.line];
+      const defaultShift = {
+        nameZh: source.nameZh,
+        nameEn: source.nameEn,
+        workdays: [...source.workdays],
+        start: source.start,
+        end: source.end,
+        breaks: structuredClone(source.breaks)
+      };
+      const overrides = state.line === "MY" ? {
+        "MY-002": {
+          nameZh: "早班", nameEn: "Early shift", workdays: [1, 2, 3, 4, 5, 6],
+          start: "08:00", end: "17:00", breaks: [{ start: "10:00", end: "11:00" }]
+        },
+        "MY-003": {
+          nameZh: "周二至周六班", nameEn: "Tue–Sat shift", workdays: [2, 3, 4, 5, 6],
+          start: "09:00", end: "18:00", breaks: [{ start: "12:00", end: "13:00" }]
+        },
+        "MY-004": {
+          nameZh: "晚班", nameEn: "Late shift", workdays: [1, 2, 3, 4, 5],
+          start: "13:00", end: "22:00", breaks: [{ start: "17:00", end: "17:30" }]
+        }
+      } : {};
+      return { defaultShift, overrides };
+    }
+
+    function shiftConfig() {
+      if (!shiftStore.has(state.line)) shiftStore.set(state.line, seedShiftConfig());
+      return shiftStore.get(state.line);
+    }
+
+    function effectiveShift(cc) {
+      const shifts = shiftConfig();
+      return shifts.overrides[cc.id] || shifts.defaultShift;
+    }
+
+    function shiftName(shift) {
+      return shift ? (state.lang === "zh" ? shift.nameZh : shift.nameEn) : t("noShiftConfigured");
+    }
+
+    function formatWorkdays(days) {
+      return [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map((day) => WEEKDAYS[state.lang][day]).join("、");
+    }
+
+    function formatBreaks(breaks) {
+      return breaks?.length ? breaks.map((item) => `${item.start}–${item.end}`).join("；") : "—";
+    }
+
+    function currentTimerState(cc) {
+      if (isRestingToday(cc)) return "leave";
+      const shift = effectiveShift(cc);
+      if (!shift) return "unconfigured";
+      const weekday = new Date(`${BUSINESS_TODAY}T00:00:00`).getDay();
+      if (!shift.workdays.includes(weekday)) return "dayoff";
+      if (BUSINESS_TIME < shift.start || BUSINESS_TIME >= shift.end) return "off";
+      if (shift.breaks?.some((item) => BUSINESS_TIME >= item.start && BUSINESS_TIME < item.end)) return "break";
+      return "working";
+    }
+
+    const TIMER_LABELS = {
+      working: "workingTimer",
+      break: "breakTimer",
+      off: "offTimer",
+      dayoff: "dayoffTimer",
+      leave: "leaveTimer",
+      unconfigured: "unconfiguredTimer"
+    };
 
     function monthBounds() {
       const [year, month] = state.month.split("-").map(Number);
@@ -1302,9 +1510,9 @@
     }
 
     function filteredCCs(mode = "cc") {
-      const search = (mode === "cc" ? state.ccSearch : state.attendanceSearch).trim().toLowerCase();
-      const team = mode === "cc" ? state.team : state.attendanceTeam;
-      const account = mode === "cc" ? state.account : state.attendanceAccount;
+      const search = (mode === "cc" ? state.ccSearch : mode === "shift" ? state.shiftSearch : state.attendanceSearch).trim().toLowerCase();
+      const team = mode === "cc" ? state.team : mode === "shift" ? state.shiftTeam : state.attendanceTeam;
+      const account = mode === "cc" ? state.account : mode === "shift" ? state.shiftAccount : state.attendanceAccount;
       return config().ccs.filter((cc) => {
         const searchMatch = !search || cc.name.toLowerCase().includes(search) || cc.email.toLowerCase().includes(search);
         const teamMatch = team === "ALL" || cc.team === team;
@@ -1332,7 +1540,9 @@
       $("#lang-zh").classList.toggle("active", state.lang === "zh");
       $("#lang-en").classList.toggle("active", state.lang === "en");
       $("#cc-search").placeholder = t("searchCc");
+      $("#shift-search").placeholder = t("searchCc");
       $("#attendance-search").placeholder = t("searchCc");
+      $("#shift-team-filter").setAttribute("aria-label", t("teamFilterLabel"));
       $("#team-filter").setAttribute("aria-label", t("teamFilterLabel"));
       $("#attendance-team-filter").setAttribute("aria-label", t("teamFilterLabel"));
       $("#account-filter").setAttribute("aria-label", t("accountFilterLabel"));
@@ -1348,6 +1558,7 @@
       $$(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === state.tab));
       $("#view-month").hidden = state.tab !== "month";
       $("#view-cc").hidden = state.tab !== "cc";
+      $("#view-shift").hidden = state.tab !== "shift";
       $("#view-attendance").hidden = state.tab !== "attendance";
     }
 
@@ -1476,6 +1687,8 @@
         .concat(teams().map((team) => `<option value="${escapeHtml(team)}">${escapeHtml(team)}</option>`));
       $("#team-filter").innerHTML = options.join("");
       $("#team-filter").value = teams().includes(state.team) ? state.team : "ALL";
+      $("#shift-team-filter").innerHTML = options.join("");
+      $("#shift-team-filter").value = teams().includes(state.shiftTeam) ? state.shiftTeam : "ALL";
       $("#attendance-team-filter").innerHTML = options.join("");
       $("#attendance-team-filter").value = teams().includes(state.attendanceTeam) ? state.attendanceTeam : "ALL";
       const accountOptions = `
@@ -1484,6 +1697,8 @@
         <option value="ALL">${escapeHtml(t("allAccounts"))}</option>`;
       $("#account-filter").innerHTML = accountOptions;
       $("#account-filter").value = state.account;
+      $("#shift-account-filter").innerHTML = accountOptions;
+      $("#shift-account-filter").value = state.shiftAccount;
       $("#attendance-account-filter").innerHTML = accountOptions;
       $("#attendance-account-filter").value = state.attendanceAccount;
     }
@@ -1548,6 +1763,73 @@
         renderCCBody();
       }));
       $$("[data-edit-target]").forEach((button) => button.addEventListener("click", () => openTargetDrawer(button.dataset.editTarget)));
+    }
+
+    function renderShiftView() {
+      const shifts = shiftConfig();
+      const fallback = shifts.defaultShift;
+      $("#shift-rule-note").textContent = t("shiftRuleNote");
+      $("#shift-default-card").innerHTML = `
+        <section class="panel">
+          <div class="panel-head">
+            <div><div class="panel-title">${escapeHtml(t("defaultShiftTitle"))}</div><div class="panel-sub">${escapeHtml(t("defaultShiftSub"))}</div></div>
+            <span class="tag ${fallback ? "configured" : "pending"}">${escapeHtml(fallback ? shiftName(fallback) : t("noShiftConfigured"))}</span>
+          </div>
+          <div class="panel-body">
+            ${fallback ? `<div class="summary-grid">
+              <div class="summary-card"><span class="label">${escapeHtml(t("workdays"))}</span><strong style="font-size:15px">${escapeHtml(formatWorkdays(fallback.workdays))}</strong></div>
+              <div class="summary-card"><span class="label">${escapeHtml(t("workTime"))}</span><strong style="font-size:20px">${escapeHtml(fallback.start)}–${escapeHtml(fallback.end)}</strong></div>
+              <div class="summary-card"><span class="label">${escapeHtml(t("breakPeriods"))}</span><strong style="font-size:18px">${escapeHtml(formatBreaks(fallback.breaks))}</strong></div>
+            </div>` : `<div class="empty-state"><strong>${escapeHtml(t("noShiftConfigured"))}</strong></div>`}
+          </div>
+        </section>`;
+      const rows = filteredCCs("shift");
+      if (!rows.length) {
+        $("#shift-table").innerHTML = `<div class="empty-state"><strong>${escapeHtml(t("noResults"))}</strong><span>${escapeHtml(t("noResultsHint"))}</span><button class="btn" type="button" id="clear-shift">${escapeHtml(t("clearFilters"))}</button></div>`;
+        $("#shift-count").textContent = t("resultCount", { n: 0 });
+        $("#clear-shift")?.addEventListener("click", () => {
+          state.shiftSearch = "";
+          state.shiftTeam = "ALL";
+          state.shiftAccount = "ALL";
+          $("#shift-search").value = "";
+          renderTeamOptions();
+          renderShiftView();
+        });
+        return;
+      }
+      $("#shift-table").innerHTML = `<table>
+        <thead><tr>
+          <th>${escapeHtml(t("ccName"))}</th>
+          <th>${escapeHtml(t("team"))}</th>
+          <th>${escapeHtml(t("accountStatus"))}</th>
+          <th>${escapeHtml(t("shiftSource"))}</th>
+          <th>${escapeHtml(t("shiftName"))}</th>
+          <th>${escapeHtml(t("workdays"))}</th>
+          <th>${escapeHtml(t("workTime"))}</th>
+          <th>${escapeHtml(t("breakPeriods"))}</th>
+          <th>${escapeHtml(t("timerStatus"))}</th>
+          <th>${escapeHtml(t("action"))}</th>
+        </tr></thead>
+        <tbody>${rows.map((cc) => {
+          const inherited = !shifts.overrides[cc.id];
+          const shift = effectiveShift(cc);
+          const timerState = currentTimerState(cc);
+          return `<tr>
+            <td><div class="cc-cell"><strong>${escapeHtml(cc.name)}</strong><span>${escapeHtml(cc.email)}</span></div></td>
+            <td>${escapeHtml(cc.team)}</td>
+            <td><span class="tag ${cc.status === "active" ? "active" : "disabled"}">${escapeHtml(t(cc.status))}</span></td>
+            <td><span class="tag ${inherited ? "disabled" : "pending"}">${escapeHtml(t(inherited ? "inheritDefault" : "customShift"))}</span></td>
+            <td>${escapeHtml(shiftName(shift))}</td>
+            <td>${escapeHtml(shift ? formatWorkdays(shift.workdays) : "—")}</td>
+            <td>${escapeHtml(shift ? `${shift.start}–${shift.end}` : "—")}</td>
+            <td>${escapeHtml(shift ? formatBreaks(shift.breaks) : "—")}</td>
+            <td><span class="tag ${timerState === "working" ? "configured" : timerState === "unconfigured" ? "disabled" : "pending"}">${escapeHtml(t(TIMER_LABELS[timerState]))}</span></td>
+            <td><button class="link-button" type="button" data-edit-shift="${cc.id}" ${cc.status === "active" ? "" : "disabled"}>${escapeHtml(t("configureShift"))}</button></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+      $("#shift-count").textContent = t("resultCount", { n: rows.length });
+      $$("[data-edit-shift]").forEach((button) => button.addEventListener("click", () => openShiftDrawer("cc", button.dataset.editShift)));
     }
 
     function renderAttendanceBody() {
@@ -1632,6 +1914,155 @@
         renderAll();
         toast(t("targetSaved", { name: cc.name }));
       });
+    }
+
+    function timeMinutes(value) {
+      if (!/^\d{2}:\d{2}$/.test(value || "")) return null;
+      const [hour, minute] = value.split(":").map(Number);
+      return hour * 60 + minute;
+    }
+
+    function openShiftDrawer(type, ccId = null) {
+      const shifts = shiftConfig();
+      const cc = ccId ? config().ccs.find((item) => item.id === ccId) : null;
+      const inherit = type === "cc" ? !shifts.overrides[ccId] : false;
+      const source = type === "default" ? shifts.defaultShift : (shifts.overrides[ccId] || shifts.defaultShift);
+      state.shiftDraft = {
+        type,
+        ccId,
+        inherit,
+        name: shiftName(source),
+        workdays: [...(source?.workdays || [])],
+        start: source?.start || "",
+        end: source?.end || "",
+        breaks: structuredClone(source?.breaks || [])
+      };
+      state.drawerContext = { type: "shift", ccId };
+      $("#drawer-title").textContent = t(type === "default" ? "defaultShiftDrawer" : "ccShiftDrawer");
+      $("#drawer-subtitle").textContent = type === "default" ? lineName() : `${cc.name} · ${cc.team}`;
+      showDrawer();
+      renderShiftDrawer();
+    }
+
+    function captureShiftDraft() {
+      if (!state.shiftDraft) return;
+      state.shiftDraft.name = $("#shift-name-input")?.value.trim() || "";
+      state.shiftDraft.workdays = $$(".shift-day:checked").map((input) => Number(input.value));
+      state.shiftDraft.start = $("#shift-start-input")?.value || "";
+      state.shiftDraft.end = $("#shift-end-input")?.value || "";
+      state.shiftDraft.breaks = $$(".shift-break-row").map((row) => ({
+        start: $(".break-start", row)?.value || "",
+        end: $(".break-end", row)?.value || ""
+      }));
+      if ($("#inherit-shift-input")) state.shiftDraft.inherit = $("#inherit-shift-input").checked;
+    }
+
+    function renderShiftDrawer() {
+      const draft = state.shiftDraft;
+      if (!draft) return;
+      const inherited = draft.type === "cc" && draft.inherit;
+      const dayOrder = [1, 2, 3, 4, 5, 6, 0];
+      $("#drawer-body").innerHTML = `
+        ${draft.type === "cc" ? `<div class="switch-row" style="margin-bottom:15px">
+          <div class="switch-copy"><strong>${escapeHtml(t("inheritShiftLabel"))}</strong><span>${escapeHtml(t("inheritShiftHint"))}</span></div>
+          <label class="switch"><input id="inherit-shift-input" type="checkbox" ${draft.inherit ? "checked" : ""}><span class="track"></span></label>
+        </div>` : ""}
+        <div class="${inherited ? "muted" : ""}">
+          <div class="field"><label for="shift-name-input">${escapeHtml(t("shiftNameLabel"))}</label><input class="control" id="shift-name-input" maxlength="30" value="${escapeHtml(draft.name)}" ${inherited ? "disabled" : ""}></div>
+          <div class="input-group field"><label>${escapeHtml(t("workdays"))}</label><div style="display:flex;gap:7px;flex-wrap:wrap">
+            ${dayOrder.map((day) => `<label class="tag ${draft.workdays.includes(day) ? "configured" : "disabled"}" style="cursor:pointer;padding:6px 9px"><input class="check shift-day" type="checkbox" value="${day}" ${draft.workdays.includes(day) ? "checked" : ""} ${inherited ? "disabled" : ""} style="margin-right:5px">${escapeHtml(WEEKDAYS[state.lang][day])}</label>`).join("")}
+          </div></div>
+          <div class="inline-grid">
+            <div class="field"><label for="shift-start-input">${escapeHtml(t("shiftStartLabel"))}</label><input class="control" id="shift-start-input" type="time" value="${escapeHtml(draft.start)}" ${inherited ? "disabled" : ""}></div>
+            <div class="field"><label for="shift-end-input">${escapeHtml(t("shiftEndLabel"))}</label><input class="control" id="shift-end-input" type="time" value="${escapeHtml(draft.end)}" ${inherited ? "disabled" : ""}></div>
+          </div>
+          <div class="rest-form">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px">
+              <h3 style="margin:0">${escapeHtml(t("breaksLabel"))}</h3>
+              <button class="btn btn-small btn-soft" type="button" id="add-shift-break" ${inherited ? "disabled" : ""}>${escapeHtml(t("addBreak"))}</button>
+            </div>
+            <div id="shift-breaks">${draft.breaks.length ? draft.breaks.map((item, index) => `
+              <div class="shift-break-row inline-grid" data-index="${index}" style="margin-bottom:8px;align-items:end">
+                <div class="field"><label>${escapeHtml(t("breakStartLabel"))}</label><input class="control break-start" type="time" value="${escapeHtml(item.start)}" ${inherited ? "disabled" : ""}></div>
+                <div class="field"><label>${escapeHtml(t("breakEndLabel"))}</label><div style="display:flex;gap:6px"><input class="control break-end" type="time" value="${escapeHtml(item.end)}" ${inherited ? "disabled" : ""}><button class="btn btn-small btn-danger" type="button" data-remove-break="${index}" ${inherited ? "disabled" : ""}>×</button></div></div>
+              </div>`).join("") : `<div class="muted" style="padding:8px 0">${escapeHtml(t("noBreaks"))}</div>`}</div>
+          </div>
+          <div class="validation-error" id="shift-error" hidden></div>
+          <div class="formula-note">${escapeHtml(t("shiftRuleNote"))}</div>
+        </div>`;
+      $("#drawer-footer").innerHTML = `<button class="btn" type="button" id="shift-cancel">${escapeHtml(t("cancel"))}</button><button class="btn btn-primary" type="button" id="shift-save">${escapeHtml(t("save"))}</button>`;
+      $("#shift-cancel").addEventListener("click", closeDrawer);
+      $("#inherit-shift-input")?.addEventListener("change", () => {
+        captureShiftDraft();
+        state.shiftDraft.inherit = $("#inherit-shift-input").checked;
+        renderShiftDrawer();
+      });
+      $("#add-shift-break")?.addEventListener("click", () => {
+        captureShiftDraft();
+        state.shiftDraft.breaks.push({ start: "", end: "" });
+        renderShiftDrawer();
+      });
+      $$("[data-remove-break]").forEach((button) => button.addEventListener("click", () => {
+        captureShiftDraft();
+        state.shiftDraft.breaks.splice(Number(button.dataset.removeBreak), 1);
+        renderShiftDrawer();
+      }));
+      $("#shift-save").addEventListener("click", saveShiftDraft);
+    }
+
+    function shiftError(message) {
+      const node = $("#shift-error");
+      node.textContent = message;
+      node.hidden = false;
+    }
+
+    function saveShiftDraft() {
+      captureShiftDraft();
+      const draft = state.shiftDraft;
+      const shifts = shiftConfig();
+      if (draft.type === "cc" && draft.inherit) {
+        delete shifts.overrides[draft.ccId];
+        const cc = config().ccs.find((item) => item.id === draft.ccId);
+        closeDrawer();
+        renderAll();
+        return toast(t("shiftRestoredDefault", { name: cc.name }));
+      }
+      if (!draft.name) return shiftError(t("shiftNameRequired"));
+      if (!draft.workdays.length) return shiftError(t("shiftWorkdayRequired"));
+      if (!draft.start || !draft.end) return shiftError(t("shiftTimeRequired"));
+      const startMinutes = timeMinutes(draft.start);
+      const endMinutes = timeMinutes(draft.end);
+      if (startMinutes >= endMinutes) return shiftError(t("shiftTimeOrder"));
+      for (const item of draft.breaks) {
+        if (!item.start || !item.end) return shiftError(t("breakTimeRequired"));
+        const breakStart = timeMinutes(item.start);
+        const breakEnd = timeMinutes(item.end);
+        if (breakStart >= breakEnd) return shiftError(t("breakTimeOrder"));
+        if (breakStart < startMinutes || breakEnd > endMinutes) return shiftError(t("breakOutOfShift"));
+      }
+      const sortedBreaks = [...draft.breaks].sort((a, b) => timeMinutes(a.start) - timeMinutes(b.start));
+      for (let index = 1; index < sortedBreaks.length; index += 1) {
+        if (timeMinutes(sortedBreaks[index].start) < timeMinutes(sortedBreaks[index - 1].end)) return shiftError(t("breakOverlap"));
+      }
+      const saved = {
+        nameZh: draft.name,
+        nameEn: draft.name,
+        workdays: [...draft.workdays],
+        start: draft.start,
+        end: draft.end,
+        breaks: structuredClone(sortedBreaks)
+      };
+      if (draft.type === "default") {
+        shifts.defaultShift = saved;
+        closeDrawer();
+        renderAll();
+        return toast(t("shiftSavedDefault"));
+      }
+      shifts.overrides[draft.ccId] = saved;
+      const cc = config().ccs.find((item) => item.id === draft.ccId);
+      closeDrawer();
+      renderAll();
+      toast(t("shiftSavedCustom", { name: cc.name }));
     }
 
     function overlaps(cc, candidate, ignoreId = null) {
@@ -1855,13 +2286,17 @@
       const headers = [
         t("businessLine"), t("month"), t("currency"), t("configStatus"), t("targetVersion"),
         t("ccName"), t("email"), t("team"), t("accountStatus"), t("standardTarget"),
+        t("shiftSource"), t("shiftName"), t("workdays"), t("shiftStartLabel"), t("shiftEndLabel"), t("breakPeriods"), t("timerStatus"),
         t("restDays"), t("restRange"), t("restReason"), t("leadAssignment")
       ];
       const body = rows.map((cc) => [
         lineName(), state.month, LINES[state.line].currency,
         config().meta.status === "effective" ? t("effective") : t("draft"),
         `v${config().meta.version}`, cc.name, cc.email, cc.team, t(cc.status),
-        cc.standard ?? "", restDates(cc).length,
+        cc.standard ?? "", t(shiftConfig().overrides[cc.id] ? "customShift" : "inheritDefault"),
+        shiftName(effectiveShift(cc)), formatWorkdays(effectiveShift(cc).workdays), effectiveShift(cc).start, effectiveShift(cc).end,
+        formatBreaks(effectiveShift(cc).breaks), t(TIMER_LABELS[currentTimerState(cc)]),
+        restDates(cc).length,
         cc.rests.map((rest) => `${rest.start}~${rest.end}`).join("; "),
         cc.rests.map((rest) => REASONS[rest.reason][state.lang]).join("; "),
         t(isRestingToday(cc) ? "notAssignableToday" : "assignableToday")
@@ -1890,6 +2325,7 @@
       $("#drawer-footer").innerHTML = "";
       state.editingRestId = null;
       state.drawerContext = null;
+      state.shiftDraft = null;
       document.body.style.overflow = "";
     }
 
@@ -1974,6 +2410,7 @@
 
     function renderFilters() {
       $("#cc-search").value = state.ccSearch;
+      $("#shift-search").value = state.shiftSearch;
       $("#attendance-search").value = state.attendanceSearch;
       renderTeamOptions();
     }
@@ -1985,6 +2422,7 @@
       renderFilters();
       renderMonth();
       renderCCBody();
+      renderShiftView();
       renderAttendanceBody();
       showNotice("");
     }
@@ -1993,8 +2431,10 @@
       state.selected.clear();
       state.attendanceSelected.clear();
       state.team = "ALL";
+      state.shiftTeam = "ALL";
       state.attendanceTeam = "ALL";
       state.ccSearch = "";
+      state.shiftSearch = "";
       state.attendanceSearch = "";
       state.editingRestId = null;
       if (!$("#drawer-overlay").hidden) closeDrawer();
@@ -2039,6 +2479,19 @@
         state.selected.clear();
         renderCCBody();
       });
+      $("#shift-search").addEventListener("input", () => {
+        state.shiftSearch = $("#shift-search").value;
+        renderShiftView();
+      });
+      $("#shift-team-filter").addEventListener("change", () => {
+        state.shiftTeam = $("#shift-team-filter").value;
+        renderShiftView();
+      });
+      $("#shift-account-filter").addEventListener("change", () => {
+        state.shiftAccount = $("#shift-account-filter").value;
+        renderShiftView();
+      });
+      $("#edit-default-shift").addEventListener("click", () => openShiftDrawer("default"));
       $("#attendance-search").addEventListener("input", () => {
         state.attendanceSearch = $("#attendance-search").value;
         state.attendanceSelected.clear();
@@ -2072,6 +2525,10 @@
 
     function captureDrawerDraft() {
       if (!state.drawerContext || $("#drawer-overlay").hidden) return null;
+      if (state.drawerContext.type === "shift") {
+        captureShiftDraft();
+        return { context: { ...state.drawerContext }, shiftDraft: structuredClone(state.shiftDraft) };
+      }
       return {
         context: { ...state.drawerContext },
         editingRestId: state.editingRestId,
@@ -2119,6 +2576,15 @@
 
     function restoreDrawer(snapshot) {
       if (!snapshot) return;
+      if (snapshot.context.type === "shift") {
+        state.drawerContext = { ...snapshot.context };
+        state.shiftDraft = structuredClone(snapshot.shiftDraft);
+        const cc = snapshot.context.ccId ? config().ccs.find((row) => row.id === snapshot.context.ccId) : null;
+        $("#drawer-title").textContent = t(state.shiftDraft.type === "default" ? "defaultShiftDrawer" : "ccShiftDrawer");
+        $("#drawer-subtitle").textContent = state.shiftDraft.type === "default" ? lineName() : `${cc.name} · ${cc.team}`;
+        renderShiftDrawer();
+        return;
+      }
       const cc = config().ccs.find((row) => row.id === snapshot.context.ccId);
       if (!cc) return;
       if (snapshot.context.type === "target") {

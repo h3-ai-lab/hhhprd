@@ -1,20 +1,10 @@
 version: 1
-updated_at: 2026-12-18
-source: "新增 CRM WhatsApp 官方渠道接入与会话中心项目"
+updated_at: 2026-12-21
+source: "新增 CC GMV目标与出勤配置项目"
 projects:
-  - id: REQ-WA-001
-    slug: crm-whatsapp-messaging
-    name: CRM WhatsApp 官方渠道接入与会话中心
-    status: 待上传
-    lark_url: null
-  - id: REQ-ASSIGN-003
-    slug: crm-appointment-handoff-allocation
-    name: 预约承接二次分配
-    status: 待上传
-    lark_url: https://qjphu5vphyf4.jp.larksuite.com/wiki/BedVwcy9yiKzo2kcpfbjzndFpJd
   - id: REQ-SALES-001
     slug: crm-gmv-target-attendance
-    name: CC GMV目标与休假配置
+    name: CC GMV目标与考勤配置
     status: 待评审
     lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/HyKXd96Q8oofqRxIqQJj1QBqpPh
   - id: REQ-CC-006
@@ -46,11 +36,6 @@ projects:
     slug: crm-priority-touch-workbench
     name: 高优触达工作台
     status: 待上传
-    lark_url: null
-  - id: REQ-CC-007
-    slug: crm-lead-auto-recycle
-    name: 未成交线索自动回收
-    status: 待评审
     lark_url: null
   - id: REQ-CLAIM-001
     slug: user-center-lead-claim
