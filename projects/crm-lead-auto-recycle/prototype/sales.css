@@ -322,7 +322,7 @@ body.sales-mode {
 
 .crm-table {
   width: 100%;
-  min-width: 1250px;
+  min-width: 1160px;
   border-collapse: collapse;
   table-layout: fixed;
   font-size: 9px;
@@ -361,8 +361,7 @@ body.sales-mode {
 .crm-table th:nth-child(8) { width: 106px; }
 .crm-table th:nth-child(9) { width: 106px; }
 .crm-table th:nth-child(10) { width: 106px; }
-.crm-table th:nth-child(11) { width: 106px; }
-.crm-table th:nth-child(12) { width: 116px; }
+.crm-table th:nth-child(11) { width: 116px; }
 
 .crm-operation-head,
 .crm-operation-cell {

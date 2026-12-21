@@ -1,0 +1,26 @@
+version: 1
+sources:
+  - id: lark-sea-crm-catch-up
+    type: lark_group
+    name: SEA CRM Catch up
+    purpose: 业务线差异、当前 30 天回收规则、预约和冻结诉求
+  - id: lark-dino-crm-sea
+    type: lark_group
+    name: Dino CRM_SEA
+    purpose: 泰国阶段化回收、预约保护、支付归因和 Favorite 诉求
+  - id: crm-manual-a02
+    type: local_file
+    path: ../../../../crm-manual/docs/system/A-02.md
+    purpose: 现有分配与掉库设置、7200 分钟短时掉库和 30 天未付费回收现状
+  - id: crm-manual-a01
+    type: local_file
+    path: ../../../../crm-manual/docs/system/A-01.md
+    purpose: 系统角色和业务线数据权限
+  - id: crm-manual-s04
+    type: local_file
+    path: ../../../../crm-manual/docs/sales/S-04.md
+    purpose: 转分配、退回公海和 30 天未付费回收现状
+  - id: current-recycle-screenshot
+    type: local_image
+    path: ../../../prasong-recycle-setting.png
+    purpose: 现有回收规则配置入口和单一时长字段

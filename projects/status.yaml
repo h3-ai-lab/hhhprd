@@ -42,6 +42,11 @@ projects:
     name: 未成交线索自动回收
     status: 待评审
     lark_url: null
+  - id: REQ-CC-008
+    slug: crm-lead-auto-recycle-phase2
+    name: 未成交线索自动回收二期
+    status: 待评审
+    lark_url: null
   - id: REQ-CLAIM-001
     slug: user-center-lead-claim
     name: 用户中心线索领取

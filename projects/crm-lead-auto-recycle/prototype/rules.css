@@ -47,7 +47,7 @@
 .decision-steps {
   margin-top: 11px;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -85,16 +85,6 @@
 .decision-step.is-recovery {
   border-color: #efdcb9;
   background: var(--amber-soft);
-}
-
-.decision-step.is-reassign {
-  border-color: #c5dce9;
-  background: #edf7fb;
-}
-
-.decision-step.is-reassign b {
-  color: var(--cyan);
-  background: #ffffff;
 }
 
 .decision-step.is-recovery b {
@@ -152,16 +142,6 @@
 .rule-icon.payment {
   color: var(--amber);
   background: var(--amber-soft);
-}
-
-.rule-icon.reassign {
-  color: var(--cyan);
-  background: var(--cyan-soft);
-}
-
-.rule-icon.unfreeze {
-  color: var(--violet);
-  background: var(--violet-soft);
 }
 
 .rule-card.is-off .rule-icon {
@@ -297,88 +277,6 @@
 .impact-box.is-off span,
 .impact-box.is-off p {
   color: var(--muted);
-}
-
-.automation-section {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.automation-section-title {
-  margin-bottom: 10px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 14px;
-}
-
-.automation-section-title h4 {
-  margin: 0;
-  font-size: 14px;
-  letter-spacing: -0.02em;
-}
-
-.automation-section-title p {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 9px;
-}
-
-.automation-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.automation-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.automation-inputs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-}
-
-.automation-inputs.single {
-  grid-template-columns: minmax(0, 210px);
-}
-
-.work-time-note {
-  margin-top: 10px;
-  padding: 9px 10px;
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-  border: 1px solid #d9e7ef;
-  border-radius: 10px;
-  color: var(--ink-soft);
-  background: #f4fafc;
-  font-size: 8.8px;
-  line-height: 1.5;
-}
-
-.work-time-note svg {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  margin-top: 1px;
-  color: var(--cyan);
-}
-
-.automation-card .impact-box {
-  flex: 1;
-}
-
-.lock-line-select {
-  width: 170px;
-  flex: none;
-}
-
-.lock-line-select select {
-  height: 37px;
 }
 
 .duration-field.has-error {
