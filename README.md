@@ -17,7 +17,7 @@
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
 | CC GMV目标与休假配置 | 待评审 | [PRD](projects/crm-gmv-target-attendance/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
-| Landing Page 离场挽留弹窗 | 待上传 | [PRD](projects/lp-exit-retention-modal/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-exit-retention-modal/prototype/) |
+| Landing Page 离场挽留弹窗 | 待评审 | [PRD](projects/lp-exit-retention-modal/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-exit-retention-modal/prototype/) |
 | CC班次与工作时间规则 | 待上传 | [PRD](projects/crm-cc-shift-working-time/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-shift-working-time/prototype/) |
 | LP 皮肤价格展示配置 | 待上传 | [PRD](projects/lp-skin-price-display-config/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/) |
 | CC 预约日历 | 待上传 | [PRD](projects/crm-cc-appointment-calendar/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-appointment-calendar/prototype/) |

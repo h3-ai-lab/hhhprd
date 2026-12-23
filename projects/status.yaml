@@ -1,12 +1,12 @@
 version: 1
 updated_at: 2026-12-23
-source: "新增 Landing Page 离场挽留弹窗项目"
+source: "新增 Landing Page 离场挽留弹窗项目并上传 Lark 文档"
 projects:
   - id: LP-RETENTION-001
     slug: lp-exit-retention-modal
     name: Landing Page 离场挽留弹窗
-    status: 待上传
-    lark_url: null
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/WsA8dRqxCo5XdQxhMknjtB2gp6f
   - id: REQ-SALES-001
     slug: crm-gmv-target-attendance
     name: CC GMV目标与休假配置

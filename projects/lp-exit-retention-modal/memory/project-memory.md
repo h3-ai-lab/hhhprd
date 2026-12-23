@@ -12,6 +12,7 @@
 ## Decisions
 
 - 项目编号为 `LP-RETENTION-001`，公开 slug 为 `lp-exit-retention-modal`。
+- Lark 文档：`https://qjphu5vphyf4.jp.larksuite.com/docx/WsA8dRqxCo5XdQxhMknjtB2gp6f`，位于知识库节点“Landing Page 十期需求文档”下。
 - 弹窗内容按状态优先级判定：未注册提醒注册；已选 SKU 未支付提醒当前 SKU；未选 SKU 时按 LP 配置展示下载 App 弹窗或 Kakao 加好友弹窗之一；结算和已付费不展示。
 - 注册提醒不展示 SKU 或价格。
 - 已选 SKU 提醒直接使用当前选择，不新增候选、不重新推荐、不从渠道额外取 SKU。
