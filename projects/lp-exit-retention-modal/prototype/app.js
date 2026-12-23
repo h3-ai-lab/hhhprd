@@ -1,5 +1,5 @@
-const STORAGE_KEY = "lp-exit-retention-config-v2";
-const LANG_KEY = "lp-exit-retention-lang-v2";
+const STORAGE_KEY = "lp-exit-retention-config-v3";
+const LANG_KEY = "lp-exit-retention-lang-v3";
 
 const I18N = {
   zh: {
@@ -11,10 +11,11 @@ const I18N = {
     "tab.consumer": "C 端体验",
     "tab.config": "离场挽留配置",
     "scenario.label": "预览场景",
-    "scenario.acq_register": "获客型 · 注册页",
+    "scenario.acq_register": "获客型 · 未完成注册",
     "scenario.acq_done": "获客型 · 注册完成",
-    "scenario.pay_register": "支付型 · 注册页",
-    "scenario.pay_plan": "支付型 · 选套餐",
+    "scenario.pay_register": "支付型 · 未完成注册",
+    "scenario.pay_plan": "支付型 · 未选 SKU",
+    "scenario.pay_sku": "支付型 · 已选 SKU",
     "scenario.pay_checkout": "支付型 · 结算页",
     "scenario.member": "已支付会员",
     "device.desktop": "桌面",
@@ -22,11 +23,10 @@ const I18N = {
     "action.trigger": "触发离场",
     "action.reset": "重置",
     "status.shown": "弹窗已展示",
-    "status.eligible": "可展示",
+    "status.eligible": "符合触发",
     "status.closed": "本会话已关闭",
     "status.disabled": "离场挽留未启用",
-    "status.sceneDisabled": "当前场景未启用",
-    "status.noActions": "无可用动作",
+    "status.noConfig": "当前无配置弹窗",
     "status.previewDraft": "当前使用草稿预览",
     "status.acqDone": "已抑制：注册完成",
     "status.payCheckout": "已抑制：支付流程",
@@ -35,13 +35,11 @@ const I18N = {
     "toast.suppressedCheckout": "结算与支付过程中不展示离场弹窗",
     "toast.suppressedMember": "已支付会员不展示离场弹窗",
     "toast.disabled": "离场挽留未启用",
-    "toast.sceneDisabled": "当前场景未启用",
-    "toast.noActions": "当前没有可用动作，不展示弹窗",
+    "toast.noConfig": "当前没有已配置且适用的弹窗内容",
     "toast.resetted": "预览状态已重置",
     "toast.saved": "离场挽留配置已保存",
     "toast.restored": "已恢复默认配置，保存后生效",
-    "toast.saveError": "请补全已启用场景的标题、说明和已展示动作文案",
-    "toast.codeRequired": "请先输入正确的手机号",
+    "toast.saveError": "请补全已启用弹窗的标题、说明和按钮文案",
     "toast.codeSent": "验证码已发送",
     "toast.copied": "官方账号名称已复制",
     "toast.registrationDone": "注册已完成",
@@ -70,17 +68,20 @@ const I18N = {
     "lp.errCodeSend": "请先输入正确的手机号再获取验证码",
     "lp.acqDoneTitle": "注册完成",
     "lp.acqDoneBody": "账号已经创建成功，下载 Dino AI App 开始学习。",
-    "lp.payDoneTitle": "注册完成，查看学习方案",
-    "lp.payDoneBody": "账号已经创建成功，正在继续进入当前渠道的套餐选择。",
     "lp.downloadApp": "下载 Dino AI App",
     "lp.loginSuccess": "注册成功",
 
     "plan.title": "选择适合的学习方案",
-    "plan.subtitle": "注册已完成，套餐价格与优惠以当前渠道实时报价为准。",
+    "plan.subtitle": "以下仅展示当前落地页已关联的 SKU，价格与优惠以实时报价为准。",
     "plan.benefit1": "716 节英语课程内容",
     "plan.benefit2": "每天和 AI 进行英语对话",
     "plan.benefit3": "学习进度与测评报告",
     "plan.benefit4": "自由选择想学的内容",
+    "plan.week.name": "体验周包",
+    "plan.week.desc": "7 天轻量体验，先试试学习节奏",
+    "plan.week.price": "₩9,900",
+    "plan.week.period": "7 天",
+    "plan.week.badge": "轻量体验",
     "plan.month.name": "月度方案",
     "plan.month.desc": "灵活开始，先适应学习节奏",
     "plan.month.price": "₩39,900",
@@ -96,43 +97,36 @@ const I18N = {
     "plan.registered": "注册已完成",
 
     "checkout.title": "确认订单并支付",
-    "checkout.subtitle": "进入现有支付流程，支付方式与订单状态保持不变。",
-    "checkout.product": "学习方案",
+    "checkout.subtitle": "进入当前 SKU 原有支付流程，支付方式与订单状态保持不变。",
+    "checkout.product": "已选 SKU",
     "checkout.duration": "学习周期",
     "checkout.currency": "结算币种",
     "checkout.source": "来源信息",
-    "checkout.sourceValue": "已保留当前渠道与落地页",
+    "checkout.sourceValue": "已保留当前渠道、落地页与已选 SKU",
     "checkout.total": "应付金额",
     "checkout.pay": "确认支付",
     "checkout.note": "选择支付方式并完成支付；支付结果以现有订单与权益服务为准。",
     "checkout.back": "返回套餐",
-    "checkout.weeklyName": "体验周包",
-    "checkout.weeklyPeriod": "7 天",
     "checkout.krw": "KRW",
     "member.title": "支付成功",
     "member.body": "学习权益已由现有订单与会员服务开通。",
     "member.button": "下载 Dino AI App",
 
-    "modal.kicker.acq_register": "还差一步完成注册",
-    "modal.kicker.pay_register": "注册后继续查看方案",
-    "modal.kicker.pay_plan": "先看看更轻的选择",
+    "popup.kicker.registration": "离场前提醒",
+    "popup.kicker.sku": "继续完成当前选择",
+    "popup.kicker.download": "下载 Dino AI App",
+    "popup.kicker.kakao": "添加 Kakao 官方账号",
+    "popup.resumeBadge": "继续当前流程",
+    "popup.skuBadge": "已选择的方案",
+    "popup.downloadBadge": "下载 App",
+    "popup.kakaoBadge": "Kakao 官方账号",
+    "popup.resumeKeeping": "已填写的手机号、验证码和条款状态会保留",
+    "popup.registrationCard": "继续完成当前注册",
+    "popup.skuKeeping": "将保留当前 SKU、价格和优惠并继续原结算流程",
+    "popup.downloadBody": "使用当前设备继续学习并同步学习进度",
+    "popup.kakaoBody": "接收课程更新、学习提醒和活动信息",
     "modal.close": "关闭弹窗",
     "modal.dismiss": "暂时不用，返回页面",
-    "modal.primaryBadge.resume": "继续当前流程",
-    "modal.primaryBadge.sku": "更轻的开始",
-    "modal.primaryBadge.app": "随时继续学",
-    "modal.primaryBadge.account": "低门槛保留联系",
-    "modal.resumeKeeping": "已填写的手机号和条款状态会保留",
-    "action.resume.name": "继续注册",
-    "action.resume.desc": "回到注册卡，继续完成手机号和验证码",
-    "action.sku.name": "周包 SKU",
-    "action.app.name": "下载 Dino AI App",
-    "action.account.name": "加 Kakao 官方账号",
-    "sku.week.name": "体验周包",
-    "sku.twoWeek.name": "双周体验包",
-    "sku.days": "{days} 天",
-    "modal.passTop": "WEEK PASS",
-    "modal.passFoot": "Dino AI 轻量体验",
 
     "app.title": "下载 Dino AI App",
     "app.desc": "桌面端展示下载二维码，移动端打开当前系统的应用商店。",
@@ -160,10 +154,10 @@ const I18N = {
 
     "cfg.breadcrumb": "营销中心 / 落地页管理 / 离场挽留",
     "cfg.title": "离场挽留配置",
-    "cfg.subtitle": "按页面阶段配置动作、周包 SKU 和多语言文案；页面本身继续使用现有落地页皮肤。",
+    "cfg.subtitle": "只配置三类离场内容：注册提醒、已选 SKU 提醒，以及下载 App 或 Kakao 加好友弹窗。",
     "cfg.preview": "预览",
-    "cfg.resetDefault": "恢复默认",
     "cfg.save": "保存",
+    "cfg.resetDefault": "恢复默认",
     "cfg.lpName": "落地页",
     "cfg.lpNameValue": "韩国-test",
     "cfg.template": "模板",
@@ -175,60 +169,33 @@ const I18N = {
     "cfg.channelValue": "KR-KOL-66WX53",
     "cfg.pageType": "页面类型",
     "cfg.pageTypeValue": "支付型",
+    "cfg.linkedSkus": "当前 LP 已关联 SKU",
     "cfg.masterTitle": "离场挽留",
-    "cfg.masterDesc": "关闭后保留现有动作和文案，但 C 端不会展示。",
-    "cfg.scenes": "场景配置",
-    "cfg.scene.enabled": "启用“{name}”场景",
-    "cfg.scene.enabledDesc": "只影响当前场景，动作和文案继续保留。",
-    "cfg.scene.acq_register": "获客注册",
-    "cfg.scene.pay_register": "支付注册",
-    "cfg.scene.pay_plan": "支付选套餐",
-    "cfg.triggerTitle": "平台触发规则",
-    "cfg.triggerDesc": "阈值由平台统一控制，配置页只选择启用场景和动作。",
-    "cfg.rule.acq1": "获客型注册卡展示中，停留约 15 秒并已看到注册区或与字段交互。",
-    "cfg.rule.acq2": "输入框聚焦或手机键盘打开时，第一次返回只收起键盘；再次离开才判断。",
-    "cfg.rule.payReg1": "支付型注册卡展示中，停留约 15 秒且注册尚未完成。",
-    "cfg.rule.payReg2": "不因输入空闲触发；注册成功并跳转套餐后立即取消注册场景弹窗。",
-    "cfg.rule.plan1": "注册完成后的选套餐页，套餐列表和报价已就绪并停留约 15 秒。",
-    "cfg.rule.plan2": "出现离场意图，或选过套餐后约 25 秒无操作；进入结算立即抑制。",
-    "cfg.rule.suppress": "已注册完成、结算中、已支付、有效会员或会员未知时不展示。",
-    "cfg.rule.cooldown": "同一会话最多一次；关闭后冷却 7 天；移动端只拦第一次返回。",
-    "cfg.actionsTitle": "动作顺序",
-    "cfg.actionsDesc": "首个可用动作为主推荐，后续最多两个为次级动作；不适用于当前场景的动作不可配置。",
-    "cfg.action.resume": "继续注册",
-    "cfg.action.resumeDesc": "关闭弹窗并聚焦注册卡首个未完成字段",
-    "cfg.action.sku": "周包 SKU",
-    "cfg.action.skuDesc": "仅支付选套餐场景可用，价格来自渠道 SKU 列表",
-    "cfg.action.app": "下载 App",
-    "cfg.action.appDesc": "使用当前业务线的商店地址或下载二维码",
-    "cfg.action.account": "加官方账号",
-    "cfg.action.accountDesc": "使用当前业务线的 Kakao 官方账号配置",
-    "cfg.primary": "主推荐",
-    "cfg.secondary": "次级动作",
-    "cfg.moveUp": "上移",
-    "cfg.moveDown": "下移",
-    "cfg.skuSelect": "选择周包 SKU",
-    "cfg.skuHint": "仅周包类型 SKU 可进入支付选套餐弹窗；价格不在配置页手写。",
-    "cfg.copyTitle": "弹窗文案",
-    "cfg.copyDesc": "文案按落地页语言分别保存；周包名称、周期、价格和币种自动带入。",
-    "cfg.copy.title": "弹窗标题",
-    "cfg.copy.subtitle": "标题说明",
-    "cfg.copy.resumeCta": "继续注册按钮",
-    "cfg.copy.skuDesc": "周包卡片说明",
-    "cfg.copy.skuCta": "周包按钮文字",
-    "cfg.copy.appDesc": "下载 App 卡片说明",
-    "cfg.copy.appCta": "下载 App 按钮文字",
-    "cfg.copy.accountDesc": "官方账号卡片说明",
-    "cfg.copy.accountCta": "官方账号按钮文字",
+    "cfg.masterDesc": "关闭后保留现有配置，但 C 端不会展示任何离场弹窗。",
+    "cfg.registrationTitle": "未完成注册提醒",
+    "cfg.registrationDesc": "获客型和支付型注册页通用，提示继续完成注册。",
+    "cfg.skuTitle": "已选 SKU 提醒",
+    "cfg.skuDesc": "只提醒用户当前已选且属于当前 LP 已关联 SKU 的方案，不展示其他 SKU。",
+    "cfg.genericTitle": "下载 App / Kakao 加好友弹窗",
+    "cfg.genericDesc": "仅用于已完成注册但尚未选择 SKU 的用户；下载和 Kakao 二选一。",
+    "cfg.genericType": "弹窗内容",
+    "cfg.type.none": "不展示",
+    "cfg.type.download": "下载 App",
+    "cfg.type.kakao": "Kakao 加好友",
+    "cfg.copy.title": "标题",
+    "cfg.copy.subtitle": "说明",
+    "cfg.copy.cta": "按钮文字",
     "cfg.currentLangHint": "当前编辑：{lang}",
     "cfg.previewTitle": "实时预览",
     "cfg.previewDesc": "使用当前草稿，不写入线上配置",
+    "cfg.preview.registration": "注册提醒",
+    "cfg.preview.sku": "SKU 提醒",
+    "cfg.preview.generic": "下载 / Kakao",
     "cfg.previewOpen": "进入 C 端完整预览",
     "cfg.previewStatus": "可展示",
     "cfg.previewOff": "已关闭",
-    "cfg.previewNoActions": "没有可用动作",
-    "cfg.previewEmptyTitle": "当前场景不会展示弹窗",
-    "cfg.previewEmptyDesc": "请检查总开关、场景开关或可用动作。",
+    "cfg.previewEmptyTitle": "当前不会展示弹窗",
+    "cfg.previewEmptyDesc": "请检查总开关、对应内容开关或弹窗类型。",
     "cfg.previewReopen": "重新打开预览",
     "common.zh": "中文",
     "common.en": "English"
@@ -243,10 +210,11 @@ const I18N = {
     "tab.consumer": "C-end preview",
     "tab.config": "Exit retention setup",
     "scenario.label": "Preview scenario",
-    "scenario.acq_register": "Acquisition · Registration",
+    "scenario.acq_register": "Acquisition · Registration incomplete",
     "scenario.acq_done": "Acquisition · Registered",
-    "scenario.pay_register": "Payment · Registration",
-    "scenario.pay_plan": "Payment · Plan selection",
+    "scenario.pay_register": "Payment · Registration incomplete",
+    "scenario.pay_plan": "Payment · No SKU selected",
+    "scenario.pay_sku": "Payment · SKU selected",
     "scenario.pay_checkout": "Payment · Checkout",
     "scenario.member": "Paid member",
     "device.desktop": "Desktop",
@@ -257,8 +225,7 @@ const I18N = {
     "status.eligible": "Eligible",
     "status.closed": "Closed for this session",
     "status.disabled": "Retention is off",
-    "status.sceneDisabled": "Current scene is off",
-    "status.noActions": "No eligible action",
+    "status.noConfig": "No configured popup",
     "status.previewDraft": "Previewing draft",
     "status.acqDone": "Suppressed: registration complete",
     "status.payCheckout": "Suppressed: payment flow",
@@ -267,13 +234,11 @@ const I18N = {
     "toast.suppressedCheckout": "The exit modal is not shown during checkout or payment",
     "toast.suppressedMember": "The exit modal is not shown to paid members",
     "toast.disabled": "Exit retention is off",
-    "toast.sceneDisabled": "The current scene is off",
-    "toast.noActions": "No eligible action is available, so no modal is shown",
+    "toast.noConfig": "No enabled and applicable popup content is configured",
     "toast.resetted": "Preview state reset",
     "toast.saved": "Exit retention settings saved",
     "toast.restored": "Default settings restored. Save to apply.",
-    "toast.saveError": "Complete the title, description, and visible action copy for every enabled scene",
-    "toast.codeRequired": "Enter a valid phone number first",
+    "toast.saveError": "Complete the title, description, and button copy for every enabled popup",
     "toast.codeSent": "Verification code sent",
     "toast.copied": "Official account name copied",
     "toast.registrationDone": "Registration complete",
@@ -302,17 +267,20 @@ const I18N = {
     "lp.errCodeSend": "Enter a valid phone number before requesting a code",
     "lp.acqDoneTitle": "Registration complete",
     "lp.acqDoneBody": "Your account is ready. Download the Dino AI App to start learning.",
-    "lp.payDoneTitle": "Registration complete",
-    "lp.payDoneBody": "Your account is ready. Continue to the plan selection for this channel.",
     "lp.downloadApp": "Download the Dino AI App",
     "lp.loginSuccess": "Registered successfully",
 
     "plan.title": "Choose your learning plan",
-    "plan.subtitle": "Registration is complete. Prices and offers follow the live quote for this channel.",
+    "plan.subtitle": "Only SKUs already linked to this landing page are shown. Prices and offers follow the live quote.",
     "plan.benefit1": "716 English lessons",
     "plan.benefit2": "Daily English conversation with AI",
     "plan.benefit3": "Learning progress and assessment reports",
     "plan.benefit4": "Choose the lessons you want to study",
+    "plan.week.name": "7-day pack",
+    "plan.week.desc": "A light 7-day experience to try the learning rhythm",
+    "plan.week.price": "₩9,900",
+    "plan.week.period": "7 days",
+    "plan.week.badge": "Light trial",
     "plan.month.name": "Monthly plan",
     "plan.month.desc": "Start flexibly and get used to the rhythm",
     "plan.month.price": "₩39,900",
@@ -328,43 +296,36 @@ const I18N = {
     "plan.registered": "Registration complete",
 
     "checkout.title": "Confirm order and pay",
-    "checkout.subtitle": "Continues through the existing payment flow. Payment methods and order status are unchanged.",
-    "checkout.product": "Plan",
+    "checkout.subtitle": "Continues through the existing payment flow for the selected SKU. Payment methods and order status are unchanged.",
+    "checkout.product": "Selected SKU",
     "checkout.duration": "Duration",
     "checkout.currency": "Currency",
     "checkout.source": "Source",
-    "checkout.sourceValue": "Current channel and landing page preserved",
+    "checkout.sourceValue": "Current channel, landing page, and selected SKU preserved",
     "checkout.total": "Total due",
     "checkout.pay": "Confirm payment",
     "checkout.note": "Choose a payment method and complete payment. The existing order and entitlement services remain the source of truth.",
     "checkout.back": "Back to plans",
-    "checkout.weeklyName": "7-day pack",
-    "checkout.weeklyPeriod": "7 days",
     "checkout.krw": "KRW",
     "member.title": "Payment successful",
     "member.body": "Learning benefits have been activated by the existing order and membership services.",
     "member.button": "Download the Dino AI App",
 
-    "modal.kicker.acq_register": "One step to finish registration",
-    "modal.kicker.pay_register": "Register to see your plans",
-    "modal.kicker.pay_plan": "A lighter option before you go",
+    "popup.kicker.registration": "Before you leave",
+    "popup.kicker.sku": "Finish your current selection",
+    "popup.kicker.download": "Download the Dino AI App",
+    "popup.kicker.kakao": "Add the Kakao official account",
+    "popup.resumeBadge": "Continue the current flow",
+    "popup.skuBadge": "Selected plan",
+    "popup.downloadBadge": "Download App",
+    "popup.kakaoBadge": "Kakao official account",
+    "popup.resumeKeeping": "Your phone number, code, and consent choices stay in place",
+    "popup.registrationCard": "Finish the current registration",
+    "popup.skuKeeping": "Your selected SKU, price, and offer stay in place for the existing checkout",
+    "popup.downloadBody": "Continue learning on this device with progress kept in sync",
+    "popup.kakaoBody": "Receive course updates, learning reminders, and campaign information",
     "modal.close": "Close modal",
     "modal.dismiss": "Not now, back to page",
-    "modal.primaryBadge.resume": "Continue the current flow",
-    "modal.primaryBadge.sku": "A lighter start",
-    "modal.primaryBadge.app": "Learn anywhere",
-    "modal.primaryBadge.account": "A simple way to stay in touch",
-    "modal.resumeKeeping": "Your phone number and consent choices stay in place",
-    "action.resume.name": "Continue registration",
-    "action.resume.desc": "Return to the registration card and finish your phone and code",
-    "action.sku.name": "Weekly-pack SKU",
-    "action.app.name": "Download the Dino AI App",
-    "action.account.name": "Add Kakao official account",
-    "sku.week.name": "7-day pack",
-    "sku.twoWeek.name": "14-day pack",
-    "sku.days": "{days} days",
-    "modal.passTop": "WEEK PASS",
-    "modal.passFoot": "Dino AI light experience",
 
     "app.title": "Download the Dino AI App",
     "app.desc": "Desktop shows a download QR code; mobile opens the app store for the current system.",
@@ -392,10 +353,10 @@ const I18N = {
 
     "cfg.breadcrumb": "Marketing Center / Landing pages / Exit retention",
     "cfg.title": "Exit retention setup",
-    "cfg.subtitle": "Configure actions, weekly-pack SKU, and copy by page stage. The landing page itself keeps the current skin.",
+    "cfg.subtitle": "Configure only three popup contents: registration reminder, selected-SKU reminder, and the download or Kakao popup.",
     "cfg.preview": "Preview",
-    "cfg.resetDefault": "Restore defaults",
     "cfg.save": "Save",
+    "cfg.resetDefault": "Restore defaults",
     "cfg.lpName": "Landing page",
     "cfg.lpNameValue": "Korea-test",
     "cfg.template": "Template",
@@ -407,60 +368,33 @@ const I18N = {
     "cfg.channelValue": "KR-KOL-66WX53",
     "cfg.pageType": "Page type",
     "cfg.pageTypeValue": "Payment",
+    "cfg.linkedSkus": "SKUs linked to this LP",
     "cfg.masterTitle": "Exit retention",
-    "cfg.masterDesc": "When off, actions and copy remain saved but are not shown on the C-end page.",
-    "cfg.scenes": "Scenes",
-    "cfg.scene.enabled": "Enable “{name}”",
-    "cfg.scene.enabledDesc": "Only this scene changes; its actions and copy remain saved.",
-    "cfg.scene.acq_register": "Acquisition registration",
-    "cfg.scene.pay_register": "Payment registration",
-    "cfg.scene.pay_plan": "Payment plan selection",
-    "cfg.triggerTitle": "Platform trigger rules",
-    "cfg.triggerDesc": "Thresholds are controlled by the platform. The setup page only chooses scenes and actions.",
-    "cfg.rule.acq1": "The acquisition registration card is visible; about 15 seconds on page and the card was seen or used.",
-    "cfg.rule.acq2": "When an input is focused or the keyboard is open, the first back action dismisses the keyboard.",
-    "cfg.rule.payReg1": "The payment registration card is visible for about 15 seconds and registration is still incomplete.",
-    "cfg.rule.payReg2": "No idle trigger while typing. Once registration succeeds and moves to plans, the registration scene is suppressed.",
-    "cfg.rule.plan1": "The post-registration plan page is ready with plans and quotes for about 15 seconds.",
-    "cfg.rule.plan2": "Exit intent, or about 25 seconds of inactivity after selecting a plan. Suppressed immediately at checkout.",
-    "cfg.rule.suppress": "Never shown after registration, during checkout, after payment, for active members, or when membership is unknown.",
-    "cfg.rule.cooldown": "Once per session; 7-day cooldown after close; mobile intercepts only the first back action.",
-    "cfg.actionsTitle": "Action order",
-    "cfg.actionsDesc": "The first eligible action is primary and up to two more are secondary. Actions that do not apply to this scene cannot be configured.",
-    "cfg.action.resume": "Continue registration",
-    "cfg.action.resumeDesc": "Closes the modal and focuses the first incomplete registration field",
-    "cfg.action.sku": "Weekly-pack SKU",
-    "cfg.action.skuDesc": "Available only on plan selection; price comes from the channel SKU list",
-    "cfg.action.app": "Download App",
-    "cfg.action.appDesc": "Uses the store link or download QR code for this business line",
-    "cfg.action.account": "Official account",
-    "cfg.action.accountDesc": "Uses the Kakao official account configured for this business line",
-    "cfg.primary": "Primary",
-    "cfg.secondary": "Secondary",
-    "cfg.moveUp": "Move up",
-    "cfg.moveDown": "Move down",
-    "cfg.skuSelect": "Choose a weekly-pack SKU",
-    "cfg.skuHint": "Only weekly-pack SKUs can enter the plan-selection modal. Price is never typed into copy.",
-    "cfg.copyTitle": "Modal copy",
-    "cfg.copyDesc": "Copy is saved per landing-page language. Pack name, duration, price, and currency are inserted automatically.",
-    "cfg.copy.title": "Modal title",
-    "cfg.copy.subtitle": "Title description",
-    "cfg.copy.resumeCta": "Continue registration button",
-    "cfg.copy.skuDesc": "Pack card description",
-    "cfg.copy.skuCta": "Pack button label",
-    "cfg.copy.appDesc": "Download App description",
-    "cfg.copy.appCta": "Download App button label",
-    "cfg.copy.accountDesc": "Official account description",
-    "cfg.copy.accountCta": "Official account button label",
+    "cfg.masterDesc": "When off, settings remain saved but no exit popup is shown on the C-end page.",
+    "cfg.registrationTitle": "Incomplete-registration reminder",
+    "cfg.registrationDesc": "Used by both acquisition and payment registration pages to remind the user to finish registration.",
+    "cfg.skuTitle": "Selected-SKU reminder",
+    "cfg.skuDesc": "Only reminds the user of the currently selected SKU already linked to this LP. No other SKU is offered.",
+    "cfg.genericTitle": "Download App / Kakao add-friend popup",
+    "cfg.genericDesc": "Only for registered users who have not selected a SKU. Choose download or Kakao, not both.",
+    "cfg.genericType": "Popup content",
+    "cfg.type.none": "Do not show",
+    "cfg.type.download": "Download App",
+    "cfg.type.kakao": "Kakao add friend",
+    "cfg.copy.title": "Title",
+    "cfg.copy.subtitle": "Description",
+    "cfg.copy.cta": "Button label",
     "cfg.currentLangHint": "Editing: {lang}",
     "cfg.previewTitle": "Live preview",
     "cfg.previewDesc": "Uses the current draft and does not write production settings",
+    "cfg.preview.registration": "Registration reminder",
+    "cfg.preview.sku": "SKU reminder",
+    "cfg.preview.generic": "Download / Kakao",
     "cfg.previewOpen": "Open full C-end preview",
     "cfg.previewStatus": "Eligible",
     "cfg.previewOff": "Off",
-    "cfg.previewNoActions": "No eligible action",
-    "cfg.previewEmptyTitle": "This scene will not show a modal",
-    "cfg.previewEmptyDesc": "Check the master switch, scene switch, or available actions.",
+    "cfg.previewEmptyTitle": "No popup will be shown",
+    "cfg.previewEmptyDesc": "Check the master switch, content switch, or popup type.",
     "cfg.previewReopen": "Reopen preview",
     "common.zh": "Chinese",
     "common.en": "English"
@@ -477,8 +411,6 @@ const ICONS = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
-  chevronUp: '<path d="m18 15-6-6-6 6"/>',
-  chevronDown: '<path d="m6 9 6 6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   circleCheck: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.3 2.3 4.7-5"/>',
@@ -497,118 +429,85 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
 };
 
-const SCENE_IDS = ["acq_register", "pay_register", "pay_plan"];
-const ALLOWED_ACTIONS = {
-  acq_register: ["resume", "app", "account"],
-  pay_register: ["resume", "app", "account"],
-  pay_plan: ["sku", "app", "account"]
-};
-
-const SKUS = {
-  week: { id: "week", price: 9900, days: 7 },
-  twoWeek: { id: "twoWeek", price: 16900, days: 14 }
-};
+const LP_ASSOCIATED_SKUS = ["week", "month", "year"];
 
 const PLANS = {
+  week: { id: "week", price: 9900, days: 7 },
   month: { id: "month", price: 39900, days: 30 },
-  year: { id: "year", price: 359000, days: 365 },
-  week: { id: "week", price: 9900, days: 7 }
+  year: { id: "year", price: 359000, days: 365 }
 };
 
 const DEFAULT_CONFIG = {
   enabled: true,
-  scenes: {
-    acq_register: {
-      enabled: true,
-      actions: { resume: true, app: true, account: true },
-      order: ["resume", "account", "app"],
-      skuId: null
-    },
-    pay_register: {
-      enabled: true,
-      actions: { resume: true, app: true, account: true },
-      order: ["resume", "account", "app"],
-      skuId: null
-    },
-    pay_plan: {
-      enabled: true,
-      actions: { sku: true, app: true, account: true },
-      order: ["sku", "account", "app"],
-      skuId: "week"
-    }
-  },
-  copy: {
-    zh: {
-      acq_register: {
+  registration: {
+    enabled: true,
+    copy: {
+      zh: {
         title: "还差一步，完成后就能开始学习",
         subtitle: "继续完成手机号、验证码和必填条款，我们会保留你已经填写的内容。",
-        resumeCta: "继续注册",
-        skuDesc: "",
-        skuCta: "",
-        appDesc: "下载 App，随时开始学习",
-        appCta: "下载 Dino AI App",
-        accountDesc: "关注 Kakao 官方账号，接收课程提醒",
-        accountCta: "加 Kakao 官方账号"
+        cta: "继续注册"
       },
-      pay_register: {
-        title: "先完成注册，查看适合孩子的学习方案",
-        subtitle: "注册完成后会继续展示当前渠道的套餐与优惠，不会跳过注册步骤。",
-        resumeCta: "继续注册",
-        skuDesc: "",
-        skuCta: "",
-        appDesc: "下载 App，随时开始学习",
-        appCta: "下载 Dino AI App",
-        accountDesc: "关注 Kakao 官方账号，接收课程提醒",
-        accountCta: "加 Kakao 官方账号"
-      },
-      pay_plan: {
-        title: "还没决定长期方案？先用 7 天试试",
-        subtitle: "先体验 7 天核心课程，再决定是否长期学习。",
-        resumeCta: "",
-        skuDesc: "7 天核心课程体验，适合先试再决定",
-        skuCta: "查看体验周包",
-        appDesc: "下载 App，随时开始学习",
-        appCta: "下载 Dino AI App",
-        accountDesc: "关注 Kakao 官方账号，接收课程提醒",
-        accountCta: "加 Kakao 官方账号"
-      }
-    },
-    en: {
-      acq_register: {
+      en: {
         title: "One step left to start learning",
         subtitle: "Finish your phone number, verification code, and required consent. Everything already entered stays in place.",
-        resumeCta: "Continue registration",
-        skuDesc: "",
-        skuCta: "",
-        appDesc: "Download the App and start learning anytime",
-        appCta: "Download Dino AI App",
-        accountDesc: "Follow the Kakao official account for course reminders",
-        accountCta: "Add Kakao official account"
+        cta: "Continue registration"
+      }
+    }
+  },
+  skuReminder: {
+    enabled: true,
+    copy: {
+      zh: {
+        title: "还没完成支付，继续刚才选择的方案？",
+        subtitle: "当前选择的 SKU、价格和优惠仍然保留，可以继续完成支付。",
+        cta: "继续完成当前 SKU"
       },
-      pay_register: {
-        title: "Register first to view the plans",
-        subtitle: "After registration, you will continue to the plans and offers available for this channel.",
-        resumeCta: "Continue registration",
-        skuDesc: "",
-        skuCta: "",
-        appDesc: "Download the App and start learning anytime",
-        appCta: "Download Dino AI App",
-        accountDesc: "Follow the Kakao official account for course reminders",
-        accountCta: "Add Kakao official account"
+      en: {
+        title: "Finish the plan you just selected?",
+        subtitle: "Your selected SKU, price, and offer are still here. Continue to complete payment.",
+        cta: "Continue with selected SKU"
+      }
+    }
+  },
+  generic: {
+    type: "kakao",
+    copies: {
+      download: {
+        zh: {
+          title: "下载 Dino AI App，随时继续学",
+          subtitle: "在 App 中继续当前学习进度，接收学习提醒和课程更新。",
+          cta: "下载 Dino AI App"
+        },
+        en: {
+          title: "Download the Dino AI App",
+          subtitle: "Continue your learning progress, receive reminders, and see course updates in the App.",
+          cta: "Download Dino AI App"
+        }
       },
-      pay_plan: {
-        title: "Not sure about a long plan? Try 7 days first",
-        subtitle: "Experience the core lessons for 7 days before choosing a longer plan.",
-        resumeCta: "",
-        skuDesc: "A 7-day core learning experience before committing long term",
-        skuCta: "View 7-day pack",
-        appDesc: "Download the App and start learning anytime",
-        appCta: "Download Dino AI App",
-        accountDesc: "Follow the Kakao official account for course reminders",
-        accountCta: "Add Kakao official account"
+      kakao: {
+        zh: {
+          title: "添加 Kakao 官方账号，课程消息不错过",
+          subtitle: "接收课程更新、学习提醒和活动信息，也可以随时在 Kakao 中咨询。",
+          cta: "加 Kakao 官方账号"
+        },
+        en: {
+          title: "Add the Kakao official account",
+          subtitle: "Receive course updates, learning reminders, and campaign information, and ask questions in Kakao anytime.",
+          cta: "Add Kakao official account"
+        }
       }
     }
   }
+};
+
+const SCENARIO_META = {
+  acq_register: { pageType: "acquisition", stage: "register", suppressed: null },
+  acq_done: { pageType: "acquisition", stage: "done", suppressed: "acq_done" },
+  pay_register: { pageType: "payment", stage: "register", suppressed: null },
+  pay_plan: { pageType: "payment", stage: "plan", suppressed: null },
+  pay_sku: { pageType: "payment", stage: "plan", suppressed: null },
+  pay_checkout: { pageType: "payment", stage: "checkout", suppressed: "checkout" },
+  member: { pageType: "payment", stage: "member", suppressed: "member" }
 };
 
 const state = {
@@ -620,7 +519,6 @@ const state = {
   modalKind: "retention",
   modalView: "home",
   dismissed: false,
-  actionTaken: {},
   engaged: false,
   seenRegister: false,
   phone: "",
@@ -630,12 +528,12 @@ const state = {
   optionalTerms: false,
   formError: "",
   videoPlaying: false,
-  selectedPlan: "year",
+  selectedPlan: null,
   appFeedback: "",
   accountFeedback: "",
   config: null,
   draft: null,
-  configScene: "pay_register",
+  configPreviewScene: "registration",
   previewDraft: false,
   previewHidden: false
 };
@@ -644,40 +542,36 @@ function deepClone(value) {
   return JSON.parse(JSON.stringify(value));
 }
 
+function normalizeCopy(target, source) {
+  ["zh", "en"].forEach((lang) => {
+    const src = source && source[lang];
+    if (!src) return;
+    ["title", "subtitle", "cta"].forEach((key) => {
+      if (typeof src[key] === "string") target[lang][key] = src[key];
+    });
+  });
+}
+
 function normalizeConfig(saved) {
   const out = deepClone(DEFAULT_CONFIG);
   if (!saved || typeof saved !== "object") return out;
   out.enabled = typeof saved.enabled === "boolean" ? saved.enabled : out.enabled;
-  SCENE_IDS.forEach((sceneId) => {
-    const src = saved.scenes && saved.scenes[sceneId];
-    if (!src) return;
-    out.scenes[sceneId].enabled = typeof src.enabled === "boolean" ? src.enabled : out.scenes[sceneId].enabled;
-    const allowed = ALLOWED_ACTIONS[sceneId];
-    if (src.actions && typeof src.actions === "object") {
-      Object.keys(out.scenes[sceneId].actions).forEach((type) => {
-        out.scenes[sceneId].actions[type] = allowed.includes(type)
-          ? typeof src.actions[type] === "boolean" ? src.actions[type] : out.scenes[sceneId].actions[type]
-          : false;
-      });
-    }
-    if (Array.isArray(src.order)) {
-      const order = src.order.filter((type, index, arr) => allowed.includes(type) && arr.indexOf(type) === index);
-      allowed.forEach((type) => {
-        if (!order.includes(type)) order.push(type);
-      });
-      out.scenes[sceneId].order = order;
-    }
-    if (sceneId === "pay_plan" && src.skuId && SKUS[src.skuId]) out.scenes[sceneId].skuId = src.skuId;
-  });
-  ["zh", "en"].forEach((lang) => {
-    SCENE_IDS.forEach((sceneId) => {
-      const src = saved.copy && saved.copy[lang] && saved.copy[lang][sceneId];
-      if (!src) return;
-      Object.keys(out.copy[lang][sceneId]).forEach((key) => {
-        if (typeof src[key] === "string") out.copy[lang][sceneId][key] = src[key];
-      });
+  if (saved.registration) {
+    out.registration.enabled = typeof saved.registration.enabled === "boolean" ? saved.registration.enabled : out.registration.enabled;
+    normalizeCopy(out.registration.copy, saved.registration.copy);
+  }
+  if (saved.skuReminder) {
+    out.skuReminder.enabled = typeof saved.skuReminder.enabled === "boolean" ? saved.skuReminder.enabled : out.skuReminder.enabled;
+    normalizeCopy(out.skuReminder.copy, saved.skuReminder.copy);
+  }
+  if (saved.generic) {
+    if (["none", "download", "kakao"].includes(saved.generic.type)) out.generic.type = saved.generic.type;
+    ["download", "kakao"].forEach((type) => {
+      if (saved.generic.copies && saved.generic.copies[type]) {
+        normalizeCopy(out.generic.copies[type], saved.generic.copies[type]);
+      }
     });
-  });
+  }
   return out;
 }
 
@@ -716,10 +610,6 @@ function icon(name, size = 16) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.info}</svg>`;
 }
 
-function daysLabel(days) {
-  return t("sku.days", { days });
-}
-
 function money(amount) {
   return `₩${Number(amount).toLocaleString("en-US")}`;
 }
@@ -734,15 +624,6 @@ function showToast(message, type = "success") {
   }, 2400);
 }
 
-const SCENARIO_META = {
-  acq_register: { pageType: "acquisition", scene: "acq_register", stage: "register", suppressed: null },
-  acq_done: { pageType: "acquisition", scene: "acq_register", stage: "done", suppressed: "acq_done" },
-  pay_register: { pageType: "payment", scene: "pay_register", stage: "register", suppressed: null },
-  pay_plan: { pageType: "payment", scene: "pay_plan", stage: "plan", suppressed: null },
-  pay_checkout: { pageType: "payment", scene: "pay_plan", stage: "checkout", suppressed: "checkout" },
-  member: { pageType: "payment", scene: "pay_plan", stage: "member", suppressed: "member" }
-};
-
 function scenarioMeta() {
   return SCENARIO_META[state.scenario] || SCENARIO_META.pay_register;
 }
@@ -751,26 +632,40 @@ function activeConfig() {
   return state.previewDraft ? state.draft : state.config;
 }
 
-function sceneCopy(config, sceneId) {
-  const current = config.copy[state.lang] && config.copy[state.lang][sceneId];
-  return current || config.copy.zh[sceneId] || DEFAULT_CONFIG.copy.zh[sceneId];
+function copyFor(config, group, lang = state.lang) {
+  if (group === "generic") {
+    const type = config.generic.type === "download" ? "download" : "kakao";
+    return config.generic.copies[type][lang] || config.generic.copies[type].zh || DEFAULT_CONFIG.generic.copies[type].zh;
+  }
+  return (config[group].copy[lang] || config[group].copy.zh || DEFAULT_CONFIG[group].copy.zh);
 }
 
-function eligibleActions(config, meta, ignoreTaken = false) {
-  if (!config.enabled) return [];
-  const scene = config.scenes[meta.scene];
-  if (!scene || !scene.enabled) return [];
-  const allowed = ALLOWED_ACTIONS[meta.scene];
-  return scene.order.filter((type) => {
-    if (!allowed.includes(type) || !scene.actions[type]) return false;
-    if (!ignoreTaken && state.actionTaken[type]) return false;
-    if (type === "sku") {
-      if (meta.stage !== "plan") return false;
-      if (!scene.skuId || !SKUS[scene.skuId]) return false;
-    }
-    if (type === "resume" && meta.stage !== "register") return false;
-    return true;
-  }).slice(0, 3);
+function planInfo(id) {
+  return {
+    name: t(`plan.${id}.name`),
+    period: t(`plan.${id}.period`),
+    price: t(`plan.${id}.price`)
+  };
+}
+
+function selectedSkuIsValid(selectedPlan = state.selectedPlan) {
+  return Boolean(selectedPlan && LP_ASSOCIATED_SKUS.includes(selectedPlan));
+}
+
+function resolvePopup(config, meta, selectedPlan = state.selectedPlan) {
+  if (!config.enabled || meta.suppressed) return null;
+  if (meta.stage === "register" && config.registration.enabled) {
+    return { type: "registration", copy: copyFor(config, "registration") };
+  }
+  if (meta.stage === "plan" && selectedSkuIsValid(selectedPlan)) {
+    if (!config.skuReminder.enabled) return null;
+    return { type: "sku", skuId: selectedPlan, sku: planInfo(selectedPlan), copy: copyFor(config, "skuReminder") };
+  }
+  if (meta.stage === "plan" && !selectedPlan && config.generic.type !== "none") {
+    const group = config.generic.type === "download" ? "download" : "kakao";
+    return { type: config.generic.type, copy: copyFor(config, "generic"), group };
+  }
+  return null;
 }
 
 function statusInfo() {
@@ -783,11 +678,9 @@ function statusInfo() {
   if (meta.suppressed === "member") return { key: "status.member", cls: " is-muted" };
   const config = activeConfig();
   if (!config.enabled) return { key: "status.disabled", cls: " is-warn" };
-  const scene = config.scenes[meta.scene];
-  if (!scene.enabled) return { key: "status.sceneDisabled", cls: " is-warn" };
-  return eligibleActions(config, meta).length
+  return resolvePopup(config, meta)
     ? { key: "status.eligible", cls: "" }
-    : { key: "status.noActions", cls: " is-warn" };
+    : { key: "status.noConfig", cls: " is-warn" };
 }
 
 function renderSurfaceBar() {
@@ -804,10 +697,7 @@ function renderSurfaceBar() {
       </div>
       <div class="device-toggle" aria-label="${esc(t("a11y.viewDevice"))}">
         ${["desktop", "mobile"].map((value) =>
-          `<button type="button" class="device-btn ${state.device === value ? "active" : ""}" data-action="set-device" data-value="${value}">
-            ${icon(value === "desktop" ? "monitor" : "smartphone", 14)}
-            ${esc(t(`device.${value}`))}
-          </button>`
+          `<button type="button" class="device-btn ${state.device === value ? "active" : ""}" data-action="set-device" data-value="${value}">${icon(value === "desktop" ? "monitor" : "smartphone", 14)} ${esc(t(`device.${value}`))}</button>`
         ).join("")}
       </div>
       <span class="status-pill${status.cls}">${esc(t(status.key))}</span>
@@ -816,27 +706,17 @@ function renderSurfaceBar() {
     : `
       <div class="device-toggle" aria-label="${esc(t("a11y.previewDevice"))}">
         ${["desktop", "mobile"].map((value) =>
-          `<button type="button" class="device-btn ${state.device === value ? "active" : ""}" data-action="set-device" data-value="${value}">
-            ${icon(value === "desktop" ? "monitor" : "smartphone", 14)}
-            ${esc(t(`device.${value}`))}
-          </button>`
+          `<button type="button" class="device-btn ${state.device === value ? "active" : ""}" data-action="set-device" data-value="${value}">${icon(value === "desktop" ? "monitor" : "smartphone", 14)} ${esc(t(`device.${value}`))}</button>`
         ).join("")}
       </div>
       <span class="status-pill${status.cls}">${esc(t(status.key))}</span>`;
 
   document.getElementById("surface-bar").innerHTML = `
     <div class="surface-left">
-      <div class="surface-brand">
-        <span class="surface-brand-mark">D</span>
-        <span>${esc(t("surface.brand"))}</span>
-      </div>
+      <div class="surface-brand"><span class="surface-brand-mark">D</span><span>${esc(t("surface.brand"))}</span></div>
       <nav class="surface-tabs" aria-label="${esc(t("a11y.workspace"))}">
-        <button type="button" class="surface-tab ${state.tab === "consumer" ? "active" : ""}" data-action="switch-tab" data-value="consumer">
-          ${icon("eye", 15)}<span>${esc(t("tab.consumer"))}</span>
-        </button>
-        <button type="button" class="surface-tab ${state.tab === "config" ? "active" : ""}" data-action="switch-tab" data-value="config">
-          ${icon("save", 15)}<span>${esc(t("tab.config"))}</span>
-        </button>
+        <button type="button" class="surface-tab ${state.tab === "consumer" ? "active" : ""}" data-action="switch-tab" data-value="consumer">${icon("eye", 15)}<span>${esc(t("tab.consumer"))}</span></button>
+        <button type="button" class="surface-tab ${state.tab === "config" ? "active" : ""}" data-action="switch-tab" data-value="config">${icon("save", 15)}<span>${esc(t("tab.config"))}</span></button>
       </nav>
     </div>
     <div class="surface-right">
@@ -849,7 +729,7 @@ function renderSurfaceBar() {
   `;
 }
 
-function sceneMedia(kind, extraClass = "") {
+function sceneMedia(kind) {
   const src = kind === "hero" ? "./assets/kr-hero.jpg" : "./assets/kr-after.jpg";
   const video = kind === "hero"
     ? `<div class="scene-video-slot">
@@ -858,17 +738,11 @@ function sceneMedia(kind, extraClass = "") {
           : `<button type="button" class="video-cover" data-action="play-video" aria-label="${esc(t("lp.videoAria"))}"><span class="video-cover__play">${icon("play", 18)}</span></button>`}
       </div>`
     : "";
-  return `
-    <div class="scene-media ${kind === "hero" ? "scene-hero" : "scene-after"} ${extraClass}">
-      <img class="scene-media__img" src="${src}" alt="">
-      ${video}
-    </div>
-  `;
+  return `<div class="scene-media ${kind === "hero" ? "scene-hero" : "scene-after"}"><img class="scene-media__img" src="${src}" alt="">${video}</div>`;
 }
 
 function renderRegisterPage() {
   const phoneDigits = state.phone.replace(/\D/g, "");
-  const codeReady = phoneDigits.length >= 8;
   return `
     <div class="skin-page">
       ${sceneMedia("hero")}
@@ -887,7 +761,7 @@ function renderRegisterPage() {
           <div class="lp-field">
             <span class="sms-label">${esc(t("lp.smsCode"))}</span>
             <input id="lp-code" type="tel" inputmode="numeric" autocomplete="one-time-code" data-input="code" value="${esc(state.code)}" placeholder="${esc(t("lp.codePlaceholder"))}" aria-label="${esc(t("lp.codePlaceholder"))}">
-            <button type="button" class="code-btn${codeReady ? " is-ready" : ""}" data-action="send-code" ${state.codeSent ? "disabled" : ""}>${esc(t(state.codeSent ? "lp.codeSent" : "lp.getCode"))}</button>
+            <button type="button" class="code-btn${phoneDigits.length >= 8 ? " is-ready" : ""}" data-action="send-code" ${state.codeSent ? "disabled" : ""}>${esc(t(state.codeSent ? "lp.codeSent" : "lp.getCode"))}</button>
           </div>
           <button type="button" class="lp-cta" data-action="register-submit">${esc(t("lp.login"))}</button>
           <div class="consent-list">
@@ -902,11 +776,7 @@ function renderRegisterPage() {
             </div>
             <div class="consent-row">
               <input type="checkbox" data-input="optional-terms" aria-label="${esc(t("lp.optionalText"))}" ${state.optionalTerms ? "checked" : ""}>
-              <span>
-                <strong>${esc(t("lp.optional"))}</strong>
-                ${esc(t("lp.optionalText"))}
-                <button type="button" class="consent-link" data-action="open-legal" data-legal="marketing">${esc(t("lp.view"))}</button>
-              </span>
+              <span><strong>${esc(t("lp.optional"))}</strong> ${esc(t("lp.optionalText"))} <button type="button" class="consent-link" data-action="open-legal" data-legal="marketing">${esc(t("lp.view"))}</button></span>
             </div>
           </div>
         </div>
@@ -920,7 +790,6 @@ function renderRegisterPage() {
 }
 
 function renderPlanPage() {
-  const planIds = ["month", "year"];
   return `
     <div class="flow-page">
       <div class="flow-top">
@@ -935,13 +804,13 @@ function renderPlanPage() {
         ${[1, 2, 3, 4].map((n) => `<div class="benefit-item">${icon("circleCheck", 14)}<span>${esc(t(`plan.benefit${n}`))}</span></div>`).join("")}
       </div>
       <div class="plan-list">
-        ${planIds.map((id) => {
+        ${LP_ASSOCIATED_SKUS.map((id) => {
           const selected = state.selectedPlan === id;
-          const plan = PLANS[id];
+          const badge = t(`plan.${id}.badge`);
           return `
             <button type="button" class="plan-card${selected ? " is-selected" : ""}" data-action="select-plan" data-plan="${id}" aria-pressed="${selected}">
               <span class="plan-card__copy">
-                <span class="plan-card__title">${esc(t(`plan.${id}.name`))}${id === "year" ? `<span class="plan-badge">${esc(t("plan.year.badge"))}</span>` : ""}</span>
+                <span class="plan-card__title">${esc(t(`plan.${id}.name`))}${badge !== `plan.${id}.badge` ? `<span class="plan-badge">${esc(badge)}</span>` : ""}</span>
                 <span class="plan-card__desc">${esc(t(`plan.${id}.desc`))}</span>
               </span>
               <span class="plan-card__price">${esc(t(`plan.${id}.price`))}<small>${esc(t(`plan.${id}.period`))}</small></span>
@@ -949,30 +818,22 @@ function renderPlanPage() {
         }).join("")}
       </div>
       <div class="plan-cta-wrap">
-        <button type="button" class="lp-cta" data-action="plan-continue">${esc(t("plan.continue"))}</button>
+        <button type="button" class="lp-cta" data-action="plan-continue" ${state.selectedPlan ? "" : "disabled"}>${esc(t("plan.continue"))}</button>
         <p class="plan-policy">${esc(t("plan.policy"))}</p>
       </div>
     </div>
   `;
 }
 
-function planInfo(id) {
-  if (id === "week") return { name: t("checkout.weeklyName"), period: t("checkout.weeklyPeriod"), price: money(PLANS.week.price) };
-  return { name: t(`plan.${id}.name`), period: t(`plan.${id}.period`), price: t(`plan.${id}.price`) };
-}
-
 function renderCheckoutPage() {
-  const info = planInfo(state.selectedPlan);
+  const info = planInfo(selectedSkuIsValid() ? state.selectedPlan : "year");
   return `
     <div class="flow-page">
       <div class="flow-top">
         <button type="button" class="flow-back" data-action="back-plans">${icon("arrowLeft", 14)} ${esc(t("checkout.back"))}</button>
         <img class="brand-logo" src="./assets/dino-ai-logo.svg" alt="Dino AI">
       </div>
-      <div class="flow-head">
-        <h1>${esc(t("checkout.title"))}</h1>
-        <p>${esc(t("checkout.subtitle"))}</p>
-      </div>
+      <div class="flow-head"><h1>${esc(t("checkout.title"))}</h1><p>${esc(t("checkout.subtitle"))}</p></div>
       <div class="checkout-card">
         <div class="checkout-row"><span>${esc(t("checkout.product"))}</span><strong>${esc(info.name)}</strong></div>
         <div class="checkout-row"><span>${esc(t("checkout.duration"))}</span><strong>${esc(info.period)}</strong></div>
@@ -990,10 +851,7 @@ function renderDonePage(kind) {
   const isMember = kind === "member";
   return `
     <div class="flow-page">
-      <div class="flow-top">
-        <span></span>
-        <img class="brand-logo" src="./assets/dino-ai-logo.svg" alt="Dino AI">
-      </div>
+      <div class="flow-top"><span></span><img class="brand-logo" src="./assets/dino-ai-logo.svg" alt="Dino AI"></div>
       <div class="done-card">
         <span class="done-icon">${icon("check", 32)}</span>
         <h1>${esc(t(isMember ? "member.title" : "lp.acqDoneTitle"))}</h1>
@@ -1005,83 +863,56 @@ function renderDonePage(kind) {
   `;
 }
 
-function skuName(skuId) {
-  return t(skuId === "twoWeek" ? "sku.twoWeek.name" : "sku.week.name");
-}
-
-function primaryActionMarkup(type, config, meta, copy, preview) {
+function renderPopupHome(config, popup, preview) {
+  if (!popup) return "";
   const actionName = preview ? "preview-action" : "retention-action";
-  if (type === "resume") {
-    return `
+  const copy = popup.copy;
+  let card = "";
+  if (popup.type === "registration") {
+    card = `
       <div class="sheet-primary is-resume">
-        <span class="sheet-primary__pill">${icon("phone", 12)} ${esc(t("modal.primaryBadge.resume"))}</span>
-        <h3>${esc(t("action.resume.name"))}</h3>
-        <p>${esc(t("modal.resumeKeeping"))}</p>
-        <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="resume">
-          ${esc(copy.resumeCta)} ${icon("arrowRight", 15)}
-        </button>
+        <span class="sheet-primary__pill">${icon("phone", 12)} ${esc(t("popup.resumeBadge"))}</span>
+        <h3>${esc(t("popup.registrationCard"))}</h3>
+        <p>${esc(t("popup.resumeKeeping"))}</p>
+        <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="registration">${esc(copy.cta)} ${icon("arrowRight", 15)}</button>
       </div>`;
-  }
-  if (type === "sku") {
-    const skuId = config.scenes[meta.scene].skuId || "week";
-    const sku = SKUS[skuId] || SKUS.week;
-    return `
+  } else if (popup.type === "sku") {
+    card = `
       <div class="sheet-primary is-sku">
-        <span class="sheet-primary__pill">${icon("calendar", 12)} ${esc(t("modal.primaryBadge.sku"))}</span>
-        <h3>${esc(skuName(skuId))}</h3>
-        <p>${esc(copy.skuDesc)}</p>
-        <div class="sheet-primary__price">${money(sku.price)}<small>/ ${esc(daysLabel(sku.days))}</small></div>
-        <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="sku">
-          ${esc(copy.skuCta)} ${icon("arrowRight", 15)}
-        </button>
+        <span class="sheet-primary__pill">${icon("calendar", 12)} ${esc(t("popup.skuBadge"))}</span>
+        <h3>${esc(popup.sku.name)}</h3>
+        <p>${esc(t("popup.skuKeeping"))}</p>
+        <div class="sheet-primary__price">${esc(popup.sku.price)}<small>/ ${esc(popup.sku.period)}</small></div>
+        <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="sku">${esc(copy.cta)} ${icon("arrowRight", 15)}</button>
         <span class="sheet-primary__art" aria-hidden="true">${icon("calendar", 38)}</span>
       </div>`;
+  } else if (popup.type === "download") {
+    card = `
+      <div class="sheet-primary is-download">
+        <span class="sheet-primary__pill">${icon("smartphone", 12)} ${esc(t("popup.downloadBadge"))}</span>
+        <h3>${esc(t("app.title"))}</h3>
+        <p>${esc(t("popup.downloadBody"))}</p>
+        <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="download">${esc(copy.cta)} ${icon("arrowRight", 15)}</button>
+        <span class="sheet-primary__art" aria-hidden="true">${icon("smartphone", 38)}</span>
+      </div>`;
+  } else {
+    card = `
+      <div class="sheet-primary is-kakao">
+        <span class="sheet-primary__pill">${icon("message", 12)} ${esc(t("popup.kakaoBadge"))}</span>
+        <h3>${esc(t("account.name"))}</h3>
+        <p>${esc(t("popup.kakaoBody"))}</p>
+        <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="kakao">${esc(copy.cta)} ${icon("arrowRight", 15)}</button>
+        <span class="sheet-primary__art sheet-primary__talk" aria-hidden="true">TALK</span>
+      </div>`;
   }
-  const title = type === "app" ? t("action.app.name") : t("action.account.name");
-  const desc = type === "app" ? copy.appDesc : copy.accountDesc;
-  const cta = type === "app" ? copy.appCta : copy.accountCta;
-  return `
-    <div class="sheet-primary ${type === "app" ? "is-resume" : ""}">
-      <span class="sheet-primary__pill">${icon(type === "app" ? "smartphone" : "message", 12)} ${esc(t(`modal.primaryBadge.${type}`))}</span>
-      <h3>${esc(title)}</h3>
-      <p>${esc(desc)}</p>
-      <button type="button" class="sheet-primary__btn" data-action="${actionName}" data-type="${type}">
-        ${esc(cta)} ${icon("arrowRight", 15)}
-      </button>
-    </div>`;
-}
-
-function secondaryActionMarkup(type, config, meta, copy, preview) {
-  const actionName = preview ? "preview-action" : "retention-action";
-  const isApp = type === "app";
-  const title = isApp ? t("action.app.name") : t("action.account.name");
-  const desc = isApp ? copy.appDesc : copy.accountDesc;
-  const iconClass = isApp ? "is-blue" : "is-warm";
-  return `
-    <button type="button" class="sheet-secondary-btn" data-action="${actionName}" data-type="${type}">
-      <span class="sheet-secondary-icon ${iconClass}">${icon(isApp ? "smartphone" : "message", 19)}</span>
-      <span class="sheet-secondary-copy"><strong>${esc(title)}</strong><span>${esc(desc)}</span></span>
-      <span class="sheet-secondary-chevron">${icon("chevronRight", 16)}</span>
-    </button>`;
-}
-
-function renderSheetHome(config, meta, preview) {
-  const copy = sceneCopy(config, meta.scene);
-  const actions = eligibleActions(config, meta, preview);
-  if (!actions.length) return "";
-  const primary = actions[0];
-  const secondary = actions.slice(1);
   return `
     <button type="button" class="sheet-close" data-action="${preview ? "preview-close" : "close-overlay"}" aria-label="${esc(t("modal.close"))}">${icon("x", 16)}</button>
     <div class="sheet-head">
-      <span class="sheet-kicker">${icon("message", 14)} ${esc(t(`modal.kicker.${meta.scene}`))}</span>
+      <span class="sheet-kicker">${icon("message", 14)} ${esc(t(`popup.kicker.${popup.type}`))}</span>
       <h2 id="sheet-title">${esc(copy.title)}</h2>
       <p>${esc(copy.subtitle)}</p>
     </div>
-    <div class="sheet-body">
-      ${primaryActionMarkup(primary, config, meta, copy, preview)}
-      ${secondary.length ? `<div class="sheet-secondary-list">${secondary.map((type) => secondaryActionMarkup(type, config, meta, copy, preview)).join("")}</div>` : ""}
-    </div>
+    <div class="sheet-body">${card}</div>
     <button type="button" class="sheet-dismiss" data-action="${preview ? "preview-close" : "close-overlay"}">${esc(t("modal.dismiss"))}</button>
   `;
 }
@@ -1089,14 +920,8 @@ function renderSheetHome(config, meta, preview) {
 function renderAppDetail() {
   return `
     <button type="button" class="sheet-close" data-action="close-support" aria-label="${esc(t("modal.close"))}">${icon("x", 16)}</button>
-    <div class="sheet-detail-top">
-      <button type="button" class="sheet-back" data-action="modal-back">${icon("arrowLeft", 15)} ${esc(t("plan.back"))}</button>
-    </div>
-    <div class="sheet-head">
-      <span class="sheet-kicker">${icon("smartphone", 14)} ${esc(t("action.app.name"))}</span>
-      <h2 id="sheet-title">${esc(t("app.title"))}</h2>
-      <p>${esc(t("app.desc"))}</p>
-    </div>
+    <div class="sheet-detail-top"><button type="button" class="sheet-back" data-action="modal-back">${icon("arrowLeft", 15)} ${esc(t("plan.back"))}</button></div>
+    <div class="sheet-head"><span class="sheet-kicker">${icon("smartphone", 14)} ${esc(t("popup.kicker.download"))}</span><h2 id="sheet-title">${esc(t("app.title"))}</h2><p>${esc(t("app.desc"))}</p></div>
     <div class="sheet-detail">
       <div class="sheet-detail-card">
         <div class="qr-placeholder">${icon("qr", 68)}</div>
@@ -1108,27 +933,17 @@ function renderAppDetail() {
         </div>
         <div class="detail-feedback">${esc(state.appFeedback)}</div>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
 function renderAccountDetail() {
   return `
     <button type="button" class="sheet-close" data-action="close-support" aria-label="${esc(t("modal.close"))}">${icon("x", 16)}</button>
-    <div class="sheet-detail-top">
-      <button type="button" class="sheet-back" data-action="modal-back">${icon("arrowLeft", 15)} ${esc(t("plan.back"))}</button>
-    </div>
-    <div class="sheet-head">
-      <span class="sheet-kicker">${icon("message", 14)} ${esc(t("action.account.name"))}</span>
-      <h2 id="sheet-title">${esc(t("account.title"))}</h2>
-      <p>${esc(t("account.desc"))}</p>
-    </div>
+    <div class="sheet-detail-top"><button type="button" class="sheet-back" data-action="modal-back">${icon("arrowLeft", 15)} ${esc(t("plan.back"))}</button></div>
+    <div class="sheet-head"><span class="sheet-kicker">${icon("message", 14)} ${esc(t("popup.kicker.kakao"))}</span><h2 id="sheet-title">${esc(t("account.title"))}</h2><p>${esc(t("account.desc"))}</p></div>
     <div class="sheet-detail">
       <div class="sheet-detail-card">
-        <div class="account-card">
-          <span class="account-avatar">TALK</span>
-          <span><strong>${esc(t("account.name"))}</strong><span>${esc(t("account.handle"))}</span></span>
-        </div>
+        <div class="account-card"><span class="account-avatar">TALK</span><span><strong>${esc(t("account.name"))}</strong><span>${esc(t("account.handle"))}</span></span></div>
         <div class="qr-placeholder">${icon("qr", 68)}</div>
         <div class="store-grid">
           <button type="button" class="store-btn" data-action="open-account">${icon("externalLink", 19)}<span><strong>${esc(t("account.open"))}</strong><span>Kakao</span></span></button>
@@ -1137,19 +952,14 @@ function renderAccountDetail() {
         <div class="detail-feedback">${esc(state.accountFeedback)}</div>
         <p class="field-hint" style="margin:9px 0 0;text-align:center">${esc(t("account.note"))}</p>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
 function renderLegalDetail(type) {
   return `
     <button type="button" class="sheet-close" data-action="close-support" aria-label="${esc(t("modal.close"))}">${icon("x", 16)}</button>
-    <div class="sheet-head">
-      <h2 id="sheet-title">${esc(t(`legal.${type}Title`))}</h2>
-    </div>
-    <div class="legal-copy">
-      <section><p>${esc(t(`legal.${type}Body`))}</p></section>
-    </div>
+    <div class="sheet-head"><h2 id="sheet-title">${esc(t(`legal.${type}Title`))}</h2></div>
+    <div class="legal-copy"><section><p>${esc(t(`legal.${type}Body`))}</p></section></div>
     <button type="button" class="lp-cta" data-action="close-support">${esc(t("plan.back"))}</button>
   `;
 }
@@ -1157,17 +967,11 @@ function renderLegalDetail(type) {
 function renderOverlay() {
   if (!state.overlayOpen) return "";
   let inner = "";
-  if (state.modalKind === "legal") {
-    inner = renderLegalDetail(state.modalView);
-  } else if (state.modalKind === "support") {
-    inner = state.modalView === "account" ? renderAccountDetail() : renderAppDetail();
-  } else if (state.modalView === "app") {
-    inner = renderAppDetail();
-  } else if (state.modalView === "account") {
-    inner = renderAccountDetail();
-  } else {
-    inner = renderSheetHome(activeConfig(), scenarioMeta(), false);
-  }
+  if (state.modalKind === "legal") inner = renderLegalDetail(state.modalView);
+  else if (state.modalKind === "support") inner = state.modalView === "account" ? renderAccountDetail() : renderAppDetail();
+  else if (state.modalView === "app") inner = renderAppDetail();
+  else if (state.modalView === "account") inner = renderAccountDetail();
+  else inner = renderPopupHome(activeConfig(), resolvePopup(activeConfig(), scenarioMeta()), false);
   if (!inner) return "";
   return `<div class="lp-overlay" data-backdrop="true"><section class="lp-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">${inner}</section></div>`;
 }
@@ -1180,49 +984,34 @@ function renderConsumer() {
   else if (meta.stage === "checkout") page = renderCheckoutPage();
   else if (meta.stage === "done") page = renderDonePage("acquisition");
   else page = renderDonePage("member");
-
   const stageClass = `lp-stage${state.device === "mobile" ? " is-mobile" : ""}${state.overlayOpen ? " is-overlay-open" : ""}`;
   return `<div class="${stageClass}" data-role="lp-stage"><div class="lp-shell">${page}${renderOverlay()}</div></div>`;
 }
 
-function actionLabel(type) {
-  return t(`cfg.action.${type}`);
-}
-
-function actionDesc(type) {
-  return t(`cfg.action.${type}Desc`);
-}
-
-function configPreviewMeta() {
-  const map = {
-    acq_register: { pageType: "acquisition", scene: "acq_register", stage: "register" },
-    pay_register: { pageType: "payment", scene: "pay_register", stage: "register" },
-    pay_plan: { pageType: "payment", scene: "pay_plan", stage: "plan" }
-  };
-  return map[state.configScene];
+function previewMeta() {
+  if (state.configPreviewScene === "registration") {
+    return { meta: { stage: "register", suppressed: null }, selectedPlan: null };
+  }
+  if (state.configPreviewScene === "sku") {
+    return { meta: { stage: "plan", suppressed: null }, selectedPlan: "year" };
+  }
+  return { meta: { stage: "plan", suppressed: null }, selectedPlan: null };
 }
 
 function renderPreviewPanel() {
   const config = state.draft;
-  const meta = configPreviewMeta();
-  const actions = eligibleActions(config, meta, true);
-  let previewBody = "";
-  if (!config.enabled || !config.scenes[meta.scene].enabled) {
-    previewBody = `
+  const preview = previewMeta();
+  const popup = resolvePopup(config, preview.meta, preview.selectedPlan);
+  let body = "";
+  if (!config.enabled || !popup) {
+    body = `
       <div class="preview-empty">
         <span class="preview-empty-icon">${icon("eye", 25)}</span>
         <strong>${esc(t("cfg.previewEmptyTitle"))}</strong>
         <p>${esc(t("cfg.previewEmptyDesc"))}</p>
       </div>`;
-  } else if (!actions.length) {
-    previewBody = `
-      <div class="preview-empty">
-        <span class="preview-empty-icon">${icon("info", 25)}</span>
-        <strong>${esc(t("cfg.previewNoActions"))}</strong>
-        <p>${esc(t("cfg.previewEmptyDesc"))}</p>
-      </div>`;
   } else if (state.previewHidden) {
-    previewBody = `
+    body = `
       <div class="preview-empty">
         <span class="preview-empty-icon">${icon("eye", 25)}</span>
         <strong>${esc(t("cfg.previewOff"))}</strong>
@@ -1230,107 +1019,47 @@ function renderPreviewPanel() {
         <button type="button" class="admin-btn" data-action="preview-reopen">${icon("eye", 15)} ${esc(t("cfg.previewReopen"))}</button>
       </div>`;
   } else {
-    const planBackdrop = meta.stage === "plan"
-      ? `<div class="preview-page-bg" style="padding:18px;background:linear-gradient(180deg,#fff7ed,#fff)">
-          <div class="preview-bg-line" style="margin-top:20px"></div>
-          <div class="preview-bg-line short"></div>
-          <div class="preview-bg-field" style="height:48px;border-radius:13px;margin-top:18px"></div>
-          <div class="preview-bg-field" style="height:48px;border-radius:13px"></div>
-          <div class="preview-bg-cta" style="height:36px;margin-top:16px"></div>
-        </div>`
-      : `<div class="preview-page-bg">
-          <div class="preview-page-bg__hero"><div class="preview-page-bg__video"></div></div>
-          <div class="preview-page-bg__card">
-            <div class="preview-bg-logo"></div>
-            <div class="preview-bg-line"></div>
-            <div class="preview-bg-line short"></div>
-            <div class="preview-bg-field"></div>
-            <div class="preview-bg-field"></div>
-            <div class="preview-bg-cta"></div>
-          </div>
-        </div>`;
-    previewBody = `
+    const background = state.configPreviewScene === "registration"
+      ? `<div class="preview-page-bg"><div class="preview-page-bg__hero"><div class="preview-page-bg__video"></div></div><div class="preview-page-bg__card"><div class="preview-bg-logo"></div><div class="preview-bg-line"></div><div class="preview-bg-line short"></div><div class="preview-bg-field"></div><div class="preview-bg-field"></div><div class="preview-bg-cta"></div></div></div>`
+      : `<div class="preview-page-bg" style="padding:18px;background:linear-gradient(180deg,#fff7ed,#fff)"><div class="preview-bg-line" style="margin-top:20px"></div><div class="preview-bg-line short"></div><div class="preview-bg-field" style="height:48px;border-radius:13px;margin-top:18px"></div><div class="preview-bg-field" style="height:48px;border-radius:13px"></div><div class="preview-bg-cta" style="height:36px;margin-top:16px"></div></div>`;
+    body = `
       <div class="preview-browser${state.device === "mobile" ? " is-mobile" : ""}">
-        ${planBackdrop}
-        <div class="preview-overlay">
-          <div class="preview-sheet">${renderSheetHome(config, meta, true)}</div>
-        </div>
+        ${background}
+        <div class="preview-overlay"><div class="preview-sheet">${renderPopupHome(config, popup, true)}</div></div>
       </div>`;
   }
-  const status = !config.enabled || !config.scenes[meta.scene].enabled ? t("cfg.previewOff") : actions.length ? t("cfg.previewStatus") : t("cfg.previewNoActions");
+  const status = config.enabled && popup ? t("cfg.previewStatus") : t("cfg.previewOff");
   return `
     <div class="preview-panel">
       <div class="preview-head">
-        <div>
-          <strong>${esc(t("cfg.previewTitle"))}</strong>
-          <span>${esc(t("cfg.previewDesc"))} · ${esc(t(`cfg.scene.${meta.scene}`))}</span>
-        </div>
+        <div><strong>${esc(t("cfg.previewTitle"))}</strong><span>${esc(t("cfg.previewDesc"))}</span></div>
         <div style="display:flex;align-items:center;gap:7px">
           <span class="preview-status">${esc(status)}</span>
           <button type="button" class="admin-btn" data-action="open-c-end-preview">${icon("eye", 15)} ${esc(t("cfg.previewOpen"))}</button>
         </div>
       </div>
-      <div class="preview-canvas">${previewBody}</div>
-    </div>
-  `;
+      <div style="padding:9px 12px;border-bottom:1px solid var(--admin-line)">
+        <div class="scene-tabs" role="tablist" aria-label="${esc(t("cfg.previewTitle"))}">
+          ${["registration", "sku", "generic"].map((id) => `<button type="button" class="scene-tab ${state.configPreviewScene === id ? "active" : ""}" data-action="select-preview-scene" data-value="${id}" role="tab" aria-selected="${state.configPreviewScene === id}">${esc(t(`cfg.preview.${id}`))}</button>`).join("")}
+        </div>
+      </div>
+      <div class="preview-canvas">${body}</div>
+    </div>`;
+}
+
+function copyFormHtml(group) {
+  const copy = copyFor(state.draft, group);
+  return `
+    <div class="form-grid">
+      <div class="field full"><label for="${group}-title">${esc(t("cfg.copy.title"))}</label><input id="${group}-title" data-copy-group="${group}" data-copy-field="title" type="text" value="${esc(copy.title)}"></div>
+      <div class="field full"><label for="${group}-subtitle">${esc(t("cfg.copy.subtitle"))}</label><textarea id="${group}-subtitle" data-copy-group="${group}" data-copy-field="subtitle">${esc(copy.subtitle)}</textarea></div>
+      <div class="field"><label for="${group}-cta">${esc(t("cfg.copy.cta"))}</label><input id="${group}-cta" data-copy-group="${group}" data-copy-field="cta" type="text" value="${esc(copy.cta)}"></div>
+    </div>`;
 }
 
 function renderConfig() {
   const config = state.draft;
-  const sceneId = state.configScene;
-  const scene = config.scenes[sceneId];
-  const copy = sceneCopy(config, sceneId);
-  const allowed = ALLOWED_ACTIONS[sceneId];
-  const included = scene.order.filter((type) => scene.actions[type]);
-
-  const actionRows = scene.order.map((type, index) => {
-    const enabled = !!scene.actions[type];
-    const primary = included[0] === type;
-    return `
-      <div class="action-row${enabled ? "" : " is-disabled"}">
-        <input class="action-check" type="checkbox" ${enabled ? "checked" : ""} data-action="toggle-action" data-type="${type}" aria-label="${esc(actionLabel(type))}">
-        <div class="action-main">
-          <div class="action-title">
-            <span>${esc(actionLabel(type))}</span>
-            ${enabled ? `<span class="primary-label">${esc(t(primary ? "cfg.primary" : "cfg.secondary"))}</span>` : ""}
-          </div>
-          <div class="action-desc">${esc(actionDesc(type))}</div>
-          ${type === "sku" ? `
-            <select class="action-select" data-role="config-sku" aria-label="${esc(t("cfg.skuSelect"))}" ${enabled ? "" : "disabled"}>
-              <option value="week" ${scene.skuId === "week" ? "selected" : ""}>${esc(t("sku.week.name"))} · ${money(SKUS.week.price)} / ${esc(daysLabel(SKUS.week.days))}</option>
-              <option value="twoWeek" ${scene.skuId === "twoWeek" ? "selected" : ""}>${esc(t("sku.twoWeek.name"))} · ${money(SKUS.twoWeek.price)} / ${esc(daysLabel(SKUS.twoWeek.days))}</option>
-            </select>` : ""}
-        </div>
-        <div class="order-btns">
-          <button type="button" class="order-btn" data-action="move-action" data-type="${type}" data-direction="-1" aria-label="${esc(t("cfg.moveUp"))}" ${index === 0 ? "disabled" : ""}>${icon("chevronUp", 14)}</button>
-          <button type="button" class="order-btn" data-action="move-action" data-type="${type}" data-direction="1" aria-label="${esc(t("cfg.moveDown"))}" ${index === scene.order.length - 1 ? "disabled" : ""}>${icon("chevronDown", 14)}</button>
-        </div>
-      </div>`;
-  }).join("");
-
-  const copyFields = ["title", "subtitle"];
-  if (allowed.includes("resume")) copyFields.push("resumeCta");
-  if (allowed.includes("sku")) copyFields.push("skuDesc", "skuCta");
-  copyFields.push("appDesc", "appCta", "accountDesc", "accountCta");
-
-  const fieldHtml = (key) => {
-    const multiline = ["subtitle", "skuDesc", "appDesc", "accountDesc"].includes(key);
-    const full = ["title", "subtitle"].includes(key);
-    return `
-      <div class="field${full ? " full" : ""}">
-        <label for="copy-${key}">${esc(t(`cfg.copy.${key}`))}</label>
-        ${multiline
-          ? `<textarea id="copy-${key}" data-copy-field="${key}">${esc(copy[key] || "")}</textarea>`
-          : `<input id="copy-${key}" type="text" data-copy-field="${key}" value="${esc(copy[key] || "")}">`}
-      </div>`;
-  };
-
-  const ruleItems = sceneId === "acq_register"
-    ? ["cfg.rule.acq1", "cfg.rule.acq2"]
-    : sceneId === "pay_register"
-      ? ["cfg.rule.payReg1", "cfg.rule.payReg2"]
-      : ["cfg.rule.plan1", "cfg.rule.plan2"];
-
+  const genericEnabled = config.generic.type !== "none";
   return `
     <div class="config-page">
       <div class="config-wrap">
@@ -1362,6 +1091,7 @@ function renderConfig() {
                 <span class="meta-chip"><strong>${esc(t("cfg.lpName"))}</strong> ${esc(t("cfg.lpNameValue"))}</span>
                 <span class="meta-chip"><strong>${esc(t("cfg.businessLine"))}</strong> ${esc(t("cfg.businessValue"))}</span>
                 <span class="meta-chip"><strong>${esc(t("cfg.channel"))}</strong> ${esc(t("cfg.channelValue"))}</span>
+                <span class="meta-chip"><strong>${esc(t("cfg.linkedSkus"))}</strong> ${esc(LP_ASSOCIATED_SKUS.map((id) => t(`plan.${id}.name`)).join(state.lang === "zh" ? "、" : ", "))}</span>
               </div>
             </section>
 
@@ -1374,47 +1104,39 @@ function renderConfig() {
 
             <section class="config-card">
               <div class="config-card-head">
-                <div><h2>${esc(t("cfg.scenes"))}</h2></div>
-                <div class="scene-tabs" role="tablist" aria-label="${esc(t("cfg.scenes"))}">
-                  ${SCENE_IDS.map((id) => `
-                    <button type="button" class="scene-tab ${sceneId === id ? "active" : ""}" data-action="select-config-scene" data-value="${id}" role="tab" aria-selected="${sceneId === id}">
-                      ${esc(t(`cfg.scene.${id}`))}
-                    </button>`).join("")}
-                </div>
+                <div><h2>${esc(t("cfg.registrationTitle"))}</h2><p>${esc(t("cfg.registrationDesc"))}</p></div>
+                <button type="button" class="switch${config.registration.enabled ? " on" : ""}" data-action="toggle-registration" role="switch" aria-checked="${config.registration.enabled}" aria-label="${esc(t("cfg.registrationTitle"))}"></button>
               </div>
-              <div class="switch-line">
-                <div class="switch-copy"><strong>${esc(t("cfg.scene.enabled", { name: t(`cfg.scene.${sceneId}`) }))}</strong><span>${esc(t("cfg.scene.enabledDesc"))}</span></div>
-                <button type="button" class="switch${scene.enabled ? " on" : ""}" data-action="toggle-scene" role="switch" aria-checked="${scene.enabled}" aria-label="${esc(t("cfg.scene.enabled", { name: t(`cfg.scene.${sceneId}`) }))}"></button>
-              </div>
-            </section>
-
-            <section class="config-card">
-              <div class="config-card-head"><div><h2>${esc(t("cfg.triggerTitle"))}</h2><p>${esc(t("cfg.triggerDesc"))}</p></div></div>
-              <ul class="rule-list">
-                ${ruleItems.map((key) => `<li class="rule-item">${icon("clock", 14)}<span>${esc(t(key))}</span></li>`).join("")}
-                <li class="rule-item">${icon("shield", 14)}<span>${esc(t("cfg.rule.suppress"))}</span></li>
-                <li class="rule-item">${icon("timer", 14)}<span>${esc(t("cfg.rule.cooldown"))}</span></li>
-              </ul>
-            </section>
-
-            <section class="config-card">
-              <div class="config-card-head"><div><h2>${esc(t("cfg.actionsTitle"))}</h2><p>${esc(t("cfg.actionsDesc"))}</p></div></div>
-              <div class="action-list">${actionRows}</div>
-              ${allowed.includes("sku") ? `<p class="field-hint" style="margin:10px 0 0">${esc(t("cfg.skuHint"))}</p>` : ""}
+              ${copyFormHtml("registration")}
+              <span class="meta-chip" style="margin-top:10px">${esc(t("cfg.currentLangHint", { lang: t(state.lang === "zh" ? "common.zh" : "common.en") }))}</span>
             </section>
 
             <section class="config-card">
               <div class="config-card-head">
-                <div><h2>${esc(t("cfg.copyTitle"))}</h2><p>${esc(t("cfg.copyDesc"))}</p></div>
-                <span class="meta-chip">${esc(t("cfg.currentLangHint", { lang: t(state.lang === "zh" ? "common.zh" : "common.en") }))}</span>
+                <div><h2>${esc(t("cfg.skuTitle"))}</h2><p>${esc(t("cfg.skuDesc"))}</p></div>
+                <button type="button" class="switch${config.skuReminder.enabled ? " on" : ""}" data-action="toggle-sku-reminder" role="switch" aria-checked="${config.skuReminder.enabled}" aria-label="${esc(t("cfg.skuTitle"))}"></button>
               </div>
-              <div class="form-grid">${copyFields.map(fieldHtml).join("")}</div>
+              <div class="rule-list">
+                <div class="rule-item">${icon("shield", 14)}<span>${esc(t("cfg.linkedSkus"))}：${esc(LP_ASSOCIATED_SKUS.map((id) => t(`plan.${id}.name`)).join(state.lang === "zh" ? "、" : ", "))}。${esc(t("cfg.skuDesc"))}</span></div>
+              </div>
+              ${copyFormHtml("skuReminder")}
+            </section>
+
+            <section class="config-card">
+              <div class="config-card-head"><div><h2>${esc(t("cfg.genericTitle"))}</h2><p>${esc(t("cfg.genericDesc"))}</p></div></div>
+              <div class="field">
+                <label for="generic-type">${esc(t("cfg.genericType"))}</label>
+                <select id="generic-type" data-role="generic-type" class="action-select" style="max-width:100%;min-height:36px">
+                  <option value="none" ${config.generic.type === "none" ? "selected" : ""}>${esc(t("cfg.type.none"))}</option>
+                  <option value="download" ${config.generic.type === "download" ? "selected" : ""}>${esc(t("cfg.type.download"))}</option>
+                  <option value="kakao" ${config.generic.type === "kakao" ? "selected" : ""}>${esc(t("cfg.type.kakao"))}</option>
+                </select>
+              </div>
+              ${genericEnabled ? `<div style="margin-top:12px">${copyFormHtml("generic")}</div>` : ""}
             </section>
           </div>
 
-          <div class="preview-column">
-            <div id="config-preview-panel">${renderPreviewPanel()}</div>
-          </div>
+          <div class="preview-column"><div id="config-preview-panel">${renderPreviewPanel()}</div></div>
         </div>
       </div>
     </div>
@@ -1432,12 +1154,11 @@ function updateConfigPreview() {
   if (node) node.innerHTML = renderPreviewPanel();
 }
 
-function resetRuntime(message = false) {
+function resetRuntime(showMessage = false) {
   state.overlayOpen = false;
   state.modalKind = "retention";
   state.modalView = "home";
   state.dismissed = false;
-  state.actionTaken = {};
   state.engaged = scenarioMeta().stage === "plan";
   state.seenRegister = false;
   state.phone = "";
@@ -1447,46 +1168,29 @@ function resetRuntime(message = false) {
   state.optionalTerms = false;
   state.formError = "";
   state.videoPlaying = false;
-  state.selectedPlan = scenarioMeta().stage === "plan" ? "year" : "year";
+  state.selectedPlan = state.scenario === "pay_sku" || state.scenario === "pay_checkout" ? "year" : null;
   state.appFeedback = "";
   state.accountFeedback = "";
   state.previewHidden = false;
-  if (message) showToast(t("toast.resetted"));
+  if (showMessage) showToast(t("toast.resetted"));
+}
+
+function focusFirstMissing() {
+  const phone = state.phone.replace(/\D/g, "");
+  const code = state.code.replace(/\D/g, "");
+  const id = phone.length < 8 ? "lp-phone" : !state.codeSent || code.length < 4 ? "lp-code" : !state.requiredTerms ? "lp-required" : null;
+  if (id) document.getElementById(id)?.focus();
 }
 
 function triggerExit() {
   const meta = scenarioMeta();
-  if (meta.suppressed === "acq_done") {
-    showToast(t("toast.suppressedAcqDone"));
-    renderSurfaceBar();
-    return;
-  }
-  if (meta.suppressed === "checkout") {
-    showToast(t("toast.suppressedCheckout"));
-    renderSurfaceBar();
-    return;
-  }
-  if (meta.suppressed === "member") {
-    showToast(t("toast.suppressedMember"));
-    renderSurfaceBar();
-    return;
-  }
+  if (meta.suppressed === "acq_done") return showToast(t("toast.suppressedAcqDone"));
+  if (meta.suppressed === "checkout") return showToast(t("toast.suppressedCheckout"));
+  if (meta.suppressed === "member") return showToast(t("toast.suppressedMember"));
   const config = activeConfig();
-  if (!config.enabled) {
-    showToast(t("toast.disabled"));
-    renderSurfaceBar();
-    return;
-  }
-  if (!config.scenes[meta.scene].enabled) {
-    showToast(t("toast.sceneDisabled"));
-    renderSurfaceBar();
-    return;
-  }
-  if (!eligibleActions(config, meta).length) {
-    showToast(t("toast.noActions"));
-    renderSurfaceBar();
-    return;
-  }
+  if (!config.enabled) return showToast(t("toast.disabled"));
+  const popup = resolvePopup(config, meta);
+  if (!popup) return showToast(t("toast.noConfig"));
   state.overlayOpen = true;
   state.modalKind = "retention";
   state.modalView = "home";
@@ -1494,31 +1198,11 @@ function triggerExit() {
   render();
 }
 
-function focusFirstMissing() {
-  const phoneDigits = state.phone.replace(/\D/g, "");
-  const targetId = phoneDigits.length < 8
-    ? "lp-phone"
-    : !state.codeSent || state.code.replace(/\D/g, "").length < 4
-      ? "lp-code"
-      : !state.requiredTerms
-        ? "lp-required"
-        : null;
-  if (!targetId) return;
-  const target = document.getElementById(targetId);
-  if (target) target.focus();
-}
-
 function finishRegistration() {
-  if (state.scenario === "acq_register") {
-    state.scenario = "acq_done";
-  } else if (state.scenario === "pay_register") {
-    state.scenario = "pay_plan";
-  } else {
-    return;
-  }
-  const keepVideo = false;
+  if (state.scenario === "acq_register") state.scenario = "acq_done";
+  else if (state.scenario === "pay_register") state.scenario = "pay_plan";
+  else return;
   resetRuntime(false);
-  state.videoPlaying = keepVideo;
   render();
   showToast(t("lp.loginSuccess"));
 }
@@ -1526,72 +1210,65 @@ function finishRegistration() {
 function openDraftPreview(actionType = null) {
   state.previewDraft = true;
   state.tab = "consumer";
-  state.scenario = state.configScene;
+  if (state.configPreviewScene === "registration") state.scenario = "pay_register";
+  else if (state.configPreviewScene === "sku") state.scenario = "pay_sku";
+  else state.scenario = "pay_plan";
   resetRuntime(false);
-  if (actionType) {
-    const meta = scenarioMeta();
-    if (eligibleActions(state.draft, meta, true).includes(actionType)) {
-      if (actionType === "sku") {
-        state.selectedPlan = state.draft.scenes.pay_plan.skuId || "week";
-        state.scenario = "pay_checkout";
-      } else if (actionType === "app" || actionType === "account") {
-        state.overlayOpen = true;
-        state.modalView = actionType;
-        state.modalKind = "retention";
-      } else if (actionType === "resume") {
-        state.overlayOpen = false;
-      }
-    }
-    render();
-    if (actionType === "resume") setTimeout(focusFirstMissing, 0);
-    return;
-  }
-  const meta = scenarioMeta();
-  state.overlayOpen = state.draft.enabled && state.draft.scenes[meta.scene].enabled && eligibleActions(state.draft, meta, true).length > 0;
+  if (state.configPreviewScene === "sku") state.selectedPlan = "year";
+  if (state.configPreviewScene === "generic") state.selectedPlan = null;
   render();
+  if (actionType) {
+    if (actionType === "registration") {
+      state.overlayOpen = false;
+      render();
+      setTimeout(focusFirstMissing, 0);
+    } else if (actionType === "sku") {
+      state.scenario = "pay_checkout";
+      state.selectedPlan = state.selectedPlan || "year";
+      state.overlayOpen = false;
+      render();
+    } else {
+      state.overlayOpen = true;
+      state.modalKind = "retention";
+      state.modalView = actionType === "download" ? "app" : "account";
+      render();
+    }
+  } else {
+    const popup = resolvePopup(state.draft, scenarioMeta(), state.selectedPlan);
+    state.overlayOpen = Boolean(popup);
+    render();
+  }
+}
+
+function validateCopy(group) {
+  const source = group === "generic"
+    ? state.draft.generic.copies[state.draft.generic.type]
+    : state.draft[group].copy;
+  for (const lang of ["zh", "en"]) {
+    const copy = source[lang];
+    if (!copy.title.trim() || !copy.subtitle.trim() || !copy.cta.trim()) return false;
+  }
+  return true;
 }
 
 function validateDraft() {
   const config = state.draft;
   if (!config.enabled) return true;
-  for (const sceneId of SCENE_IDS) {
-    const scene = config.scenes[sceneId];
-    if (!scene.enabled) continue;
-    if (sceneId === "pay_plan" && (!scene.skuId || !SKUS[scene.skuId])) return false;
-    for (const lang of ["zh", "en"]) {
-      const copy = config.copy[lang][sceneId];
-      if (!copy.title.trim() || !copy.subtitle.trim()) return false;
-      if (scene.actions.resume && !copy.resumeCta.trim()) return false;
-      if (scene.actions.sku && (!copy.skuDesc.trim() || !copy.skuCta.trim())) return false;
-      if (scene.actions.app && (!copy.appDesc.trim() || !copy.appCta.trim())) return false;
-      if (scene.actions.account && (!copy.accountDesc.trim() || !copy.accountCta.trim())) return false;
-    }
-  }
+  if (config.registration.enabled && !validateCopy("registration")) return false;
+  if (config.skuReminder.enabled && !validateCopy("skuReminder")) return false;
+  if (config.generic.type !== "none" && !validateCopy("generic")) return false;
   return true;
-}
-
-function moveAction(type, direction) {
-  const scene = state.draft.scenes[state.configScene];
-  const index = scene.order.indexOf(type);
-  const next = index + direction;
-  if (index < 0 || next < 0 || next >= scene.order.length) return;
-  [scene.order[index], scene.order[next]] = [scene.order[next], scene.order[index]];
-  state.previewHidden = false;
-  render();
 }
 
 document.addEventListener("click", (event) => {
   if (event.target.matches && event.target.matches(".lp-overlay[data-backdrop]")) {
-    if (state.modalKind === "retention") {
-      state.dismissed = true;
-    }
+    if (state.modalKind === "retention") state.dismissed = true;
     state.overlayOpen = false;
-    state.modalView = "home";
     state.modalKind = "retention";
+    state.modalView = "home";
     render();
     return;
   }
-
   const button = event.target.closest("button");
   if (!button) return;
   const action = button.dataset.action;
@@ -1603,56 +1280,44 @@ document.addEventListener("click", (event) => {
     if (state.tab === "consumer") state.previewDraft = false;
     if (state.tab === "config") {
       state.draft = deepClone(state.config);
+      state.configPreviewScene = "registration";
       state.previewHidden = false;
-      state.configScene = state.scenario === "acq_register" || state.scenario === "acq_done"
-        ? "acq_register"
-        : state.scenario === "pay_plan" || state.scenario === "pay_checkout" || state.scenario === "member"
-          ? "pay_plan"
-          : "pay_register";
     }
     render();
     return;
   }
-
   if (action === "set-lang") {
     state.lang = button.dataset.value === "en" ? "en" : "zh";
     localStorage.setItem(LANG_KEY, state.lang);
     render();
     return;
   }
-
   if (action === "set-device") {
     state.device = button.dataset.value === "mobile" ? "mobile" : "desktop";
     render();
     return;
   }
-
-  if (action === "trigger-exit") {
-    triggerExit();
-    return;
-  }
-
+  if (action === "trigger-exit") return triggerExit();
   if (action === "reset-preview") {
-    if (state.tab === "config") {
-      state.draft = deepClone(state.config);
-    } else {
+    if (state.tab === "config") state.draft = deepClone(state.config);
+    else {
       state.previewDraft = false;
+      const current = state.scenario;
       resetRuntime(false);
+      state.scenario = current;
+      state.selectedPlan = current === "pay_sku" || current === "pay_checkout" ? "year" : null;
     }
     render();
     showToast(t("toast.resetted"));
     return;
   }
-
   if (action === "play-video") {
     state.videoPlaying = true;
     render();
     return;
   }
-
   if (action === "send-code") {
-    const phone = state.phone.replace(/\D/g, "");
-    if (phone.length < 8) {
+    if (state.phone.replace(/\D/g, "").length < 8) {
       state.formError = t("lp.errCodeSend");
       render();
       setTimeout(() => document.getElementById("lp-phone")?.focus(), 0);
@@ -1664,7 +1329,6 @@ document.addEventListener("click", (event) => {
     showToast(t("toast.codeSent"));
     return;
   }
-
   if (action === "register-submit") {
     const phone = state.phone.replace(/\D/g, "");
     const code = state.code.replace(/\D/g, "");
@@ -1680,12 +1344,7 @@ document.addEventListener("click", (event) => {
     finishRegistration();
     return;
   }
-
-  if (action === "kakao-login") {
-    finishRegistration();
-    return;
-  }
-
+  if (action === "kakao-login") return finishRegistration();
   if (action === "open-legal") {
     state.overlayOpen = true;
     state.modalKind = "legal";
@@ -1693,7 +1352,6 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
-
   if (action === "close-support") {
     state.overlayOpen = false;
     state.modalKind = "retention";
@@ -1701,7 +1359,6 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
-
   if (action === "close-overlay") {
     if (state.modalKind === "retention") state.dismissed = true;
     state.overlayOpen = false;
@@ -1710,91 +1367,76 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
-
   if (action === "modal-back") {
     state.modalView = "home";
     state.modalKind = "retention";
     render();
     return;
   }
-
   if (action === "retention-action") {
     const type = button.dataset.type;
-    const meta = scenarioMeta();
-    if (!eligibleActions(activeConfig(), meta).includes(type)) return;
-    state.actionTaken[type] = true;
-    if (type === "resume") {
+    if (type === "registration") {
       state.overlayOpen = false;
       state.modalView = "home";
-      state.modalKind = "retention";
       render();
       setTimeout(focusFirstMissing, 0);
-      return;
-    }
-    if (type === "sku") {
-      state.selectedPlan = activeConfig().scenes.pay_plan.skuId || "week";
+    } else if (type === "sku") {
       state.overlayOpen = false;
-      state.modalView = "home";
       state.scenario = "pay_checkout";
-      state.dismissed = false;
       render();
-      return;
+    } else if (type === "download") {
+      state.modalView = "app";
+      render();
+    } else {
+      state.modalView = "account";
+      render();
     }
-    state.modalView = type;
-    state.modalKind = "retention";
-    render();
     return;
   }
-
   if (action === "open-store") {
     state.appFeedback = t("app.opening", { store: button.dataset.store || t("app.ios") });
     render();
     return;
   }
-
   if (action === "open-account") {
     state.accountFeedback = t("account.opening");
     render();
     return;
   }
-
   if (action === "copy-account") {
     state.accountFeedback = t("toast.copied");
     showToast(t("toast.copied"));
     render();
     return;
   }
-
   if (action === "select-plan") {
-    state.selectedPlan = button.dataset.plan === "month" ? "month" : "year";
+    state.selectedPlan = LP_ASSOCIATED_SKUS.includes(button.dataset.plan) ? button.dataset.plan : "year";
+    if (state.scenario === "pay_plan") state.scenario = "pay_sku";
     render();
     return;
   }
-
   if (action === "plan-continue") {
+    if (!selectedSkuIsValid()) {
+      showToast(t("toast.noConfig"), "error");
+      return;
+    }
     state.scenario = "pay_checkout";
     state.overlayOpen = false;
-    state.dismissed = false;
     render();
     return;
   }
-
   if (action === "back-plans") {
-    state.scenario = "pay_plan";
-    state.selectedPlan = "year";
+    state.scenario = "pay_sku";
     state.overlayOpen = false;
-    state.dismissed = false;
     render();
     return;
   }
-
   if (action === "pay-now") {
     state.scenario = "member";
     state.overlayOpen = false;
     render();
     return;
   }
-
   if (action === "done-download") {
     state.overlayOpen = true;
     state.modalKind = "support";
@@ -1803,56 +1445,39 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
-
   if (action === "toggle-master") {
     state.draft.enabled = !state.draft.enabled;
     state.previewHidden = false;
     render();
     return;
   }
-
-  if (action === "select-config-scene") {
-    state.configScene = button.dataset.value;
+  if (action === "toggle-registration") {
+    state.draft.registration.enabled = !state.draft.registration.enabled;
     state.previewHidden = false;
     render();
     return;
   }
-
-  if (action === "toggle-scene") {
-    state.draft.scenes[state.configScene].enabled = !state.draft.scenes[state.configScene].enabled;
+  if (action === "toggle-sku-reminder") {
+    state.draft.skuReminder.enabled = !state.draft.skuReminder.enabled;
     state.previewHidden = false;
     render();
     return;
   }
-
-  if (action === "toggle-action") {
-    const type = button.dataset.type;
-    const scene = state.draft.scenes[state.configScene];
-    if (scene.actions[type] && Object.values(scene.actions).filter(Boolean).length === 1) {
-      showToast(t("cfg.previewNoActions"), "error");
-      return;
-    }
-    scene.actions[type] = !scene.actions[type];
+  if (action === "select-preview-scene") {
+    state.configPreviewScene = button.dataset.value;
     state.previewHidden = false;
     render();
     return;
   }
-
-  if (action === "move-action") {
-    moveAction(button.dataset.type, Number(button.dataset.direction));
-    return;
-  }
-
   if (action === "restore-default") {
     state.draft = deepClone(DEFAULT_CONFIG);
     state.draft.enabled = false;
-    state.configScene = "pay_register";
+    state.configPreviewScene = "registration";
     state.previewHidden = false;
     render();
     showToast(t("toast.restored"));
     return;
   }
-
   if (action === "save-config") {
     if (!validateDraft()) {
       showToast(t("toast.saveError"), "error");
@@ -1865,86 +1490,74 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
-
-  if (action === "open-c-end-preview") {
-    openDraftPreview(null);
-    return;
-  }
-
+  if (action === "open-c-end-preview") return openDraftPreview(null);
   if (action === "preview-close") {
     state.previewHidden = true;
     updateConfigPreview();
     return;
   }
-
   if (action === "preview-reopen") {
     state.previewHidden = false;
     updateConfigPreview();
     return;
   }
-
-  if (action === "preview-action") {
-    openDraftPreview(button.dataset.type);
-  }
+  if (action === "preview-action") return openDraftPreview(button.dataset.type);
 });
 
 document.addEventListener("input", (event) => {
-  const input = event.target;
-  if (input.dataset.copyField) {
-    const sceneId = state.configScene;
-    const key = input.dataset.copyField;
-    const copy = state.draft.copy[state.lang][sceneId];
-    if (Object.prototype.hasOwnProperty.call(copy, key)) {
-      copy[key] = input.value;
+  const el = event.target;
+  if (el.dataset.copyField && el.dataset.copyGroup) {
+    const group = el.dataset.copyGroup;
+    const target = group === "generic"
+      ? state.draft.generic.copies[state.draft.generic.type][state.lang]
+      : state.draft[group].copy[state.lang];
+    if (Object.prototype.hasOwnProperty.call(target, el.dataset.copyField)) {
+      target[el.dataset.copyField] = el.value;
       updateConfigPreview();
     }
     return;
   }
-  if (input.dataset.input === "phone") {
-    state.phone = input.value;
+  if (el.dataset.input === "phone") {
+    state.phone = el.value;
     state.formError = "";
+    state.engaged = true;
+    state.seenRegister = true;
     const ready = state.phone.replace(/\D/g, "").length >= 8;
-    const btn = input.closest(".register-card")?.querySelector(".code-btn");
+    const btn = el.closest(".register-card")?.querySelector(".code-btn");
     if (btn && !state.codeSent) btn.classList.toggle("is-ready", ready);
-    if (state.seenRegister !== true) {
-      state.seenRegister = true;
-      state.engaged = true;
-    }
-  } else if (input.dataset.input === "code") {
-    state.code = input.value;
+  } else if (el.dataset.input === "code") {
+    state.code = el.value;
     state.formError = "";
-  } else if (input.dataset.input === "required-terms") {
-    state.requiredTerms = input.checked;
-  } else if (input.dataset.input === "optional-terms") {
-    state.optionalTerms = input.checked;
+  } else if (el.dataset.input === "required-terms") {
+    state.requiredTerms = el.checked;
+  } else if (el.dataset.input === "optional-terms") {
+    state.optionalTerms = el.checked;
   }
 });
 
 document.addEventListener("change", (event) => {
-  const target = event.target;
-  if (target.matches && target.matches('select[data-role="scenario"]')) {
-    state.scenario = target.value;
+  const el = event.target;
+  if (el.matches && el.matches('select[data-role="scenario"]')) {
+    state.scenario = el.value;
     state.previewDraft = false;
     resetRuntime(false);
     render();
     return;
   }
-  if (target.matches && target.matches('select[data-role="config-sku"]')) {
-    state.draft.scenes.pay_plan.skuId = target.value === "twoWeek" ? "twoWeek" : "week";
+  if (el.matches && el.matches('select[data-role="generic-type"]')) {
+    state.draft.generic.type = ["none", "download", "kakao"].includes(el.value) ? el.value : "none";
     state.previewHidden = false;
     render();
   }
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") return;
-  if (state.overlayOpen) {
-    if (state.modalKind === "retention" && state.modalView === "home") state.dismissed = true;
-    state.overlayOpen = false;
-    state.modalKind = "retention";
-    state.modalView = "home";
-    render();
-  }
+  if (event.key !== "Escape" || !state.overlayOpen) return;
+  if (state.modalKind === "retention" && state.modalView === "home") state.dismissed = true;
+  state.overlayOpen = false;
+  state.modalKind = "retention";
+  state.modalView = "home";
+  render();
 });
 
 document.addEventListener("mouseout", (event) => {
@@ -1958,9 +1571,7 @@ document.addEventListener("mouseout", (event) => {
 });
 
 window.addEventListener("scroll", () => {
-  if (window.scrollY > 120 && state.tab === "consumer") {
-    state.engaged = true;
-  }
+  if (window.scrollY > 120 && state.tab === "consumer") state.engaged = true;
 }, { passive: true });
 
 resetRuntime(false);

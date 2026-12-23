@@ -688,6 +688,18 @@ img { display: block; max-width: 100%; }
     radial-gradient(circle at 95% 12%, rgba(255,255,255,.25), transparent 31%),
     linear-gradient(135deg, #ffc95b 0%, #ff7a18 100%);
 }
+.sheet-primary.is-download {
+  color: #1d3042;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(255,255,255,.8), transparent 30%),
+    linear-gradient(135deg, #eef6ff 0%, #dcecff 100%);
+}
+.sheet-primary.is-kakao {
+  color: #3a2800;
+  background:
+    radial-gradient(circle at 92% 12%, rgba(255,255,255,.65), transparent 30%),
+    linear-gradient(135deg, #fff7b5 0%, #fee500 100%);
+}
 .sheet-primary__pill {
   display: inline-flex;
   align-items: center;
@@ -700,6 +712,8 @@ img { display: block; max-width: 100%; }
   font-weight: 850;
 }
 .is-sku .sheet-primary__pill { color: #92420a; background: rgba(255,255,255,.82); }
+.is-download .sheet-primary__pill { color: #2864a3; background: rgba(255,255,255,.72); }
+.is-kakao .sheet-primary__pill { color: #5f4800; background: rgba(255,255,255,.72); }
 .sheet-primary h3 { margin: 9px 0 3px; font-size: 18px; font-weight: 850; letter-spacing: -.025em; }
 .sheet-primary p { max-width: 310px; margin: 0; font-size: 10px; line-height: 1.55; opacity: .82; }
 .sheet-primary__price { margin-top: 9px; font-size: 23px; font-weight: 850; letter-spacing: -.04em; }
@@ -721,6 +735,8 @@ img { display: block; max-width: 100%; }
   font-weight: 850;
 }
 .sheet-primary.is-resume .sheet-primary__btn { width: 100%; }
+.sheet-primary.is-download .sheet-primary__btn { color: #fff; background: #3778c2; box-shadow: 0 7px 16px rgba(55,120,194,.2); }
+.sheet-primary.is-kakao .sheet-primary__btn { color: #fee500; background: #371d00; box-shadow: 0 7px 16px rgba(80,55,0,.18); }
 .sheet-primary__btn svg { width: 15px; height: 15px; }
 .sheet-primary__art {
   position: absolute;
@@ -737,6 +753,13 @@ img { display: block; max-width: 100%; }
   transform: translateY(-50%) rotate(4deg);
 }
 .sheet-primary__art svg { width: 38px; height: 38px; }
+.sheet-primary__talk {
+  color: #fee500;
+  background: #371d00;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+}
 .sheet-secondary-list { display: grid; gap: 8px; margin-top: 9px; }
 .sheet-secondary-btn {
   display: flex;
