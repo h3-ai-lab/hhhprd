@@ -9,7 +9,7 @@ const I18N = {
     "a11y.workspace": "工作区",
     "a11y.language": "语言",
     "tab.consumer": "C 端体验",
-    "tab.config": "离场挽留配置",
+    "tab.config": "落地页配置",
     "scenario.label": "预览场景",
     "scenario.acq_register": "获客型 · 未完成注册",
     "scenario.acq_done": "获客型 · 注册完成",
@@ -113,16 +113,16 @@ const I18N = {
     "member.button": "下载 Dino AI App",
 
     "popup.kicker.registration": "离场前提醒",
-    "popup.kicker.sku": "继续完成当前选择",
+    "popup.kicker.sku": "推荐方案",
     "popup.kicker.download": "下载 Dino AI App",
     "popup.kicker.kakao": "添加 Kakao 官方账号",
     "popup.resumeBadge": "继续当前流程",
-    "popup.skuBadge": "已选择的方案",
+    "popup.skuBadge": "配置的 SKU",
     "popup.downloadBadge": "下载 App",
     "popup.kakaoBadge": "Kakao 官方账号",
     "popup.resumeKeeping": "已填写的手机号、验证码和条款状态会保留",
     "popup.registrationCard": "继续完成当前注册",
-    "popup.skuKeeping": "将保留当前 SKU、价格和优惠并继续原结算流程",
+    "popup.skuKeeping": "该 SKU 来自当前 LP 可用 SKU 配置，点击后将选中它并继续原结算流程",
     "popup.downloadBody": "使用当前设备继续学习并同步学习进度",
     "popup.kakaoBody": "接收课程更新、学习提醒和活动信息",
     "modal.close": "关闭弹窗",
@@ -152,9 +152,34 @@ const I18N = {
     "legal.marketingTitle": "营销信息接收同意",
     "legal.marketingBody": "选填同意后，可通过已授权渠道接收课程、活动和服务信息；可随时撤回，不影响正常注册与学习。",
 
-    "cfg.breadcrumb": "营销中心 / 落地页管理 / 离场挽留",
+    "cfg.breadcrumb": "营销中心 / 落地页管理 / 编辑落地页",
     "cfg.title": "离场挽留配置",
-    "cfg.subtitle": "配置四类独立弹窗：注册提醒、已选 SKU 提醒、下载 App 弹窗、Kakao 加好友弹窗。",
+    "cfg.subtitle": "在现有落地页编辑弹窗中配置四类独立弹窗，并随落地页一起保存。",
+    "cfg.listTitle": "落地页管理",
+    "cfg.addLanding": "新增落地页",
+    "cfg.editLanding": "编辑落地页",
+    "cfg.editSubtitle": "现有业务、渠道、皮肤、SKU 和优惠配置保持不变；离场挽留作为可折叠区域追加在下方。",
+    "cfg.cancel": "取消",
+    "cfg.saveChanges": "保存修改",
+    "cfg.close": "关闭",
+    "cfg.basicSection": "基础与商品配置",
+    "cfg.basicHint": "沿用现有落地页配置，本区域字段顺序和逻辑不变。",
+    "cfg.channelType": "渠道类型",
+    "cfg.channelTypeValue": "KOL",
+    "cfg.skin": "页面样式",
+    "cfg.skinValue": "KR_SKIN_J",
+    "cfg.skuConfig": "关联 SKU",
+    "cfg.skuConfigValue": "体验周包、月度方案、年度方案",
+    "cfg.discountConfig": "使用优惠",
+    "cfg.discountValue": "DINOU860",
+    "cfg.retentionSection": "离场挽留",
+    "cfg.retentionSummaryOff": "未开启",
+    "cfg.retentionSummaryOn": "已开启 {count} 项：{items}",
+    "cfg.expand": "展开",
+    "cfg.collapse": "收起",
+    "cfg.pageTypePayment": "支付型",
+    "cfg.pageTypeAcquisition": "获客型",
+    "cfg.pageTypeHint": "获客型隐藏并停用 SKU 提醒，已保存文案保留。",
     "cfg.preview": "预览",
     "cfg.save": "保存",
     "cfg.resetDefault": "恢复默认",
@@ -174,8 +199,10 @@ const I18N = {
     "cfg.masterDesc": "关闭后保留现有配置，但 C 端不会展示任何离场弹窗。",
     "cfg.registrationTitle": "未完成注册提醒",
     "cfg.registrationDesc": "获客型和支付型注册页通用，提示继续完成注册。",
-    "cfg.skuTitle": "已选 SKU 提醒",
-    "cfg.skuDesc": "只提醒用户当前已选且属于当前 LP 已关联 SKU 的方案，不展示其他 SKU。",
+    "cfg.skuTitle": "SKU 提醒",
+    "cfg.skuDesc": "离场时提醒运营配置的 SKU；候选枚举只来自当前 LP 可用 SKU，用户未选时也展示该配置值。",
+    "cfg.skuReminderSelect": "提醒 SKU",
+    "cfg.skuReminderHint": "候选只来自当前 LP 可用 SKU；不可新增、自动推断或跨 LP 引用。",
     "cfg.downloadTitle": "下载 App 弹窗",
     "cfg.downloadDesc": "独立的 App 下载弹窗，用于已完成注册且尚未选择 SKU 的用户。",
     "cfg.kakaoTitle": "Kakao 加好友弹窗",
@@ -211,7 +238,7 @@ const I18N = {
     "a11y.workspace": "Workspace",
     "a11y.language": "Language",
     "tab.consumer": "C-end preview",
-    "tab.config": "Exit retention setup",
+    "tab.config": "Landing page setup",
     "scenario.label": "Preview scenario",
     "scenario.acq_register": "Acquisition · Registration incomplete",
     "scenario.acq_done": "Acquisition · Registered",
@@ -315,16 +342,16 @@ const I18N = {
     "member.button": "Download the Dino AI App",
 
     "popup.kicker.registration": "Before you leave",
-    "popup.kicker.sku": "Finish your current selection",
+    "popup.kicker.sku": "Recommended plan",
     "popup.kicker.download": "Download the Dino AI App",
     "popup.kicker.kakao": "Add the Kakao official account",
     "popup.resumeBadge": "Continue the current flow",
-    "popup.skuBadge": "Selected plan",
+    "popup.skuBadge": "Configured SKU",
     "popup.downloadBadge": "Download App",
     "popup.kakaoBadge": "Kakao official account",
     "popup.resumeKeeping": "Your phone number, code, and consent choices stay in place",
     "popup.registrationCard": "Finish the current registration",
-    "popup.skuKeeping": "Your selected SKU, price, and offer stay in place for the existing checkout",
+    "popup.skuKeeping": "This SKU comes from the current LP configuration. Clicking selects it and continues through its existing checkout.",
     "popup.downloadBody": "Continue learning on this device with progress kept in sync",
     "popup.kakaoBody": "Receive course updates, learning reminders, and campaign information",
     "modal.close": "Close modal",
@@ -354,9 +381,34 @@ const I18N = {
     "legal.marketingTitle": "Marketing consent",
     "legal.marketingBody": "Optional consent allows course, campaign, and service messages through authorized channels. It can be withdrawn at any time without affecting registration or learning.",
 
-    "cfg.breadcrumb": "Marketing Center / Landing pages / Exit retention",
+    "cfg.breadcrumb": "Marketing Center / Landing pages / Edit landing page",
     "cfg.title": "Exit retention setup",
-    "cfg.subtitle": "Configure four separate popups: registration reminder, selected-SKU reminder, download App popup, and Kakao add-friend popup.",
+    "cfg.subtitle": "Configure four separate popups inside the existing landing-page edit modal and save them with the landing page.",
+    "cfg.listTitle": "Landing page management",
+    "cfg.addLanding": "New landing page",
+    "cfg.editLanding": "Edit landing page",
+    "cfg.editSubtitle": "Existing business, channel, skin, SKU, and offer settings stay unchanged. Exit retention is added as a collapsible section below.",
+    "cfg.cancel": "Cancel",
+    "cfg.saveChanges": "Save changes",
+    "cfg.close": "Close",
+    "cfg.basicSection": "Basic and product settings",
+    "cfg.basicHint": "Existing landing-page settings, field order, and behavior remain unchanged.",
+    "cfg.channelType": "Channel type",
+    "cfg.channelTypeValue": "KOL",
+    "cfg.skin": "Page skin",
+    "cfg.skinValue": "KR_SKIN_J",
+    "cfg.skuConfig": "Linked SKUs",
+    "cfg.skuConfigValue": "7-day pack, Monthly plan, Annual plan",
+    "cfg.discountConfig": "Use offer",
+    "cfg.discountValue": "DINOU860",
+    "cfg.retentionSection": "Exit retention",
+    "cfg.retentionSummaryOff": "Off",
+    "cfg.retentionSummaryOn": "{count} enabled: {items}",
+    "cfg.expand": "Expand",
+    "cfg.collapse": "Collapse",
+    "cfg.pageTypePayment": "Payment",
+    "cfg.pageTypeAcquisition": "Acquisition",
+    "cfg.pageTypeHint": "SKU reminder is hidden and disabled for acquisition pages; saved copy is kept.",
     "cfg.preview": "Preview",
     "cfg.save": "Save",
     "cfg.resetDefault": "Restore defaults",
@@ -376,8 +428,10 @@ const I18N = {
     "cfg.masterDesc": "When off, settings remain saved but no exit popup is shown on the C-end page.",
     "cfg.registrationTitle": "Incomplete-registration reminder",
     "cfg.registrationDesc": "Used by both acquisition and payment registration pages to remind the user to finish registration.",
-    "cfg.skuTitle": "Selected-SKU reminder",
-    "cfg.skuDesc": "Only reminds the user of the currently selected SKU already linked to this LP. No other SKU is offered.",
+    "cfg.skuTitle": "SKU reminder",
+    "cfg.skuDesc": "Shows the SKU configured by operations on exit. Candidates come only from SKUs available on this LP, even when the user has not selected one.",
+    "cfg.skuReminderSelect": "Reminder SKU",
+    "cfg.skuReminderHint": "Candidates come only from SKUs available on this LP. No new, inferred, or cross-LP SKU can be added.",
     "cfg.downloadTitle": "Download App popup",
     "cfg.downloadDesc": "A separate App download popup for registered users who have not selected a SKU.",
     "cfg.kakaoTitle": "Kakao add-friend popup",
@@ -417,6 +471,8 @@ const ICONS = {
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  chevronDown: '<path d="m6 9 6 6 6-6"/>',
+  chevronUp: '<path d="m18 15-6-6-6 6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   circleCheck: '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.3 2.3 4.7-5"/>',
@@ -462,16 +518,17 @@ const DEFAULT_CONFIG = {
   },
   skuReminder: {
     enabled: true,
+    skuId: "year",
     copy: {
       zh: {
-        title: "还没完成支付，继续刚才选择的方案？",
-        subtitle: "当前选择的 SKU、价格和优惠仍然保留，可以继续完成支付。",
-        cta: "继续完成当前 SKU"
+        title: "还没决定？看看这个学习方案",
+        subtitle: "方案、价格和优惠以当前实时报价为准，可以继续完成购买。",
+        cta: "选择并继续"
       },
       en: {
-        title: "Finish the plan you just selected?",
-        subtitle: "Your selected SKU, price, and offer are still here. Continue to complete payment.",
-        cta: "Continue with selected SKU"
+        title: "Still deciding? Take a look at this plan",
+        subtitle: "The plan, price, and offer follow the live quote. Continue when ready.",
+        cta: "Choose and continue"
       }
     }
   },
@@ -544,7 +601,10 @@ const state = {
   configPreviewScene: "registration",
   forcedPopupType: null,
   previewDraft: false,
-  previewHidden: false
+  previewHidden: false,
+  accountModalOpen: true,
+  accountPageType: "payment",
+  retentionExpanded: true
 };
 
 function deepClone(value) {
@@ -571,6 +631,7 @@ function normalizeConfig(saved) {
   }
   if (saved.skuReminder) {
     out.skuReminder.enabled = typeof saved.skuReminder.enabled === "boolean" ? saved.skuReminder.enabled : out.skuReminder.enabled;
+    if (LP_ASSOCIATED_SKUS.includes(saved.skuReminder.skuId)) out.skuReminder.skuId = saved.skuReminder.skuId;
     normalizeCopy(out.skuReminder.copy, saved.skuReminder.copy);
   }
   ["download", "kakao"].forEach((type) => {
@@ -662,16 +723,17 @@ function resolvePopup(config, meta, selectedPlan = state.selectedPlan, forcedTyp
   if (meta.stage === "register" && config.registration.enabled) {
     return { type: "registration", copy: copyFor(config, "registration") };
   }
-  if (meta.stage === "plan" && selectedSkuIsValid(selectedPlan)) {
-    if (!config.skuReminder.enabled) return null;
-    return { type: "sku", skuId: selectedPlan, sku: planInfo(selectedPlan), copy: copyFor(config, "skuReminder") };
+  if (meta.stage === "plan" && forcedType && ["download", "kakao"].includes(forcedType)) {
+    return config[forcedType].enabled
+      ? { type: forcedType, copy: copyFor(config, forcedType) }
+      : null;
   }
-  if (meta.stage === "plan" && !selectedPlan) {
-    if (forcedType && ["download", "kakao"].includes(forcedType)) {
-      return config[forcedType].enabled
-        ? { type: forcedType, copy: copyFor(config, forcedType) }
-        : null;
-    }
+  if (meta.stage === "plan" && config.skuReminder.enabled) {
+    const skuId = config.skuReminder.skuId;
+    if (!LP_ASSOCIATED_SKUS.includes(skuId)) return null;
+    return { type: "sku", skuId, sku: planInfo(skuId), copy: copyFor(config, "skuReminder") };
+  }
+  if (meta.stage === "plan") {
     const enabled = ["download", "kakao"].filter((type) => config[type].enabled);
     if (!enabled.length) return null;
     const type = enabled.length === 1 ? enabled[0] : config.otherPopupPriority;
@@ -1056,7 +1118,7 @@ function renderPreviewPanel() {
       </div>
       <div style="padding:9px 12px;border-bottom:1px solid var(--admin-line)">
         <div class="scene-tabs" role="tablist" aria-label="${esc(t("cfg.previewTitle"))}">
-          ${["registration", "sku", "download", "kakao"].map((id) => `<button type="button" class="scene-tab ${state.configPreviewScene === id ? "active" : ""}" data-action="select-preview-scene" data-value="${id}" role="tab" aria-selected="${state.configPreviewScene === id}">${esc(t(`cfg.preview.${id}`))}</button>`).join("")}
+          ${["registration", ...(state.accountPageType === "payment" ? ["sku"] : []), "download", "kakao"].map((id) => `<button type="button" class="scene-tab ${state.configPreviewScene === id ? "active" : ""}" data-action="select-preview-scene" data-value="${id}" role="tab" aria-selected="${state.configPreviewScene === id}">${esc(t(`cfg.preview.${id}`))}</button>`).join("")}
         </div>
       </div>
       <div class="preview-canvas">${body}</div>
@@ -1073,7 +1135,7 @@ function copyFormHtml(group) {
     </div>`;
 }
 
-function renderConfig() {
+function renderConfigLegacy() {
   const config = state.draft;
   const bothPopupsEnabled = config.download.enabled && config.kakao.enabled;
   return `
@@ -1174,6 +1236,123 @@ function renderConfig() {
   `;
 }
 
+function renderLpListPage() {
+  const rows = [
+    { name: t("cfg.lpNameValue"), type: t("cfg.pageTypePayment"), channel: t("cfg.channelValue"), skin: t("cfg.templateValue") },
+    { name: "Dino Max · 获客页", type: t("cfg.pageTypeAcquisition"), channel: "KR-META-82A1", skin: "KR_SKIN_A" }
+  ];
+  return `
+    <div class="lp-admin-list-page">
+      <div class="lp-admin-list-head">
+        <div><div class="breadcrumb">${esc(t("cfg.breadcrumb"))}</div><h1>${esc(t("cfg.listTitle"))}</h1></div>
+        <button type="button" class="admin-btn primary" data-action="open-account-modal">${icon("save", 15)} ${esc(t("cfg.addLanding"))}</button>
+      </div>
+      <div class="lp-admin-table">
+        <div class="lp-admin-table-head"><span>${esc(t("cfg.lpName"))}</span><span>${esc(t("cfg.pageType"))}</span><span>${esc(t("cfg.channel"))}</span><span>${esc(t("cfg.skin"))}</span><span></span></div>
+        ${rows.map((row) => `<div class="lp-admin-table-row"><strong>${esc(row.name)}</strong><span>${esc(row.type)}</span><span>${esc(row.channel)}</span><span>${esc(row.skin)}</span><button type="button" class="admin-btn" data-action="open-account-modal">${esc(t("cfg.editLanding"))}</button></div>`).join("")}
+      </div>
+    </div>`;
+}
+
+function renderConfig() {
+  if (!state.accountModalOpen) return renderLpListPage();
+  const config = state.draft;
+  const bothPopupsEnabled = config.download.enabled && config.kakao.enabled;
+  const isPayment = state.accountPageType === "payment";
+  const enabledItems = [];
+  if (config.registration.enabled) enabledItems.push(t("cfg.registrationTitle"));
+  if (isPayment && config.skuReminder.enabled) enabledItems.push(t("cfg.skuTitle"));
+  if (config.download.enabled) enabledItems.push(t("cfg.downloadTitle"));
+  if (config.kakao.enabled) enabledItems.push(t("cfg.kakaoTitle"));
+  const summary = config.enabled && enabledItems.length
+    ? t("cfg.retentionSummaryOn", { count: enabledItems.length, items: enabledItems.join(state.lang === "zh" ? "、" : ", ") })
+    : t("cfg.retentionSummaryOff");
+  const skuOptions = LP_ASSOCIATED_SKUS.map((id) =>
+    `<option value="${id}" ${config.skuReminder.skuId === id ? "selected" : ""}>${esc(t(`plan.${id}.name`))} · ${esc(t(`plan.${id}.price`))} / ${esc(t(`plan.${id}.period`))}</option>`
+  ).join("");
+
+  const retentionCards = `
+    <div class="config-card">
+      <div class="switch-line">
+        <div class="switch-copy"><strong>${esc(t("cfg.masterTitle"))}</strong><span>${esc(t("cfg.masterDesc"))}</span></div>
+        <button type="button" class="switch${config.enabled ? " on" : ""}" data-action="toggle-master" role="switch" aria-checked="${config.enabled}" aria-label="${esc(t("cfg.masterTitle"))}"></button>
+      </div>
+    </div>
+    <div class="config-card">
+      <div class="config-card-head"><div><h2>${esc(t("cfg.registrationTitle"))}</h2><p>${esc(t("cfg.registrationDesc"))}</p></div><button type="button" class="switch${config.registration.enabled ? " on" : ""}" data-action="toggle-registration" role="switch" aria-checked="${config.registration.enabled}" aria-label="${esc(t("cfg.registrationTitle"))}"></button></div>
+      ${copyFormHtml("registration")}
+    </div>
+    ${isPayment ? `
+      <div class="config-card">
+        <div class="config-card-head"><div><h2>${esc(t("cfg.skuTitle"))}</h2><p>${esc(t("cfg.skuDesc"))}</p></div><button type="button" class="switch${config.skuReminder.enabled ? " on" : ""}" data-action="toggle-sku-reminder" role="switch" aria-checked="${config.skuReminder.enabled}" aria-label="${esc(t("cfg.skuTitle"))}"></button></div>
+        <div class="field">
+          <label for="sku-reminder-select">${esc(t("cfg.skuReminderSelect"))}</label>
+          <select id="sku-reminder-select" class="action-select" data-role="config-sku-reminder" style="max-width:100%;min-height:36px">${skuOptions}</select>
+          <span class="field-hint">${esc(t("cfg.skuReminderHint"))}</span>
+        </div>
+        <div style="height:12px"></div>
+        ${copyFormHtml("skuReminder")}
+      </div>` : ""}
+    ${bothPopupsEnabled ? `
+      <div class="config-card">
+        <div class="config-card-head"><div><h2>${esc(t("cfg.priorityTitle"))}</h2><p>${esc(t("cfg.priorityDesc"))}</p></div></div>
+        <div class="field"><label for="other-priority">${esc(t("cfg.priorityTitle"))}</label><select id="other-priority" data-role="other-priority" class="action-select" style="max-width:100%;min-height:36px"><option value="download" ${config.otherPopupPriority === "download" ? "selected" : ""}>${esc(t("cfg.priority.download"))}</option><option value="kakao" ${config.otherPopupPriority === "kakao" ? "selected" : ""}>${esc(t("cfg.priority.kakao"))}</option></select></div>
+      </div>` : ""}
+    <div class="config-card">
+      <div class="config-card-head"><div><h2>${esc(t("cfg.downloadTitle"))}</h2><p>${esc(t("cfg.downloadDesc"))}</p></div><button type="button" class="switch${config.download.enabled ? " on" : ""}" data-action="toggle-download" role="switch" aria-checked="${config.download.enabled}" aria-label="${esc(t("cfg.downloadTitle"))}"></button></div>
+      ${copyFormHtml("download")}
+    </div>
+    <div class="config-card">
+      <div class="config-card-head"><div><h2>${esc(t("cfg.kakaoTitle"))}</h2><p>${esc(t("cfg.kakaoDesc"))}</p></div><button type="button" class="switch${config.kakao.enabled ? " on" : ""}" data-action="toggle-kakao" role="switch" aria-checked="${config.kakao.enabled}" aria-label="${esc(t("cfg.kakaoTitle"))}"></button></div>
+      ${copyFormHtml("kakao")}
+    </div>`;
+
+  return `
+    <div class="lp-edit-stage">
+      <section class="lp-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="lp-edit-title">
+        <div class="lp-edit-head">
+          <div>
+            <div class="breadcrumb">${esc(t("cfg.breadcrumb"))}</div>
+            <h1 id="lp-edit-title">${esc(t("cfg.editLanding"))}</h1>
+            <p>${esc(t("cfg.editSubtitle"))}</p>
+          </div>
+          <button type="button" class="sheet-close" style="position:static" data-action="close-account-modal" aria-label="${esc(t("cfg.close"))}">${icon("x", 16)}</button>
+        </div>
+
+        <div class="lp-edit-body">
+          <section class="lp-existing-section">
+            <div class="lp-section-head"><div><h2>${esc(t("cfg.basicSection"))}</h2><p>${esc(t("cfg.basicHint"))}</p></div><span class="meta-chip">LP-5KSUF2A2GL</span></div>
+            <div class="lp-edit-grid">
+              <div class="lp-edit-field"><label>${esc(t("cfg.lpName"))}</label><input disabled value="${esc(t("cfg.lpNameValue"))}"></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.businessLine"))}</label><input disabled value="${esc(t("cfg.businessValue"))}"></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.channelType"))}</label><input disabled value="${esc(t("cfg.channelTypeValue"))}"></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.channel"))}</label><input disabled value="${esc(t("cfg.channelValue"))}"></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.pageType"))}</label><select data-role="account-page-type"><option value="payment" ${isPayment ? "selected" : ""}>${esc(t("cfg.pageTypePayment"))}</option><option value="acquisition" ${!isPayment ? "selected" : ""}>${esc(t("cfg.pageTypeAcquisition"))}</option></select></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.skin"))}</label><input disabled value="${esc(t("cfg.skinValue"))}"></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.skuConfig"))}</label><input disabled value="${esc(t("cfg.skuConfigValue"))}"></div>
+              <div class="lp-edit-field"><label>${esc(t("cfg.discountConfig"))}</label><input disabled value="${esc(t("cfg.discountValue"))}"></div>
+            </div>
+            <p class="field-hint" style="margin:10px 0 0">${esc(t("cfg.pageTypeHint"))}</p>
+          </section>
+
+          <section class="lp-retention-section">
+            <button type="button" class="lp-retention-toggle" data-action="toggle-retention-section" aria-expanded="${state.retentionExpanded}">
+              <span class="lp-retention-icon">${icon(state.retentionExpanded ? "chevronUp" : "chevronDown", 17)}</span>
+              <span><strong>${esc(t("cfg.retentionSection"))}</strong><small>${esc(summary)}</small></span>
+              <span class="meta-chip">${esc(t(state.retentionExpanded ? "cfg.collapse" : "cfg.expand"))}</span>
+            </button>
+            ${state.retentionExpanded ? `<div class="lp-retention-body"><div class="config-column">${retentionCards}</div><div class="preview-column"><div id="config-preview-panel">${renderPreviewPanel()}</div></div></div>` : ""}
+          </section>
+        </div>
+
+        <div class="lp-modal-footer">
+          <button type="button" class="admin-btn ghost" data-action="restore-default">${icon("reset", 15)} ${esc(t("cfg.resetDefault"))}</button>
+          <div style="display:flex;gap:8px"><button type="button" class="admin-btn" data-action="close-account-modal">${esc(t("cfg.cancel"))}</button><button type="button" class="admin-btn primary" data-action="save-config">${icon("save", 15)} ${esc(t("cfg.saveChanges"))}</button></div>
+        </div>
+      </section>
+    </div>`;
+}
+
 function render() {
   renderSurfaceBar();
   document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
@@ -1246,7 +1425,7 @@ function openDraftPreview(actionType = null) {
   else if (state.configPreviewScene === "sku") state.scenario = "pay_sku";
   else state.scenario = "pay_plan";
   resetRuntime(false);
-  if (state.configPreviewScene === "sku") state.selectedPlan = "year";
+  if (state.configPreviewScene === "sku") state.selectedPlan = state.draft.skuReminder.skuId || "year";
   if (["download", "kakao"].includes(state.configPreviewScene)) {
     state.selectedPlan = null;
     state.forcedPopupType = state.configPreviewScene;
@@ -1261,7 +1440,7 @@ function openDraftPreview(actionType = null) {
       setTimeout(focusFirstMissing, 0);
     } else if (actionType === "sku") {
       state.scenario = "pay_checkout";
-      state.selectedPlan = state.selectedPlan || "year";
+      state.selectedPlan = state.draft.skuReminder.skuId || state.selectedPlan || "year";
       state.overlayOpen = false;
       render();
     } else {
@@ -1290,7 +1469,10 @@ function validateDraft() {
   const config = state.draft;
   if (!config.enabled) return true;
   if (config.registration.enabled && !validateCopy("registration")) return false;
-  if (config.skuReminder.enabled && !validateCopy("skuReminder")) return false;
+  if (state.accountPageType === "payment" && config.skuReminder.enabled) {
+    if (!LP_ASSOCIATED_SKUS.includes(config.skuReminder.skuId)) return false;
+    if (!validateCopy("skuReminder")) return false;
+  }
   if (config.download.enabled && !validateCopy("download")) return false;
   if (config.kakao.enabled && !validateCopy("kakao")) return false;
   return true;
@@ -1318,6 +1500,9 @@ document.addEventListener("click", (event) => {
       state.draft = deepClone(state.config);
       state.configPreviewScene = "registration";
       state.previewHidden = false;
+      state.accountModalOpen = true;
+      state.accountPageType = ["acq_register", "acq_done"].includes(state.scenario) ? "acquisition" : "payment";
+      state.retentionExpanded = true;
     }
     render();
     return;
@@ -1419,6 +1604,7 @@ document.addEventListener("click", (event) => {
     } else if (type === "sku") {
       state.overlayOpen = false;
       state.scenario = "pay_checkout";
+      state.selectedPlan = activeConfig().skuReminder.skuId || "year";
       render();
     } else if (type === "download") {
       state.modalView = "app";
@@ -1517,11 +1703,31 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
+  if (action === "open-account-modal") {
+    state.draft = deepClone(state.config);
+    state.accountModalOpen = true;
+    state.retentionExpanded = true;
+    state.previewHidden = false;
+    render();
+    return;
+  }
+  if (action === "close-account-modal") {
+    state.draft = deepClone(state.config);
+    state.accountModalOpen = false;
+    render();
+    return;
+  }
+  if (action === "toggle-retention-section") {
+    state.retentionExpanded = !state.retentionExpanded;
+    render();
+    return;
+  }
   if (action === "restore-default") {
     state.draft = deepClone(DEFAULT_CONFIG);
     state.draft.enabled = false;
     state.configPreviewScene = "registration";
     state.previewHidden = false;
+    state.retentionExpanded = true;
     render();
     showToast(t("toast.restored"));
     return;
@@ -1533,6 +1739,7 @@ document.addEventListener("click", (event) => {
     }
     state.config = deepClone(state.draft);
     state.previewDraft = false;
+    state.accountModalOpen = false;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state.config));
     showToast(t("toast.saved"));
     render();
@@ -1592,6 +1799,20 @@ document.addEventListener("change", (event) => {
   }
   if (el.matches && el.matches('select[data-role="other-priority"]')) {
     state.draft.otherPopupPriority = el.value === "download" ? "download" : "kakao";
+    state.previewHidden = false;
+    render();
+    return;
+  }
+  if (el.matches && el.matches('select[data-role="account-page-type"]')) {
+    state.accountPageType = el.value === "acquisition" ? "acquisition" : "payment";
+    if (state.accountPageType === "acquisition" && state.configPreviewScene === "sku") {
+      state.configPreviewScene = "registration";
+    }
+    render();
+    return;
+  }
+  if (el.matches && el.matches('select[data-role="config-sku-reminder"]')) {
+    state.draft.skuReminder.skuId = LP_ASSOCIATED_SKUS.includes(el.value) ? el.value : state.draft.skuReminder.skuId;
     state.previewHidden = false;
     render();
   }
