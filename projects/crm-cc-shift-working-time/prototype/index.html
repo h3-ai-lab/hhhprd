@@ -244,6 +244,16 @@
       font-size: 11px;
       line-height: 1.65;
     }
+    .fallback-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+    .fallback-card {
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .fallback-card.highlight { border-color: #a9c3f2; background: #f4f8ff; }
+    .fallback-card strong { display: block; font-size: 13px; }
+    .fallback-card p { margin: 6px 0 0; color: var(--muted); font-size: 11px; line-height: 1.65; }
     .toolbar {
       display: flex;
       align-items: center;
@@ -408,7 +418,7 @@
       .panel-head { align-items: flex-start; }
     }
     @media (max-width: 520px) {
-      .context-card, .summary-grid { grid-template-columns: 1fr; }
+      .context-card, .summary-grid, .fallback-grid { grid-template-columns: 1fr; }
       .context-card .field:last-child, .summary-card:first-child { grid-column: auto; }
       .topbar-right .language-switch { margin-left: 0; }
       .breadcrumb { display: none; }
@@ -475,6 +485,29 @@
 
         <section class="panel" id="default-shift-panel"></section>
 
+        <section class="panel" id="all-leave-panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title" data-i18n="allLeaveTitle">全员休假时的线索分配</div>
+              <div class="panel-sub" data-i18n="allLeaveSub">仅适用于新线索自动分配，不改变休假记录与计时状态。</div>
+            </div>
+            <span class="status-pill enabled" data-i18n="fallbackStatus">按权重继续分配</span>
+          </div>
+          <div class="panel-body">
+            <div class="fallback-grid">
+              <article class="fallback-card">
+                <strong data-i18n="hasAvailableTitle">存在未休假合格 CC</strong>
+                <p data-i18n="hasAvailableDesc">沿用原规则排除整日休假 CC，在其余合格候选中按现有权重分配。</p>
+              </article>
+              <article class="fallback-card highlight">
+                <strong data-i18n="allLeaveCaseTitle">全员整日休假</strong>
+                <p data-i18n="allLeaveCaseDesc">当前自动分配范围内原本符合条件的 CC 全部休假时，临时忽略休假过滤，仍按现有权重自动分配。</p>
+              </article>
+            </div>
+            <div class="hint" data-i18n="fallbackBoundary">兜底不扩大原候选范围：停用、岗位不符、范围外、权重为 0 等仍排除；人工分配、批量分配、预约二次分配及自动调库/流转不适用。</div>
+          </div>
+        </section>
+
         <div class="toolbar" style="margin-top:14px">
           <div class="search-wrap">
             <span class="search-icon">⌕</span>
@@ -536,6 +569,14 @@
         breakPeriods: "班内休息",
         noBreaks: "无班内休息",
         effectiveTimeHint: "仅有效工作时间计入“2 小时未外呼”和自动调库/流转计时；下班、班内休息、非工作日和整日休假期间暂停计时。",
+        allLeaveTitle: "全员休假时的线索分配",
+        allLeaveSub: "仅适用于新线索自动分配，不改变休假记录与计时状态。",
+        fallbackStatus: "按权重继续分配",
+        hasAvailableTitle: "存在未休假合格 CC",
+        hasAvailableDesc: "沿用原规则排除整日休假 CC，在其余合格候选中按现有权重分配。",
+        allLeaveCaseTitle: "全员整日休假",
+        allLeaveCaseDesc: "当前自动分配范围内原本符合条件的 CC 全部休假时，临时忽略休假过滤，仍按现有权重自动分配。",
+        fallbackBoundary: "兜底不扩大原候选范围：停用、岗位不符、范围外、权重为 0 等仍排除；人工分配、批量分配、预约二次分配及自动调库/流转不适用。",
         searchCc: "搜索 CC 姓名或邮箱",
         teamFilter: "所属团队",
         allTeams: "全部团队",
@@ -623,6 +664,14 @@
         breakPeriods: "Breaks",
         noBreaks: "No breaks",
         effectiveTimeHint: "Only effective working time counts toward the 2-hour no-outbound timer and automatic recycling/routing timers. Timers pause during off-hours, breaks, non-working days, and full-day leave.",
+        allLeaveTitle: "Lead allocation when everyone is on leave",
+        allLeaveSub: "Applies only to automatic new-lead allocation; leave records and timer states are unchanged.",
+        fallbackStatus: "Continue with weights",
+        hasAvailableTitle: "A qualified CC is not on leave",
+        hasAvailableDesc: "Keep the existing rule: exclude CCs on full-day leave and allocate among the remaining qualified candidates by existing weights.",
+        allLeaveCaseTitle: "All qualified CCs are on leave",
+        allLeaveCaseDesc: "When every otherwise qualified CC in the current allocation scope is on full-day leave, ignore the leave filter for this allocation and assign by existing weights.",
+        fallbackBoundary: "The fallback does not widen the original candidate scope: disabled, wrong-position, out-of-scope, or zero-weight CCs remain excluded. Manual, bulk, appointment-handoff, and recycling/routing rules do not use this fallback.",
         searchCc: "Search CC name or email",
         teamFilter: "Team",
         allTeams: "All teams",

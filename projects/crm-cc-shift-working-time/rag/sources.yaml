@@ -24,3 +24,8 @@ sources:
     observed_at: 2026-12-14
     purpose: 确认角色、组织数据范围和操作审计边界
     priority: high
+  - id: sales002-all-leave-fallback-20261223
+    type: user_requirement
+    observed_at: 2026-12-23
+    purpose: 二期优化——某业务日全员休息时，线索仍按权重自动分配
+    priority: authoritative
