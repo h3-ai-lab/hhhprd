@@ -4,6 +4,13 @@ sources:
     url: codex://threads/01a29c64-b3aa-7750-993f-f71dfda02062
     purpose: 离场场景、SKU 与文案配置、点击归因三项核心范围
     priority: authoritative
+  - id: kr-skin-j-reference
+    url: https://test-kr.mydinoai.com/lp/login/?channel=KR-KOL-66WX53&lp_type=104&tem_id=KR_SKIN_J&lp_id=LP-5KSUF2A2GL&promo_code=DINOU860
+    purpose: 2026-12-23 参考落地页真实结构、注册卡、手机号与验证码、条款、Kakao 和注册后场景
+    priority: authoritative
+  - id: kr-skin-j-runtime-config
+    purpose: 2026-12-23 从参考页面公开运行时配置核对到 pageType=pay、lpType=104、afterRegisterAction=sku_promo_pay、loginOrder、thirdPartyLogins、ctaStyle 和注册前后场景
+    priority: authoritative
   - id: lp-promo-prd
     path: ../../../projects/lp-promo-code-entry-visibility/prd/PRD.md
     purpose: 支付型落地页、会员资格、服务端报价和优惠口径参考
