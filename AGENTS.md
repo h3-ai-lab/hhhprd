@@ -48,3 +48,11 @@
 - Before delivery, verify prototype closure in both languages: every visible control must respond, every entry must reach and return from a complete flow, core success and failure paths must be traversable, all business-line/source/status/role/filter/action enums must be complete, and multi-entry functions must be tested from every entry point. Remove any visible feature that cannot be operated end to end.
 - Open directly on the operational page users will use.
 - Keep explanations in the PRD; use `shared/skills/crm-prototype-authoring/SKILL.md` for prototypes.
+
+## Training handbook rules
+
+- When creating or updating a training handbook for launched features, follow `shared/skills/crm-training-handbook-authoring/SKILL.md`.
+- Cover only capabilities confirmed as launched. Do not infer final product behavior from a requirement title, planned roadmap, meeting suggestion, or chat comment alone.
+- Use the table structure that matches the request: `需求 | 培训讲解` for functional training or `需求描述 | 简介 | 最核心的一张图` for a weekly release handbook unless the user or existing handbook specifies another structure.
+- Use product screenshots only from the environment and language designated by the user. If no suitable screenshot exists, a clearly identified mechanism diagram may be used. Do not mix production, test, and prototype screenshots or expose unnecessary personal data.
+- When updating an existing Lark handbook, read it first, locate it by exact title, and preserve its existing structure, screenshots, and manual additions. Append or apply targeted edits unless the user explicitly asks to replace the whole document.
