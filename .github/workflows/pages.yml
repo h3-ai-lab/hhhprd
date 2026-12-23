@@ -58,6 +58,7 @@ jobs:
           test -f hhhprd-site/prd-lead-response-sla-touch.html
           test -f hhhprd-site/prd-lp-promo-code-entry-visibility.html
           test -f hhhprd-site/prd-lp-youtube-video-playback.html
+          test -f hhhprd-site/prd-lp-exit-retention-modal.html
           test -f hhhprd-site/prd-crm-lead-import-cc-assignment.html
           test -f hhhprd-site/prd-crm-cc-followup-workbench.html
           test -f hhhprd-site/prd-crm-cc-work-summary-notifications.html
@@ -119,6 +120,7 @@ jobs:
           cp hhhprd-site/prd-lead-response-sla-touch.html public/prd-lead-response-sla-touch.html
           cp hhhprd-site/prd-lp-promo-code-entry-visibility.html public/prd-lp-promo-code-entry-visibility.html
           cp hhhprd-site/prd-lp-youtube-video-playback.html public/prd-lp-youtube-video-playback.html
+          cp hhhprd-site/prd-lp-exit-retention-modal.html public/prd-lp-exit-retention-modal.html
           cp hhhprd-site/prd-crm-lead-import-cc-assignment.html public/prd-crm-lead-import-cc-assignment.html
           cp hhhprd-site/prd-crm-priority-touch-workbench.html public/prd-crm-priority-touch-workbench.html
           cp -R projects/. public/projects/

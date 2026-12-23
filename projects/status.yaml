@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-21
-source: "恢复 CC GMV目标与休假配置，并新增 CC班次与工作时间规则项目"
+updated_at: 2026-12-23
+source: "新增 Landing Page 离场挽留弹窗项目"
 projects:
+  - id: LP-RETENTION-001
+    slug: lp-exit-retention-modal
+    name: Landing Page 离场挽留弹窗
+    status: 待上传
+    lark_url: null
   - id: REQ-SALES-001
     slug: crm-gmv-target-attendance
     name: CC GMV目标与休假配置

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Landing Page 离场挽留弹窗 · PRD</title>
+  <style>
+    :root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--muted:#667085;--line:#dfe5ec;--blue:#2563eb}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    main{max-width:1040px;margin:0 auto;padding:42px 24px 80px}article{background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:34px}h2,h3,h4{line-height:1.35}
+    h2{font-size:28px;margin:0 0 20px}h3{font-size:21px;margin:30px 0 10px}h4{font-size:17px;margin:22px 0 8px}
+    p{margin:10px 0}a{color:var(--blue)}table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+    th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#f7f9fc}
+    blockquote{margin:12px 0;padding:10px 14px;background:#fff8e8;border-left:3px solid #d4941e}
+    code{background:#f1f4f8;padding:1px 5px;border-radius:4px}pre code{background:transparent;padding:0;border-radius:0;color:inherit}pre{overflow:auto;background:#101828;
+    color:#eef2f7;padding:16px;border-radius:8px}.mermaid{background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:16px;overflow:auto}.top{display:flex;gap:14px;margin-bottom:18px}
+    .top a{text-decoration:none;font-weight:600}
+    @media(max-width:700px){main{padding:16px 10px}article{padding:20px 16px}}
+  </style>
+</head>
+<body><main>
+  <div class="top"><a href="../projects/lp-exit-retention-modal/prd/PRD.md">查看 Markdown 源文件</a></div>
+  <article><h2>Landing Page 离场挽留弹窗</h2>
+<blockquote>在用户出现明确离场或购买迟疑时，按落地页配置展示可用留存动作：周包 SKU、下载 App、加官方账号。现役会员和支付流程不触发，所有动作点击按下文口径归因。<br>需求编号：LP-RETENTION-001｜状态：待上传｜更新时间：2026-12-23<br>需求类型：用户端体验｜补充类型：规则与状态、权限与审计</blockquote>
+<h3>交互原型</h3>
+<p><a href="https://h3-ai-lab.github.io/hhhprd/projects/lp-exit-retention-modal/prototype/" target="_blank" rel="noopener">打开完整交互原型</a></p>
+<h3>目标与范围</h3>
+<p><strong>目标</strong></p>
+<p>在不打断正常浏览、套餐选择和支付流程的前提下，识别真正有离场或购买迟疑的用户，只展示当前仍然可用的留存动作，并看清每个动作从点击到后续结果的表现。</p>
+<p><strong>做</strong></p>
+<ul><li>支付型落地页支持配置周包 SKU、下载 App、加官方账号三类动作；获客型落地页第一版仅支持下载 App 和加官方账号。</li><li>新增独立“离场挽留”配置页，按落地页配置开关、启用场景、动作顺序、周包 SKU 和各语言文案。</li><li>按页面类型、会员状态、支付阶段、互动行为和冷却规则判断是否展示。</li><li>周包价格、币种和周期统一取服务端报价，点击后进入现有结算、订单、支付和权益流程。</li><li>记录资格判定、曝光、动作点击、关闭、结算开始及后续订单支付结果。</li><li>为每次动作点击生成独立点击标识，并带入周包结算和订单。</li></ul>
+<p><strong>不做</strong></p>
+<ul><li>不在首屏立即弹窗，不拦截关闭标签页，不连续拦截移动端返回。</li><li>不对现役会员、已建单、支付中、支付成功或会员身份无法确认的用户展示。</li><li>不新增第二套商品、价格、结算、支付或会员权益流程。</li><li>不在弹窗内手写价格、折扣和续费条款，不把普通月卡、半年卡、年卡放入周包动作。</li><li>不根据弹窗点击自动创建线索、更改注册来源或覆盖销售归属。</li><li>不在本需求内建设 App 安装或官方账号关注的跨端确认能力。</li><li>不支持获客型落地页直接销售周包，不修改现有落地页新增/编辑表单。</li></ul>
+<h3>业务流程</h3>
+<div class="mermaid">flowchart TD
+    A[落地页正常加载] --&gt; B{离场挽留已开启且页面类型支持?}
+    B --&gt;|否| C[不展示，继续原页面]
+    B --&gt;|是| D{用户为会员、支付中、已支付或身份未知?}
+    D --&gt;|是| C
+    D --&gt;|否| E{达到互动条件并出现离场或迟疑信号?}
+    E --&gt;|否| C
+    E --&gt;|是| F{冷却期已过且具备可用动作?}
+    F --&gt;|否| G[记录抑制原因，不展示]
+    F --&gt;|是| H[展示弹窗并记录曝光]
+    H --&gt;|关闭| I[回到原页面并进入关闭冷却]
+    H --&gt;|周包| J[重新校验资格和服务端报价]
+    J --&gt; K[进入现有结算并记录结算开始]
+    K --&gt;|取消或返回| A
+    K --&gt;|支付成功| L[生成订单与权益并关联离场点击标识]
+    K --&gt;|支付失败| M[停留在现有失败页面，不立即补弹]
+    H --&gt;|下载 App| N[二维码、商店或深链承接并记录点击]
+    H --&gt;|加官方账号| O[二维码、唤起或复制账号并记录点击]</div>
+<h3>触发规则与场景</h3>
+<h4>页面类型</h4>
+<table><thead><tr><th>页面类型</th><th>周包 SKU</th><th>下载 App</th><th>加官方账号</th></tr></thead><tbody><tr><td>支付型落地页</td><td>可配置一个当前渠道价格方案内的可售周包 SKU</td><td>可配置</td><td>可配置</td></tr><tr><td>获客型落地页</td><td>不展示</td><td>可配置</td><td>可配置</td></tr><tr><td>其他页面</td><td>不展示</td><td>不展示</td><td>不展示</td></tr></tbody></table>
+<h4>资格排除</h4>
+<p>以下任一条件命中时，不展示弹窗：</p>
+<ul><li>落地页未开启离场挽留。</li><li>用户当前为有效会员，包括已取消续订但权益尚未到期的会员。</li><li>支付型落地页的会员身份查询失败或结果未知。</li><li>当前已创建订单、正在支付、已跳转支付方或支付成功。</li><li>支付失败或取消后仍在原支付流程内，尚未回到套餐选择。</li><li>用户处于关闭弹窗后的冷却期。</li><li>当前页面没有满足资格、可以完成承接的动作。</li><li>配置、报价或承接地址读取失败，无法确认结果。</li></ul>
+<p>会员身份只认当前有效权益，不用历史付费次数或“曾经付过费”判断。App 产生的会员权益与 Web 产生的会员权益按同一用户归并。</p>
+<h4>两类触发场景</h4>
+<table><thead><tr><th>场景</th><th>适用页面</th><th>进入条件</th><th>触发方式</th></tr></thead><tbody><tr><td>价格犹豫</td><td>支付型落地页</td><td>已查看或选择套餐及报价，尚未进入结算</td><td>选过套餐后约 25 秒无操作，或在此状态下出现离场信号</td></tr><tr><td>浏览离场</td><td>支付型、获客型落地页</td><td>用户已有有效浏览行为</td><td>桌面端指针明显向上离开页面，或移动端第一次返回</td></tr></tbody></table>
+<p>平台统一采用以下初始门槛，不要求每个落地页单独填写：</p>
+<ul><li>页面停留不少于约 20 秒；</li><li>页面至少滚动约 50%，或在套餐区域发生有效交互；</li><li>桌面端必须出现向上离开页面的意图，移动端最多拦截第一次返回；</li><li>用户进入登录、验证码、第三方授权、结算或支付阶段后，立即取消尚未执行的弹窗计时；</li><li>同一次浏览器会话最多展示一次；</li><li>用户主动关闭后冷却 7 天，同一用户在同一浏览器内生效；</li><li>用户完成某个动作后，本次会话不再重复推荐该动作。</li></ul>
+<p>配置读取和资格判断不得阻塞首屏内容、套餐交互或支付按钮。</p>
+<h3>弹窗动作、SKU 与文案配置</h3>
+<h4>配置入口与页面结构</h4>
+<p>入口：<code>营销中心 → 落地页管理 → 操作 → 离场挽留</code>。</p>
+<p>本期新增独立配置页，不修改现有落地页新增/编辑表单。页面按以下顺序展示：</p>
+<p><code>基础信息（只读） → 离场挽留开关 → 启用场景 → 平台触发规则（只读） → 场景动作与 SKU → 文案 → 预览与保存</code></p>
+<p>基础信息展示：落地页名称、LP ID、业务线、渠道、页面类型、当前可用周包 SKU。</p>
+<p>不新增落地页列表列、筛选、排序或导出。离场配置不进入现有列表导出。</p>
+<h4>开关与场景</h4>
+<table><thead><tr><th>配置</th><th>默认值</th><th>规则</th></tr></thead><tbody><tr><td>离场挽留开关</td><td>关闭</td><td>只有明确开启并保存后，C 端才读取和应用</td></tr><tr><td>价格犹豫场景</td><td>支付型落地页默认开启</td><td>获客型落地页不展示且不可开启</td></tr><tr><td>浏览离场场景</td><td>默认开启</td><td>支付型和获客型均可开启</td></tr></tbody></table>
+<p>历史页面缺少离场配置时按关闭处理，不批量回填。关闭总开关后，已保存的场景、动作和文案保留但不生效。</p>
+<h4>动作顺序</h4>
+<p>每个启用场景分别保存一组有序动作：</p>
+<ul><li>可添加动作：周包 SKU、下载 App、加官方账号；</li><li>同一动作在一个场景中最多出现一次；</li><li>最多展示三个动作，顺序第一且当前可用的动作为主推荐，后续最多两个为次级动作；</li><li>运营可调整动作顺序和是否展示；</li><li>获客型落地页的周包 SKU 动作固定不可用，不参与排序后的展示。</li></ul>
+<p>每个场景最多配置一个周包 SKU。周包 SKU 只能从当前落地页所属渠道价格方案中同时满足以下条件的 SKU 中选择：</p>
+<ul><li>SKU 类型为周包；</li><li>当前可售且处于有效期内；</li><li>该渠道价格方案允许当前落地页销售；</li><li>当前业务线和币种支持服务端报价。</li></ul>
+<p>SKU 的周期、价格、币种、优惠和可售状态以商品与渠道价格方案为准。配置页只展示只读参考信息，不允许在文案中填写或覆盖价格与折扣。</p>
+<h4>运行时动作降级</h4>
+<p>服务端或前端承接时按配置顺序逐个检查动作资格：</p>
+<ol><li>去掉未启用、服务端判定不可用或承接配置缺失的动作；</li><li>第一个剩余动作作为主推荐；</li><li>后续最多两个动作作为次级动作；</li><li>没有剩余动作时不展示弹窗；</li><li>周包报价失败或价格失效时视为不可用，不展示缓存价格；</li><li>会员身份无法确认时整个弹窗不展示，不只隐藏周包。</li></ol>
+<h4>文案配置</h4>
+<p>每个启用场景按当前落地页支持的每种语言分别配置：</p>
+<table><thead><tr><th>文案组</th><th>字段</th></tr></thead><tbody><tr><td>弹窗标题</td><td>标题、说明</td></tr><tr><td>周包动作</td><td>卡片说明、按钮文字</td></tr><tr><td>下载 App</td><td>卡片说明、按钮文字</td></tr><tr><td>加官方账号</td><td>卡片说明、按钮文字</td></tr></tbody></table>
+<p>规则：</p>
+<ul><li>周包名称、周期、价格、币种由 SKU 和服务端报价自动带入，文案不能覆盖；</li><li>文案只允许纯文本，不支持脚本、链接和自定义页面结构；</li><li>必填字段不能为空，按钮文字必须有明确动作；</li><li>当前页面语言缺少文案时回退到落地页默认语言；</li><li>回退后仍缺文案时不展示该动作；主推荐动作缺失时顺延到下一可用动作；</li><li>保存时生成新的配置版本，C 端新会话读取新版本，已展示弹窗使用展示时的版本；</li><li>修改文案或动作不自动修改正在展示中的弹窗。</li></ul>
+<h4>配置预览</h4>
+<p>配置页提供“预览”和“保存”：</p>
+<ul><li>预览使用当前未保存内容，在桌面或手机形态查看实际弹窗；</li><li>预览不写入线上配置，不记录正式曝光或点击事件；</li><li>保存校验必填项、周包 SKU 资格和动作顺序，通过后立即生效于后续符合条件的访问；</li><li>保存失败时保留当前草稿并指明字段；</li><li>支持恢复默认配置，恢复后仍需保存才生效。</li></ul>
+<h3>C 端页面与交互</h3>
+<h4>展示形态</h4>
+<ul><li>桌面端使用居中弹窗；移动端使用底部抽屉；</li><li>弹窗始终提供清晰可见的关闭按钮，支持点击遮罩、按 Escape 关闭；移动端使用系统返回时先关闭弹窗；</li><li>不展示倒计时、虚假库存、强制关注或只有购买才能关闭的设计；</li><li>弹窗打开不重置已选套餐、优惠、页面滚动位置和语言；</li><li>关闭后焦点回到触发前的位置；键盘焦点限制在弹窗内，关闭后恢复；</li><li>所有按钮使用可读文字和可访问名称，触控目标满足移动端点击尺寸。</li></ul>
+<h4>内容结构</h4>
+<p>弹窗顺序为：</p>
+<p><code>标题与说明 → 主推荐动作 → 最多两个次级动作 → 关闭</code></p>
+<p>周包卡片展示：</p>
+<ul><li>周包名称和周期；</li><li>当前服务端报价的应付金额与币种；</li><li>配置的说明和按钮文字；</li><li>不手写“0 利息”“限时最后一天”等未经业务确认的信息。</li></ul>
+<p>App 和官方账号卡片展示配置文案与真实承接状态。下载和关注入口不得暗示已完成安装或关注。</p>
+<h4>周包点击</h4>
+<ol><li>点击周包后重新检查登录、会员、SKU、渠道价格方案、优惠和服务端报价。</li><li>仍可购买时进入现有结算页，保留 LP ID、渠道码、活动参数、语言、原优惠和 <code>retention_click_id</code>。</li><li>价格或优惠发生变化时，以最新服务端报价展示并让用户重新确认，不能沿用弹窗旧价直接建单。</li><li>用户未在结算页确认前不创建订单。</li><li>创建订单、支付、退款和权益沿用现有规则；周包与月卡、年卡的叠加或互斥规则由现有 SKU 与权益能力决定。</li><li>返回落地页后保留原选择，并记录结算取消。</li></ol>
+<h4>下载 App 点击</h4>
+<ul><li>桌面端展示当前业务线的下载二维码；</li><li>移动端优先打开当前系统的应用商店或深链；</li><li>链接携带不包含个人敏感数据的 <code>lp_id</code>、渠道码、动作类型和 <code>retention_click_id</code>；</li><li>打开失败时保留当前页面并提供可复制下载地址或手动下载说明；</li><li>第一版只记录点击和跳转，不把商店打开等同于安装成功。</li></ul>
+<h4>官方账号点击</h4>
+<ul><li>桌面端展示当前业务线官方账号二维码；</li><li>移动端优先唤起对应官方账号，无法唤起时支持复制账号 ID；</li><li>唤起链接不携带用户手机号、姓名或订单信息；</li><li>第一版只记录点击和唤起，不把唤起等同于已关注；</li><li>关注官方账号不等同于同意接收营销消息，营销授权继续独立取得和记录。</li></ul>
+<h4>异常与恢复</h4>
+<table><thead><tr><th>场景</th><th>页面表现</th><th>恢复方式</th></tr></thead><tbody><tr><td>配置加载失败</td><td>不展示弹窗</td><td>用户继续正常访问，下一次请求重新读取</td></tr><tr><td>会员状态未知</td><td>不展示弹窗</td><td>服务恢复后重新判断</td></tr><tr><td>周包报价失败</td><td>周包不可用，顺延其他动作</td><td>用户可继续浏览或点击其他动作</td></tr><tr><td>周包价格变化</td><td>结算页展示最新报价并要求确认</td><td>用户确认后继续，或返回落地页</td></tr><tr><td>下载地址缺失或唤起失败</td><td>不展示 App 动作；已点击后提供复制地址或说明</td><td>留在当前页，可重试或关闭</td></tr><tr><td>官方账号配置缺失或唤起失败</td><td>不展示账号动作；已点击后支持复制账号</td><td>留在当前页，可重试或关闭</td></tr><tr><td>同时触发多个动作点击</td><td>只处理首次有效点击</td><td>防止重复创建报价或订单</td></tr><tr><td>支付中发现另一个窗口已支付</td><td>不再展示弹窗</td><td>页面刷新后回到支付成功或会员状态</td></tr></tbody></table>
+<h3>埋点、归因与指标口径</h3>
+<h4>公共维度</h4>
+<p>所有离场相关事件至少携带：</p>
+<p><code>event_time、business_line、lp_id、channel_code、page_type、locale、device、scene、config_version、action_type（如适用）、sku_id（如适用）</code></p>
+<ul><li>已登录用户使用 <code>user_id</code>；未登录用户使用匿名访客标识和会话标识，不把手机号、邮箱或姓名放入参数。</li><li><code>event_time</code> 为业务发生时间，按业务线配置时区划分自然日。</li><li>配置版本在弹窗首次展示时固化，同一曝光、点击和后续事件沿用该版本。</li><li>测试和内部流量不进入经营指标。</li></ul>
+<h4>事件</h4>
+<table><thead><tr><th>事件</th><th>触发时机</th><th>关键信息</th></tr></thead><tbody><tr><td><code>retention_decision</code></td><td>每次完成资格判定</td><td>是否展示、触发场景、抑制原因</td></tr><tr><td><code>retention_impression</code></td><td>弹窗首次实际可见</td><td>唯一 <code>impression_id</code>、主推荐动作、动作顺序、配置版本</td></tr><tr><td><code>retention_action_click</code></td><td>首次点击某个动作按钮</td><td>唯一 <code>click_id</code>、<code>impression_id</code>、动作类型、位置、SKU、报价标识</td></tr><tr><td><code>retention_close</code></td><td>点击关闭、遮罩、Escape 或返回关闭</td><td><code>impression_id</code>、关闭方式</td></tr><tr><td><code>retention_checkout_start</code></td><td>周包点击后成功进入结算</td><td><code>click_id</code>、<code>quote_id</code>、<code>sku_id</code></td></tr><tr><td><code>retention_app_redirect</code></td><td>成功打开商店、深链或展示二维码</td><td><code>click_id</code>、承接方式</td></tr><tr><td><code>retention_account_open</code></td><td>成功唤起官方账号、展示二维码或复制账号</td><td><code>click_id</code>、承接方式</td></tr></tbody></table>
+<p>现有订单创建和支付成功事件增加：</p>
+<p><code>entry_source=retention_modal、retention_action_type=weekly_sku、retention_click_id、retention_config_version</code></p>
+<p>字段要求：</p>
+<ul><li>原 <code>channel_code</code>、<code>lp_id</code>、活动参数和销售归属保持不变；</li><li><code>retention_click_id</code> 不包含个人信息，并在跳转和订单中保持一致；</li><li>同一曝光只对应一个首次动作点击；重复点击不更换点击标识；</li><li>没有点击标识的订单不能倒推为弹窗归因；</li><li>周包直接归因窗口为点击后 24 小时；超过窗口或无点击标识时不归因到该次点击；</li><li>不采用末次点击猜测、跨设备合并或人工补归因。</li></ul>
+<h4>指标定义</h4>
+<p>公共统计范围：筛选条件内已完成有效性校验、非测试的离场事件；周包订单以支付成功为准；百分比保留一位小数。</p>
+<table><thead><tr><th>指标</th><th>分子</th><th>分母</th><th>单位与口径</th></tr></thead><tbody><tr><td>弹窗曝光数</td><td>去重 <code>impression_id</code> 数</td><td>—</td><td>次；按首次可见时间统计；无记录显示 0</td></tr><tr><td>弹窗动作点击次数</td><td>去重 <code>click_id</code> 数，可按动作类型查看</td><td>—</td><td>次；按点击时间统计；无记录显示 0</td></tr><tr><td>弹窗点击率</td><td>至少产生一个动作点击的去重 <code>impression_id</code> 数</td><td>去重 <code>impression_id</code> 数</td><td>%；按曝光时间归组；分母为 0 显示“—”；同一曝光点击多个动作只计一次</td></tr><tr><td>支付归因周包订单数</td><td>支付成功且关联有效周包 <code>retention_click_id</code> 的去重 <code>order_id</code> 数</td><td>—</td><td>单；按支付成功时间统计；无记录显示 0</td></tr><tr><td>周包点击支付转化率</td><td>支付成功且关联有效周包 <code>retention_click_id</code> 的去重 <code>order_id</code> 数</td><td>有效周包 <code>click_id</code> 数</td><td>%；按点击时间归组，只统计点击后 24 小时内支付成功的订单；分母为 0 显示“—”；退款不冲减点击，但订单是否计入实付按现有订单口径</td></tr><tr><td>下载 App 点击次数</td><td>去重且 <code>action_type=app</code> 的 <code>click_id</code> 数</td><td>—</td><td>次；不表示安装成功；无记录显示 0</td></tr><tr><td>官方账号点击次数</td><td>去重且 <code>action_type=account</code> 的 <code>click_id</code> 数</td><td>—</td><td>次；不表示已关注；无记录显示 0</td></tr></tbody></table>
+<p>动作筛选必须作用于分子、分母和明细。<code>retention_action_click</code> 没有真实点击不能生成占位 <code>click_id</code>；未曝光不能生成点击。</p>
+<h3>RBAC 权限数据</h3>
+<h4>功能权限</h4>
+<table><thead><tr><th>页面 / 动作</th><th>默认角色</th><th>数据范围</th><th>审计</th></tr></thead><tbody><tr><td>营销中心 → 落地页管理 → 查看离场挽留</td><td>复用现有落地页管理查看角色，包含管理员、超级管理员及自定义查看角色</td><td>当前账号获授权的业务线</td><td>沿用页面访问审计</td></tr><tr><td>离场挽留配置编辑与保存</td><td>管理员、超级管理员及已拥有落地页编辑权限的角色</td><td>当前账号可编辑的业务线</td><td>记录操作人、时间、LP ID、场景、动作、SKU、文案、开关及变更前后值</td></tr><tr><td>配置预览</td><td>与离场配置查看权限相同</td><td>与当前落地页查看范围一致</td><td>不记录为正式 C 端曝光，不修改线上配置</td></tr></tbody></table>
+<p>只读角色可查看配置和使用未保存预览，但不能保存。C 端用户无需新增后台权限，只能看到本人在当前落地页上的可行动作和服务端报价结果。</p>
+<h4>字段与数据权限</h4>
+<table><thead><tr><th>字段组 / 数据</th><th>可见角色</th><th>编辑角色</th><th>脱敏 / 隐藏</th><th>导出</th><th>候选范围限制</th></tr></thead><tbody><tr><td>开关、场景和动作顺序</td><td>离场配置查看角色</td><td>离场配置编辑角色</td><td>C 端不可见</td><td>不参与现有列表导出</td><td>仅当前 LP</td></tr><tr><td>周包 SKU 引用</td><td>同上</td><td>同上</td><td>C 端只读公开名称、周期和报价</td><td>不参与现有列表导出</td><td>仅当前渠道价格方案内有效周包 SKU</td></tr><tr><td>App、官方账号引用</td><td>同上</td><td>同上</td><td>C 端只看到公开承接入口</td><td>不参与现有列表导出</td><td>仅当前业务线已启用配置</td></tr><tr><td>多语言文案</td><td>同上</td><td>同上</td><td>不向其他业务线展示未授权页面</td><td>不参与现有列表导出</td><td>仅当前 LP 支持语言</td></tr><tr><td>用户会员身份与报价</td><td>服务端当前请求上下文</td><td>不可人工编辑</td><td>C 端只收到当前用户自己的报价与可用动作</td><td>不适用</td><td>仅当前登录用户和当前 LP</td></tr></tbody></table>
+<h4>权限数据变更</h4>
+<table><thead><tr><th>变更类型</th><th>权限层级</th><th>权限项</th><th>默认角色 / 数据范围</th><th>是否新增审计</th></tr></thead><tbody><tr><td>复用</td><td>页面</td><td>营销中心 → 落地页管理</td><td>沿用现有角色和业务线范围</td><td>否</td></tr><tr><td>复用</td><td>动作</td><td>落地页查看</td><td>沿用现有查看角色</td><td>否</td></tr><tr><td>新增</td><td>动作</td><td>离场挽留配置编辑</td><td>默认授予已具备落地页编辑权限的管理员、超级管理员及自定义角色</td><td>是</td></tr><tr><td>新增</td><td>数据</td><td>离场挽留配置版本与变更记录</td><td>按 LP 所属业务线保存</td><td>是</td></tr><tr><td>复用</td><td>数据</td><td>用户、会员、SKU、报价和订单数据</td><td>按原业务域权限读取，CRM 不扩大可见范围</td><td>沿用原敏感数据审计</td></tr></tbody></table>
+<h4>三档数据范围与操作归属</h4>
+<table><thead><tr><th>评审项</th><th>个人范围</th><th>组织架构范围</th><th>全节点范围</th></tr></thead><tbody><tr><td>可见数据</td><td>营销配置不按个人归属；C 端用户只能读取本人报价与可用动作</td><td>当前账号获授权组织节点下、且属于授权业务线的 LP 离场配置</td><td>当前账号已获授权的全部业务线和节点中的 LP 离场配置</td></tr><tr><td>筛选候选</td><td>不适用</td><td>仅返回授权业务线、渠道和 LP 下的场景、SKU、App 和官方账号候选</td><td>返回全部授权范围内的候选，不包含未授权业务线</td></tr><tr><td>详情与预览</td><td>预览不记录为正式 C 端行为；仅查看当前配置草稿</td><td>可查看并预览授权节点内的配置和历史</td><td>可查看并预览全部授权节点内的配置和历史</td></tr><tr><td>查看与导出</td><td>本需求无新增导出</td><td>查看与现有 LP 权限取交集；本需求不提供配置导出</td><td>同左，限全部已授权范围</td></tr><tr><td>可执行动作</td><td>不适用</td><td>可编辑授权范围内且同时具备落地页编辑权限的配置</td><td>可编辑全部授权范围内且同时具备编辑权限的配置</td></tr><tr><td>操作后归属人、业务归属和组织快照</td><td>不适用</td><td>配置仍归属原 LP、渠道和业务线，不因编辑人变成个人数据；记录编辑时组织快照</td><td>同左，不跨未授权业务线保存</td></tr></tbody></table>
+<h3>数据依赖与异常</h3>
+<table><thead><tr><th>数据 / 系统</th><th>输入或用途</th><th>失败处理</th></tr></thead><tbody><tr><td>落地页配置</td><td>LP ID、页面类型、业务线、渠道、渠道价格方案、默认语言、离场配置</td><td>读取失败或缺失时不展示弹窗</td></tr><tr><td>商品与渠道价格方案</td><td>可售周包 SKU、周期、价格、币种、优惠、资格</td><td>不可售或无报价时移除周包动作并顺延</td></tr><tr><td>用户与会员服务</td><td>登录用户 ID、当前有效会员状态</td><td>身份未知时不展示弹窗；不在前端用历史订单推断</td></tr><tr><td>结算与订单服务</td><td>周包报价、建单、支付状态、订单入口字段</td><td>沿用现有失败和重试；价格变化需重新确认</td></tr><tr><td>App 承接配置</td><td>当前业务线各系统商店地址、二维码或深链</td><td>缺失时移除 App 动作；唤起失败提供复制或说明</td></tr><tr><td>官方账号配置</td><td>当前业务线平台、账号 ID、二维码或唤起地址</td><td>缺失时移除账号动作；唤起失败支持复制账号 ID</td></tr><tr><td>数据与事件平台</td><td>离场事件、订单归因字段和指标计算</td><td>事件延迟不回滚订单；重复事件按唯一标识幂等</td></tr><tr><td>配置版本与审计</td><td>发布版本、操作人、时间、变更前后值</td><td>保存失败不切换线上版本；历史版本可追溯</td></tr></tbody></table>
+<p>配置变更只影响后续新会话或新的资格判定。支付中改变的会员状态、SKU 下架和价格变化必须在下一次打开弹窗或点击动作时重新校验，不依赖页面首次加载的快照。</p></article>
+</main>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral" });
+</script>
+</body></html>

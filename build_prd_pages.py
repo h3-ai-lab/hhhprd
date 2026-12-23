@@ -36,6 +36,7 @@ PROJECTS = {
     "lead-response-sla-touch": "新线索五分钟首联与三次三小时触达",
     "lp-promo-code-entry-visibility": "LP 支付落地页优惠资格与优惠码入口控制",
     "lp-youtube-video-playback": "LP视频支持 YouTube 与点击原位播放",
+    "lp-exit-retention-modal": "Landing Page 离场挽留弹窗",
     "crm-lead-import-cc-assignment": "CRM导入线索按CC邮箱分配",
     "crm-gmv-target-attendance": "CC GMV目标与休假配置",
     "crm-cc-shift-working-time": "CC班次与工作时间规则",

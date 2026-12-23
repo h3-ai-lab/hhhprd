@@ -1,7 +1,7 @@
 # Dino 产品需求与原型库
 
 > 本地主稿、飞书归档。按“公共能力 + 项目空间”组织需求、原型与知识资料。
-> 更新时间：2026-12-21
+> 更新时间：2026-12-23
 
 ## 先看这里
 
@@ -17,6 +17,7 @@
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
 | CC GMV目标与休假配置 | 待评审 | [PRD](projects/crm-gmv-target-attendance/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
+| Landing Page 离场挽留弹窗 | 待上传 | [PRD](projects/lp-exit-retention-modal/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-exit-retention-modal/prototype/) |
 | CC班次与工作时间规则 | 待上传 | [PRD](projects/crm-cc-shift-working-time/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-shift-working-time/prototype/) |
 | LP 皮肤价格展示配置 | 待上传 | [PRD](projects/lp-skin-price-display-config/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/) |
 | CC 预约日历 | 待上传 | [PRD](projects/crm-cc-appointment-calendar/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-appointment-calendar/prototype/) |
@@ -77,6 +78,8 @@
 - CC GMV目标与休假配置原型：<https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/>
 - CC班次与工作时间规则 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-cc-shift-working-time.html>
 - CC班次与工作时间规则原型：<https://h3-ai-lab.github.io/hhhprd/projects/crm-cc-shift-working-time/prototype/>
+- Landing Page 离场挽留弹窗 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-lp-exit-retention-modal.html>
+- Landing Page 离场挽留弹窗原型：<https://h3-ai-lab.github.io/hhhprd/projects/lp-exit-retention-modal/prototype/>
 - LP 皮肤价格展示配置 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-lp-skin-price-display-config.html>
 - LP 皮肤价格展示配置原型：<https://h3-ai-lab.github.io/hhhprd/projects/lp-skin-price-display-config/prototype/>
 - CC 预约日历 PRD：<https://h3-ai-lab.github.io/hhhprd/prd-crm-cc-appointment-calendar.html>
