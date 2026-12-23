@@ -154,7 +154,7 @@ const I18N = {
 
     "cfg.breadcrumb": "营销中心 / 落地页管理 / 离场挽留",
     "cfg.title": "离场挽留配置",
-    "cfg.subtitle": "只配置三类离场内容：注册提醒、已选 SKU 提醒，以及下载 App 或 Kakao 加好友弹窗。",
+    "cfg.subtitle": "配置四类独立弹窗：注册提醒、已选 SKU 提醒、下载 App 弹窗、Kakao 加好友弹窗。",
     "cfg.preview": "预览",
     "cfg.save": "保存",
     "cfg.resetDefault": "恢复默认",
@@ -176,12 +176,14 @@ const I18N = {
     "cfg.registrationDesc": "获客型和支付型注册页通用，提示继续完成注册。",
     "cfg.skuTitle": "已选 SKU 提醒",
     "cfg.skuDesc": "只提醒用户当前已选且属于当前 LP 已关联 SKU 的方案，不展示其他 SKU。",
-    "cfg.genericTitle": "下载 App / Kakao 加好友弹窗",
-    "cfg.genericDesc": "仅用于已完成注册但尚未选择 SKU 的用户；下载和 Kakao 二选一。",
-    "cfg.genericType": "弹窗内容",
-    "cfg.type.none": "不展示",
-    "cfg.type.download": "下载 App",
-    "cfg.type.kakao": "Kakao 加好友",
+    "cfg.downloadTitle": "下载 App 弹窗",
+    "cfg.downloadDesc": "独立的 App 下载弹窗，用于已完成注册且尚未选择 SKU 的用户。",
+    "cfg.kakaoTitle": "Kakao 加好友弹窗",
+    "cfg.kakaoDesc": "独立的 Kakao 官方账号弹窗，不合并到下载 App 弹窗。",
+    "cfg.priorityTitle": "两个弹窗都开启时",
+    "cfg.priorityDesc": "同一时刻只展示一个，按以下优先级决定。",
+    "cfg.priority.download": "优先展示下载 App 弹窗",
+    "cfg.priority.kakao": "优先展示 Kakao 加好友弹窗",
     "cfg.copy.title": "标题",
     "cfg.copy.subtitle": "说明",
     "cfg.copy.cta": "按钮文字",
@@ -190,7 +192,8 @@ const I18N = {
     "cfg.previewDesc": "使用当前草稿，不写入线上配置",
     "cfg.preview.registration": "注册提醒",
     "cfg.preview.sku": "SKU 提醒",
-    "cfg.preview.generic": "下载 / Kakao",
+    "cfg.preview.download": "下载 App",
+    "cfg.preview.kakao": "Kakao 加好友",
     "cfg.previewOpen": "进入 C 端完整预览",
     "cfg.previewStatus": "可展示",
     "cfg.previewOff": "已关闭",
@@ -353,7 +356,7 @@ const I18N = {
 
     "cfg.breadcrumb": "Marketing Center / Landing pages / Exit retention",
     "cfg.title": "Exit retention setup",
-    "cfg.subtitle": "Configure only three popup contents: registration reminder, selected-SKU reminder, and the download or Kakao popup.",
+    "cfg.subtitle": "Configure four separate popups: registration reminder, selected-SKU reminder, download App popup, and Kakao add-friend popup.",
     "cfg.preview": "Preview",
     "cfg.save": "Save",
     "cfg.resetDefault": "Restore defaults",
@@ -375,12 +378,14 @@ const I18N = {
     "cfg.registrationDesc": "Used by both acquisition and payment registration pages to remind the user to finish registration.",
     "cfg.skuTitle": "Selected-SKU reminder",
     "cfg.skuDesc": "Only reminds the user of the currently selected SKU already linked to this LP. No other SKU is offered.",
-    "cfg.genericTitle": "Download App / Kakao add-friend popup",
-    "cfg.genericDesc": "Only for registered users who have not selected a SKU. Choose download or Kakao, not both.",
-    "cfg.genericType": "Popup content",
-    "cfg.type.none": "Do not show",
-    "cfg.type.download": "Download App",
-    "cfg.type.kakao": "Kakao add friend",
+    "cfg.downloadTitle": "Download App popup",
+    "cfg.downloadDesc": "A separate App download popup for registered users who have not selected a SKU.",
+    "cfg.kakaoTitle": "Kakao add-friend popup",
+    "cfg.kakaoDesc": "A separate Kakao official-account popup, never combined with the Download App popup.",
+    "cfg.priorityTitle": "When both popups are enabled",
+    "cfg.priorityDesc": "Only one is shown at a time, using this priority.",
+    "cfg.priority.download": "Show Download App popup first",
+    "cfg.priority.kakao": "Show Kakao add-friend popup first",
     "cfg.copy.title": "Title",
     "cfg.copy.subtitle": "Description",
     "cfg.copy.cta": "Button label",
@@ -389,7 +394,8 @@ const I18N = {
     "cfg.previewDesc": "Uses the current draft and does not write production settings",
     "cfg.preview.registration": "Registration reminder",
     "cfg.preview.sku": "SKU reminder",
-    "cfg.preview.generic": "Download / Kakao",
+    "cfg.preview.download": "Download App",
+    "cfg.preview.kakao": "Kakao",
     "cfg.previewOpen": "Open full C-end preview",
     "cfg.previewStatus": "Eligible",
     "cfg.previewOff": "Off",
@@ -469,35 +475,37 @@ const DEFAULT_CONFIG = {
       }
     }
   },
-  generic: {
-    type: "kakao",
-    copies: {
-      download: {
-        zh: {
-          title: "下载 Dino AI App，随时继续学",
-          subtitle: "在 App 中继续当前学习进度，接收学习提醒和课程更新。",
-          cta: "下载 Dino AI App"
-        },
-        en: {
-          title: "Download the Dino AI App",
-          subtitle: "Continue your learning progress, receive reminders, and see course updates in the App.",
-          cta: "Download Dino AI App"
-        }
+  download: {
+    enabled: true,
+    copy: {
+      zh: {
+        title: "下载 Dino AI App，随时继续学",
+        subtitle: "在 App 中继续当前学习进度，接收学习提醒和课程更新。",
+        cta: "下载 Dino AI App"
       },
-      kakao: {
-        zh: {
-          title: "添加 Kakao 官方账号，课程消息不错过",
-          subtitle: "接收课程更新、学习提醒和活动信息，也可以随时在 Kakao 中咨询。",
-          cta: "加 Kakao 官方账号"
-        },
-        en: {
-          title: "Add the Kakao official account",
-          subtitle: "Receive course updates, learning reminders, and campaign information, and ask questions in Kakao anytime.",
-          cta: "Add Kakao official account"
-        }
+      en: {
+        title: "Download the Dino AI App",
+        subtitle: "Continue your learning progress, receive reminders, and see course updates in the App.",
+        cta: "Download Dino AI App"
       }
     }
-  }
+  },
+  kakao: {
+    enabled: true,
+    copy: {
+      zh: {
+        title: "添加 Kakao 官方账号，课程消息不错过",
+        subtitle: "接收课程更新、学习提醒和活动信息，也可以随时在 Kakao 中咨询。",
+        cta: "加 Kakao 官方账号"
+      },
+      en: {
+        title: "Add the Kakao official account",
+        subtitle: "Receive course updates, learning reminders, and campaign information, and ask questions in Kakao anytime.",
+        cta: "Add Kakao official account"
+      }
+    }
+  },
+  otherPopupPriority: "kakao"
 };
 
 const SCENARIO_META = {
@@ -534,6 +542,7 @@ const state = {
   config: null,
   draft: null,
   configPreviewScene: "registration",
+  forcedPopupType: null,
   previewDraft: false,
   previewHidden: false
 };
@@ -564,13 +573,13 @@ function normalizeConfig(saved) {
     out.skuReminder.enabled = typeof saved.skuReminder.enabled === "boolean" ? saved.skuReminder.enabled : out.skuReminder.enabled;
     normalizeCopy(out.skuReminder.copy, saved.skuReminder.copy);
   }
-  if (saved.generic) {
-    if (["none", "download", "kakao"].includes(saved.generic.type)) out.generic.type = saved.generic.type;
-    ["download", "kakao"].forEach((type) => {
-      if (saved.generic.copies && saved.generic.copies[type]) {
-        normalizeCopy(out.generic.copies[type], saved.generic.copies[type]);
-      }
-    });
+  ["download", "kakao"].forEach((type) => {
+    if (!saved[type]) return;
+    out[type].enabled = typeof saved[type].enabled === "boolean" ? saved[type].enabled : out[type].enabled;
+    normalizeCopy(out[type].copy, saved[type].copy);
+  });
+  if (["download", "kakao"].includes(saved.otherPopupPriority)) {
+    out.otherPopupPriority = saved.otherPopupPriority;
   }
   return out;
 }
@@ -633,10 +642,6 @@ function activeConfig() {
 }
 
 function copyFor(config, group, lang = state.lang) {
-  if (group === "generic") {
-    const type = config.generic.type === "download" ? "download" : "kakao";
-    return config.generic.copies[type][lang] || config.generic.copies[type].zh || DEFAULT_CONFIG.generic.copies[type].zh;
-  }
   return (config[group].copy[lang] || config[group].copy.zh || DEFAULT_CONFIG[group].copy.zh);
 }
 
@@ -652,7 +657,7 @@ function selectedSkuIsValid(selectedPlan = state.selectedPlan) {
   return Boolean(selectedPlan && LP_ASSOCIATED_SKUS.includes(selectedPlan));
 }
 
-function resolvePopup(config, meta, selectedPlan = state.selectedPlan) {
+function resolvePopup(config, meta, selectedPlan = state.selectedPlan, forcedType = state.forcedPopupType) {
   if (!config.enabled || meta.suppressed) return null;
   if (meta.stage === "register" && config.registration.enabled) {
     return { type: "registration", copy: copyFor(config, "registration") };
@@ -661,9 +666,16 @@ function resolvePopup(config, meta, selectedPlan = state.selectedPlan) {
     if (!config.skuReminder.enabled) return null;
     return { type: "sku", skuId: selectedPlan, sku: planInfo(selectedPlan), copy: copyFor(config, "skuReminder") };
   }
-  if (meta.stage === "plan" && !selectedPlan && config.generic.type !== "none") {
-    const group = config.generic.type === "download" ? "download" : "kakao";
-    return { type: config.generic.type, copy: copyFor(config, "generic"), group };
+  if (meta.stage === "plan" && !selectedPlan) {
+    if (forcedType && ["download", "kakao"].includes(forcedType)) {
+      return config[forcedType].enabled
+        ? { type: forcedType, copy: copyFor(config, forcedType) }
+        : null;
+    }
+    const enabled = ["download", "kakao"].filter((type) => config[type].enabled);
+    if (!enabled.length) return null;
+    const type = enabled.length === 1 ? enabled[0] : config.otherPopupPriority;
+    return { type, copy: copyFor(config, type) };
   }
   return null;
 }
@@ -990,18 +1002,22 @@ function renderConsumer() {
 
 function previewMeta() {
   if (state.configPreviewScene === "registration") {
-    return { meta: { stage: "register", suppressed: null }, selectedPlan: null };
+    return { meta: { stage: "register", suppressed: null }, selectedPlan: null, forcedType: null };
   }
   if (state.configPreviewScene === "sku") {
-    return { meta: { stage: "plan", suppressed: null }, selectedPlan: "year" };
+    return { meta: { stage: "plan", suppressed: null }, selectedPlan: "year", forcedType: null };
   }
-  return { meta: { stage: "plan", suppressed: null }, selectedPlan: null };
+  return {
+    meta: { stage: "plan", suppressed: null },
+    selectedPlan: null,
+    forcedType: ["download", "kakao"].includes(state.configPreviewScene) ? state.configPreviewScene : null
+  };
 }
 
 function renderPreviewPanel() {
   const config = state.draft;
   const preview = previewMeta();
-  const popup = resolvePopup(config, preview.meta, preview.selectedPlan);
+  const popup = resolvePopup(config, preview.meta, preview.selectedPlan, preview.forcedType);
   let body = "";
   if (!config.enabled || !popup) {
     body = `
@@ -1040,7 +1056,7 @@ function renderPreviewPanel() {
       </div>
       <div style="padding:9px 12px;border-bottom:1px solid var(--admin-line)">
         <div class="scene-tabs" role="tablist" aria-label="${esc(t("cfg.previewTitle"))}">
-          ${["registration", "sku", "generic"].map((id) => `<button type="button" class="scene-tab ${state.configPreviewScene === id ? "active" : ""}" data-action="select-preview-scene" data-value="${id}" role="tab" aria-selected="${state.configPreviewScene === id}">${esc(t(`cfg.preview.${id}`))}</button>`).join("")}
+          ${["registration", "sku", "download", "kakao"].map((id) => `<button type="button" class="scene-tab ${state.configPreviewScene === id ? "active" : ""}" data-action="select-preview-scene" data-value="${id}" role="tab" aria-selected="${state.configPreviewScene === id}">${esc(t(`cfg.preview.${id}`))}</button>`).join("")}
         </div>
       </div>
       <div class="preview-canvas">${body}</div>
@@ -1059,7 +1075,7 @@ function copyFormHtml(group) {
 
 function renderConfig() {
   const config = state.draft;
-  const genericEnabled = config.generic.type !== "none";
+  const bothPopupsEnabled = config.download.enabled && config.kakao.enabled;
   return `
     <div class="config-page">
       <div class="config-wrap">
@@ -1122,17 +1138,32 @@ function renderConfig() {
               ${copyFormHtml("skuReminder")}
             </section>
 
+            ${bothPopupsEnabled ? `
+              <section class="config-card">
+                <div class="config-card-head"><div><h2>${esc(t("cfg.priorityTitle"))}</h2><p>${esc(t("cfg.priorityDesc"))}</p></div></div>
+                <div class="field">
+                  <label for="other-priority">${esc(t("cfg.priorityTitle"))}</label>
+                  <select id="other-priority" data-role="other-priority" class="action-select" style="max-width:100%;min-height:36px">
+                    <option value="download" ${config.otherPopupPriority === "download" ? "selected" : ""}>${esc(t("cfg.priority.download"))}</option>
+                    <option value="kakao" ${config.otherPopupPriority === "kakao" ? "selected" : ""}>${esc(t("cfg.priority.kakao"))}</option>
+                  </select>
+                </div>
+              </section>` : ""}
+
             <section class="config-card">
-              <div class="config-card-head"><div><h2>${esc(t("cfg.genericTitle"))}</h2><p>${esc(t("cfg.genericDesc"))}</p></div></div>
-              <div class="field">
-                <label for="generic-type">${esc(t("cfg.genericType"))}</label>
-                <select id="generic-type" data-role="generic-type" class="action-select" style="max-width:100%;min-height:36px">
-                  <option value="none" ${config.generic.type === "none" ? "selected" : ""}>${esc(t("cfg.type.none"))}</option>
-                  <option value="download" ${config.generic.type === "download" ? "selected" : ""}>${esc(t("cfg.type.download"))}</option>
-                  <option value="kakao" ${config.generic.type === "kakao" ? "selected" : ""}>${esc(t("cfg.type.kakao"))}</option>
-                </select>
+              <div class="config-card-head">
+                <div><h2>${esc(t("cfg.downloadTitle"))}</h2><p>${esc(t("cfg.downloadDesc"))}</p></div>
+                <button type="button" class="switch${config.download.enabled ? " on" : ""}" data-action="toggle-download" role="switch" aria-checked="${config.download.enabled}" aria-label="${esc(t("cfg.downloadTitle"))}"></button>
               </div>
-              ${genericEnabled ? `<div style="margin-top:12px">${copyFormHtml("generic")}</div>` : ""}
+              ${copyFormHtml("download")}
+            </section>
+
+            <section class="config-card">
+              <div class="config-card-head">
+                <div><h2>${esc(t("cfg.kakaoTitle"))}</h2><p>${esc(t("cfg.kakaoDesc"))}</p></div>
+                <button type="button" class="switch${config.kakao.enabled ? " on" : ""}" data-action="toggle-kakao" role="switch" aria-checked="${config.kakao.enabled}" aria-label="${esc(t("cfg.kakaoTitle"))}"></button>
+              </div>
+              ${copyFormHtml("kakao")}
             </section>
           </div>
 
@@ -1171,6 +1202,7 @@ function resetRuntime(showMessage = false) {
   state.selectedPlan = state.scenario === "pay_sku" || state.scenario === "pay_checkout" ? "year" : null;
   state.appFeedback = "";
   state.accountFeedback = "";
+  state.forcedPopupType = null;
   state.previewHidden = false;
   if (showMessage) showToast(t("toast.resetted"));
 }
@@ -1215,7 +1247,12 @@ function openDraftPreview(actionType = null) {
   else state.scenario = "pay_plan";
   resetRuntime(false);
   if (state.configPreviewScene === "sku") state.selectedPlan = "year";
-  if (state.configPreviewScene === "generic") state.selectedPlan = null;
+  if (["download", "kakao"].includes(state.configPreviewScene)) {
+    state.selectedPlan = null;
+    state.forcedPopupType = state.configPreviewScene;
+  } else {
+    state.forcedPopupType = null;
+  }
   render();
   if (actionType) {
     if (actionType === "registration") {
@@ -1241,9 +1278,7 @@ function openDraftPreview(actionType = null) {
 }
 
 function validateCopy(group) {
-  const source = group === "generic"
-    ? state.draft.generic.copies[state.draft.generic.type]
-    : state.draft[group].copy;
+  const source = state.draft[group].copy;
   for (const lang of ["zh", "en"]) {
     const copy = source[lang];
     if (!copy.title.trim() || !copy.subtitle.trim() || !copy.cta.trim()) return false;
@@ -1256,7 +1291,8 @@ function validateDraft() {
   if (!config.enabled) return true;
   if (config.registration.enabled && !validateCopy("registration")) return false;
   if (config.skuReminder.enabled && !validateCopy("skuReminder")) return false;
-  if (config.generic.type !== "none" && !validateCopy("generic")) return false;
+  if (config.download.enabled && !validateCopy("download")) return false;
+  if (config.kakao.enabled && !validateCopy("kakao")) return false;
   return true;
 }
 
@@ -1463,6 +1499,18 @@ document.addEventListener("click", (event) => {
     render();
     return;
   }
+  if (action === "toggle-download") {
+    state.draft.download.enabled = !state.draft.download.enabled;
+    state.previewHidden = false;
+    render();
+    return;
+  }
+  if (action === "toggle-kakao") {
+    state.draft.kakao.enabled = !state.draft.kakao.enabled;
+    state.previewHidden = false;
+    render();
+    return;
+  }
   if (action === "select-preview-scene") {
     state.configPreviewScene = button.dataset.value;
     state.previewHidden = false;
@@ -1508,9 +1556,7 @@ document.addEventListener("input", (event) => {
   const el = event.target;
   if (el.dataset.copyField && el.dataset.copyGroup) {
     const group = el.dataset.copyGroup;
-    const target = group === "generic"
-      ? state.draft.generic.copies[state.draft.generic.type][state.lang]
-      : state.draft[group].copy[state.lang];
+    const target = state.draft[group].copy[state.lang];
     if (Object.prototype.hasOwnProperty.call(target, el.dataset.copyField)) {
       target[el.dataset.copyField] = el.value;
       updateConfigPreview();
@@ -1544,8 +1590,8 @@ document.addEventListener("change", (event) => {
     render();
     return;
   }
-  if (el.matches && el.matches('select[data-role="generic-type"]')) {
-    state.draft.generic.type = ["none", "download", "kakao"].includes(el.value) ? el.value : "none";
+  if (el.matches && el.matches('select[data-role="other-priority"]')) {
+    state.draft.otherPopupPriority = el.value === "download" ? "download" : "kakao";
     state.previewHidden = false;
     render();
   }
