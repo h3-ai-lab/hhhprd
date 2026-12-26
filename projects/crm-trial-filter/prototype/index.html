@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>销售中心 · 线索管理</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f9;color:#262833;--p:#734bd9;--line:#e9e7f0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1340px;margin:auto;padding:16px 22px 38px}
+header,.bar,.actions,.group,.dates,.seg,.trial-row{display:flex;align-items:center;gap:12px}
+header,.bar{justify-content:space-between}header{margin-bottom:12px;color:#535269;font-weight:550}
+button,input,select{height:38px;border:1px solid #d9d7e5;border-radius:6px;background:#fff;font:inherit;color:inherit;padding:0 11px;cursor:pointer;min-width:0;max-width:100%}
+input[type=search]{cursor:text;flex:1;min-width:150px}
+button:hover,select:hover,input:enabled:hover{border-color:#9675e8}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #bca6fb;outline-offset:2px}
+button:hover,b,.link{color:var(--p)}.link{border:0;background:none;padding:0;height:auto;font-weight:550}
+form,section,dialog{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 3px 10px #30205804}
+form{padding:18px 24px 0}summary{cursor:pointer;font-size:16px;font-weight:600;margin:0 0 15px}
+h1,h2,h3{margin:0;font-size:16px}h3,small{color:#76798b;font-size:14px}small{font-size:13px;font-weight:400}
+.block{padding:14px 0 16px;border-top:1px solid var(--line)}h3{margin-bottom:10px;font-weight:550}
+.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.fields select,.fields input{width:100%}select:has(option:checked[value=""]),input::placeholder{color:#797d91}
+.group{gap:10px;flex-wrap:wrap}label,.label{font-weight:550}.handoff{margin-top:11px}
+.dates{gap:5px;color:#78758c;background:#fff;border:1px solid #d9d7e5;border-radius:6px;height:38px;padding:0 5px}
+.dates:focus-within{border-color:#9675e8}.dates input{width:133px;border:0;background:transparent;color:#303041;padding:0 3px;font-size:14px;height:32px}
+.dates input:disabled{color:#aba9b8;cursor:default}.dates:has(:disabled){background:#f7f7fa}
+#trial{background:linear-gradient(105deg,#fcfaff,#fff);border:1px solid #d9ccff;border-radius:10px;padding:14px 16px 16px;margin-bottom:14px}
+#trial .bar{margin-bottom:12px}.trial-row{flex-wrap:wrap;gap:12px 26px}.trial-row+.trial-row{margin-top:12px}
+#trial select{width:155px}.seg{background:#f0edf9;border-radius:7px;padding:3px;gap:2px}
+.seg button{height:32px;flex:1 0 auto;padding:0 16px;color:#61597a;border:0;background:none;border-radius:5px}
+.seg [aria-pressed=true]{color:#673bc9;background:white;font-weight:600;box-shadow:0 1px 4px #36235a26}
+#trial .dates:has(:enabled),#trial select{border-color:#d4c7f8}#attend{background:#f6f3ff;border-color:#b69cf6!important}
+.actions{padding:14px 0;border-top:1px solid var(--line)}.actions button{padding:0 26px}
+.primary,.primary:hover{background:var(--p);color:white;border-color:var(--p)}.primary:hover{background:#6039c0}
+section{margin-top:14px;overflow:hidden}section .bar{padding:16px 24px}section h2{font-size:17px}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:left;font-size:14px}
+th,td{padding:13px 18px;border-top:1px solid #efedf5}th{font-weight:500;background:#faf9fd;color:#626076;padding-block:11px}
+td:first-child,th:first-child{padding-left:24px}th.active,td.active{background:#f6f3ff;color:#6139c3;font-weight:600}
+.status{color:#12715a;background:#e9f8f2;padding:4px 9px;border-radius:5px;font-size:13px}.plain{color:#67637d;background:#f2f1f7}
+dialog{padding:24px;width:min(710px,95%);color:inherit}dialog::backdrop{background:#18132e55}dialog .bar{margin-bottom:18px}dialog p{color:#66637a;margin-bottom:0}
+#notice{color:#a14221}#summary{color:#68558e}#empty{text-align:center;padding:30px;color:#66637a}
+@media(max-width:1130px){.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.trial-row{gap:12px}.seg button{padding:0 10px}#trial select{width:140px}}
+@media(max-width:900px){.bar,.actions{flex-wrap:wrap}.trial-row{align-items:start;flex-direction:column}.group{max-width:100%}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){main{padding:12px 8px}form{padding:14px 12px 0}#trial{padding:12px 10px}.dates,.seg{width:100%}.dates input{flex:1;width:0;font-size:13px}.seg button{padding:0 4px;font-size:13px}.group{width:100%;gap:7px}#trial select{flex:1}.trial-row .group+.group{padding-top:10px;border-top:1px solid var(--line)}section .bar{padding:14px}header{font-size:13px}.fields select{padding:0 4px}.actions button{padding:0 16px}}
+</style></head><body>
+<main>
+<header><span data-t="销售中心 / 线索管理|Sales Center / Leads"></span><button type="button" id="lang" class="link"></button></header>
+<form id="filters" novalidate>
+<details open><summary data-t="高级筛选|Advanced filters"></summary>
+<div class="block" id="base"><h3 data-t="基础与归属|Lead information and ownership"></h3>
+<div class="fields" id="owner"></div>
+<div class="group handoff"><label for="handoff0" data-t="预约流转|Appointment handoff"></label><div class="dates" id="handoff"></div></div>
+</div>
+<div id="trial">
+<div class="bar"><h1 data-t="试听课相关|Trial classes"></h1><small>UTC+08:00</small></div>
+<div class="trial-row">
+<div class="group"><label for="status" data-t="试听课状态|Trial status"></label><select id="status"></select></div>
+<div class="group"><span id="attendLabel" class="label" data-t="参加试听课时间|Trial attendance"></span><div class="seg" role="group" aria-labelledby="attendLabel"><button type="button" data-t="首次|First"></button><button type="button" data-t="最近一次|Latest"></button><button type="button" data-t="任意一次|Any"></button></div><div class="dates" id="attend"></div></div>
+</div>
+<div class="trial-row">
+<div class="group"><label for="finish0" data-t="试听完成时间|Trial completion"></label><div class="dates" id="finish"></div></div>
+<div class="group"><label for="meeting" data-t="是否创建 Lark 会议|Lark meeting"></label><select id="meeting"></select><div class="dates" id="created"></div></div>
+</div>
+</div>
+<div class="block" id="channels"><h3 data-t="渠道与投放|Channels and campaigns"></h3><div class="fields" id="channel"></div></div>
+</details>
+<div class="actions"><button class="primary" data-t="查询|Search"></button><button type="button" id="clear" data-t="重置|Reset"></button><span role="status" id="notice"></span></div>
+</form>
+<section><div class="bar"><h2><span data-t="线索列表|Leads"></span>　<small id="count"></small></h2><span id="summary"></span></div>
+<div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="results"></tbody></table></div></section>
+<dialog id="detail"><div class="bar"><h2 id="title"></h2><button class="link" onclick="this.closest('dialog').close()" data-t="关闭 ×|Close ×"></button></div><div class="scroll"><table><thead><tr id="detailCols"></tr></thead><tbody id="historyRows"></tbody></table></div><p id="follow"></p></dialog>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let en=false;
+try{en=localStorage.getItem('crm-trial-language')==='en'}catch{}
+const t=s=>s.split('|')[+en]??s;
+const modes=[...document.querySelectorAll('.seg button')];
+const dates={attend:'参加试听课|Attendance',finish:'试听完成|Completion',created:'会议创建|Meeting creation',handoff:'预约流转|Appointment handoff'};
+const statusOptions=['已完课|Completed','已到课未完课|Attended, incomplete','已预约|Booked','缺席|Absent'];
+const all='全部|All';
+const menus={
+ status:[all,...statusOptions],meeting:[all,'已创建|Created','未创建|Not created'],
+ line:['业务线|Business line','越南|Vietnam','泰国|Thailand'],firstCC:['首跟 CC|First CC','陈晓','李安'],
+ cc:['当前 CC|Current CC','陈晓','李安'],intent:['购买意向|Purchase intent','高|High','中|Medium'],
+ age:['年龄段|Age group','4–6','7–9'],level:['课程等级|Course level','L1','L2'],
+ app:['渠道来源-App|App source','App Store','Google Play'],lp:['渠道来源-落地页|Landing page','LP-A','LP-B'],
+ reg:['注册渠道|Registration channel','应用|App','官网|Website'],adSource:['广告渠道|Ad channel','Meta','Google'],
+ campaign:['活动|Campaign','冬季试听|Winter trials','新生体验|New student offer'],adGroup:['广告组|Ad group','A','B'],ad:['广告|Ad','A01','B02']
+};
+const fields=Object.keys(menus).slice(2);
+fields.forEach((key,i)=>el(i<6?'owner':'channel').insertAdjacentHTML('beforeend','<select id="'+key+'"></select>'));
+for(const [key,options] of Object.entries(menus)){
+ options.forEach((opt,i)=>el(key).add(new Option('',i?opt:'')));
+}
+for(const key in dates){
+ el(key).innerHTML='<input type="date" id="'+key+'0"><span data-t="至|to"></span><input type="date" id="'+key+'1">';
+}
+const lesson=(day,time,done=true)=>['12-'+day+' '+time+':00',done?'12-'+day+' '+time+':30':'','12-'+day+' '+(time-1)+':30'];
+const data=[
+ ['林悦',0,'陈晓',[lesson('03','15'),lesson('10','18')],'家长希望了解周末班，约好次日回访。|Parent requested weekend classes. Call back tomorrow.','12-01'],
+ ['周然',1,'李安',[lesson('10','16',false)],'学员中途离开，待确认是否需要补课。|Student left early. Check whether a make-up lesson is needed.','12-08'],
+ ['陈晨',0,'陈晓',[lesson('10','14'),lesson('12','17')],'已发送课程方案，等待家长反馈。|Course plan sent. Waiting for feedback.','12-09'],
+ ['许言',2,'李安',[['','','']],'已预约 12 月 15 日的试听课。|Trial booked for December 15.','12-11'],
+ ['王可',3,'陈晓',[['','','12-10 10:30']],'12 月 10 日未到课，待联系改约。|Missed the December 10 class. Contact to reschedule.','12-06'],
+ ['唐果',0,'李安',[lesson('03','13'),lesson('10','15'),lesson('12','18')],'已回访，家长正在确认上课时间。|Followed up. Parent is confirming the schedule.','12-02']
+].map(([name,state,cc,logs,note,handoff],i)=>{
+ const attrs=Object.fromEntries(fields.map((key,j)=>[key,menus[key][1+(i+Math.floor(j/2))%2]]));
+ return {...attrs,name,state,cc,logs,note,handoff,status:statusOptions[state]};
+});
+let mode=1,applied,warning='',opened;
+function change(m){mode=m;modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(m===i)))}
+modes.forEach((b,i)=>b.onclick=()=>change(i));
+function meeting(){
+ for(const input of el('created').querySelectorAll('input')){
+  input.disabled=el('meeting').selectedIndex!==1;
+  if(input.disabled)input.value='';
+ }
+}
+el('meeting').onchange=meeting;
+function query(){
+ const ranges={};
+ warning='';
+ for(const key in dates){
+  const a=el(key+0).value,b=el(key+1).value;
+  if((a||b)&&(!a||!b||a>b)||[0,1].some(i=>el(key+i).validity.badInput)){
+   warning=dates[key];
+   showWarning();return;
+  }
+  ranges[key]=[a,b];
+ }
+ showWarning();
+ const within=(time,key)=>{
+  const [a,b]=ranges[key],date='2026-'+(time||'').slice(0,5);
+  return !a||Boolean(time&&date>=a&&date<=b);
+ };
+ const meet=el('meeting').selectedIndex;
+ const rows=data.filter(row=>{
+  if([...fields,'status'].some(key=>el(key).value&&row[key]!==el(key).value))return false;
+  if(!within(row.handoff,'handoff'))return false;
+  const times=row.logs.map(x=>x[0]).filter(Boolean).sort();
+  if(ranges.attend[0]&&!(mode===2?times.some(time=>within(time,'attend')):within(mode?times.at(-1):times[0],'attend')))return false;
+  if(!row.logs.some(x=>within(x[1],'finish')))return false;
+  if(meet===2&&row.logs.some(x=>x[2]))return false;
+  return meet!==1||row.logs.some(x=>x[2]&&within(x[2],'created'));
+ });
+ applied={mode,rows,range:ranges.attend};
+ render();
+}
+function showWarning(){
+ el('notice').textContent=warning?t(warning)+t('日期有误，请填写完整日期，开始日期不能晚于结束日期。| dates must be complete and in chronological order.'):'';
+}
+function render(){
+ const {mode:m,rows,range:[a,b]}=applied;
+ const active=a&&m<2?m+2:-1;
+ el('results').replaceChildren();
+ document.querySelectorAll('#cols th').forEach((h,i)=>h.classList.toggle('active',i===active));
+ for(const row of rows){
+  const times=row.logs.map(x=>x[0]).filter(Boolean).sort();
+  const tr=el('results').insertRow();
+  [row.name,t(row.status),times[0]||'—',times.at(-1)||'—',row.cc].forEach((s,j)=>{
+   const cell=tr.insertCell();
+   if(j===active)cell.className='active';
+   if(j===1){const badge=document.createElement('span');badge.className=row.state?'status plain':'status';badge.textContent=s;cell.append(badge)}
+   else cell.textContent=s;
+  });
+  const btn=document.createElement('button');btn.className='link';btn.textContent=t('查看详情 ›|View details ›');
+  btn.onclick=()=>showLead(row);tr.insertCell().append(btn);
+ }
+ el('count').textContent=en?rows.length+' total':'共 '+rows.length+' 条';
+ if(!rows.length)el('results').innerHTML='<tr><td id="empty" colspan="6">'+t('暂无符合条件的线索，请调整筛选条件。|No matching leads. Adjust the filters and try again.')+'</td></tr>';
+ el('summary').textContent=a?modes[m].textContent+t('参加试听课　| attendance · ')+a+(a===b?'':t(' 至 | to ')+b):t('不限到课时间|All attendance dates');
+}
+function showLead(row){
+ opened=row;
+ el('title').textContent=row.name+t(' · 试听记录| · Trial history');
+ el('historyRows').innerHTML=row.logs.map((x,j)=>'<tr><td>'+(en?'Trial '+(j+1):'第 '+(j+1)+' 节')+'</td>'+x.map(time=>'<td>'+(time||'—')+'</td>').join('')+'</tr>').join('');
+ el('follow').textContent=row.cc+t(' 的跟进记录　| · Follow-up notes · ')+t(row.note);
+ if(!el('detail').open)el('detail').showModal();
+}
+function translate(){
+ document.documentElement.lang=en?'en':'zh-CN';
+ document.title=t('销售中心 · 线索管理|Sales Center · Leads');
+ el('lang').textContent=t('English|简体中文');
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+ for(const [key,opts] of Object.entries(menus)){
+  [...el(key).options].forEach((o,i)=>o.textContent=t(opts[i]));
+  if(fields.includes(key))el(key).setAttribute('aria-label',t(opts[0]));
+ }
+ for(const key in dates){
+  ['开始日期| start date','结束日期| end date'].forEach((s,i)=>{
+   const input=el(key+i);input.title=t(dates[key])+t(s);input.setAttribute('aria-label',input.title);
+  });
+ }
+ const headings=(key,cols)=>el(key).innerHTML=cols.map(s=>'<th>'+t(s)+'</th>').join('');
+ headings('cols',['线索|Lead','试听课状态|Trial status','首次参加时间|First attendance','最近一次参加时间|Latest attendance','当前 CC|Current CC','操作|Actions']);
+ headings('detailCols',['试听课|Trial','实际到课|Attendance','试听完成|Completion','会议创建|Meeting created']);
+ showWarning();
+ if(applied)render();
+ if(el('detail').open)showLead(opened);
+}
+el('lang').onclick=()=>{en=!en;try{localStorage.setItem('crm-trial-language',en?'en':'zh')}catch{}translate()};
+el('filters').onsubmit=e=>{e.preventDefault();query()};
+el('clear').onclick=()=>{el('filters').reset();change(1);meeting();query()};
+el('attend0').value=el('attend1').value='2026-12-10';
+translate();change(1);meeting();query();
+</script></body></html>
