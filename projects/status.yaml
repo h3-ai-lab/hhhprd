@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-23
-source: "新增 Landing Page 离场挽留弹窗项目并上传 Lark 文档"
+updated_at: 2026-12-26
+source: "新增线索自动分配策略"
 projects:
+  - id: REQ-ASSIGN-004
+    slug: crm-lead-allocation
+    name: 线索自动分配策略
+    status: 待上传
+    lark_url: null
   - id: LP-RETENTION-001
     slug: lp-exit-retention-modal
     name: Landing Page 离场挽留弹窗

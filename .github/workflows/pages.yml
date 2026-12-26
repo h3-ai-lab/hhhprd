@@ -64,6 +64,7 @@ jobs:
           test -f hhhprd-site/prd-crm-cc-work-summary-notifications.html
           test -f hhhprd-site/prd-crm-cc-appointment-calendar.html
           test -f hhhprd-site/prd-crm-gmv-target-attendance.html
+          test -f hhhprd-site/prd-crm-lead-allocation.html
           test -f hhhprd-site/prd-crm-cc-shift-working-time.html
           test -f hhhprd-site/prd-crm-appointment-handoff-allocation.html
           test -f hhhprd-site/prd-crm-whatsapp-messaging.html
@@ -91,6 +92,7 @@ jobs:
           cp hhhprd-site/prd-crm-cc-work-summary-notifications.html public/prd-crm-cc-work-summary-notifications.html
           cp hhhprd-site/prd-crm-cc-appointment-calendar.html public/prd-crm-cc-appointment-calendar.html
           cp hhhprd-site/prd-crm-gmv-target-attendance.html public/prd-crm-gmv-target-attendance.html
+          cp hhhprd-site/prd-crm-lead-allocation.html public/prd-crm-lead-allocation.html
           cp hhhprd-site/prd-crm-cc-shift-working-time.html public/prd-crm-cc-shift-working-time.html
           cp hhhprd-site/prd-crm-appointment-handoff-allocation.html public/prd-crm-appointment-handoff-allocation.html
           cp hhhprd-site/prd-crm-whatsapp-messaging.html public/prd-crm-whatsapp-messaging.html
