@@ -38,16 +38,59 @@ dialog{padding:24px;width:min(710px,95%);color:inherit}dialog::backdrop{backgrou
 @media(max-width:1130px){.fields{grid-template-columns:repeat(3,minmax(0,1fr))}.trial-row{gap:12px}.seg button{padding:0 10px}#trial select{width:140px}}
 @media(max-width:900px){.bar,.actions{flex-wrap:wrap}.trial-row{align-items:start;flex-direction:column}.group{max-width:100%}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){main{padding:12px 8px}form{padding:14px 12px 0}#trial{padding:12px 10px}.dates,.seg{width:100%}.dates input{flex:1;width:0;font-size:13px}.seg button{padding:0 4px;font-size:13px}.group{width:100%;gap:7px}#trial select{flex:1}.trial-row .group+.group{padding-top:10px;border-top:1px solid var(--line)}section .bar{padding:14px}header{font-size:13px}.fields select{padding:0 4px}.actions button{padding:0 16px}}
+/* The 1252 × 1280 design is the coordinate system for the Chinese preview. */
+#filters .ref,#filters .tag,#filters .trialTitle{display:none}
+html[lang=zh-CN] body{margin:0;background:#191919}
+:lang(zh-CN) main{max-width:1252px;padding:0;margin:0 auto}
+:lang(zh-CN) header{display:none}
+:lang(zh-CN) #filters{position:relative;border:0;padding:0;border-radius:0;box-shadow:none;width:1252px;height:1280px;overflow:hidden;transform-origin:0 0;background:none}
+:lang(zh-CN) #filters .ref{display:block;position:absolute;inset:0;width:1252px;height:1280px;pointer-events:none}
+:lang(zh-CN) #filters summary,:lang(zh-CN) #filters .block h3,:lang(zh-CN) .handoff label,:lang(zh-CN) #trial>.bar{display:none}
+:lang(zh-CN) #filters .block,:lang(zh-CN) #filters .fields,:lang(zh-CN) .actions,:lang(zh-CN) .handoff{display:contents}
+:lang(zh-CN) .fields select,:lang(zh-CN) .actions button,:lang(zh-CN) #handoff{position:absolute;opacity:0;border:1px solid #d9d7e5;padding:0 10px;height:41px;font-size:14px}
+:lang(zh-CN) #filters .fields select:focus,:lang(zh-CN) #filters .fields select:has(option[value]:not([value=""]):checked),:lang(zh-CN) #handoff:focus-within,:lang(zh-CN) #handoff.used,:lang(zh-CN) .actions button:focus-visible{opacity:1}
+:lang(zh-CN) #handoff{left:131px;top:380px;width:230px;gap:2px;padding:0 2px;background:#f4f0ff;border-color:#c4b2ff}
+:lang(zh-CN) #handoff input{width:104px;padding:0;font-size:12px}
+:lang(zh-CN) .actions .primary{left:58px;top:1075px;width:63px;height:38px}
+:lang(zh-CN) #clear{left:1136px;top:1075px;width:54px;height:38px;color:var(--p)}
+:lang(zh-CN) #notice{position:absolute;left:445px;top:1083px}
+:lang(zh-CN) #filters #trial{
+ position:absolute;left:60px;top:443px;width:1132px;height:111px;
+ border:0;border-radius:8px;margin:0;padding:10px 14px;
+ background:linear-gradient(110deg,#faf9ff,#fff 46%);
+ display:grid;grid-template-columns:108px 1fr;grid-template-rows:40px 40px;gap:11px 18px;
+ color:#21232b;font-size:15px;
+}
+:lang(zh-CN) #filters .trialTitle{grid-row:1/3;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;border-right:1px solid #e4def6;font-size:16px;font-weight:650}
+:lang(zh-CN) #filters .tag{display:inline-block;border-radius:12px;background:#734eda;color:white;font:600 11px/22px -apple-system,"PingFang SC",sans-serif;padding:0 8px}
+:lang(zh-CN) #trial .trial-row,:lang(zh-CN) #trial .group{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;margin:0;width:auto;padding:0;gap:10px;border:none;white-space:nowrap}
+:lang(zh-CN) #trial .trial-row{justify-content:space-between;gap:0}
+:lang(zh-CN) #trial label,:lang(zh-CN) #trial .label{font-size:15px;font-weight:600}
+:lang(zh-CN) #trial select,:lang(zh-CN) #trial .dates,:lang(zh-CN) #trial .seg{height:40px;border:1px solid #c3b2ff;background:#f5f1ff;color:#393258;border-radius:6px}
+:lang(zh-CN) #trial select{appearance:none;width:146px;flex:none;font-weight:500;padding:0 27px 0 13px;background:#f5f1ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M2 2l4 4 4-4' fill='none' stroke='%238067d7' stroke-width='1.2'/%3E%3C/svg%3E") no-repeat right 12px center}
+:lang(zh-CN) #trial .seg{padding:3px;gap:0;width:262px}
+:lang(zh-CN) #trial .seg button{padding:0 12px;color:#5f5085;font-size:14px;line-height:31px}
+:lang(zh-CN) #trial .seg [aria-pressed=true]{background:#7551d9;color:#fff;box-shadow:none}
+:lang(zh-CN) #trial .dates{width:284px;justify-content:center;gap:3px;padding:0 6px}
+:lang(zh-CN) #trial .dates input{flex:1;width:125px;background:none;min-width:0;padding:0 2px;font-size:14px;font-weight:500;color:#383253}
+:lang(zh-CN) #trial .dates:has(:disabled){background:#faf9fc;border-color:#e2dff0}
+:lang(zh-CN) #trial .dates input:disabled{color:#a5a2b5}
+:lang(zh-CN) #trial .dates span{color:#9d97b4}
+:lang(zh-CN) section{margin:14px auto 0}
+:lang(zh-CN) #lang{margin-left:auto}
+
 </style></head><body>
 <main>
-<header><span data-t="销售中心 / 线索管理|Sales Center / Leads"></span><button type="button" id="lang" class="link"></button></header>
-<form id="filters" novalidate>
+<header><span data-t="销售中心 / 线索管理|Sales Center / Leads"></span><span id="switchHere"></span></header>
+<div id="canvasFrame"><form id="filters" novalidate>
+<img class="ref" width="1252" height="1280" src="leads-layout.png" alt="Leads 筛选区 · 当前 CRM 样式">
 <details open><summary data-t="高级筛选|Advanced filters"></summary>
 <div class="block" id="base"><h3 data-t="基础与归属|Lead information and ownership"></h3>
 <div class="fields" id="owner"></div>
 <div class="group handoff"><label for="handoff0" data-t="预约流转|Appointment handoff"></label><div class="dates" id="handoff"></div></div>
 </div>
 <div id="trial">
+<div class="trialTitle">试听课相关<span class="tag">新增分区</span></div>
 <div class="bar"><h1 data-t="试听课相关|Trial classes"></h1><small>UTC+08:00</small></div>
 <div class="trial-row">
 <div class="group"><label for="status" data-t="试听课状态|Trial status"></label><select id="status"></select></div>
@@ -61,8 +104,8 @@ dialog{padding:24px;width:min(710px,95%);color:inherit}dialog::backdrop{backgrou
 <div class="block" id="channels"><h3 data-t="渠道与投放|Channels and campaigns"></h3><div class="fields" id="channel"></div></div>
 </details>
 <div class="actions"><button class="primary" data-t="查询|Search"></button><button type="button" id="clear" data-t="重置|Reset"></button><span role="status" id="notice"></span></div>
-</form>
-<section><div class="bar"><h2><span data-t="线索列表|Leads"></span>　<small id="count"></small></h2><span id="summary"></span></div>
+</form></div>
+<section><div class="bar"><h2><span data-t="线索列表|Leads"></span>　<small id="count"></small></h2><span id="summary"></span><button type="button" id="lang" class="link"></button></div>
 <div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="results"></tbody></table></div></section>
 <dialog id="detail"><div class="bar"><h2 id="title"></h2><button class="link" onclick="this.closest('dialog').close()" data-t="关闭 ×|Close ×"></button></div><div class="scroll"><table><thead><tr id="detailCols"></tr></thead><tbody id="historyRows"></tbody></table></div><p id="follow"></p></dialog>
 </main>
@@ -77,7 +120,7 @@ const statusOptions=['已完课|Completed','已到课未完课|Attended, incompl
 const all='全部|All';
 const menus={
  status:[all,...statusOptions],meeting:[all,'已创建|Created','未创建|Not created'],
- line:['业务线|Business line','越南|Vietnam','泰国|Thailand'],firstCC:['首跟 CC|First CC','陈晓','李安'],
+ line:['国家|Country','越南|Vietnam','泰国|Thailand'],firstCC:['首跟 CC|First CC','陈晓','李安'],
  cc:['当前 CC|Current CC','陈晓','李安'],intent:['购买意向|Purchase intent','高|High','中|Medium'],
  age:['年龄段|Age group','4–6','7–9'],level:['课程等级|Course level','L1','L2'],
  app:['渠道来源-App|App source','App Store','Google Play'],lp:['渠道来源-落地页|Landing page','LP-A','LP-B'],
@@ -174,9 +217,26 @@ function showLead(row){
  el('follow').textContent=row.cc+t(' 的跟进记录　| · Follow-up notes · ')+t(row.note);
  if(!el('detail').open)el('detail').showModal();
 }
+// Hit areas match the visible controls in the supplied design.
+const bounds=[[58,328,160],[228,328,159],[397,328,160],[567,328,160],[736,328,160],[906,328,160],
+ [58,620,160],[228,620,160],[397,620,182],[589,620,159],[758,620,182],[949,620,182],[58,670,182]];
+function place(){
+ const zoom=Math.min(1,el('canvasFrame').clientWidth/1252);
+ el('filters').style.transform=en?'':'scale('+zoom+')';
+ el('canvasFrame').style.height=en?'':(1280*zoom)+'px';
+ fields.forEach((key,i)=>{
+  const [x,y,w]=bounds[i];el(key).style.cssText=en?'':'left:'+x+'px;top:'+y+'px;width:'+w+'px';
+ });
+}
+window.addEventListener('resize',place);
+function handoffState(){el('handoff').classList.toggle('used',!!(el('handoff0').value||el('handoff1').value))}
+el('handoff').addEventListener('input',handoffState);
 function translate(){
  document.documentElement.lang=en?'en':'zh-CN';
  document.title=t('销售中心 · 线索管理|Sales Center · Leads');
+ if(!en)document.querySelector('details').open=true;
+ (en?el('switchHere'):el('summary').parentElement).append(el('lang'));
+ place();
  el('lang').textContent=t('English|简体中文');
  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  for(const [key,opts] of Object.entries(menus)){
@@ -196,8 +256,8 @@ function translate(){
  if(el('detail').open)showLead(opened);
 }
 el('lang').onclick=()=>{en=!en;try{localStorage.setItem('crm-trial-language',en?'en':'zh')}catch{}translate()};
-el('filters').onsubmit=e=>{e.preventDefault();query()};
-el('clear').onclick=()=>{el('filters').reset();change(1);meeting();query()};
+el('filters').onsubmit=e=>{e.preventDefault();query();if(!warning)document.querySelector("section").scrollIntoView({block:"nearest"})};
+el('clear').onclick=()=>{el('filters').reset();handoffState();change(1);meeting();query()};
 el('attend0').value=el('attend1').value='2026-12-10';
 translate();change(1);meeting();query();
 </script></body></html>
