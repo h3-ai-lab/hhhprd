@@ -167,8 +167,9 @@ function stockTable(r) {
 }
 function stockPage() {
   return `<div class="half">${box(
-    "分配设置|Batch settings",
-    field("stockAuto") +
+    "分批派发设置|Batch settings",
+    `<p class="hint">${t("在班新人按人均匀轮转，个人待首呼清零后再补发。派发不看业绩分，也不占新线索配额。|New CCs on shift take turns. Each CC receives another batch after completing their first calls. Performance weights and new-lead quotas do not apply.")}</p>` +
+      field("stockAuto") +
       '<div class="line">' +
       field("age", true) +
       "</div>" +
@@ -176,12 +177,12 @@ function stockPage() {
       field("stockBatch", true) +
       help("age") +
       help("batch"),
-    tag("仅新 CC|New CCs only"),
+    tag(d.stockAuto ? "已开启|On" : "已关闭|Off", d.stockAuto ? "good" : "warn"),
   )}
     <div id="stockPreview" class="stack"></div></div><div id="stockRows"></div>`;
 }
 function showStock() {
-  const errors = issues(d);
+  const errors = issues(d, true);
   if (errors.length) {
     $("#stockPreview").innerHTML = note(errors.join(" · "), "bad");
     $("#stockRows").innerHTML = "";
@@ -231,7 +232,7 @@ function stockInputs() {
             .join("")}</div></div>`,
       )
       .join("")}
-    <div class="row line">${btn("reset", "恢复条件|Reset")}${btn("tab:6", "返回存量设置|Back to settings", "link")}</div>`,
+    <div class="row line">${btn("reset", "恢复条件|Reset")}${btn("task:" + stockTask, "返回存量设置|Back to batch settings", "link")}</div>`,
   )}
     <div id="result" class="stack"></div></div>`;
 }

@@ -232,7 +232,7 @@ header {
 .choice {
   gap: 6px;
 }
-.choice button[aria-pressed="true"] {
+.choice:not(.strategies) button[aria-pressed="true"] {
   background: #f1edfd;
   color: var(--p);
   border-color: #997ae3;
@@ -727,5 +727,23 @@ button:focus-visible {
   .rules summary,
   .metric-help summary {
     padding: 7px 0;
+  }
+}
+
+.strategies button[aria-pressed="true"] {
+  background: var(--p);
+  color: white;
+  border-color: var(--p);
+  font-weight: 600;
+}
+@media (max-width: 620px) {
+  .strategies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .strategies button {
+    min-height: 44px;
+    padding: 8px 5px;
   }
 }

@@ -37,11 +37,10 @@ const admin = () => [1, 4].includes(db.user),
 const tabs = [
   "总量与配额|Volume & quotas",
   "CC 身份|CC eligibility",
-  "权重与执行|Scoring & selection",
+  "分配策略|Allocation strategies",
   "进线试算|Simulator",
   "分配记录|Decisions",
   "版本审批|Approvals",
-  "新 CC 存量分配|New CC batches",
 ];
 const icons = [
   "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
@@ -50,7 +49,6 @@ const icons = [
   "M4 4h16v16H4zM10 8l6 4-6 4z",
   "M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2",
   "M5 3h14v18H5zM8 12l3 3 5-6",
-  "M3 5h18v5H3zM5 10v10h14V10M10 14h4",
 ];
 const tasks = [
     "CC 新线索|CC leads",
@@ -62,6 +60,9 @@ const tasks = [
     "单次加权随机|Weighted random",
     "承接优先序|Handoff priority",
   ];
+const strategyNames = [...tasks, "新 CC 存量线索|Existing leads for new CCs"];
+const stockTask = tasks.length;
+const stockHash = "#new-cc-stock";
 const metrics = [
   [
     "近 7 天本人跟进并约课的净成交额|7-day net sales from own follow-ups and bookings",
@@ -362,8 +363,11 @@ const score = (p, i, x) =>
   );
 const weightSum = (p, x) =>
   sum([0, 1, 2].map((i) => Number(x["w" + (p * 3 + i)])));
-function issues(x) {
-  const bad = Object.keys(x).filter((k) => {
+function issues(x, stockOnly = false) {
+  const keys = stockOnly
+    ? ["age", "stockBatch", "stockDaily", "orders", "total"]
+    : Object.keys(x);
+  const bad = keys.filter((k) => {
     const [label, min, max] = fields[k];
     return min != null
       ? !Number.isInteger(x[k]) || x[k] < min || x[k] > max
@@ -376,6 +380,7 @@ function issues(x) {
         "每批上限不能超过每日存量上限|Batch size cannot exceed the daily limit",
       ),
     );
+  if (stockOnly) return out;
   for (let p = 0; p < 3; p++)
     if (weightSum(p, x) !== 100)
       out.push(
@@ -869,7 +874,7 @@ function identity() {
       field("age", true) +
       "</div>" +
       help("age") +
-      btn("tab:6", "新 CC 存量分配 →|New CC batches →", "link"),
+      btn("task:" + stockTask, "新 CC 存量线索 →|Existing leads for new CCs →", "link"),
   )}
   ${box("老 CC → 新 CC|Established → New", field("days", true) + "<div>" + tag("或者|OR", "warn") + "</div>" + field("leads", true) + help("demotion"))}
   </div><div id="ident"></div>`;
@@ -910,9 +915,16 @@ function showIdentity() {
     tag("00:00"),
   );
 }
+function strategies() {
+  const buttons = strategyNames.map((name, i) =>
+    `<button data-act="task:${i}" aria-pressed="${task === i}">${t(name)}</button>`
+  ).join("");
+  return `<div class="choice strategies" role="group" aria-label="${t("分配任务|Assignment type")}">${buttons}</div>` +
+    (task === stockTask ? stockPage() : weights());
+}
 function weights() {
   const p = task;
-  return `<div class="choice">${tasks.map((a, i) => btn("task:" + i, a, i === p ? "on" : "")).join("")}</div><div class="split"><div class="stack">
+  return `<div class="split"><div class="stack">
  ${box(
    "评分指标|Score components",
    metrics
@@ -1011,7 +1023,7 @@ function simulator() {
  <div id="result" class="stack"></div></div>`;
 }
 function showResult() {
-  const errors = issues(d);
+  const errors = issues(d, sim.event === 9);
   if (errors.length || $(".workspace input:invalid")) {
     $("#result").innerHTML = note(
       errors.join(" · ") || "请检查输入范围|Check the input range",
@@ -1110,6 +1122,11 @@ function review() {
  </div>`;
 }
 function render() {
+  if (location.protocol !== "file:" && db.user !== 3) {
+    const hash = tab === 2 && task === stockTask ? stockHash : "";
+    if (location.hash !== hash && (hash || location.hash === stockHash))
+      history.replaceState(null, "", location.pathname + location.search + hash);
+  }
   const pageChanged =
     $("nav .active") && $("nav .active").dataset.act !== "tab:" + tab;
   const expanded = !pageChanged
@@ -1121,15 +1138,16 @@ function render() {
   document.title = t("线索自动分配策略|Lead routing") + " · Dino CRM";
   const access = db.user !== 3,
     waiting = pending();
+  const simulateAction = tab !== 2 ? "tab:3" : task === stockTask ? "stockTest" : "testtask";
   $("#app").innerHTML =
-    `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? [0, 1, 6, 2, 3, 4, 5].map((i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(tabs[i])}</button>`).join("") : ""}</nav>
+    `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? tabs.map((label, i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(label)}</button>`).join("") : ""}</nav>
  <div class="foot">${access ? vtag(live()) + '<small style="margin-top:8px">' + t("当地日切生效|Local midnight activation") + "</small>" : ""}</div></aside>
  <div class="workspace"><header><div class="flex">${access ? `<b>${t("业务线|Business Line")}</b>${choose("line", lines, db.line, "业务线|Business Line")}<span class="muted">${now()}　UTC+${zones[db.line]}</span>` : ""}</div><div class="actions">${btn("lang", db.en ? "简体中文" : "English")}${choose("user", users, db.user, "切换账号|Switch account")}</div></header>
  <main>${
    access
      ? `<div class="row page"><div><div class="flex"><h1>${t(tab === 0 ? "线索自动分配策略|Lead routing" : tabs[tab])}</h1>${tab === 4 ? vtag(live()) : waiting ? vtag(waiting) : tag(db.user === 2 ? "只读|Read only" : "草稿|Draft")}</div><small id="save-state"></small></div>
- <div class="actions">${(tab < 4 || tab === 6) && edit() ? btn("save", "保存草稿|Save draft") : ""}${tab < 3 ? btn("tab:3", "进线试算|Simulate") : ""}${tab < 4 || tab === 6 ? btn("tab:5", waiting ? "查看审批|View review" : "检查与提交|Review changes", "primary") : ""}</div></div>
- <div class="stack">${[quota, identity, weights, simulator, records, review, stockPage][tab]()}</div>`
+ <div class="actions">${tab < 4 && edit() ? btn("save", "保存草稿|Save draft") : ""}${tab < 3 ? btn(simulateAction, "进线试算|Simulate") : ""}${tab < 4 ? btn("tab:5", waiting ? "查看审批|View review" : "检查与提交|Review changes", "primary") : ""}</div></div>
+ <div class="stack">${[quota, identity, strategies, simulator, records, review][tab]()}</div>`
      : note(
          "当前账号没有工作台访问权限。|This account cannot access the routing workspace.",
          "bad",
@@ -1160,11 +1178,10 @@ function update() {
   [
     updateQuota,
     showIdentity,
-    showWeights,
+    task === stockTask ? showStock : showWeights,
     showResult,
     showRecords,
     null,
-    showStock,
   ][tab]?.();
 }
 let toastTimer;
@@ -1196,7 +1213,7 @@ function showModal() {
         ? "返回原始记录|Back to original"
         : "用当前草稿回放|Replay with draft",
       "",
-      issues(d).length > 0 && !replay,
+      issues(d, rec.q.event === 9).length > 0 && !replay,
     );
     if (replay)
       content += note(
@@ -1361,7 +1378,10 @@ document.addEventListener("click", (e) => {
     store();
   }
   if (a === "tab") tab = +n;
-  if (a === "task") task = +n;
+  if (a === "task") {
+    tab = 2;
+    task = +n;
+  }
   if (a === "pick") {
     pick = +n;
     updateQuota();
@@ -1446,6 +1466,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   render();
+  if (a === "task") $('.strategies [aria-pressed="true"]').focus({ preventScroll: true });
 });
 document.addEventListener("input", (e) => {
   const el = e.target,
@@ -1521,7 +1542,17 @@ window.addEventListener("storage", (e) => {
     notify("其他窗口已更新，已刷新|Changes refreshed from another window");
   }
 });
+function openStockLink() {
+  if (location.hash !== stockHash) return;
+  tab = 2;
+  task = stockTask;
+}
+window.addEventListener("hashchange", () => {
+  openStockLink();
+  render();
+});
 openLine();
+openStockLink();
 render();
 setInterval(() => {
   if (book.day !== now().slice(0, 10)) {
