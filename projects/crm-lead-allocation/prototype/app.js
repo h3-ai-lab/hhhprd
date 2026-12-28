@@ -165,6 +165,11 @@ const initial = {
   initial["mode" + i] = v;
   fields["mode" + i] = [tasks[i]];
 });
+fields.handoffNew = [
+  "预约二次分配采用新选人策略|Use new matching rules for handoffs",
+];
+initial.handoffNew = false;
+setupMembers();
 const events = [
   "普通新线索|New lead",
   "指定导入|Directed import",
@@ -198,6 +203,7 @@ const availability = [
   "双池满额|Both full",
   "首位停用|First disabled",
   "首位零权重|First weight zero",
+  "首位近 5 天无单且共同额度已满|First has reached the 5-day no-sale cap",
 ];
 const channels = [
   "业务线范围|Business line",
@@ -261,6 +267,7 @@ const fresh = () => ({
   time: "15:30",
   stock: 35,
   meeting: 0,
+  compareHandoff: 0,
   start: "19:30",
   seed: 87,
   at: 0,
@@ -296,7 +303,9 @@ const live = () => book.versions.find((v) => v.status === 0),
 function openLine() {
   const day = now().slice(0, 10);
   if (!db.books[db.line]) {
-    const rule = { ...initial, cc: 75, stockAuto: db.line === 0 },
+    const carried =
+      db.line === 0 ? { u_cc02_c: 18, u_cc02_wc: 85, u_cc04_c: unlimited } : {};
+    const rule = { ...initial, ...carried, cc: 75, stockAuto: db.line === 0 },
       vers = [
         {
           id: 3,
@@ -321,13 +330,15 @@ function openLine() {
       versions: vers,
       day,
       plan: 120,
-      draft: { ...initial, stockAuto: rule.stockAuto },
+      draft: { ...initial, ...carried, stockAuto: rule.stockAuto },
       records: [],
     };
     seedRecords(db.books[db.line], rule);
   }
   book = db.books[db.line];
   for (const rule of [book.draft, ...book.versions.map((v) => v.rule)]) {
+    rule.handoffNew ??= false;
+    for (const key of Object.keys(memberFields)) rule[key] ??= inherit;
     rule.stockAuto ??= false;
     rule.stockDaily ??= 30;
     rule.stockBatch ??= 10;
@@ -368,6 +379,7 @@ function issues(x, stockOnly = false) {
     ? ["age", "stockBatch", "stockDaily", "orders", "total"]
     : Object.keys(x);
   const bad = keys.filter((k) => {
+    if (memberFields[k]) return !validSetting(memberFields[k], x[k]);
     const [label, min, max] = fields[k];
     return min != null
       ? !Number.isInteger(x[k]) || x[k] < min || x[k] > max
@@ -386,21 +398,16 @@ function issues(x, stockOnly = false) {
       out.push(
         t(tasks[p]) + " " + t("权重合计须为 100%|weights must total 100%"),
       );
-  if (
-    !x.total ||
-    (!(
-      x.c &&
-      x.cc &&
-      [0, 1, 2].some((i) => status(i, x) === "old") &&
-      x.cut !== "00:00"
-    ) &&
-      !(x.m && x.cc < 100))
-  )
+  if (!hasLeadRoute(x, 0) && !hasLeadRoute(x, 1))
     out.push(t("没有可用的新线索路径|No eligible lead route"));
   return out;
 }
 function simulate(x, q) {
   if (q.event === 9) return [stockRun(x, q)];
+  const originalHandoff =
+    [4, 5].includes(q.event) &&
+    (q.compareHandoff === 1 || (!q.compareHandoff && !x.handoffNew));
+  const handoffGap = originalHandoff ? 30 : Math.max(30, x.gap);
   const out = [],
     credit = [0, 0],
     ledger = [{}, {}, {}],
@@ -415,9 +422,13 @@ function simulate(x, q) {
   function pool(p, relax = false) {
     return names[p].map((name, i) => {
       const ci = names[0].indexOf(name),
-        points = score(p, i, x),
+        points =
+          originalHandoff && p === 2 ? previousHandoff[i] : weightFor(x, p, i),
         count = byTask[p][name] || 0,
-        limit = [x.c, x.m, x.a][p];
+        limit =
+          originalHandoff && p === 2 ? Infinity : capFor(x, name, limitKeys[p]),
+        totalCap =
+          originalHandoff && p === 2 ? Infinity : capFor(x, name, "total");
       let reason = "";
       if (
         q.channel === 3 ||
@@ -426,12 +437,19 @@ function simulate(x, q) {
       )
         reason = "小组不匹配|Outside group";
       else if (q.staff === 7 && !i) reason = "停用|Disabled";
+      else if (q.staff === 9 && p !== 1 && !i)
+        reason =
+          "新线索与预约共用的 5 条额度已满|Shared cap of 5 leads and handoffs reached";
       else if ((q.staff === 8 && !i) || !points) reason = "零权重|Zero weight";
-      else if (ci !== -1 && status(ci, x) !== "old")
+      else if (
+        !(p === 2 && originalHandoff) &&
+        ci !== -1 &&
+        status(ci, x) !== "old"
+      )
         reason = "新 CC 或次日生效|New or not yet eligible";
       else if (p === 0 && q.time >= x.cut) reason = "已过停接时间|Past cutoff";
       else if (
-        (used[name] || 0) >= x.total ||
+        (used[name] || 0) >= totalCap ||
         count >= limit ||
         q.staff === 6 ||
         (q.staff === 4 && p !== 1) ||
@@ -446,17 +464,38 @@ function simulate(x, q) {
       else if (
         p === 2 &&
         i === 0 &&
-        clock(q.start) < 1140 + Math.max(30, x.gap) &&
-        clock(q.start) + Math.max(30, x.gap) > 1140
+        clock(q.start) < 1140 + handoffGap &&
+        clock(q.start) + handoffGap > 1140
       )
         reason = "19:00 档期冲突|19:00 conflict";
       else if (q.event === 7 && i === 0) reason = "原负责人|Original owner";
-      return { name, i, points, reason, count };
+      return {
+        name,
+        i,
+        points,
+        reason,
+        count,
+        source:
+          originalHandoff && p === 2
+            ? "原承接规则|Original"
+            : x[personalKey(memberOf(name), weightKeys[p])] >= 0
+              ? "手动|Manual"
+              : "自动|Auto",
+        room:
+          q.staff === 9 && p !== 1 && !i
+            ? 0
+            : originalHandoff && p === 2
+              ? "—"
+              : Math.max(
+                  0,
+                  Math.min(limit - count, totalCap - (used[name] || 0)),
+                ),
+      };
     });
   }
   function select(p, rows) {
     const eligible = rows.filter((a) => !a.reason),
-      mode = x["mode" + p],
+      mode = originalHandoff && p === 2 ? 2 : x["mode" + p],
       total = sum(eligible.map((a) => a.points));
     if (!eligible.length) return {};
     let winner, detail;
@@ -668,7 +707,13 @@ function simulate(x, q) {
     } else if ([4, 5].includes(e)) {
       p = 2;
       rows = pool(2);
-      add("确认预约|Confirmed", q.start + " · " + Math.max(30, x.gap) + " min");
+      add(
+        "选人规则|Matching",
+        originalHandoff
+          ? "原二次分配 · 生效权重|Original handoff weights"
+          : "新策略 · 个人权重与容量|New weights and limits",
+      );
+      add("确认预约|Confirmed", q.start + " · " + handoffGap + " min");
       if (e === 5 && !rows[1].reason) {
         add(
           "改期|Reschedule",
@@ -695,7 +740,10 @@ function simulate(x, q) {
       done(2, e === 4 ? "Trang" : e === 5 ? "Mai" : "—", p, rows);
       continue;
     }
-    add(e === 1 ? tasks[0] : modes[x["mode" + p]], choice.detail);
+    add(
+      e === 1 ? tasks[0] : modes[originalHandoff ? 2 : x["mode" + p]],
+      choice.detail,
+    );
     if (p === 2 && [2, 3].includes(q.meeting)) {
       add("Lark 会议|Lark meeting", meeting[q.meeting]);
       done(2, e === 4 ? "Trang" : "Mai", p, rows);
@@ -783,13 +831,17 @@ const vtag = (v) =>
 const diff = (a, b) => Object.keys(a).filter((k) => a[k] !== b[k]);
 const saved = () => !diff(d, book.draft).length;
 const asText = (k, v) =>
-  typeof v === "boolean"
-    ? t(v ? "开启|On" : "关闭|Off")
-    : k.startsWith("mode")
-      ? t(modes[v])
-      : v + (k === "cc" || /^w[0-9]/.test(k) ? "%" : "");
+  memberFields[k]
+    ? personalText(memberFields[k], v)
+    : typeof v === "boolean"
+      ? t(v ? "开启|On" : "关闭|Off")
+      : k.startsWith("mode")
+        ? t(modes[v])
+        : v + (k === "cc" || /^w[0-9]/.test(k) ? "%" : "");
 function delta(a, b, all = false) {
-  const keys = all ? Object.keys(b) : diff(a, b);
+  const keys = all
+    ? Object.keys(b).filter((k) => !memberFields[k] || b[k] !== inherit)
+    : diff(a, b);
   return keys.length
     ? keys
         .map(
@@ -800,16 +852,16 @@ function delta(a, b, all = false) {
     : `<small>${t("与生效版本一致|Same as live version")}</small>`;
 }
 function quota() {
-  return `<div class="split"><div class="stack">${box("今日新线索预估|Today’s lead forecast", `<div class="row"><span class="unit">${num("plan", plan, 0, 999999, "今日预估|Forecast", !operator())} ${t("条 / 日|leads per day")}</span>${operator() ? btn("plan", "保存预估|Save forecast") : ""}</div><small>${t("仅用于容量规划。实际进线超过预估后继续分配。|Planning only. Leads above forecast are still assigned.")}</small>`, tag("人工填写|Manual"))}
+  return `<div class="actions">${btn("people:0", "个人接收上限 ↓|Individual limits ↓")}${btn("people:1", "个人分配权重 ↓|Individual weights ↓")}</div><div class="split"><div class="stack">${box("今日新线索预估|Today’s lead forecast", `<div class="row"><span class="unit">${num("plan", plan, 0, 999999, "今日预估|Forecast", !operator())} ${t("条 / 日|leads per day")}</span>${operator() ? btn("plan", "保存预估|Save forecast") : ""}</div><small>${t("仅用于容量规划。实际进线超过预估后继续分配。|Planning only. Leads above forecast are still assigned.")}</small>`, tag("人工填写|Manual"))}
  ${box(
    "角色池占比|Pool shares",
    `<div class="row"><div class="flex"><b class="num">CC</b>${num("cc", d.cc, 0, 100, "CC %", !edit())}%</div><div class="flex"><b style="color:var(--green)">TMK</b>${num("inverse", 100 - d.cc, 0, 100, "TMK %", !edit())}%</div></div>
  ${num("slide", d.cc, 0, 100, "CC %", !edit(), "range")}<div id="targets" class="half"></div>${help("quota")}`,
    tag("100%", "good"),
  )}
- ${box("每日接收上限|Daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div>${help("limits")}`)}
- ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${help("time")}<div class="stack line">${["toC", "toT", "leave"].map((k) => field(k)).join("")}</div>${help("cover")}`)}
- </div><div class="sticky stack" id="preview"></div></div>`;
+ ${box("每日接收默认上限|Default daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div><div class="row line"><small>${t("未单独设置的人员使用以上默认值。|These defaults apply unless individually overridden.")}</small>${btn("people:0", "设置个人上限 →|Individual limits →", "link")}</div>${help("limits")}`)}
+
+ </div><div class="sticky stack" id="preview"></div></div>${personalPanel()} ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${help("time")}<div class="stack line">${["toC", "toT", "leave"].map((k) => field(k)).join("")}</div>${help("cover")}`)}`;
 }
 function trace(r) {
   return `<div>${r.steps.map(([a, b], i) => `<div class="trace"><b class="idx">${i + 1}</b><h3>${t(a)}</h3><small>${t(b)}</small></div>`).join("")}</div>`;
@@ -818,10 +870,17 @@ function candidates(r) {
   if (r.people) return stockTable(r);
   return r.rows.length
     ? table(
-        ["候选人|Candidate", "综合分|Score", "判断结果|Decision"],
+        [
+          "候选人|Candidate",
+          "选人权重|Weight",
+          "可接余量|Room",
+          "判断结果|Decision",
+        ],
         r.rows.map((a) => [
           a.name,
-          a.points.toFixed(2),
+          a.points.toFixed(2) +
+            (a.source ? "<small>" + t(a.source) + "</small>" : ""),
+          a.room ?? "—",
           a.reason
             ? t(a.reason)
             : a.name === r.owner && r.state === 0
@@ -835,6 +894,7 @@ function strip(list, index, action) {
   return `<div class="strip">${list.map((r, i) => `<button data-act="${action}:${i}" aria-pressed="${index === i}" class="${r.state ? "warn" : r.p === 1 ? "tmk" : "cc"}"><span>${String(i + 1).padStart(2, "0")} · ${r.state ? "—" : r.p === 1 ? "TMK" : "CC"}</span><b>${r.state ? t(outcomes[r.state]) : r.owner}</b></button>`).join("")}</div>`;
 }
 function updateQuota() {
+  refreshMembers();
   const f = plan === "" ? null : Number(plan),
     c = Math.round((f * d.cc) / 100);
   $("#targets").innerHTML = [c, f - c]
@@ -874,7 +934,11 @@ function identity() {
       field("age", true) +
       "</div>" +
       help("age") +
-      btn("task:" + stockTask, "新 CC 存量线索 →|Existing leads for new CCs →", "link"),
+      btn(
+        "task:" + stockTask,
+        "新 CC 存量线索 →|Existing leads for new CCs →",
+        "link",
+      ),
   )}
   ${box("老 CC → 新 CC|Established → New", field("days", true) + "<div>" + tag("或者|OR", "warn") + "</div>" + field("leads", true) + help("demotion"))}
   </div><div id="ident"></div>`;
@@ -916,15 +980,20 @@ function showIdentity() {
   );
 }
 function strategies() {
-  const buttons = strategyNames.map((name, i) =>
-    `<button data-act="task:${i}" aria-pressed="${task === i}">${t(name)}</button>`
-  ).join("");
-  return `<div class="choice strategies" role="group" aria-label="${t("分配任务|Assignment type")}">${buttons}</div>` +
-    (task === stockTask ? stockPage() : weights());
+  const buttons = strategyNames
+    .map(
+      (name, i) =>
+        `<button data-act="task:${i}" aria-pressed="${task === i}">${t(name)}</button>`,
+    )
+    .join("");
+  return (
+    `<div class="choice strategies" role="group" aria-label="${t("分配任务|Assignment type")}">${buttons}</div>` +
+    (task === stockTask ? stockPage() : weights())
+  );
 }
 function weights() {
   const p = task;
-  return `<div class="split"><div class="stack">
+  return `${p === 2 ? handoffPanel() : ""}<div class="split"><div class="stack">
  ${box(
    "评分指标|Score components",
    metrics
@@ -992,12 +1061,12 @@ function showWeights() {
     ok = weightSum(p, d) === 100;
   $("#sum").innerHTML = tag(weightSum(p, d) + "%", ok ? "good" : "bad");
   const ranks = names[p]
-    .map((name, i) => ({ name, i, s: score(p, i, d) }))
+    .map((name, i) => ({ name, i, s: weightFor(d, p, i) }))
     .sort((a, b) => b.s - a.s);
   $("#ranks").innerHTML = ok
     ? box(
         "候选人评分|Candidate scores",
-        `<small>${t("按左侧指标顺序展示标准分，资格与档期另行校验。|Standardized scores in metric order. Eligibility and availability are checked separately.")}</small>${ranks.map((a) => `<div class="stack line"><div class="row"><b>${a.name}</b><small>${matrix[p][a.i].join(" / ")}</small><b class="num">${a.s.toFixed(2)}</b></div><div class="meter"><b style="width:${a.s}%"></b></div></div>`).join("")}${btn("testtask", "进入进线试算 →|Open simulator →", "link")}`,
+        `<small>${t("按采用权重排序。手动值只影响本任务，仍校验资格与容量。|Ordered by applied weight. Overrides only affect this task. Eligibility and limits still apply.")}</small>${ranks.map((a) => rankRow(p, a)).join("")}${btn("testtask", p === 2 ? "试算新策略 →|Test new matching →" : "进入进线试算 →|Open simulator →", "link")}`,
       ) + compareMethods(p)
     : note("本组权重合计必须为 100%|Weights must total 100%", "bad");
 }
@@ -1017,7 +1086,7 @@ function simulator() {
  ${[0, 1, 7].includes(e) ? sample("time", "当地时间|Local time", 0, 0, "time") : ""}
  ${e === 0 ? sample("n", "连续进线条数|Batch size", 1, 100) : ""}
  ${e === 2 ? sample("stock", "注册天数|Days since registration", 0, 9999) : ""}
- ${[4, 5].includes(e) ? sample("start", "预约开始 · 30 分钟|Start · 30-minute booking", 0, 0, "time") + picker("meeting", "会议与转派|Meeting & handoff", meeting) : ""}
+ ${[4, 5].includes(e) ? sample("start", "预约开始 · 30 分钟|Start · 30-minute booking", 0, 0, "time") + picker("meeting", "会议与转派|Meeting & handoff", meeting) + picker("compareHandoff", "选人规则 · 仅试算|Matching · simulation only", ["跟随草稿|Follow draft", "原二次分配|Original handoff", "新选人策略|New matching"]) + btn("task:2", "返回承接设置|Handoff settings", "link") : ""}
  <div class="row line">${btn("reset", "恢复条件|Reset")}${btn("reroll", "重新试算|Run again", "primary")}</div>`,
   )}
  <div id="result" class="stack"></div></div>`;
@@ -1037,17 +1106,30 @@ function showResult() {
   const r = list[sim.at],
     offset = Math.floor(sim.at / 10) * 10;
   const count = (p) => list.filter((a) => a.p === p && a.state === 0).length;
-  $("#result").innerHTML = box(
-    "试算结果|Simulation result",
-    `${
-      list.length > 1
-        ? `<div class="flex">${tag("CC " + count(0))}${tag("TMK " + count(1), "good")}${tag(t("代接 |Covered ") + list.filter((a) => a.overflow).length, "warn")}${tag(t("待分配 |Queued ") + list.filter((a) => a.state === 1).length, "warn")}</div>
+  const compare = [4, 5].includes(sim.event)
+    ? box(
+        "同一预约 · 自动匹配对比|Same booking · matching comparison",
+        `<div class="half">${[1, 2]
+          .map((j) => {
+            const res = simulate(d, { ...sim, compareHandoff: j })[0];
+            return `<div class="segment ${j === 1 ? "cc" : "tmk"}"><b>${t(j === 1 ? "原二次分配|Original" : "新选人策略|New matching")}</b><h2>${res.owner}</h2><small>${t(outcomes[res.state])}</small></div>`;
+          })
+          .join("")}</div>`,
+      )
+    : "";
+  $("#result").innerHTML =
+    compare +
+    box(
+      "试算结果|Simulation result",
+      `${
+        list.length > 1
+          ? `<div class="flex">${tag("CC " + count(0))}${tag("TMK " + count(1), "good")}${tag(t("代接 |Covered ") + list.filter((a) => a.overflow).length, "warn")}${tag(t("待分配 |Queued ") + list.filter((a) => a.state === 1).length, "warn")}</div>
  <div class="row">${btn("prev", "上一条|Previous", "", !sim.at)}<b>${sim.at + 1} / ${list.length}</b>${btn("next", "下一条|Next", "", sim.at === list.length - 1)}</div>${strip(list.slice(offset, offset + 10), sim.at - offset, "item")}`
-        : ""
-    }
+          : ""
+      }
  <div class="event row"><b>${r.owner}</b>${tag(outcomes[r.state], r.state === 0 ? "good" : "warn")}</div>${trace(r)}${candidates(r)}`,
-    tag("不写入分配记录|No changes applied"),
-  );
+      tag("不写入分配记录|No changes applied"),
+    );
 }
 function records() {
   return box(
@@ -1100,7 +1182,7 @@ function review() {
  ${box(
    "版本差异|Version comparison",
    `<div class="flex">${vtag(live())} → ${v ? vtag(v) : tag("草稿|Draft")}</div>${delta(live().rule, d)}
- ${errors.length ? note(errors.join(" · "), "bad") : note("配额、存量上限与三组权重校验通过|Pool shares, batch limits and scoring weights validated", "good")}
+ ${errors.length ? note(errors.join(" · "), "bad") : note("配额、个人设置、存量上限与三组权重校验通过|Quotas, overrides, batch limits and scoring weights validated", "good")}
  ${v ? `<div class="soft wrap">${esc(t(users[v.by]))} · ${esc(v.reason)}</div>` : ""}
  ${
    v?.status === 3
@@ -1123,9 +1205,25 @@ function review() {
 }
 function render() {
   if (location.protocol !== "file:" && db.user !== 3) {
-    const hash = tab === 2 && task === stockTask ? stockHash : "";
-    if (location.hash !== hash && (hash || location.hash === stockHash))
-      history.replaceState(null, "", location.pathname + location.search + hash);
+    const hash =
+      tab === 2
+        ? task === stockTask
+          ? stockHash
+          : task === 2
+            ? "#handoff"
+            : ""
+        : tab === 0 && location.hash === personalHash
+          ? personalHash
+          : "";
+    if (
+      location.hash !== hash &&
+      (hash || [stockHash, personalHash, "#handoff"].includes(location.hash))
+    )
+      history.replaceState(
+        null,
+        "",
+        location.pathname + location.search + hash,
+      );
   }
   const pageChanged =
     $("nav .active") && $("nav .active").dataset.act !== "tab:" + tab;
@@ -1138,7 +1236,8 @@ function render() {
   document.title = t("线索自动分配策略|Lead routing") + " · Dino CRM";
   const access = db.user !== 3,
     waiting = pending();
-  const simulateAction = tab !== 2 ? "tab:3" : task === stockTask ? "stockTest" : "testtask";
+  const simulateAction =
+    tab !== 2 ? "tab:3" : task === stockTask ? "stockTest" : "testtask";
   $("#app").innerHTML =
     `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? tabs.map((label, i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(label)}</button>`).join("") : ""}</nav>
  <div class="foot">${access ? vtag(live()) + '<small style="margin-top:8px">' + t("当地日切生效|Local midnight activation") + "</small>" : ""}</div></aside>
@@ -1169,7 +1268,9 @@ function update() {
           "按执行时的人员与规则快照展示|Based on the original decision snapshot",
         )
       : pending()
-        ? t("审批参数已冻结|Settings locked for approval")
+        ? t(
+            "审批期间参数只读，可试算或查看审批|Read only during approval. Simulate or view review.",
+          )
         : db.user === 2
           ? t("仅可查看和试算，不能修改策略|View and simulate only")
           : saved()
@@ -1196,6 +1297,7 @@ function closeModal() {
   $("#modal").close();
 }
 function showModal() {
+  if (["person", "importPeople"].includes(dialog)) return showPersonal();
   const [type, n] = dialog.split(":"),
     version = book.versions.find((v) => v.id === +n),
     rec = book.records[+n];
@@ -1350,6 +1452,7 @@ function finish() {
   render();
 }
 function resetView() {
+  resetMembers();
   sim = fresh();
   task = pick = page = filter = 0;
   search = "";
@@ -1359,6 +1462,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-act]");
   if (!b || b.disabled) return;
   const [a, n] = b.dataset.act.split(":");
+  if (personalAction(a, n)) return;
   if (a === "replay") {
     replay = !replay;
     showModal();
@@ -1377,7 +1481,14 @@ document.addEventListener("click", (e) => {
     $("#notice").textContent = "";
     store();
   }
-  if (a === "tab") tab = +n;
+  if (a === "tab") {
+    if (tab === 0 && +n === 0) {
+      document.documentElement.scrollTop = 0;
+      if (location.protocol !== "file:" && location.hash === personalHash)
+        history.replaceState(null, "", location.pathname + location.search);
+    }
+    tab = +n;
+  }
   if (a === "task") {
     tab = 2;
     task = +n;
@@ -1414,7 +1525,12 @@ document.addEventListener("click", (e) => {
   }
   if (a === "testtask") {
     tab = 3;
-    sim = { ...fresh(), event: task === 2 ? 4 : 0, staff: task === 1 ? 4 : 0 };
+    sim = {
+      ...fresh(),
+      compareHandoff: task === 2 ? 2 : 0,
+      event: task === 2 ? 4 : 0,
+      staff: task === 1 ? 4 : 0,
+    };
   }
   if (a === "stockTest") {
     tab = 3;
@@ -1466,7 +1582,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   render();
-  if (a === "task") $('.strategies [aria-pressed="true"]').focus({ preventScroll: true });
+  if (a === "task")
+    $('.strategies [aria-pressed="true"]').focus({ preventScroll: true });
 });
 document.addEventListener("input", (e) => {
   const el = e.target,
@@ -1503,6 +1620,13 @@ document.addEventListener("change", (e) => {
     k = el.dataset.change;
   if (!k) return;
   const v = el.type === "checkbox" ? el.checked : Number(el.value);
+  if (k.startsWith("use_")) return;
+  if (k === "org" || k === "personalFilter") {
+    if (k === "org") orgFilter = v;
+    else personFilter = v;
+    refreshMembers();
+    return;
+  }
   if (k === "line" || k === "user") {
     $("#notice").textContent = "";
     if (k === "user") {
@@ -1519,6 +1643,7 @@ document.addEventListener("change", (e) => {
     page = 0;
     filter = v;
   } else if (k.startsWith("q-")) {
+    if (k === "q-event") sim.compareHandoff = 0;
     if (k === "q-event" && v === 9)
       sim = { ...fresh(), ...stockArgs(), stock: d.age + 1 };
     else if (k === "q-event" && sim.event === 9) sim = { ...fresh(), event: v };
@@ -1543,9 +1668,14 @@ window.addEventListener("storage", (e) => {
   }
 });
 function openStockLink() {
-  if (location.hash !== stockHash) return;
+  if (location.hash === personalHash) {
+    tab = 0;
+    setTimeout(jumpPeople, 0);
+    return;
+  }
+  if (![stockHash, "#handoff"].includes(location.hash)) return;
   tab = 2;
-  task = stockTask;
+  task = location.hash === stockHash ? stockTask : 2;
 }
 window.addEventListener("hashchange", () => {
   openStockLink();

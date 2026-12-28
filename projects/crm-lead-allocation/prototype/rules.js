@@ -18,20 +18,24 @@ function explanations() {
       "每天还能分给谁？|Which daily limit applies?",
       [
         [
+          "个人设置优先|Individual overrides",
+          "先看本人的单项和总量，未设置的项目跟随默认值。比如默认 30，个人 50，总量 45，当天最多接 45 条。承接预约仅在新选人策略生效后使用这里的上限。|Overrides replace the default per field. A personal 50 with a total of 45 permits at most 45 even if the default is 30. Handoff limits apply only after new matching is enabled.",
+        ],
+        [
           "CC 新线索|New leads for CCs",
-          `每位 CC 每天最多接 ${val("c")} 条新线索。用完后跳过此人，其他合格 CC 继续接。只要还有总额度，仍可承接预约。|Each CC can take up to ${val("c")} new leads per day. At the limit, the next eligible CC takes over. Bookings can still be assigned within the overall cap.`,
+          `默认每位 CC 每天最多接 ${val("c")} 条新线索。用完后跳过此人，其他合格 CC 继续接。只要还有总额度，仍可承接预约。|By default, each CC can take up to ${val("c")} new leads per day. At the limit, the next eligible CC takes over. Bookings can still be assigned within the overall cap.`,
         ],
         [
           "TMK 新线索|New leads for TMKs",
-          `每位 TMK 每天最多接 ${val("m")} 条新线索。满额后不再派新线索，手上的客户照常跟进。兼任 CC 时，两种岗位的上限分开算。|Each TMK can take ${val("m")} new leads per day. Existing work stays with them. A dual-role employee has separate CC and TMK caps.`,
+          `默认每位 TMK 每天最多接 ${val("m")} 条新线索。满额后不再派新线索，手上的客户照常跟进。兼任 CC 时，两种岗位的上限分开算。|By default, each TMK can take ${val("m")} new leads per day. Existing work stays with them. A dual-role employee has separate CC and TMK caps.`,
         ],
         [
           "承接 TMK 预约|Bookings handed over by TMKs",
-          `每位 CC 在同一天最多承接 ${val("a")} 场。今天分配明天的预约，占明天的名额。未开始的预约取消、改期或换人后，原名额释放。|A CC can take ${val("a")} handoffs per service day. A booking for tomorrow uses tomorrow’s allowance. Cancelling, moving or reassigning a future booking releases the old slot.`,
+          `默认每位 CC 在同一天最多承接 ${val("a")} 场。今天分配明天的预约，占明天的名额。未开始的预约取消、改期或换人后，原名额释放。|By default, a CC can take ${val("a")} handoffs per service day. A booking for tomorrow uses tomorrow’s allowance. Cancelling, moving or reassigning a future booking releases the old slot.`,
         ],
         [
           "每人总量|Overall cap per person",
-          `同一个人的 CC 新线索、TMK 新线索、存量和当天承接的预约，合计最多 ${val("total")} 条。每条只算一次。单项和总量谁先用完就按谁停。|CC leads, TMK leads, existing leads and handoffs for the day share a cap of ${val("total")} per person. Each assignment counts once. The first cap reached applies.`,
+          `同一个人的 CC 新线索、TMK 新线索、存量和当天承接的预约，默认合计最多 ${val("total")} 条。每条只算一次。单项和总量谁先用完就按谁停。|CC leads, TMK leads, existing leads and handoffs for the day share a default cap of ${val("total")} per person. Each assignment counts once. The first cap reached applies.`,
         ],
         [
           "举例|Example",
@@ -137,7 +141,7 @@ function explanations() {
         ],
         [
           "每次发几条|Batch size",
-          `每人每批最多 ${val("stockBatch")} 条，每天最多 ${val("stockDaily")} 条，每人所有任务合计最多 ${val("total")} 条。按剩余额度最少的那一项发。主动领取也占当天存量和个人总量，不占新线索配额。|Up to ${val("stockBatch")} per batch, ${val("stockDaily")} existing leads per day and ${val("total")} total assignments per person. The lowest remaining limit wins. Manual claims use both daily caps, never new-lead quotas.`,
+          `个人设置优先，默认每人每批最多 ${val("stockBatch")} 条，每天最多 ${val("stockDaily")} 条，每人所有任务默认合计最多 ${val("total")} 条。按剩余额度最少的那一项发。主动领取也占当天存量和个人总量，不占新线索配额。|Individual limits apply first. Defaults are ${val("stockBatch")} per batch, ${val("stockDaily")} existing leads per day and ${val("total")} total assignments per person. The lowest remaining limit wins. Manual claims use both daily caps, never new-lead quotas.`,
         ],
         [
           "轮流分给新人|Take turns",
@@ -149,7 +153,7 @@ function explanations() {
         ],
         [
           "举例|Example",
-          "两名新人当班，每人每批最多 10 条。15 条轮流分，一人 8 条，另一人 7 条。后来又有 20 条入池，只有第二个人打完首呼，就只给第二个人补 10 条。|Two new CCs split 15 leads into 8 and 7 with a batch cap of 10. When 20 more arrive, only the second CC has called everyone, so only they get 10 more.",
+          "两名新人当班，个人设置优先，默认每人每批最多 10 条。15 条轮流分，一人 8 条，另一人 7 条。后来又有 20 条入池，只有第二个人打完首呼，就只给第二个人补 10 条。|Two new CCs split 15 leads into 8 and 7 with a batch cap of 10. When 20 more arrive, only the second CC has called everyone, so only they get 10 more.",
         ],
         [
           "什么时候再检查|When to check again",

@@ -63,13 +63,11 @@ function stockRun(x, q) {
       load = s["load" + i],
       due = s["due" + i],
       orders = s["orders" + i];
+    const daily = capFor(x, name, "stockDaily"),
+      total = capFor(x, name, "total");
     const quota = Math.max(
       0,
-      Math.min(
-        x.stockBatch,
-        x.stockDaily - received,
-        x.total - received - load,
-      ),
+      Math.min(x.stockBatch, daily - received, total - received - load),
     );
     const reason =
       (s.amount ? blocked : "") ||
@@ -81,14 +79,25 @@ function stockRun(x, q) {
               (!i && [1, 4, 6, 7].includes(s.condition)) ||
               (i && [2, 5].includes(s.condition))
             ? stockStates[s.condition]
-            : received >= x.stockDaily
+            : received >= daily
               ? "已达存量日上限|Daily limit reached"
-              : received + load >= x.total
+              : received + load >= total
                 ? "每人总量已满|Overall limit reached"
                 : due
                   ? `还有 ${due} 条未首呼|${due} first calls due`
                   : blocked);
-    return { name, received, load, due, orders, quota, reason, got: 0 };
+    return {
+      name,
+      daily: daily === Infinity ? "∞" : daily,
+      total,
+      received,
+      load,
+      due,
+      orders,
+      quota,
+      reason,
+      got: 0,
+    };
   });
   let next = s.rotation;
   const order = [];
@@ -122,7 +131,7 @@ function stockRun(x, q) {
     ["接收人|Recipient", owner],
     [
       "本轮限制|Limits before assignment",
-      `每批 ${x.stockBatch} 条，每天 ${x.stockDaily} 条，个人总量 ${x.total} 条。待首呼须为 0。|Batch cap ${x.stockBatch}, daily cap ${x.stockDaily}, total ${x.total}. No outstanding first calls allowed.`,
+      `每批 ${x.stockBatch} 条，每日默认 ${x.stockDaily} 条，总量默认 ${x.total} 条，个人设置优先。待首呼须为 0。|Batch cap ${x.stockBatch}, default daily cap ${x.stockDaily}, default total ${x.total}. Individual limits apply first. No outstanding first calls allowed.`,
     ],
   ];
   return {
@@ -142,6 +151,7 @@ function stockTable(r) {
   return table(
     [
       "人员|CC",
+      "存量上限 / 总量|Daily / total cap",
       "当日已收存量|Received today",
       "其他负载|Other workload",
       "待首呼|Calls due",
@@ -151,6 +161,7 @@ function stockTable(r) {
     ],
     r.people.map((a) => [
       a.name,
+      a.daily == null ? "—" : a.daily + " / " + a.total,
       a.received,
       a.load,
       a.due,
@@ -177,7 +188,10 @@ function stockPage() {
       field("stockBatch", true) +
       help("age") +
       help("batch"),
-    tag(d.stockAuto ? "已开启|On" : "已关闭|Off", d.stockAuto ? "good" : "warn"),
+    tag(
+      d.stockAuto ? "已开启|On" : "已关闭|Off",
+      d.stockAuto ? "good" : "warn",
+    ),
   )}
     <div id="stockPreview" class="stack"></div></div><div id="stockRows"></div>`;
 }
@@ -195,7 +209,7 @@ function showStock() {
     `<div class="hint">${t("两名新人当班，尚未接收线索。公海有 15 条符合条件的存量。|Two new CCs are on shift with no prior workload and 15 eligible existing leads.")}</div>
     ${stockTotals(r)}
     ${d.stockAuto ? stockTurns(r) : note(r.blocked)}
-    <div class="row line"><span>${t("每人总量|Overall cap")} <b>${d.total}</b></span>${btn("tab:0", "查看总量设置|View daily limits", "link")}</div>
+    <div class="row line"><span>${t("默认总量|Default total")} <b>${d.total}</b></span>${btn("people:0", "查看个人上限|Individual limits", "link")}</div>
     <div class="row">${btn("tab:1", "CC 身份|CC eligibility", "link")}${btn("stockTest", "试算首批与补发 →|Simulate batches →", "primary")}</div>`,
     tag("均匀轮转|Round robin", "good"),
   );
@@ -247,7 +261,7 @@ function stockResult() {
         (
           a,
         ) => `<div class="line stack"><div class="row"><b>${a.name}</b>${tag(a.reason || (a.got === a.quota ? "本轮已满|Batch limit reached" : "本轮线索已分完|No more leads this round"), a.reason ? "warn" : "good")}</div>
-    <div class="hint">${t("本轮分配前|Before assignment")} · ${t("每批上限|Batch cap")} ${d.stockBatch} · ${t("存量剩余|Daily room")} ${Math.max(0, d.stockDaily - a.received)} · ${t("总量剩余|Overall room")} ${Math.max(0, d.total - a.received - a.load)} · ${t("待首呼|Calls due")} ${a.due}</div></div>`,
+    <div class="hint">${t("本轮分配前|Before assignment")} · ${t("每批上限|Batch cap")} ${d.stockBatch} · ${t("存量剩余|Daily room")} ${a.daily === "∞" ? "∞" : Math.max(0, a.daily - a.received)} · ${t("总量剩余|Overall room")} ${Math.max(0, a.total - a.received - a.load)} · ${t("待首呼|Calls due")} ${a.due}</div></div>`,
       )
       .join("")}</div>
     ${r.order.length ? `<div class="line"><h3>${t("本轮接收顺序|Assignment order")}</h3>${stockTurns(r)}</div>` : ""}

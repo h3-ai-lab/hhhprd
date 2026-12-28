@@ -747,3 +747,96 @@ button:focus-visible {
     padding: 8px 5px;
   }
 }
+#personal {
+  scroll-margin: 16px;
+  min-width: 0;
+}
+#personal th,
+#personal td {
+  white-space: nowrap;
+}
+#personal h2 {
+  margin-bottom: 4px;
+}
+#personal .defaultCap {
+  color: #546381;
+}
+#personal .tag {
+  font-weight: 600;
+}
+#personSearch {
+  width: 190px;
+}
+.personalField {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32% 20%;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.personalField b {
+  text-align: center;
+}
+.personalField select,
+.personalField input {
+  width: 100%;
+  padding: 8px;
+}
+#modal:has(#personalFile) {
+  width: min(690px, 94vw);
+}
+#modal:has(#personalFile) .tablebox {
+  max-height: 34vh;
+}
+#modal:has(#personalFile) th {
+  position: sticky;
+  top: 0;
+}
+#modal:has(#personalFile) .soft {
+  padding: 14px;
+  gap: 10px;
+}
+@media (max-width: 580px) {
+  .personalField {
+    grid-template-columns: minmax(0, 1fr) 38%;
+    gap: 6px;
+  }
+  .personalField > div {
+    grid-column: 1/-1;
+  }
+  #personSearch {
+    width: 100%;
+  }
+  #personal .tablebox table {
+    min-width: 760px;
+  }
+}
+
+#personal .tablebox {
+  max-width: 100%;
+}
+#personal td:last-child,
+#personal th:last-child {
+  position: sticky;
+  right: 0;
+  background: white;
+}
+#personal th:last-child {
+  background: #f6f7fb;
+}
+@media (max-width: 770px) {
+  #personal td:first-child,
+  #personal th:first-child {
+    position: sticky;
+    left: 0;
+    background: white;
+  }
+  #personal th:first-child {
+    background: #f6f7fb;
+  }
+  #personal td:last-child,
+  #personal th:last-child {
+    padding: 6px;
+  }
+}
