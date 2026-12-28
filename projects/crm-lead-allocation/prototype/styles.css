@@ -630,3 +630,102 @@ button:focus-visible {
     overflow-wrap: anywhere;
   }
 }
+
+.rules,
+.metric-help {
+  min-width: 0;
+}
+.rules summary,
+.metric-help summary {
+  font-weight: 500;
+  line-height: 1.55;
+  padding: 3px 0;
+}
+.rules[open] > div,
+.metric-help[open] .hint {
+  border-radius: 9px;
+  padding: 14px 16px;
+  background: #f7f7fc;
+  color: #424e65;
+  line-height: 1.8;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.rules p + p {
+  margin-top: 12px;
+}
+.rules strong {
+  display: block;
+  color: #263250;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.rules p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.stock-layout {
+  display: grid;
+  grid-template-columns: minmax(335px, 0.92fr) minmax(0, 1.08fr);
+  gap: 18px;
+  align-items: start;
+}
+.turns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 225px;
+  overflow: auto;
+  margin-top: 10px;
+}
+.turns span {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 550;
+}
+#stockPreview .trio,
+#result .trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+#stockPreview .segment,
+#result .segment {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#stockPreview .segment.soft,
+#result .segment.soft {
+  background: #f2f4f9;
+  color: #576485;
+}
+@media (max-width: 825px) {
+  .stock-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 580px) {
+  #stockPreview .segment,
+  #result .segment {
+    padding: 9px;
+  }
+  .stock-layout .half {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: end;
+  }
+  .stock-layout .field {
+    min-width: 0;
+  }
+  .stock-layout input[type="number"] {
+    width: 100%;
+  }
+  .stock-layout select {
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+  .rules summary,
+  .metric-help summary {
+    padding: 7px 0;
+  }
+}

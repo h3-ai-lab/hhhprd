@@ -132,6 +132,12 @@ def markdown_to_html(markdown):
                 output.append(f'<div class="mermaid">{body}</div>')
             else:
                 output.append(f'<pre><code class="{html.escape(language)}">{body}</code></pre>')
+        elif match := re.fullmatch(r"<details><summary>([^<>]+)</summary>", stripped):
+            output.append(f'<details class="rule"><summary>{inline(match[1])}</summary>')
+            index += 1
+        elif stripped == "</details>":
+            output.append(stripped)
+            index += 1
         elif stripped.startswith("#### "):
             output.append(f"<h5>{inline(stripped[5:])}</h5>")
             index += 1
@@ -204,6 +210,13 @@ def build_project(slug, title):
     )
     source = re.sub(r"\A---\s*\n.*?\n---\s*\n?", "", source, count=1, flags=re.S)
     content = markdown_to_html(source)
+    if '<details class="rule">' in content:
+        change_css += """
+    .rule{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:0 16px;overflow-wrap:anywhere}
+    .rule summary{cursor:pointer;padding:12px 0;color:var(--blue);font-weight:600}
+    .rule[open] summary{border-bottom:1px solid var(--line)}
+    .rule[open]{padding-bottom:8px}
+    @media(max-width:700px){.rule{padding:0 10px}.rule table{display:block;overflow-x:auto}.rule td{min-width:8em}}"""
     page = f"""<!doctype html>
 <html lang="zh-CN">
 <head>

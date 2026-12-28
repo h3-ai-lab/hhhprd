@@ -41,6 +41,7 @@ const tabs = [
   "进线试算|Simulator",
   "分配记录|Decisions",
   "版本审批|Approvals",
+  "新 CC 存量分配|New CC batches",
 ];
 const icons = [
   "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
@@ -49,6 +50,7 @@ const icons = [
   "M4 4h16v16H4zM10 8l6 4-6 4z",
   "M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2",
   "M5 3h14v18H5zM8 12l3 3 5-6",
+  "M3 5h18v5H3zM5 10v10h14V10M10 14h4",
 ];
 const tasks = [
     "CC 新线索|CC leads",
@@ -62,16 +64,16 @@ const tasks = [
   ];
 const metrics = [
   [
-    "7 天净自产 GMV|7-day self-sourced net GMV",
-    "本人自获自约的有效订单实收减退款，排除转交，按付款日去重。相对组内最高值折分。|Own leads and bookings only. Net receipts by paid order, excluding handoffs, scaled to the group maximum.",
+    "近 7 天本人跟进并约课的净成交额|7-day net sales from own follow-ups and bookings",
+    "只算这位 CC 自己跟进、自己约课、成交也记在本人名下的订单。TMK 约好再转给 CC 的客户不算。看过去 7 个完整自然日内付款的订单，每单只算一次，扣掉退款，最低按 0 算。比如收款 7,000，退款 1,000，净收 6,000。同业务线符合条件的 CC 最高净收 10,000，这项就得 60 分。最高为 0 时每人 50 分。|Count payments in the last 7 complete days only if this CC followed up, booked the session and received credit for the sale. Exclude TMK handoffs. Count each order once after refunds, with a minimum total of zero. Net sales of 6,000 against the Business Line high of 10,000 earn 60 points. If the high is zero, everyone gets 50.",
   ],
   [
     "14 天新线索转化率|14-day lead conversion",
-    "首次分配后 7 天内本人成交线索数 ÷ 近 14 天归因期已满的自获新线索数。|Own leads converted within 7 days of assignment / self-sourced leads whose window ended in the last 14 days.",
+    "看首次分给这位 CC 的新线索，给每条完整 7 天时间。只统计这 7 天在最近 14 天内结束的线索。比如 20 条中有 3 条在这 7 天内由本人促成首购，转化率就是 15%。不含公海存量和 TMK 转交预约。|Take new leads first assigned to this CC whose 7-day window ended in the past 14 days. If the CC closed 3 first purchases out of 20 within those windows, the rate is 15%. Exclude existing leads and TMK handoffs.",
   ],
   [
     "服务过程质量|Service quality",
-    "近 14 天，2 个工作小时内首拨达标率 × 40% ＋ 拨打线索接通率 × 30% ＋ 自约到课率 × 30%。|14 days. First call within two working hours × 40% + connected leads per dialed lead × 30% + attendance per due self-booking × 30%.",
+    "看近 14 天的三件事。该打的客户里，有多少在分配后 2 个工作小时内拨过，占 40%。拨过的客户里，有多少接通过，占 30%。自己约的课里，到时间后有多少人来上课，占 30%。|14 days. First call within two working hours × 40% + connected leads per dialed lead × 30% + attendance per due self-booking × 30%.",
   ],
   [
     "线索转确认预约率|Confirmed booking rate",
@@ -95,26 +97,36 @@ const metrics = [
   ],
   [
     "可用承接余量|Free slot share",
-    "服务日剩余完整时段数 ÷ 当日可用完整时段数，按最短服务时长划分。|Remaining full service slots / available full slots on the service date, using the minimum service length.",
+    "服务日剩余完整时段数 ÷ 当日可用完整时段数，按每场至少预留的时间划分。|Remaining full service slots / available full slots on the service date, using the minimum service length.",
   ],
 ];
 const fields = {
   cc: ["CC 占比|CC share", 0, 100, "%"],
   c: ["CC 新线索|CC leads", 0, 999],
   m: ["TMK 新线索|TMK leads", 0, 999],
-  a: ["预约承接|Handoffs", 0, 999],
+  a: ["承接 TMK 预约|TMK handoffs", 0, 999, "场|bookings"],
   total: ["每人总量|Total per person", 0, 999],
-  cut: ["CC 停接|CC cutoff"],
-  check: ["预约复查|Booking review"],
-  gap: ["最短服务|Minimum service", 1, 240, "分钟|min"],
-  wait: ["等待升级|Escalate after", 1, 1440, "分钟|min"],
-  toC: ["允许 CC 接收溢出|Allow overflow to CC"],
-  toT: ["允许 TMK 接收溢出|Allow overflow to TMK"],
+  cut: ["CC 停接新线索|CC new lead cutoff"],
+  check: ["当天预约复查时间|Booking recheck time"],
+  gap: ["每场预约至少预留|Minimum time per booking", 1, 240, "分钟|min"],
+  wait: ["新线索等待多久提醒组长|Notify supervisor after", 1, 1440, "分钟|min"],
+  toC: ["TMK 接不了时，允许 CC 代接|Allow CCs to cover for TMKs"],
+  toT: ["CC 接不了时，允许 TMK 代接|Allow TMKs to cover for CCs"],
   leave: [
-    "全员整日休假时允许 CC 兜底|Allow CC fallback when all eligible CCs are on leave",
+    "全部合格 CC 整日请假且无 TMK 可接时，允许分给休假 CC|Allow CCs on full-day leave to cover if all eligible CCs are on leave and no TMK is available",
   ],
-  orders: ["升级成交|Qualifying orders", 1, 100, "单|orders"],
-  age: ["存量注册年龄超过|Stock age over", 0, 3650, "天|days"],
+  orders: ["转为老 CC 所需成交|Orders needed to qualify", 1, 100, "单|orders"],
+  age: [
+    "用户注册已超过|Days since registration must exceed",
+    0,
+    3650,
+    "天|days",
+  ],
+  stockAuto: [
+    "自动给新 CC 分配公海存量|Automatically assign existing leads to new CCs",
+  ],
+  stockDaily: ["每日存量上限|Existing leads per day", 1, 999, "条|leads"],
+  stockBatch: ["每批上限|Leads per batch", 1, 999, "条|leads"],
   days: ["连续有效工作日无单|No orders for", 1, 365, "天|workdays"],
   leads: [
     "上次成交后获新线索仍无单|New leads without an order",
@@ -138,6 +150,9 @@ const initial = {
   leave: false,
   orders: 1,
   age: 30,
+  stockAuto: false,
+  stockDaily: 30,
+  stockBatch: 10,
   days: 7,
   leads: 60,
 };
@@ -159,6 +174,7 @@ const events = [
   "重复进线|Duplicate",
   "首呼超时|First call overdue",
   "预约取消|Booking cancellation",
+  "新 CC 存量分配|New CC batches",
 ];
 const guards = [
   "无保护|None",
@@ -200,6 +216,7 @@ const outcomes = [
   "待分配|Queued",
   "需处理|Action needed",
   "保留归属|Retained",
+  "留在公海|Left in pool",
 ];
 const states = [
   "生效中|Live",
@@ -278,7 +295,7 @@ const live = () => book.versions.find((v) => v.status === 0),
 function openLine() {
   const day = now().slice(0, 10);
   if (!db.books[db.line]) {
-    const rule = { ...initial, cc: 75 },
+    const rule = { ...initial, cc: 75, stockAuto: db.line === 0 },
       vers = [
         {
           id: 3,
@@ -292,7 +309,7 @@ function openLine() {
         {
           id: 2,
           status: 1,
-          rule: { ...rule, cc: 80 },
+          rule: { ...rule, cc: 80, stockAuto: false },
           by: 0,
           reviewer: 1,
           date: now(-2).slice(0, 10),
@@ -303,12 +320,17 @@ function openLine() {
       versions: vers,
       day,
       plan: 120,
-      draft: copy(initial),
+      draft: { ...initial, stockAuto: rule.stockAuto },
       records: [],
     };
     seedRecords(db.books[db.line], rule);
   }
   book = db.books[db.line];
+  for (const rule of [book.draft, ...book.versions.map((v) => v.rule)]) {
+    rule.stockAuto ??= false;
+    rule.stockDaily ??= 30;
+    rule.stockBatch ??= 10;
+  }
   if (book.day !== day) {
     book.day = day;
     book.plan = "";
@@ -326,6 +348,7 @@ function openLine() {
   store();
 }
 function status(i, x) {
+  if (i > 3) return "new";
   if (i === 3) return x.orders <= 1 ? "promote" : "new";
   return [2, 4, 6][i] >= x.days || [18, 36, 52][i] >= x.leads
     ? "demote"
@@ -347,6 +370,12 @@ function issues(x) {
       : x[k] === "";
   });
   const out = bad.map((k) => t(fields[k][0]) + " " + t("输入无效|invalid"));
+  if (x.stockBatch > x.stockDaily)
+    out.push(
+      t(
+        "每批上限不能超过每日存量上限|Batch size cannot exceed the daily limit",
+      ),
+    );
   for (let p = 0; p < 3; p++)
     if (weightSum(p, x) !== 100)
       out.push(
@@ -366,6 +395,7 @@ function issues(x) {
   return out;
 }
 function simulate(x, q) {
+  if (q.event === 9) return [stockRun(x, q)];
   const out = [],
     credit = [0, 0],
     ledger = [{}, {}, {}],
@@ -534,16 +564,20 @@ function simulate(x, q) {
       add(
         "存量准入|Stock eligibility",
         q.stock > x.age
-          ? "新 CC 可参与，按原公海授权处理|New CC eligible under pool permissions"
-          : "新 CC 不可参与，交原存量规则|Exclude new CCs and apply stock rules",
+          ? x.stockAuto
+            ? "回到公海后，允许自动派发的线索进入新人分配范围|After return, eligible leads enter new CC batch selection"
+            : "按原公海规则处理，未开新人自动分配|Apply pool rules. New CC batches are off"
+          : "注册天数不够，不派给新 CC|Too recently registered for new CCs",
       );
-      done(3);
+      done(4);
       continue;
     }
     if (e === 3 || ([4, 5].includes(e) && q.meeting === 4)) {
       add(
         "原 TMK 持有|TMK retains",
-        e === 3 ? "等待最终确认|Await final confirmation" : meeting[4],
+        e === 3
+          ? `等待用户确认，${x.check} 仍未确认且尚未开始时提醒原负责人|Await confirmation. Remind the owner at ${x.check} if still unconfirmed and upcoming`
+          : meeting[4],
       );
       done(3, "Trang");
       continue;
@@ -601,31 +635,35 @@ function simulate(x, q) {
           p === -1 &&
           x.leave &&
           !can[1] &&
+          !can[0] &&
           x.cc > 0 &&
           rows.some((a) => a.reason.startsWith("整日"))
         ) {
           pools[0] = pool(0, true);
           p = 0;
           add(
-            "全员休假兜底|Leave fallback",
+            "全员整日请假例外|Leave exception",
             "仅放宽整日休假条件|Only leave restriction relaxed",
           );
         }
         if (p < 0) {
           add(
             "原范围等待|Queue within scope",
-            x.wait + " 分钟后升级组长|Escalate after " + x.wait + " min",
+            x.wait +
+              " 分钟后提醒组长|Notify team lead after " +
+              x.wait +
+              " min",
           );
           done(1, "—", -1, pools.flat());
           continue;
         }
-        add(overflow ? "溢出接收|Overflow" : "单池接收|Single pool", tasks[p]);
+        add(overflow ? "代接|Coverage" : "单池接收|Single pool", tasks[p]);
       }
       rows = pools[p];
     } else if ([4, 5].includes(e)) {
       p = 2;
       rows = pool(2);
-      add("确认预约|Confirmed", q.start + " · " + x.gap + " min");
+      add("确认预约|Confirmed", q.start + " · " + Math.max(30, x.gap) + " min");
       if (e === 5 && !rows[1].reason) {
         add(
           "改期|Reschedule",
@@ -671,6 +709,12 @@ function seedRecords(b, x) {
   const cases = [
     { staff: 6 },
     { event: 4, meeting: 2 },
+    ...(x.stockAuto
+      ? [
+          { ...stockArgs(), amount: 1, received0: 10, due0: 1 },
+          { ...stockArgs(), amount: 1, due0: 1, orders1: 1 },
+        ]
+      : []),
     { guard: 1 },
     { time: "17:25" },
     { event: 4 },
@@ -755,17 +799,18 @@ function quota() {
  ${box(
    "角色池占比|Pool shares",
    `<div class="row"><div class="flex"><b class="num">CC</b>${num("cc", d.cc, 0, 100, "CC %", !edit())}%</div><div class="flex"><b style="color:var(--green)">TMK</b>${num("inverse", 100 - d.cc, 0, 100, "TMK %", !edit())}%</div></div>
- ${num("slide", d.cc, 0, 100, "CC %", !edit(), "range")}<div id="targets" class="half"></div>`,
+ ${num("slide", d.cc, 0, 100, "CC %", !edit(), "range")}<div id="targets" class="half"></div>${help("quota")}`,
    tag("100%", "good"),
  )}
- ${box("每日接收上限|Daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div><small>${t("按人计算，先达到任务上限或总上限即停接。|Per person. The first limit reached applies.")}</small>`)}
- ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${["toC", "toT", "leave"].map((k) => field(k)).join("")}`)}
+ ${box("每日接收上限|Daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div>${help("limits")}`)}
+ ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${help("time")}<div class="stack line">${["toC", "toT", "leave"].map((k) => field(k)).join("")}</div>${help("cover")}`)}
  </div><div class="sticky stack" id="preview"></div></div>`;
 }
 function trace(r) {
   return `<div>${r.steps.map(([a, b], i) => `<div class="trace"><b class="idx">${i + 1}</b><h3>${t(a)}</h3><small>${t(b)}</small></div>`).join("")}</div>`;
 }
 function candidates(r) {
+  if (r.people) return stockTable(r);
   return r.rows.length
     ? table(
         ["候选人|Candidate", "综合分|Score", "判断结果|Decision"],
@@ -816,9 +861,18 @@ function updateQuota() {
     );
 }
 function identity() {
-  return `<div class="half">${box("新 CC → 老 CC|New → Established", field("orders", true) + "<small>" + t("达标当天转老，次日获得新线索权重。无最长时限。|Qualify on the order date, receive weight the following day. No deadline.") + '</small><div class="line">' + field("age", true) + "</div><small>" + t("新 CC 只接符合年龄要求的存量线索。|New CCs only receive eligible stock leads.") + "</small>")}
- ${box("老 CC → 新 CC|Established → New", field("days", true) + "<div>" + tag("或者|OR", "warn") + "</div>" + field("leads", true) + "<small>" + t("按当地日结算，排除休息和请假日。|Evaluated at local day-end, excluding rest days and leave.") + "</small>")}
- </div><div id="ident"></div>`;
+  return `<div class="half">${box(
+    "新 CC → 老 CC|New → Established",
+    field("orders", true) +
+      help("promotion") +
+      '<div class="line">' +
+      field("age", true) +
+      "</div>" +
+      help("age") +
+      btn("tab:6", "新 CC 存量分配 →|New CC batches →", "link"),
+  )}
+  ${box("老 CC → 新 CC|Established → New", field("days", true) + "<div>" + tag("或者|OR", "warn") + "</div>" + field("leads", true) + help("demotion"))}
+  </div><div id="ident"></div>`;
 }
 function showIdentity() {
   $("#ident").innerHTML = box(
@@ -832,12 +886,16 @@ function showIdentity() {
         "无单新线索|Leads since sale",
         "次日资格|Next day",
       ],
-      names[0].map((n, i) => [
+      [...names[0], ...stockNames].map((n, i) => [
         n,
-        i === 3 ? t("新 CC|New CC") : t("老 CC|Established CC"),
-        [8, 6, 5, 1][i],
-        [2, 4, 6, "—"][i],
-        [18, 36, 52, "—"][i],
+        i === 3 && d.orders <= 1
+          ? t("老 CC · 今日达标|Qualified today")
+          : i >= 3
+            ? t("新 CC|New CC")
+            : t("老 CC|Established CC"),
+        [8, 6, 5, 1, 0, 0][i],
+        [2, 4, 6, "—", "—", "—"][i],
+        [18, 36, 52, "—", "—", "—"][i],
         tag(
           {
             old: "保持老 CC|Remains eligible",
@@ -861,12 +919,12 @@ function weights() {
      .slice(p * 3, p * 3 + 3)
      .map(
        ([name, text], i) =>
-         `<div class="stack line">${field("w" + (p * 3 + i), true)}<details><summary>${t("口径|Definition")}</summary><div class="hint">${t(text)}</div></details></div>`,
+         `<div class="stack line">${field("w" + (p * 3 + i), true)}<details class="metric-help" data-rule="metric-${p}-${i}"><summary>${t("查看规则 · 怎么算？|View rules · Calculation")}</summary><div class="hint">${t(text)}</div></details></div>`,
      )
      .join(""),
    '<div id="sum"></div>',
  )}
- ${box("池内选人方式|Selection within pool", choose("mode" + p, modes.slice(0, p === 2 ? 3 : 2), d["mode" + p], "执行方式|Selection", !edit()) + "<small>" + t(["每条累加个人份额，选最高者后扣 1。|Accrue each share, then deduct 1 from the winner.", "按个人权重独立抽取，小样本可能集中。|Independent draws may cluster in small batches.", "按承接分、当日预约数、上次承接时间和编号依次判断。|Compare score, booking count, last handoff and ID."][d["mode" + p]]) + "</small>")}
+ ${box("池内选人方式|Selection within pool", choose("mode" + p, modes.slice(0, p === 2 ? 3 : 2), d["mode" + p], "执行方式|Selection", !edit()) + help("selection"))}
  </div><div class="stack" id="ranks"></div></div>`;
 }
 function compareMethods(p) {
@@ -939,6 +997,7 @@ function sample(k, label, min, max, type = "number") {
 }
 function simulator() {
   const e = sim.event;
+  if (e === 9) return stockInputs();
   return `<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">${box(
     "进线条件|Input conditions",
     `${picker("event", "事件|Event", events)}${picker("guard", "客户状态|Customer status", guards)}
@@ -960,6 +1019,7 @@ function showResult() {
     );
     return;
   }
+  if (sim.event === 9) return stockResult();
   const list = simulate(d, sim);
   sim.at = Math.min(list.length - 1, sim.at);
   const r = list[sim.at],
@@ -969,7 +1029,7 @@ function showResult() {
     "试算结果|Simulation result",
     `${
       list.length > 1
-        ? `<div class="flex">${tag("CC " + count(0))}${tag("TMK " + count(1), "good")}${tag(t("溢出 |Overflow ") + list.filter((a) => a.overflow).length, "warn")}${tag(t("待分配 |Queued ") + list.filter((a) => a.state === 1).length, "warn")}</div>
+        ? `<div class="flex">${tag("CC " + count(0))}${tag("TMK " + count(1), "good")}${tag(t("代接 |Covered ") + list.filter((a) => a.overflow).length, "warn")}${tag(t("待分配 |Queued ") + list.filter((a) => a.state === 1).length, "warn")}</div>
  <div class="row">${btn("prev", "上一条|Previous", "", !sim.at)}<b>${sim.at + 1} / ${list.length}</b>${btn("next", "下一条|Next", "", sim.at === list.length - 1)}</div>${strip(list.slice(offset, offset + 10), sim.at - offset, "item")}`
         : ""
     }
@@ -1012,7 +1072,7 @@ function showRecords() {
             a.result.owner,
             tag(
               outcomes[a.result.state],
-              ["good", "warn", "bad", ""][a.result.state],
+              ["good", "warn", "bad", "", "warn"][a.result.state],
             ),
             btn("record:" + a.i, "查看详情|Details", "link"),
           ]),
@@ -1028,7 +1088,7 @@ function review() {
  ${box(
    "版本差异|Version comparison",
    `<div class="flex">${vtag(live())} → ${v ? vtag(v) : tag("草稿|Draft")}</div>${delta(live().rule, d)}
- ${errors.length ? note(errors.join(" · "), "bad") : note("配额与三组权重校验通过|Pool shares and scoring weights validated", "good")}
+ ${errors.length ? note(errors.join(" · "), "bad") : note("配额、存量上限与三组权重校验通过|Pool shares, batch limits and scoring weights validated", "good")}
  ${v ? `<div class="soft wrap">${esc(t(users[v.by]))} · ${esc(v.reason)}</div>` : ""}
  ${
    v?.status === 3
@@ -1050,28 +1110,41 @@ function review() {
  </div>`;
 }
 function render() {
+  const pageChanged =
+    $("nav .active") && $("nav .active").dataset.act !== "tab:" + tab;
+  const expanded = !pageChanged
+    ? [...document.querySelectorAll("details[open][data-rule]")].map(
+        (el) => el.dataset.rule,
+      )
+    : [];
   document.documentElement.lang = db.en ? "en" : "zh-CN";
   document.title = t("线索自动分配策略|Lead routing") + " · Dino CRM";
   const access = db.user !== 3,
     waiting = pending();
   $("#app").innerHTML =
-    `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? tabs.map((a, i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(a)}</button>`).join("") : ""}</nav>
+    `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? [0, 1, 6, 2, 3, 4, 5].map((i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(tabs[i])}</button>`).join("") : ""}</nav>
  <div class="foot">${access ? vtag(live()) + '<small style="margin-top:8px">' + t("当地日切生效|Local midnight activation") + "</small>" : ""}</div></aside>
- <div class="workspace"><header><div class="flex">${access ? `<b>${t("业务线|Business line")}</b>${choose("line", lines, db.line, "业务线|Business line")}<span class="muted">${now()}　UTC+${zones[db.line]}</span>` : ""}</div><div class="actions">${btn("lang", db.en ? "简体中文" : "English")}${choose("user", users, db.user, "切换账号|Switch account")}</div></header>
+ <div class="workspace"><header><div class="flex">${access ? `<b>${t("业务线|Business Line")}</b>${choose("line", lines, db.line, "业务线|Business Line")}<span class="muted">${now()}　UTC+${zones[db.line]}</span>` : ""}</div><div class="actions">${btn("lang", db.en ? "简体中文" : "English")}${choose("user", users, db.user, "切换账号|Switch account")}</div></header>
  <main>${
    access
      ? `<div class="row page"><div><div class="flex"><h1>${t(tab === 0 ? "线索自动分配策略|Lead routing" : tabs[tab])}</h1>${tab === 4 ? vtag(live()) : waiting ? vtag(waiting) : tag(db.user === 2 ? "只读|Read only" : "草稿|Draft")}</div><small id="save-state"></small></div>
- <div class="actions">${tab < 4 && edit() ? btn("save", "保存草稿|Save draft") : ""}${tab < 3 ? btn("tab:3", "进线试算|Simulate") : ""}${tab < 4 ? btn("tab:5", waiting ? "查看审批|View review" : "检查与提交|Review changes", "primary") : ""}</div></div>
- <div class="stack">${[quota, identity, weights, simulator, records, review][tab]()}</div>`
+ <div class="actions">${(tab < 4 || tab === 6) && edit() ? btn("save", "保存草稿|Save draft") : ""}${tab < 3 ? btn("tab:3", "进线试算|Simulate") : ""}${tab < 4 || tab === 6 ? btn("tab:5", waiting ? "查看审批|View review" : "检查与提交|Review changes", "primary") : ""}</div></div>
+ <div class="stack">${[quota, identity, weights, simulator, records, review, stockPage][tab]()}</div>`
      : note(
          "当前账号没有工作台访问权限。|This account cannot access the routing workspace.",
          "bad",
        )
  }</main></div>`;
   if (access) update();
+  if (pageChanged) document.documentElement.scrollTop = 0;
+  for (const id of expanded) {
+    const el = $('[data-rule="' + id + '"]');
+    if (el) el.open = true;
+  }
   if (dialog) showModal();
 }
 function update() {
+  syncHelp();
   $("#save-state").textContent =
     tab === 4
       ? t(
@@ -1084,9 +1157,15 @@ function update() {
           : saved()
             ? t("草稿已保存|Draft saved")
             : t("有未保存的策略修改|Unsaved strategy changes");
-  [updateQuota, showIdentity, showWeights, showResult, showRecords, null][
-    tab
-  ]?.();
+  [
+    updateQuota,
+    showIdentity,
+    showWeights,
+    showResult,
+    showRecords,
+    null,
+    showStock,
+  ][tab]?.();
 }
 let toastTimer;
 function notify(x) {
@@ -1317,7 +1396,17 @@ document.addEventListener("click", (e) => {
     tab = 3;
     sim = { ...fresh(), event: task === 2 ? 4 : 0, staff: task === 1 ? 4 : 0 };
   }
-  if (a === "reset") sim = fresh();
+  if (a === "stockTest") {
+    tab = 3;
+    sim = { ...fresh(), ...stockArgs(), stock: d.age + 1 };
+  }
+  if (a === "stockNext") nextStock();
+  if (a === "calls") sim["due" + n] = 0;
+  if (a === "reset")
+    sim =
+      sim.event === 9
+        ? { ...fresh(), ...stockArgs(), stock: d.age + 1 }
+        : fresh();
   if (a === "redraw") {
     drawSeed = Math.floor(Math.random() * 1e8);
     showWeights();
@@ -1409,7 +1498,10 @@ document.addEventListener("change", (e) => {
     page = 0;
     filter = v;
   } else if (k.startsWith("q-")) {
-    sim[k.slice(2)] = v;
+    if (k === "q-event" && v === 9)
+      sim = { ...fresh(), ...stockArgs(), stock: d.age + 1 };
+    else if (k === "q-event" && sim.event === 9) sim = { ...fresh(), event: v };
+    else sim[k.slice(2)] = v;
     sim.at = 0;
   } else if (edit()) d[k] = v;
   render();
