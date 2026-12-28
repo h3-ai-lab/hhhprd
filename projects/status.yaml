@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-26
-source: "新增线索自动分配策略"
+updated_at: 2026-12-28
+source: "新增 LP 兑换码与免费权益发放"
 projects:
+  - id: LP-REDEEM-001
+    slug: lp-redemption-code
+    name: LP 兑换码与免费权益发放
+    status: 待上传
+    lark_url: null
   - id: REQ-ASSIGN-004
     slug: crm-lead-allocation
     name: 线索自动分配策略
