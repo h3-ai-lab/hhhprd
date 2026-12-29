@@ -100,7 +100,7 @@ const metrics = [
 ];
 const fields = {
   cc: ["CC 占比|CC share", 0, 100, "%"],
-  c: ["老 CC|Established CC", 0, 999],
+  c: ["老 CC 新线索|New leads for established CCs", 0, 999],
   m: ["TMK 新线索|TMK leads", 0, 999],
   a: ["承接 TMK 预约|TMK handoffs", 0, 999, "场|bookings"],
   total: ["每人总量|Total per person", 0, 999],

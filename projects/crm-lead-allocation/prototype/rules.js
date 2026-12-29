@@ -22,7 +22,7 @@ function explanations() {
           "先看本人的单项和总量，未设置的项目跟随默认值。比如默认 30，个人 50，总量 45，当天最多接 45 条。承接预约仅在新选人策略生效后使用这里的上限。|Overrides replace the default per field. A personal 50 with a total of 45 permits at most 45 even if the default is 30. Handoff limits apply only after new matching is enabled.",
         ],
         [
-          "老 CC|Established CC",
+          fields.c[0],
           `默认每位老 CC 每天最多接 ${val("c")} 条新线索。用完后跳过此人，其他合格 CC 继续接。只要还有总额度，仍可承接预约。|By default, each established CC can take up to ${val("c")} new leads per day. At the limit, the next eligible CC takes over. Bookings can still be assigned within the overall cap.`,
         ],
         [
