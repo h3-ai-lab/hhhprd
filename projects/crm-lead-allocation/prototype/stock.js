@@ -89,7 +89,7 @@ function stockRun(x, q) {
       load,
       due,
       orders,
-      qualifiedToday: orders >= x.orders && !ccIdentity(name, x) === "old",
+      qualifiedToday: orders >= x.orders && ccIdentity(name, x) === "promote",
       quota,
       reason,
       got: 0,
