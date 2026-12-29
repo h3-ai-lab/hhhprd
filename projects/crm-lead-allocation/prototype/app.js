@@ -215,7 +215,7 @@ const states = [
 const names = [
   ["Ngọc", "Mai", "Linh", "Hà"],
   ["Trang", "Bình", "Linh", "Duy"],
-  ["Ngọc", "Mai", "Linh", "Hà"],
+  bookingRoster,
 ];
 const matrix = [
   [
@@ -235,6 +235,8 @@ const matrix = [
     [95, 76, 70],
     [78, 84, 96],
     [70, 64, 78],
+    [50, 50, 90],
+    [50, 50, 70],
   ],
 ];
 const fresh = () => ({
@@ -268,7 +270,6 @@ let tab = 0,
   book,
   d,
   plan,
-  handoffPlan,
   focusRecord = null;
 const sessions = {},
   sum = (a) => a.reduce((a, b) => a + b, 0),
@@ -307,7 +308,6 @@ function openLine() {
       versions: vers,
       day,
       plan: 80,
-      handoffPlan: 16,
       draft: { ...initial, ...carried, stockAuto: rule.stockAuto },
       records: [],
     };
@@ -323,11 +323,9 @@ function openLine() {
     rule.stockDaily ??= 30;
     rule.stockBatch ??= 10;
   }
-  book.handoffPlan ??= 16;
   if (book.day !== day) {
     book.day = day;
     book.plan = "";
-    book.handoffPlan = "";
     delete sessions[db.line];
   }
   const next = pending();
@@ -341,7 +339,6 @@ function openLine() {
   if (live().rule.orders <= 1) book.qualifiedOn ??= day;
   d = sessions[db.line] ??= copy(book.draft);
   plan = book.plan;
-  handoffPlan = book.handoffPlan;
   store();
 }
 function status(i, x) {
@@ -410,7 +407,7 @@ function routeEvent(x, q) {
   const tie = Number(q.day ?? now().slice(8, 10));
   function pool(p, relax = false) {
     return names[p].map((name, i) => {
-      const ci = names[0].indexOf(name),
+      const member = memberOf(name),
         points =
           originalHandoff && p === 2 ? previousHandoff[i] : weightFor(x, p, i),
         count = byTask[p][name] || 0,
@@ -421,8 +418,8 @@ function routeEvent(x, q) {
       let reason = "";
       if (
         q.channel === 3 ||
-        (q.channel === 1 && i > 1) ||
-        (q.channel === 2 && i < 2)
+        (q.channel === 1 && member.group !== 1) ||
+        (q.channel === 2 && member.group !== 2)
       )
         reason = "小组不匹配|Outside group";
       else if (q.staff === 7 && !i) reason = "停用|Disabled";
@@ -430,7 +427,7 @@ function routeEvent(x, q) {
         reason =
           "新线索与预约共用的 5 条额度已满|Shared cap of 5 leads and handoffs reached";
       else if ((q.staff === 8 && !i) || !points) reason = "零权重|Zero weight";
-      else if (ci !== -1 && status(ci, x) !== "old")
+      else if (p !== 2 && identityBlock(name, x))
         reason = identityBlock(name, x);
       else if (p === 0 && q.time >= x.cut) reason = "已过停接时间|Past cutoff";
       else if (
@@ -443,7 +440,9 @@ function routeEvent(x, q) {
         reason = "已满额|At capacity";
       else if (
         !relax &&
-        ((q.staff === 1 && !i) || (q.staff === 2 && ci !== -1) || q.staff === 3)
+        ((q.staff === 1 && !i) ||
+          (q.staff === 2 && member.role.includes("CC")) ||
+          q.staff === 3)
       )
         reason = "整日休假|On leave";
       else if (
@@ -462,7 +461,9 @@ function routeEvent(x, q) {
         count,
         source:
           originalHandoff && p === 2
-            ? "原承接规则|Original"
+            ? previousHandoff[i] !== originalTiers[i]
+              ? "原规则手动权重|Original manual override"
+              : "原承接规则|Original"
             : x[personalKey(memberOf(name), weightKeys[p])] >= 0
               ? "手动|Manual"
               : "自动|Auto",
@@ -974,7 +975,7 @@ function identity() {
     "新 CC → 老 CC|New → Established",
     field("orders", true) +
       note(
-        "成交达标当天仍按原额度接存量。次日权重生效时停止补发存量，开始参与新线索和预约承接。|Keep receiving stock under the same limits on qualification day. Switch to new leads and handoffs when next-day weights take effect.",
+        "达标当天仍接存量，次日新线索权重生效后切换。TMK 预约按独立承接权重分配，新老 CC 均可参与。|Continue with stock until next-day lead weights take effect. New and established CCs can receive TMK bookings using independent handoff weights.",
         "soft",
       ) +
       help("promotion") +
@@ -998,7 +999,8 @@ function showIdentity() {
         "合格成交|Orders",
         "无单工作日|Workdays",
         "无单新线索|Leads since sale",
-        "当前可接任务|Current routing",
+        "线索接收资格|Lead eligibility",
+        "TMK 预约承接|TMK handoffs",
       ],
       [...names[0], ...stockNames].map((name, i) => [
         name,
@@ -1007,9 +1009,10 @@ function showIdentity() {
         [2, 4, 6, "—", "—", "—"][i],
         [18, 36, 52, "—", "—", "—"][i],
         tag(
-          identityBlock(name, x) || "新线索与预约承接|New leads and handoffs",
+          identityBlock(name, x) || "可接新线索|Eligible for new leads",
           identityBlock(name, x) ? "warn" : "good",
         ),
+        bookingEligibility(name, x),
       ]),
     ),
     vtag(live()),
@@ -1051,7 +1054,7 @@ function showWeights() {
   $("#sum").innerHTML = tag(weightSum(p, d) + "%", ok ? "good" : "bad");
   const expanded = $("#ranks details[open]");
   $("#ranks").innerHTML = rankCard(p);
-  if (expanded) $("#ranks details").open = true;
+  if (expanded && $("#ranks details")) $("#ranks details").open = true;
 }
 function records() {
   return box(
@@ -1404,13 +1407,12 @@ document.addEventListener("click", (e) => {
     task = +n;
   }
   if (a === "plan" && operator()) {
-    for (const [key] of planFields) {
-      if (!$(`#app [data-input=${key}]`).reportValidity()) return;
-    }
-    if ([plan, handoffPlan].some((v) => v !== "" && !isPlan(v)))
-      return notify("预估需填 0–999999 的整数，或留空|Enter a whole number from 0 to 999999 or leave blank");
+    if (!$("#app [data-input=plan]").reportValidity()) return;
+    if (plan !== "" && !isPlan(plan))
+      return notify(
+        "预估需填 0–999999 的整数，或留空|Enter a whole number from 0 to 999999 or leave blank",
+      );
     book.plan = plan;
-    book.handoffPlan = handoffPlan;
     store();
     notify("今日预估已保存|Forecast saved");
   }
@@ -1470,7 +1472,6 @@ document.addEventListener("input", (e) => {
       ? el.value
       : el.valueAsNumber;
   if (k === "plan") plan = val;
-  else if (k === "handoffPlan") handoffPlan = val;
   else if (k === "search") {
     search = val;
     page = 0;

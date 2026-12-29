@@ -175,8 +175,6 @@ function memberCell(u, k) {
   const block = identityBlock(u.name, live().rule);
   if (k === "stockDaily" && !block)
     return '<span class="muted">' + t("不接存量|Not eligible") + "</span>";
-  if (block && ["a", "wa"].includes(k))
-    return tag("暂不承接|Not eligible", "warn");
   if (block && ["c", "wc", "m", "wm"].includes(k))
     return tag(
       ccIdentity(u.name, live().rule) === "promote"
@@ -285,7 +283,7 @@ function personalDialog() {
   ${mode === 1 ? `<input aria-label="${t(memberLabel(k))} ${t("个人值|Override")}" data-individual="${k}" type="number" value="${esc(v)}" min="0" max="${isW ? 100 : 999}" step="${isW ? ".01" : 1}" required ${edit() ? "" : "disabled"}>` : `<b>${mode === 2 ? t(opts[2]) : ref === "" ? "—" : ref}</b>`}</div>`;
   };
   return `<div class="row"><h2>${u.name}${operator() ? " · " + u.id : ""}</h2>${tag(u.role)}${btn("cancel", "关闭|Close", "link")}</div>
- ${identityBlock(u.name, live().rule) ? note("当前不接新线索。设置额度或权重不会改变资格，达标并取得次日权重后才可接收。|Not eligible for new leads. Overrides cannot bypass qualification and next-day weights.", "warn") : ""}
+ ${editor.only !== "wa" && identityBlock(u.name, live().rule) ? note("当前不接新线索。设置额度或权重不会改变资格，达标并取得次日权重后才可接收。|Not eligible for new leads. Overrides cannot bypass qualification and next-day weights.", "warn") : ""}
  ${editor.only ? tag(memberLabel(editor.only)) : `<div class="choice">${["接收上限|Daily limits", "分配权重|Weights"].map((v, i) => `<button data-act="editorMode:${i}" aria-pressed="${editor.mode === i}">${t(v)}</button>`).join("")}</div>`}
  ${editor.only === "wa" ? note(d.handoffNew ? "此项只改变新策略的预约承接权重。|This change affects new handoff matching only." : "原二次分配仍在使用。此值在新策略启用并审批生效后才参与选人。|Original matching is selected. This weight requires activation and approval.", "soft") : ""}
  <small>${t(editor.mode ? "手动设为 0 即停接该任务。范围 0–100，最多两位小数。恢复自动后采用最新系统分。无资格时不参与分配。|Zero stops this task. Manual weights range from 0 to 100 with up to two decimals. Auto uses the latest score. Eligibility still applies." : "个人设置可高于或低于默认值。0 禁接，不限仍受总量约束。预约按场，其他按条。|Overrides can be above or below defaults. Zero blocks. Unlimited tasks share the total cap. Bookings count by session.")}</small>
@@ -615,12 +613,25 @@ async function loadPersonal(file) {
 }
 
 // Read-only example of the existing handoff module's effective weights.
-const previousHandoff = [4, 3, 1, 0];
+// Vy has a positive manual weight in the original booking module.
+const originalTiers = [4, 3, 1, 0, 0, 0];
+const bookingRoster = members.filter((u) => u.role.includes("CC")).map((u) => u.name);
+const previousHandoff = bookingRoster.map((name, i) =>
+  name === "Vy" ? 1 : originalTiers[i],
+);
+function bookingEligibility(name, x) {
+  const i = names[2].indexOf(name);
+  const weight = x.handoffNew ? weightFor(x, 2, i) : previousHandoff[i];
+  if (!weight) return tag("承接权重为 0|Zero handoff weight", "warn");
+  if (x.handoffNew && (!capFor(x, name, "a") || !capFor(x, name, "total")))
+    return tag("额度为 0|Zero capacity", "warn");
+  return tag("可参与匹配|Eligible for matching", "good");
+}
 function handoffPanel() {
   return box(
     "预约二次分配|Booking handoff",
     `<div class="row">${field("handoffNew")}</div>
-  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。新权重和预约上限在启用并审批生效后用于自动匹配。|The draft keeps original matching. New weights and booking limits require activation and approval.")} ${t("原承接梯度每日 19:00 计算。原模块继续处理预约任务、人工改派和会议。|Original tiers run at 19:00 daily. Tasks, reassignment and meetings stay in the handoff module.")}</div>${exemptionPanel()}`,
+  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。新权重和预约上限在启用并审批生效后用于自动匹配。|The draft keeps original matching. New weights and booking limits require activation and approval.")} ${t("原规则每日 19:00 计算梯度。新人完成存量首单前默认梯度为 0，有人工承接权重时按人工值。人工改派和会议仍由原模块处理。|Original tiers run at 19:00 daily. Before the first stock sale, a new CC defaults to tier 0 unless a manual handoff weight applies. Reassignment and meetings remain in the original module.")}</div>${exemptionPanel()}`,
     tag(
       live().rule.handoffNew
         ? "生效中 · 新策略|Live · New matching"
@@ -632,10 +643,10 @@ function handoffPanel() {
 function rankRow(p, a, snapshot, position) {
   const u = memberOf(a.name);
   const primary = snapshot.old ? String(a.s) : a.s.toFixed(2);
-  return `<div class="stack line personForecast"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${p === 0 ? tag("老 CC|Established CC", "good") : ""}<small>${snapshot.old ? t("原承接梯度|Original tier") : matrix[p][a.i].join(" / ")}</small></div></div>
+  return `<div class="stack line${p < 2 ? " personForecast" : ""}"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${p === 2 ? tag(identityLabel(a.name, live().rule), "soft") : p === 0 ? tag("老 CC|Established CC", "good") : ""}<small>${snapshot.old ? t("系统梯度 |System tier ") + a.auto : matrix[p][a.i].join(" / ")}</small></div></div>
  <div class="flex">${tag(a.source, a.source.startsWith("手动") ? "warn" : "soft")}<b class="num">${primary}</b>
  ${btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
- ${estimateRow(a,snapshot)}
+ ${p < 2 ? estimateRow(a) : !a.s ? `<small>${t("承接权重为 0，不参与自动匹配。|Zero handoff weight. Excluded from automatic matching.")}</small>` : ""}
  <div class="meter"><b style="width:${snapshot.old ? a.s * 10 : a.s}%"></b></div>
  ${snapshot.old ? "" : `<small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t("生效权重 |Live weight ") + primary}</small>`}</div>`;
 }

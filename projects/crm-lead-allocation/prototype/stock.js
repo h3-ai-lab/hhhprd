@@ -180,5 +180,5 @@ function stockPage() {
       d.stockAuto ? "good" : "warn",
     ),
   )}
-    ${box("接收资格|Eligibility", `<small>${t("新 CC 达标当天仍按剩余额度接存量。次日权重生效时，停止补发存量并切换至新线索和预约承接。已接客户继续跟进。|Qualified CCs keep their remaining stock allowance for the day. When next-day weights take effect, stock refills stop and new leads and handoffs begin. Existing customers stay assigned.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>${upcomingStock()}</div>`;
+    ${box("接收资格|Eligibility", `<small>${t("新 CC 达标当天仍按剩余额度接存量。次日权重生效时，停止补发存量并切换至新线索。预约承接资格独立判断。已接客户继续跟进。|Qualified CCs keep their remaining stock allowance for the day. When next-day weights take effect, stock refills stop and new leads begin. Handoff eligibility is independent. Existing customers stay assigned.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>${upcomingStock()}</div>`;
 }

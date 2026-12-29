@@ -98,7 +98,7 @@ function explanations() {
         ],
         [
           "达标后|After qualification",
-          "当天照常接存量，不重置额度。次日零点新客权重生效后，同步停发存量并开始参与新线索和预约承接。计算失败时沿用存量规则并提醒管理员。|Keep the same stock limits for the day. At the next local midnight, switch from stock to new leads and handoffs when weights take effect. If calculation fails, keep stock routing and alert an administrator.",
+          "达标当天按原额度接存量，次日新线索权重生效后切换。算权失败时保留存量资格并提醒管理员。预约承接单独判断。|Continue with stock until next-day lead weights take effect. If calculation fails, retain stock access and notify an administrator. Handoff eligibility is independent.",
         ],
       ],
     ],
@@ -111,7 +111,7 @@ function explanations() {
         ],
         [
           "原来的客户怎么办|What happens to existing work?",
-          "原客户和已有预约继续跟进。暂停接新线索和转交预约，符合条件时可从公海接收新人存量。|Keep existing customers and bookings. Stop receiving new leads and handoffs. Eligible existing leads can be assigned from the shared pool.",
+          "暂停接新线索，符合条件时可接公海存量。保留已有客户和预约，仍可按承接规则接收 TMK 预约。|Stop new leads and accept eligible stock. Keep assigned customers and appointments. TMK handoffs remain subject to booking rules.",
         ],
       ],
     ],
@@ -165,9 +165,8 @@ function explanations() {
         ],
       ],
     ],
-    forecast0: forecastRules(0),
-    forecast1: forecastRules(1),
-    forecast2: forecastRules(2),
+    forecast0: forecastRules(),
+    forecast1: forecastRules(),
     nextBatch: [
       "下一批怎么估算？|How is the next batch estimated?",
       [[
