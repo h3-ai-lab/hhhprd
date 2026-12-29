@@ -840,3 +840,64 @@ button:focus-visible {
     padding: 6px;
   }
 }
+.policyInfo {
+  background: #f0ecfc;
+  color: #473572;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-size: 13px;
+}
+.policyInfo .link {
+  padding: 0;
+}
+.routeLink {
+  color: var(--p);
+  font-weight: 600;
+  text-decoration: none;
+}
+.routeLink:hover {
+  text-decoration: underline;
+}
+.rankMeta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px 14px;
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #f6f7fb;
+  font-size: 13px;
+}
+.rankMeta > div:nth-child(n + 3) {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.rankMeta b {
+  font-weight: 550;
+}
+#stockLimits {
+  scroll-margin: 25px;
+}
+#ranks .idx {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: #f1edfc;
+  color: var(--p);
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 13px;
+}
+@media (max-width: 550px) {
+  .rankMeta {
+    grid-template-columns: 1fr;
+  }
+  .rankMeta > div {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}

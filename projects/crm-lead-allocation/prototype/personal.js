@@ -535,7 +535,7 @@ function handoffPanel() {
   return box(
     "预约二次分配|Booking handoff",
     `<div class="row">${field("handoffNew")}${btn("compareOld", "对比两套规则 →|Compare rules →", "link")}</div>
-  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。下方权重和预约上限仅供试算，启用并审批生效后才用于自动匹配。|The draft keeps original matching. New weights and booking limits are for simulation until enabled, approved and effective.")} ${t("预约任务、免转移、人工改派和会议处理仍在预约承接分配中完成。|Tasks, exemptions, manual reassignment and meetings stay in the handoff module.")}</div>`,
+  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。下方权重和预约上限仅供试算，启用并审批生效后才用于自动匹配。|The draft keeps original matching. New weights and booking limits are for simulation until enabled, approved and effective.")} ${t("原承接梯度每日 19:00 计算。原模块继续处理预约任务、人工改派和会议。|Original tiers run at 19:00 daily. Tasks, reassignment and meetings stay in the handoff module.")}</div>${exemptionPanel()}`,
     tag(
       live().rule.handoffNew
         ? "生效中 · 新策略|Live · New matching"
@@ -544,12 +544,12 @@ function handoffPanel() {
     ),
   );
 }
-function rankRow(p, a) {
-  const u = memberOf(a.name),
-    manual = d[personalKey(u, weightKeys[p])] !== inherit;
-  return `<div class="stack line"><div class="row"><div><b>${u.name}</b><small>${matrix[p][a.i].join(" / ")}</small></div>
- <div class="flex">${tag(manual ? "手动|Manual" : "自动|Auto", manual ? "warn" : "soft")}<b class="num">${a.s.toFixed(2)}</b>
- ${btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
- <div class="meter"><b style="width:${a.s}%"></b></div>
- <small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + score(p, a.i, d).toFixed(2)} · ${t(p === 2 && !d.handoffNew ? "新策略试算 |Test weight " : "采用权重 |Applied ") + a.s.toFixed(2)}</small></div>`;
+function rankRow(p, a, snapshot, position) {
+  const u = memberOf(a.name);
+  const primary = snapshot.old ? String(a.s) : a.s.toFixed(2);
+  return `<div class="stack line"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b><small>${snapshot.old ? t("原承接梯度|Original tier") : matrix[p][a.i].join(" / ")}</small></div></div>
+ <div class="flex">${tag(a.source, a.source.startsWith("手动") ? "warn" : "soft")}<b class="num">${primary}</b>
+ ${snapshot.live ? "" : btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
+ <div class="meter"><b style="width:${snapshot.old ? a.s * 10 : a.s}%"></b></div>
+ ${snapshot.old ? "" : `<small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t(snapshot.live ? "生效权重 |Live weight " : "试算权重 |Preview weight ") + primary}</small>`}</div>`;
 }

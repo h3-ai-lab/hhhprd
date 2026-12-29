@@ -184,8 +184,7 @@ function stockPage() {
       '<div class="line">' +
       field("age", true) +
       "</div>" +
-      field("stockDaily", true) +
-      field("stockBatch", true) +
+      `<div class="row line"><small>${t("默认每日 " + d.stockDaily + " 条 · 每批 " + d.stockBatch + " 条|Defaults · " + d.stockDaily + " daily · " + d.stockBatch + " per batch")}</small>${btn("stockLimits", "到总量与配额修改 →|Edit in Volume & quotas →", "link")}</div>` +
       help("age") +
       help("batch"),
     tag(
