@@ -1,8 +1,5 @@
 "use strict";
-let rankLive = false,
-  currentRank,
-  exemptDraft;
-const previews = new Map();
+let currentRank, exemptDraft;
 const taskHashes = ["#cc-leads", "#tmk-leads", "#handoff", "#new-cc-stock"];
 const groupRoute = () =>
   `<a class="routeLink" target="_blank" rel="noopener" href="../../crm-channel-lead-routing/prototype/index.html">${t("渠道分组规则 ↗|Channel groups ↗")}</a>`;
@@ -24,43 +21,76 @@ function scheduleTip() {
           " 00:00"
       : v
         ? "审批中，仍执行生效版。|In review. The live version still applies."
-        : "修改后即时试算。审批通过后，业务线当地次日 00:00 生效。|Edits update the preview. Approved policies take effect at the next local midnight.",
+        : "修改只保存到草稿。审批通过后，业务线当地次日 00:00 生效。|Changes stay in draft until the next local midnight after approval.",
   );
 }
 function policyBanner() {
-  return `<div class="row policyInfo"><span>${scheduleTip()}</span>${task < 2 ? groupRoute() : btn("tab:5", "查看版本 →|View versions →", "link")}</div>`;
+  return `<div class="row policyInfo"><span>${scheduleTip()}</span>${task < 2 ? groupRoute() : btn("tab:4", "查看版本 →|View versions →", "link")}</div>`;
+}
+function identityLabel(name, x) {
+  if (!memberOf(name)?.role.includes("CC")) return "TMK";
+  const i = names[0].indexOf(name);
+  if (i < 0) return "新 CC|New CC";
+  if (i === 3)
+    return status(i, x) === "promote"
+      ? "老 CC · 今日达标|Qualified today"
+      : "新 CC|New CC";
+  return "老 CC|Established CC";
+}
+function identityBlock(name, x) {
+  if (!memberOf(name)?.role.includes("CC")) return "";
+  const i = names[0].indexOf(name);
+  if (i < 0) return "新 CC · 只接存量|New CC · stock only";
+  const kind = status(i, x);
+  return kind === "old"
+    ? ""
+    : kind === "promote"
+      ? "今日达标 · 等待次日权重|Qualified · awaiting next-day weight"
+      : kind === "demote"
+        ? "转新 · 停接|Demoted · paused"
+        : "新 CC · 只接存量|New CC · stock only";
+}
+const reviewers = (by) => [1, 4].filter((i) => i !== by);
+function canReview(v) {
+  return !!(
+    v?.status === 2 &&
+    v.by !== db.user &&
+    admin() &&
+    (v.reviewers || reviewers(v.by)).includes(db.user)
+  );
+}
+function approversPanel(by) {
+  const v = pending(),
+    who = (v?.reviewers ?? reviewers(by))
+      .map((i) => t(users[i]).split(" · ")[0])
+      .join("、");
+  if (!who)
+    return note(
+      "无可用审批人，请联系权限管理员。|No eligible reviewer. Contact your administrator.",
+      "warn",
+    );
+  if (v?.status === 3)
+    return box(
+      "审批已完成|Review complete",
+      `<b>${t(users[v.reviewer])}</b><small>${scheduleTip()}</small>`,
+    );
+  return box(
+    v ? "本次审批人|Reviewers" : "提交后由谁审批？|Who reviews this request?",
+    `<div class="flex"><b>${who}</b><span>${t("本业务线管理员 · 任一人处理即结束|Business Line admins · first decision is final")}</span></div><small>${t("提交后生成 CRM 待办，并通过 Lark 私聊发送审批卡片。审批人点击卡片进入本页核对差异。申请人不能自审。|A CRM task and a private Lark card link each reviewer to this comparison. No self-approval.")}</small>`,
+  );
 }
 function rankSnapshot(p) {
-  const v = rankLive ? live() : pending(),
-    x = rankLive ? live().rule : d;
-  const old = rankLive && p === 2 && !x.handoffNew;
-  const slot = old ? "19:00" : "22:30";
-  const key = db.line + "-" + p;
-  const signature = JSON.stringify([x, live().id, v?.id, asDay()]);
-  let preview = previews.get(key);
-  if (!rankLive && preview?.signature !== signature) {
-    preview = { signature, when: stamp(), no: (preview?.no || 0) + 1 };
-    previews.set(key, preview);
-  }
-  const version = rankLive
-    ? old
+  const x = live().rule,
+    old = p === 2 && !x.handoffNew,
+    slot = old ? "19:00" : "22:30",
+    version = old
       ? t("原承接规则 · R|Original · R") + (book.handoffRev || 1)
-      : "V" + v.id
-    : (v
-        ? "V" + v.id + " · " + t(states[v.status])
-        : t("草稿 · 基于 V|Draft · based on V") + live().id) +
-      " · P" +
-      preview.no;
-  const when = rankLive ? liveCalc(p) : preview.when;
-  const effect = rankLive
-    ? old && book.handoffUpdated > asDay() + " 00:00"
-      ? book.handoffUpdated
-      : asDay() + " 00:00"
-    : p === 2 && !x.handoffNew
-      ? t("仅试算 · 未启用|Preview only · off")
-      : v?.status === 3
-        ? v.date + " 00:00"
-        : t("审批通过后次日 00:00|Midnight after approval");
+      : "V" + live().id,
+    when = liveCalc(p),
+    effect =
+      old && book.handoffUpdated > asDay() + " 00:00"
+        ? book.handoffUpdated
+        : asDay() + " 00:00";
   const rows = names[p]
     .map((name, i) => {
       const manual = x[personalKey(memberOf(name), weightKeys[p])] !== inherit;
@@ -76,14 +106,9 @@ function rankSnapshot(p) {
             : "自动|Auto",
       };
     })
+    .filter((a) => !identityBlock(a.name, x))
     .sort((a, b) => b.s - a.s || a.i - b.i);
-  const valid =
-    old ||
-    ([0, 1, 2]
-      .map((j) => x["w" + (3 * p + j)])
-      .every((v) => Number.isInteger(v) && v >= 0 && v <= 100) &&
-      weightSum(p, x) === 100);
-  return { p, version, when, effect, slot, rows, old, live: rankLive, valid };
+  return { p, version, when, effect, slot, rows, old, valid: !!rows.length };
 }
 function liveCalc(p) {
   const active = live();
@@ -93,46 +118,24 @@ function liveCalc(p) {
 }
 function rankCard(p) {
   const snap = (currentRank = rankSnapshot(p));
-  const { old, slot, version, when, effect, rows, valid } = snap;
-  const times =
-    t("当地每日 " + slot + " 算权|Daily calculation at " + slot) +
-    " · " +
-    zoneLabel();
-  const fields = [
-    [rankLive ? "计算时间|Calculated" : "试算时间|Previewed", when],
-    ["版本|Version", esc(version)],
-    ...(!rankLive ? [["生效版计算时间|Live calculation", liveCalc(p)]] : []),
-    ["生效时间|Effective", effect],
-  ];
-  const body = `<div class="row"><div class="choice">${[pending() ? "送审版|Submitted" : "草稿试算|Preview", "生效版|Live"].map((label, i) => `<button data-act="rankMode:${i}" aria-pressed="${+rankLive === i}">${t(label)}</button>`).join("")}</div><small>${times}</small></div>
- <div class="rankMeta">${fields.map(([k, v]) => `<div><small>${t(k)}</small><b>${v}</b></div>`).join("")}</div>
-`;
-  const description = old
-    ? "按原承接权重排序。免转移、资格与档期另行校验。|Original handoff order. Exemptions and availability apply."
-    : "按采用权重排序。手动值只影响本任务，仍校验资格与容量。|Ordered by applied weight. Eligibility and capacity still apply.";
+  const { old, version, when, effect, slot, rows } = snap;
+  const excluded = (p === 0 ? [...names[0], ...stockNames] : names[p]).filter(
+    (name) => identityBlock(name, live().rule),
+  );
+  const rule =
+    p === 0
+      ? `<div class="row"><b>${t("仅老 CC 可接新线索|Established CCs only")}</b>${btn("tab:1", "查看 CC 身份 →|Eligibility →", "link")}</div><small>${t("新 CC 不进入排名。手动调权、指定导入或兼任 TMK 均不能绕过资格。|New CCs are excluded even with manual weights, directed imports or a TMK role.")}</small>`
+      : "";
   return box(
-    "候选人评分|Candidate scores",
-    body +
-      (valid
-        ? "<small>" +
-          t(description) +
-          "</small>" +
-          rows.map((a, j) => rankRow(p, a, snap, j + 1)).join("") +
-          (rankLive
-            ? btn("rankMode:0", "查看试算排名 →|Open preview →", "link")
-            : btn(
-                "testtask",
-                p === 2
-                  ? "试算新策略 →|Test new matching →"
-                  : "进入进线试算 →|Open simulator →",
-                "link",
-              ))
-        : note(
-            "本组各权重须为 0–100 整数，合计 100% 后才可试算和导出。|Use whole numbers from 0 to 100 totaling 100% to preview and export.",
-            "bad",
-          )),
+    "生效权重排名|Live weight ranking",
+    `
+ <div class="row">${tag(version, "good")}<small>${t("每日 " + slot + " 计算|Daily at " + slot)} · ${zoneLabel()}</small></div>
+ <div class="rankMeta"><div><small>${t("计算时间|Calculated")}</small><b>${when}</b></div><div><small>${t("生效时间|Effective")}</small><b>${effect}</b></div></div>
+ ${rule}<small>${t("按生效权重排序，修改草稿不会改变排名。|Ranked by live weight. Draft edits do not affect this list.")}</small>
+ ${rows.map((a, j) => rankRow(p, a, snap, j + 1)).join("") || note("当前无人具备接收资格|No eligible members", "soft")}
+ ${excluded.length ? `<div class="line stack"><h3>${t(p === 2 ? "暂不承接预约|Not receiving transfers" : "暂不接收新线索|Not receiving new leads")}</h3>${excluded.map((n) => `<div class="row"><span>${n}</span>${tag(identityBlock(n, live().rule), "warn")}</div>`).join("")}</div>` : ""}`,
     operator()
-      ? btn("exportRanks", "导出排名 ↓|Export ranks ↓", "", !valid)
+      ? btn("exportRanks", "导出排名 ↓|Export ranks ↓", "", !rows.length)
       : "",
   );
 }
@@ -146,11 +149,12 @@ function exportRanks() {
     "版本|Version",
     "排名类型|View",
     "时区|Time zone",
-    "计算或试算时间|Calculated or previewed",
+    "计算时间|Calculated",
     "生效时间|Effective",
     "排名|Rank",
     "人员|Name",
     "主组织|Group",
+    "身份|Status",
     ...(old ? [] : metrics.slice(p * 3, p * 3 + 3).map((a) => a[0])),
     old ? "系统梯度|Tier" : "系统分|Score",
     "来源|Source",
@@ -162,13 +166,14 @@ function exportRanks() {
       t(lines[db.line]),
       t(tasks[p]),
       r.version,
-      t(r.live ? "生效版|Live" : "试算|Preview"),
+      t("生效版|Live"),
       zoneLabel(),
       r.when,
       r.effect,
       j + 1,
       a.name,
       memberOf(a.name).group === 1 ? "A" : "B",
+      t(identityLabel(a.name, live().rule)),
       ...(old ? [] : matrix[p][a.i]),
       a.auto,
       t(a.source),
@@ -213,10 +218,7 @@ function showExemptions() {
   if (!$("#modal").open) $("#modal").showModal();
 }
 function operationsAction(a, n) {
-  if (a === "rankMode") {
-    rankLive = n === "1";
-    showWeights();
-  } else if (a === "exportRanks") exportRanks();
+  if (a === "exportRanks") exportRanks();
   else if (a === "stockLimits") {
     tab = 0;
     if (location.protocol !== "file:")
@@ -239,10 +241,6 @@ function operationsAction(a, n) {
     store();
     render();
     notify("已保存，仅应用于后续预约|Saved for subsequent bookings");
-  } else if (a === "exception") {
-    tab = 3;
-    sim = { ...fresh(), ...failureCases[+n][1] };
-    render();
   } else return false;
   return true;
 }
@@ -254,37 +252,3 @@ document.addEventListener("change", (e) => {
     (v, i) => v !== !!book.exempt?.[i],
   );
 });
-const failureCases = [
-  ["首分无人|No lead takers", { staff: 6, n: 1 }],
-  ["指定组无人|Empty target group", { channel: 3, n: 1 }],
-  ["预约无人|No handoff takers", { event: 4, staff: 4 }],
-  ["预约重试耗尽|Retries exhausted", { event: 4, staff: 4, attempt: 6 }],
-  ["会议取消失败|Cancellation failed", { event: 4, meeting: 2 }],
-  ["状态未同步|Unknown status", { event: 4, guard: 8 }],
-  ["临近开课|Imminent booking", { event: 4, staff: 4, window: 1 }],
-  ["首呼改派无人|No reassignment", { event: 7, staff: 4 }],
-];
-function exceptions() {
-  return `<div class="line stack"><h3>${t("异常场景试算|Exception scenarios")}</h3><div class="actions">${failureCases.map(([l], i) => btn("exception:" + i, l)).join("")}</div><small>${t("选择场景会重置本次试算条件。|Selecting a case resets the simulation inputs.")}</small></div>`;
-}
-function handoffInputs() {
-  const idx = sim.tmk ?? 0;
-  const currentCC = sim.event === 5 && !sim.holder;
-  return (
-    (sim.event === 5
-      ? picker("holder", "改期前负责人|Owner before change", [
-          "Mai · 已转交 CC|Mai · Assigned CC",
-          "原 TMK|Original TMK",
-        ])
-      : "") +
-    (currentCC ? "" : picker("tmk", "当前负责的 TMK|Current TMK", names[1])) +
-    `<div class="row"><small>${t(currentCC ? "已转交 CC，优先保留原承接人|Recheck the current CC first" : book.exempt?.[idx] ? "已设为本人保留|Keeps own bookings" : "参与二次分配|Eligible for handoff")}</small>${btn("exemptions", "查看免转移设置|TMK settings", "link")}</div>` +
-    picker("window", "预约状态|Booking status", [
-      "有效 · 距开始超过 5 分钟|Valid · over 5 minutes left",
-      "5 分钟内开始|Starts within 5 minutes",
-      "缺少预约时间|Missing time",
-      "已开始或已结束|Started or ended",
-    ]) +
-    sample("attempt", "本次匹配轮次|Matching attempt", 1, 6)
-  );
-}

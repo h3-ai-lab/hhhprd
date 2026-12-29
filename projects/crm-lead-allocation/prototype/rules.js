@@ -133,7 +133,7 @@ function explanations() {
       [
         [
           "什么时候生效|When changes apply",
-          "首次配置默认关闭。审批通过后从业务线当地次日零点生效。试算使用当前草稿，不影响客户归属。|Off by default. Approved changes take effect at the next local midnight. Simulations use the draft without changing ownership.",
+          "首次配置默认关闭。审批通过后从业务线当地次日零点生效。|Off by default. Changes take effect at local midnight after approval.",
         ],
         [
           "先找合适的线索|Find eligible leads",
@@ -174,7 +174,7 @@ function explanations() {
         ],
         [
           "本批接收 / 留在公海|This batch / Left in pool",
-          "本批接收按本轮分给各人的线索数计算。尚未分出去的无主线索留在公海。试算不会修改真实归属。|Count each simulated lead per recipient once. Unassigned, unowned leads remain in the pool. Simulations never change real ownership.",
+          "本批接收按本轮成功接收的线索数计算。未分出去的无主线索留在公海。|Count successful assignments only. Unassigned leads stay in the public pool.",
         ],
       ],
     ],

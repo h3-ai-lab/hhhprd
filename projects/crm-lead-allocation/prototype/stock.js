@@ -15,12 +15,6 @@ const stockStates = [
   "Vy 为排除的原负责人|Vy excluded as former owner",
   "Vy 已调岗失权|Vy no longer authorized",
 ];
-const stockFields = {
-  received: "当日已收存量|Received today",
-  load: "其他负载|Other workload",
-  due: "待首呼|First calls due",
-  orders: "合格成交|Qualifying orders",
-};
 const stockArgs = () => ({
   event: 9,
   amount: 15,
@@ -56,7 +50,7 @@ function stockRun(x, q) {
         : s.stock <= x.age
           ? "用户注册天数未超过门槛|Too few days since registration"
           : !s.amount
-            ? "公海暂无可分配线索，调大「可选线索数」可模拟新线索入池。|The pool is empty. Increase Available leads to simulate arrivals."
+            ? "公海暂无可分配线索。|No eligible leads in pool."
             : "";
   const people = stockNames.map((name, i) => {
     const received = s["received" + i],
@@ -192,100 +186,5 @@ function stockPage() {
       d.stockAuto ? "good" : "warn",
     ),
   )}
-    <div id="stockPreview" class="stack"></div></div><div id="stockRows"></div>`;
-}
-function showStock() {
-  const errors = issues(d, true);
-  if (errors.length) {
-    $("#stockPreview").innerHTML = note(errors.join(" · "), "bad");
-    $("#stockRows").innerHTML = "";
-    return;
-  }
-  const q = { ...fresh(), ...stockArgs(), stock: d.age + 1 },
-    r = stockRun(d, q);
-  $("#stockPreview").innerHTML = box(
-    "首批分配预览|First batch preview",
-    `<div class="hint">${t("两名新人当班，尚未接收线索。公海有 15 条符合条件的存量。|Two new CCs are on shift with no prior workload and 15 eligible existing leads.")}</div>
-    ${stockTotals(r)}
-    ${d.stockAuto ? stockTurns(r) : note(r.blocked)}
-    <div class="row line"><span>${t("默认总量|Default total")} <b>${d.total}</b></span>${btn("people:0", "查看个人上限|Individual limits", "link")}</div>
-    <div class="row">${btn("tab:1", "CC 身份|CC eligibility", "link")}${btn("stockTest", "试算首批与补发 →|Simulate batches →", "primary")}</div>`,
-    tag("均匀轮转|Round robin", "good"),
-  );
-  const expanded = $("#stockRows details")?.open;
-  $("#stockRows").innerHTML = box(
-    "人员明细|CC breakdown",
-    stockTable(r) + help("stockCount"),
-  );
-  if (expanded) $("#stockRows details").open = true;
-}
-function stockTotals(r) {
-  return `<div class="trio">${[...r.people.map((a) => [a.name, a.got]), [t("留在公海|Left in pool"), r.left]].map(([name, n], i) => `<div class="segment ${["cc", "tmk", "soft"][i]}"><b>${name}</b><span class="big">${n}</span></div>`).join("")}</div>`;
-}
-function stockTurns(r) {
-  return r.order.length
-    ? `<div class="turns">${r.order.map((n, i) => `<span class="${n === "Vy" ? "cc" : "tmk"}">${i + 1} · ${n}</span>`).join("")}</div>`
-    : "";
-}
-function stockInputs() {
-  return `<div class="stock-layout">${box(
-    "进线条件|Input conditions",
-    `${picker("event", "事件|Event", events)}
-    <div class="half">${picker("source", "来源|Source", sources)}${picker("guard", "客户状态|Customer status", stockGuards())}
-    ${sample("stock", "用户注册天数|Days since registration", 0, 9999)}${sample("amount", "可选线索数|Available leads", 0, 100)}
-    ${picker("channel", "渠道范围|Channel scope", channels)}${picker("condition", "人员状态|Staff availability", stockStates)}</div>
-    ${picker("rotation", "轮转起点|Start with", stockNames)}${help("batch")}${help("stockCount")}
-    ${stockNames
-      .map(
-        (n, i) =>
-          `<div class="stack line"><div class="row"><b>${n} · ${t("小组|Group")} ${i ? "B" : "A"}</b>${btn("calls:" + i, "模拟完成首呼|Simulate calls", "link", !sim["due" + i])}</div><div class="half">${Object.entries(
-            stockFields,
-          )
-            .map(([k, v]) => sample(k + i, v, 0, 9999))
-            .join("")}</div></div>`,
-      )
-      .join("")}
-    <div class="row line">${btn("reset", "恢复条件|Reset")}${btn("task:" + stockTask, "返回存量设置|Back to batch settings", "link")}</div>`,
-  )}
-    <div id="result" class="stack"></div></div>`;
-}
-function stockResult() {
-  const r = stockRun(d, sim);
-  const main = box(
-    t("第 |Round ") + sim.round + t(" 轮试算|"),
-    `${stockTotals(r)}
-    ${r.blocked ? note(r.blocked) : !r.order.length ? note("本轮没有可接人员，请查看各人原因。|No eligible CCs. See individual reasons below.") : ""}
-    <div class="stack">${r.people
-      .map(
-        (
-          a,
-        ) => `<div class="line stack"><div class="row"><b>${a.name}</b>${tag(a.reason || (a.got === a.quota ? "本轮已满|Batch limit reached" : "本轮线索已分完|No more leads this round"), a.reason ? "warn" : "good")}</div>
-    <div class="hint">${t("本轮分配前|Before assignment")} · ${t("每批上限|Batch cap")} ${d.stockBatch} · ${t("存量剩余|Daily room")} ${a.daily === "∞" ? "∞" : Math.max(0, a.daily - a.received)} · ${t("总量剩余|Overall room")} ${Math.max(0, a.total - a.received - a.load)} · ${t("待首呼|Calls due")} ${a.due}</div></div>`,
-      )
-      .join("")}</div>
-    ${r.order.length ? `<div class="line"><h3>${t("本轮接收顺序|Assignment order")}</h3>${stockTurns(r)}</div>` : ""}
-    <div class="row line"><small>${t("不写入分配记录|No changes applied")}</small>${btn("stockNext", "继续下一轮|Next round", "primary", !r.order.length)}</div>`,
-    tag(
-      d.stockAuto
-        ? "自动分配开启|Automatic routing on"
-        : "自动分配关闭|Automatic routing off",
-      d.stockAuto ? "good" : "warn",
-    ),
-  );
-  $("#result").innerHTML = main;
-  stockNames.forEach((n, i) => {
-    const b = $('[data-act="calls:' + i + '"]');
-    if (b) b.disabled = !sim["due" + i];
-  });
-}
-function nextStock() {
-  const r = stockRun(d, sim);
-  if (!r.order.length) return;
-  r.people.forEach((a, i) => {
-    sim["received" + i] += a.got;
-    sim["due" + i] += a.got;
-  });
-  sim.rotation = r.next;
-  sim.amount = r.left;
-  sim.round++;
+    ${box("接收资格|Eligibility", `<small>${t("当前新 CC 仅接合格公海存量。达标后立即停发存量，次日取得新线索权重后方可接新线索。|New CCs receive eligible stock only. Batches stop at qualification. New leads require next-day weights.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>`;
 }

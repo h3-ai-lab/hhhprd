@@ -91,23 +91,28 @@ const ownKeys = (u) =>
 function personalPanel() {
   return `<section class="card stack" id="personal">
  <div class="row"><div><h2>${t("个人接收上限与权重|Individual limits & weights")}</h2><small>${t("个人设置优先，未设置的项目跟随业务线。所有任务共用每人总量。|Individual settings take priority. Other fields follow Business Line defaults. All tasks share the total cap.")}</small></div>
- <div class="actions">${edit() ? btn("importPeople", "批量导入|Import settings") : ""}${btn("tab:5", "查看差异 →|Review changes →", "link")}</div></div>
+ <div class="actions">${edit() ? btn("importPeople", "批量导入|Import settings") : ""}${btn("tab:4", "查看差异 →|Review changes →", "link")}</div></div>
  <div class="row"><div class="choice">${["接收上限|Daily limits", "分配权重|Weights"].map((v, i) => `<button data-act="peopleMode:${i}" aria-pressed="${personMode === i}">${t(v)}</button>`).join("")}</div>
  <div class="actions">${choose("org", ["全部组织|All groups", "小组 A|Group A", "小组 B|Group B"], orgFilter, "主组织|Primary group")}
  <input type="search" id="personSearch" placeholder="${t(operator() ? "姓名或 CRM 账号|Name or CRM account" : "姓名|Name")}" aria-label="${t(operator() ? "姓名或 CRM 账号|Name or CRM account" : "姓名|Name")}" value="${esc(personSearch)}">
  ${choose("personalFilter", ["全部人员|All people", "有个人设置|Overrides", "全部默认|Defaults only"], personFilter, "配置状态|Settings")}${btn("clearPeople", "重置|Reset", "link")}</div></div>
- <small>${t(d.handoffNew ? "草稿采用新预约选人策略，审批生效后执行。|New handoff matching will apply after approval and activation." : "预约承接沿用原规则。此处的预约上限和承接权重仅供新策略试算。|Original handoffs remain in use. Handoff limits and weights here apply only to the new matching simulation.")} ${btn("task:2", "查看预约策略 →|View handoff settings →", "link")}</small>
+ <small>${t(d.handoffNew ? "草稿采用新预约选人策略，审批生效后执行。|New handoff matching will apply after approval and activation." : "预约承接沿用原规则。启用新策略后才使用此处的预约上限和承接权重。|Original handoffs remain in use. These limits and weights apply once new matching is active.")} ${btn("task:2", "查看预约策略 →|View handoff settings →", "link")}</small>
  <div id="memberRows"></div>
- <div class="row"><small id="memberLegend"></small>${btn("tab:3", "进线试算 →|Simulate →", "link")}</div></section>`;
+ <div class="row"><small id="memberLegend"></small></div></section>`;
 }
 function memberCell(u, k) {
   if (!applicable(u, k)) return "—";
+  const block = identityBlock(u.name, live().rule);
+  if (block && ["c", "wc", "m", "wm"].includes(k))
+    return tag("不接新线索|Ineligible", "warn");
   const v = d[personalKey(u, k)];
   if (weighted(k)) {
     const p = weightKeys.indexOf(k),
       i = names[p].indexOf(u.name);
     const auto =
-      i < 0 || weightSum(p, d) !== 100 ? "—" : score(p, i, d).toFixed(2);
+      i < 0 || weightSum(p, live().rule) !== 100
+        ? "—"
+        : score(p, i, live().rule).toFixed(2);
     return (
       (v === inherit ? auto : tag(String(v), v === 0 ? "bad" : "")) +
       "<small>" +
@@ -153,6 +158,9 @@ function refreshMembers() {
           t(u.group === 1 ? "小组 A|Group A" : "小组 B|Group B") +
             "<small>" +
             u.role +
+            (u.role.includes("CC")
+              ? " · " + t(identityLabel(u.name, live().rule))
+              : "") +
             "</small>",
           ...keys.map((k) => memberCell(u, k)),
           btn("person:" + u.index, edit() ? "编辑|Edit" : "查看|View", "link"),
@@ -179,9 +187,9 @@ function personalDialog() {
       p = weightKeys.indexOf(k);
     const i = isW ? names[p].indexOf(u.name) : -1;
     const ref = isW
-      ? i < 0 || weightSum(p, d) !== 100
+      ? i < 0 || weightSum(p, live().rule) !== 100
         ? "—"
-        : score(p, i, d).toFixed(2)
+        : score(p, i, live().rule).toFixed(2)
       : d[k];
     const opts = isW
       ? ["系统自动|Auto", "手动覆盖|Manual"]
@@ -196,8 +204,9 @@ function personalDialog() {
   ${mode === 1 ? `<input aria-label="${t(memberLabel(k))} ${t("个人值|Override")}" data-individual="${k}" type="number" value="${esc(v)}" min="0" max="${isW ? 100 : 999}" step="${isW ? ".01" : 1}" required ${edit() ? "" : "disabled"}>` : `<b>${mode === 2 ? t(opts[2]) : ref === "" ? "—" : ref}</b>`}</div>`;
   };
   return `<div class="row"><h2>${u.name}${operator() ? " · " + u.id : ""}</h2>${tag(u.role)}${btn("cancel", "关闭|Close", "link")}</div>
+ ${identityBlock(u.name, live().rule) ? note("当前不接新线索。设置额度或权重不会改变资格，达标并取得次日权重后才可接收。|Not eligible for new leads. Overrides cannot bypass qualification and next-day weights.", "warn") : ""}
  ${editor.only ? tag(memberLabel(editor.only)) : `<div class="choice">${["接收上限|Daily limits", "分配权重|Weights"].map((v, i) => `<button data-act="editorMode:${i}" aria-pressed="${editor.mode === i}">${t(v)}</button>`).join("")}</div>`}
- ${editor.only === "wa" ? note(d.handoffNew ? "此项只改变新策略的预约承接权重。|This change affects new handoff matching only." : "原二次分配仍在使用。此值仅用于新策略试算，启用并审批生效后才参与选人。|Original matching is selected. This weight is for testing until new matching is enabled and approved.", "soft") : ""}
+ ${editor.only === "wa" ? note(d.handoffNew ? "此项只改变新策略的预约承接权重。|This change affects new handoff matching only." : "原二次分配仍在使用。此值在新策略启用并审批生效后才参与选人。|Original matching is selected. This weight requires activation and approval.", "soft") : ""}
  <small>${t(editor.mode ? "手动设为 0 即停接该任务。范围 0–100，最多两位小数。恢复自动后采用最新系统分。无资格时不参与分配。|Zero stops this task. Manual weights range from 0 to 100 with up to two decimals. Auto uses the latest score. Eligibility still applies." : "个人设置可高于或低于默认值。0 禁接，不限仍受总量约束。预约按场，其他按条。|Overrides can be above or below defaults. Zero blocks. Unlimited tasks share the total cap. Bookings count by session.")}</small>
  <div>${(editor.only ? [editor.only] : editor.mode ? weightKeys : limitKeys)
    .filter((k) => applicable(u, k))
@@ -234,11 +243,7 @@ function applyPersonal(changes) {
   );
 }
 function personalAction(a, n) {
-  if (a === "compareOld") {
-    tab = 3;
-    sim = { ...fresh(), event: 4, compareHandoff: 1 };
-    render();
-  } else if (a === "peopleMode") {
+  if (a === "peopleMode") {
     personMode = +n;
     render();
   } else if (a === "clearPeople") {
@@ -345,7 +350,7 @@ document.addEventListener("change", (e) => {
     i = p < 0 ? -1 : names[p].indexOf(editor.u.name);
   editor.values[field] = [
     inherit,
-    p < 0 ? d[field] : i < 0 ? "" : score(p, i, d),
+    p < 0 ? d[field] : i < 0 ? "" : score(p, i, live().rule),
     unlimited,
   ][+el.value];
   showPersonal();
@@ -534,8 +539,8 @@ const previousHandoff = [4, 3, 1, 0];
 function handoffPanel() {
   return box(
     "预约二次分配|Booking handoff",
-    `<div class="row">${field("handoffNew")}${btn("compareOld", "对比两套规则 →|Compare rules →", "link")}</div>
-  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。下方权重和预约上限仅供试算，启用并审批生效后才用于自动匹配。|The draft keeps original matching. New weights and booking limits are for simulation until enabled, approved and effective.")} ${t("原承接梯度每日 19:00 计算。原模块继续处理预约任务、人工改派和会议。|Original tiers run at 19:00 daily. Tasks, reassignment and meetings stay in the handoff module.")}</div>${exemptionPanel()}`,
+    `<div class="row">${field("handoffNew")}</div>
+  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。新权重和预约上限在启用并审批生效后用于自动匹配。|The draft keeps original matching. New weights and booking limits require activation and approval.")} ${t("原承接梯度每日 19:00 计算。原模块继续处理预约任务、人工改派和会议。|Original tiers run at 19:00 daily. Tasks, reassignment and meetings stay in the handoff module.")}</div>${exemptionPanel()}`,
     tag(
       live().rule.handoffNew
         ? "生效中 · 新策略|Live · New matching"
@@ -547,9 +552,9 @@ function handoffPanel() {
 function rankRow(p, a, snapshot, position) {
   const u = memberOf(a.name);
   const primary = snapshot.old ? String(a.s) : a.s.toFixed(2);
-  return `<div class="stack line"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b><small>${snapshot.old ? t("原承接梯度|Original tier") : matrix[p][a.i].join(" / ")}</small></div></div>
+  return `<div class="stack line"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${p === 0 ? tag("老 CC|Established CC", "good") : ""}<small>${snapshot.old ? t("原承接梯度|Original tier") : matrix[p][a.i].join(" / ")}</small></div></div>
  <div class="flex">${tag(a.source, a.source.startsWith("手动") ? "warn" : "soft")}<b class="num">${primary}</b>
- ${snapshot.live ? "" : btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
+ ${btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
  <div class="meter"><b style="width:${snapshot.old ? a.s * 10 : a.s}%"></b></div>
- ${snapshot.old ? "" : `<small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t(snapshot.live ? "生效权重 |Live weight " : "试算权重 |Preview weight ") + primary}</small>`}</div>`;
+ ${snapshot.old ? "" : `<small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t("生效权重 |Live weight ") + primary}</small>`}</div>`;
 }

@@ -38,7 +38,6 @@ const tabs = [
   "总量与配额|Volume & quotas",
   "CC 身份|CC eligibility",
   "分配策略|Allocation strategies",
-  "进线试算|Simulator",
   "分配记录|Decisions",
   "版本审批|Approvals",
 ];
@@ -46,7 +45,6 @@ const icons = [
   "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
   "M4 21a8 7 0 0 1 16 0M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8",
   "M3 6h9m4 0h5M3 12h4m4 0h10M3 18h10m4 0h4M12 4v4m-5 2v4m6 2v4",
-  "M4 4h16v16H4zM10 8l6 4-6 4z",
   "M3 12a9 9 0 1 0 3-7L3 8m0-5v5h5m4-1v5l4 2",
   "M5 3h14v18H5zM8 12l3 3 5-6",
 ];
@@ -62,7 +60,6 @@ const tasks = [
   ];
 const strategyNames = [...tasks, "新 CC 存量线索|Existing leads for new CCs"];
 const stockTask = tasks.length;
-const stockHash = "#new-cc-stock";
 const metrics = [
   [
     "近 7 天本人跟进并约课的净成交额|7-day net sales from own follow-ups and bookings",
@@ -193,18 +190,6 @@ const guards = [
   "有效预约|Active booking",
   "状态未同步|Status unavailable",
 ];
-const availability = [
-  "正常|Available",
-  "首位请假|First on leave",
-  "CC 全员休假|All CCs on leave",
-  "全员休假|Everyone on leave",
-  "CC 满额|CC full",
-  "TMK 满额|TMK full",
-  "双池满额|Both full",
-  "首位停用|First disabled",
-  "首位零权重|First weight zero",
-  "首位近 5 天无单且共同额度已满|First has reached the 5-day no-sale cap",
-];
 const channels = [
   "业务线范围|Business line",
   "指定小组 A|Group A only",
@@ -216,7 +201,7 @@ const meeting = [
   "取消成功|Cancellation succeeds",
   "取消失败|Cancellation fails",
   "已有出勤|Attendance recorded",
-  "模拟 TMK 免转移|Simulate exemption",
+  "TMK 免转移|Exempt TMK",
   "会议状态未同步|Meeting status unknown",
 ];
 const outcomes = [
@@ -272,7 +257,6 @@ const fresh = () => ({
   holder: 0,
   window: 0,
   attempt: 1,
-  compareHandoff: 0,
   start: "19:30",
   seed: 87,
   at: 0,
@@ -282,13 +266,8 @@ const now = (plus = 0) =>
     .toISOString()
     .slice(0, 16)
     .replace("T", " ");
-let replay = false;
-let comparison = 0,
-  drawSeed = 90;
 let tab = 0,
   task = 0,
-  sim = fresh(),
-  pick = 0,
   filter = 0,
   search = "",
   page = 0,
@@ -379,10 +358,8 @@ const score = (p, i, x) =>
   );
 const weightSum = (p, x) =>
   sum([0, 1, 2].map((i) => Number(x["w" + (p * 3 + i)])));
-function issues(x, stockOnly = false) {
-  const keys = stockOnly
-    ? ["age", "stockBatch", "stockDaily", "orders", "total"]
-    : Object.keys(x);
+function issues(x) {
+  const keys = Object.keys(x);
   const bad = keys.filter((k) => {
     if (memberFields[k]) return !validSetting(memberFields[k], x[k]);
     const [label, min, max] = fields[k];
@@ -397,7 +374,7 @@ function issues(x, stockOnly = false) {
         "每批上限不能超过每日存量上限|Batch size cannot exceed the daily limit",
       ),
     );
-  if (stockOnly) return out;
+
   for (let p = 0; p < 3; p++)
     if (weightSum(p, x) !== 100)
       out.push(
@@ -407,15 +384,13 @@ function issues(x, stockOnly = false) {
     out.push(t("没有可用的新线索路径|No eligible lead route"));
   return out;
 }
-function simulate(x, q) {
+function routeEvent(x, q) {
   if (q.event === 9) return [stockRun(x, q)];
   const who = names[1][q.tmk ?? 0],
     keptCC = q.event === 5 && !q.holder,
     prior = keptCC ? "Mai" : who;
   const exempt = q.exemptAtTrigger ?? !!book?.exempt?.[q.tmk ?? 0];
-  const originalHandoff =
-    [4, 5].includes(q.event) &&
-    (q.compareHandoff === 1 || (!q.compareHandoff && !x.handoffNew));
+  const originalHandoff = [4, 5].includes(q.event) && !x.handoffNew;
   const handoffGap = originalHandoff ? 30 : Math.max(30, x.gap);
   const out = [],
     credit = [0, 0],
@@ -455,7 +430,7 @@ function simulate(x, q) {
         ci !== -1 &&
         status(ci, x) !== "old"
       )
-        reason = "新 CC 或次日生效|New or not yet eligible";
+        reason = identityBlock(name, x);
       else if (p === 0 && q.time >= x.cut) reason = "已过停接时间|Past cutoff";
       else if (
         (used[name] || 0) >= totalCap ||
@@ -491,14 +466,16 @@ function simulate(x, q) {
               ? "手动|Manual"
               : "自动|Auto",
         room:
-          q.staff === 9 && p !== 1 && !i
+          p !== 2 && identityBlock(name, x)
             ? 0
-            : originalHandoff && p === 2
-              ? "—"
-              : Math.max(
-                  0,
-                  Math.min(limit - count, totalCap - (used[name] || 0)),
-                ),
+            : q.staff === 9 && p !== 1 && !i
+              ? 0
+              : originalHandoff && p === 2
+                ? "—"
+                : Math.max(
+                    0,
+                    Math.min(limit - count, totalCap - (used[name] || 0)),
+                  ),
       };
     });
   }
@@ -784,7 +761,7 @@ function simulate(x, q) {
           "预约承接分配 · " + attempt + "/6|Handoff · " + attempt + "/6",
           stop
             ? "到达重试上限或即将开课。停止自动重试，立即提醒原负责人和组长人工处理，无组长转管理员。|Limit reached or class imminent. Stop retries and alert the owner and team lead, or administrator if absent."
-            : "保留原预约任务，5 分钟后重试。首轮计入 6 轮上限，临近开课转人工。|Retry the same task in 5 minutes. Up to 6 rounds including the first. Escalate before class.",
+            : "保留原预约任务，5 分钟后重试。首轮计入 6 轮上限，距开课不超过 5 分钟转人工。|Retry the same task in 5 minutes. Up to 6 rounds including the first. Escalate before class.",
         );
         done(stop ? 2 : 1, prior, p, rows);
       } else if (e === 7) {
@@ -871,7 +848,7 @@ function seedRecords(b, x) {
         id: "LD-" + (2048 - i),
         time: now(-1).slice(0, 11) + q.time,
         q,
-        result: simulate(x, q)[0],
+        result: routeEvent(x, q)[0],
         v: 3,
       };
     })
@@ -932,17 +909,17 @@ function delta(a, b, all = false) {
 }
 function quota() {
   return `<div class="row policyInfo"><span>${t("销售中心 → 分配与掉库设置 → 分组规则|Sales Center → Assignment & Auto-release → Group rules")}</span>${groupRoute()}</div>
-  <div class="actions">${btn("stockLimits", "新 CC 存量配额 ↓|New CC limits ↓")}${btn("people:0", "个人接收上限 ↓|Individual limits ↓")}${btn("people:1", "个人分配权重 ↓|Individual weights ↓")}</div><div class="split"><div class="stack">${box("今日新线索预估|Today’s lead forecast", `<div class="row"><span class="unit">${num("plan", plan, 0, 999999, "今日预估|Forecast", !operator())} ${t("条 / 日|leads per day")}</span>${operator() ? btn("plan", "保存预估|Save forecast") : ""}</div><small>${t("仅用于容量规划。实际进线超过预估后继续分配。|Planning only. Leads above forecast are still assigned.")}</small>`, tag("人工填写|Manual"))}
+  <div class="actions">${btn("stockLimits", "新 CC 存量配额 ↓|New CC limits ↓")}${btn("people:0", "个人接收上限 ↓|Individual limits ↓")}${btn("people:1", "个人分配权重 ↓|Individual weights ↓")}</div><div class="half"><div class="stack">${box("今日新线索预估|Today’s lead forecast", `<div class="row"><span class="unit">${num("plan", plan, 0, 999999, "今日预估|Forecast", !operator())} ${t("条 / 日|leads per day")}</span>${operator() ? btn("plan", "保存预估|Save forecast") : ""}</div><small>${t("仅用于容量规划。实际进线超过预估后继续分配。|Planning only. Leads above forecast are still assigned.")}</small>`, tag("人工填写|Manual"))}
  ${box(
    "角色池占比|Pool shares",
    `<div class="row"><div class="flex"><b class="num">CC</b>${num("cc", d.cc, 0, 100, "CC %", !edit())}%</div><div class="flex"><b style="color:var(--green)">TMK</b>${num("inverse", 100 - d.cc, 0, 100, "TMK %", !edit())}%</div></div>
  ${num("slide", d.cc, 0, 100, "CC %", !edit(), "range")}<div id="targets" class="half"></div>${help("quota")}`,
    tag("100%", "good"),
  )}
- ${box("每日接收默认上限|Default daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div><div class="row line"><small>${t("未单独设置的人员使用以上默认值。|These defaults apply unless individually overridden.")}</small>${btn("people:0", "设置个人上限 →|Individual limits →", "link")}</div>${help("limits")}`)}
+ </div><div class="stack">${box("每日接收默认上限|Default daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div><div class="row line"><small>${t("CC 新线索仅限老 CC。个人额度不能改变接收资格。|Only established CCs can receive new leads. Limits cannot override eligibility.")}</small>${btn("people:0", "设置个人上限 →|Individual limits →", "link")}</div>${help("limits")}`)}
 
  <div id="stockLimits">${box("新 CC 存量配额|New CC stock limits", `<div class="half">${field("stockDaily")}${field("stockBatch")}</div><small>${t("每人每日按剩余额度分批派发。每批上限不能超过默认每日上限。|Each batch uses remaining daily capacity. The batch cap cannot exceed the default daily limit.")}</small><div id="stockError"></div>`, btn("task:3", "查看派发规则 →|Batch rules →", "link"))}</div>
- </div><div class="sticky stack" id="preview"></div></div>${personalPanel()} ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${help("time")}<div class="stack line">${["toC", "toT", "leave"].map((k) => field(k)).join("")}</div>${help("cover")}`)}`;
+ </div></div>${personalPanel()} ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${help("time")}<div class="stack line">${["toC", "toT", "leave"].map((k) => field(k)).join("")}</div>${help("cover")}`)}`;
 }
 function trace(r) {
   return `<div>${r.steps.map(([a, b], i) => `<div class="trace"><b class="idx">${i + 1}</b><h3>${t(a)}</h3><small>${t(b)}</small></div>`).join("")}</div>`;
@@ -971,9 +948,6 @@ function candidates(r) {
       )
     : "";
 }
-function strip(list, index, action) {
-  return `<div class="strip">${list.map((r, i) => `<button data-act="${action}:${i}" aria-pressed="${index === i}" class="${r.state ? "warn" : r.p === 1 ? "tmk" : "cc"}"><span>${String(i + 1).padStart(2, "0")} · ${r.state ? "—" : r.p === 1 ? "TMK" : "CC"}</span><b>${r.state ? t(outcomes[r.state]) : r.owner}</b></button>`).join("")}</div>`;
-}
 function updateQuota() {
   refreshMembers();
   $("#stockError").innerHTML =
@@ -988,27 +962,6 @@ function updateQuota() {
         `<div class="segment ${i ? "tmk" : "cc"}"><b>${["CC", "TMK"][i]} ${t("目标|target")}</b><span class="big">${f === null ? "—" : v}</span></div>`,
     )
     .join("");
-  const error = issues(d);
-  if (error.length) {
-    $("#preview").innerHTML = note(error.join(" · "), "bad");
-    return;
-  }
-  const list = simulate(d, { ...fresh(), time: "10:00" }),
-    r = list[pick];
-  const counts = [0, 1].map((p) => list.filter((v) => v.p === p).length);
-  $("#preview").innerHTML =
-    box(
-      "分配预览|Allocation preview",
-      `<div class="row"><b>${t("上午 10:00 · 前 10 条|10:00 · First 10 leads")}</b><div class="flex">${tag("CC " + counts[0], "cc")}${tag("TMK " + counts[1], "tmk")}</div></div>
- <div class="meter"><b style="width:${counts[0] * 10}%"></b><i style="width:${counts[1] * 10}%"></i></div>
- ${strip(list, pick, "pick")}<div class="line row"><h3>${t("第 " + (pick + 1) + " 条的分配依据|Decision for lead " + (pick + 1))}</h3>${btn("detail", "完整试算 →|Inspect →", "link")}</div>${trace(r)}`,
-      tag("实时试算|Live preview", "good"),
-    ) +
-    box(
-      "版本差异|Changes vs live",
-      `<div class="row"><span>${t("角色池占比|Pool shares")}</span><b>${live().rule.cc} / ${100 - live().rule.cc} → ${d.cc} / ${100 - d.cc}</b></div><div class="row"><small>${diff(live().rule, d).length} ${t("项变化|changes")}</small>${btn("tab:5", "查看差异 →|Compare →", "link")}</div>`,
-      vtag(live()),
-    );
 }
 function identity() {
   return `<div class="half">${box(
@@ -1029,39 +982,31 @@ function identity() {
   </div><div id="ident"></div>`;
 }
 function showIdentity() {
+  const x = live().rule;
   $("#ident").innerHTML = box(
-    "日切资格变化|Eligibility at day-end",
+    "当前接收资格|Current eligibility",
     table(
       [
         "人员|Member",
-        "当前身份|Current",
+        "当前身份|Status",
         "合格成交|Orders",
         "无单工作日|Workdays",
         "无单新线索|Leads since sale",
-        "次日资格|Next day",
+        "新线索资格|New leads",
       ],
-      [...names[0], ...stockNames].map((n, i) => [
-        n,
-        i === 3 && d.orders <= 1
-          ? t("老 CC · 今日达标|Qualified today")
-          : i >= 3
-            ? t("新 CC|New CC")
-            : t("老 CC|Established CC"),
+      [...names[0], ...stockNames].map((name, i) => [
+        name,
+        t(identityLabel(name, x)),
         [8, 6, 5, 1, 0, 0][i],
         [2, 4, 6, "—", "—", "—"][i],
         [18, 36, 52, "—", "—", "—"][i],
         tag(
-          {
-            old: "保持老 CC|Remains eligible",
-            new: "保持新 CC|Remains new",
-            promote: "转老 · 可接|Promoted · eligible",
-            demote: "转新 · 停接|Demoted · paused",
-          }[status(i, d)],
-          ["promote", "old"].includes(status(i, d)) ? "good" : "warn",
+          identityBlock(name, x) || "身份符合|Eligible by status",
+          identityBlock(name, x) ? "warn" : "good",
         ),
       ]),
     ),
-    tag("00:00"),
+    vtag(live()),
   );
 }
 function strategies() {
@@ -1094,120 +1039,11 @@ function weights() {
  ${box("池内选人方式|Selection within pool", choose("mode" + p, modes.slice(0, p === 2 ? 3 : 2), d["mode" + p], "执行方式|Selection", !edit()) + help("selection"))}
  </div><div class="stack" id="ranks"></div></div>`;
 }
-function compareMethods(p) {
-  const weights =
-    comparison === 0
-      ? [1, 1, 1]
-      : comparison === 1
-        ? [5, 3, 2]
-        : names[p].slice(0, 3).map((_, i) => score(p, i, d));
-  const labels = comparison === 2 ? names[p].slice(0, 3) : ["A", "B", "C"];
-  const total = sum(weights),
-    credits = [0, 0, 0],
-    counts = [
-      [0, 0, 0],
-      [0, 0, 0],
-    ];
-  let seed = drawSeed;
-  for (let n = 0; n < 10; n++) {
-    weights.forEach((v, i) => (credits[i] += v));
-    const winner = credits.indexOf(Math.max(...credits));
-    credits[winner] -= total;
-    counts[0][winner]++;
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    const r = (seed / 4294967296) * total;
-    counts[1][r < weights[0] ? 0 : r < weights[0] + weights[1] ? 1 : 2]++;
-  }
-  return box(
-    "10 条任务的分配对比|Compare 10 assignments",
-    choose(
-      "compare",
-      [
-        "同权重|Equal weights",
-        "5 ∶ 3 ∶ 2",
-        "前三人原始评分|First three raw scores",
-      ],
-      comparison,
-      "对比样本|Comparison",
-    ) +
-      table(
-        ["人员|Person", "权重|Weight", "轮转|Rotation", "随机|Random"],
-        labels.map((l, i) => [l, weights[i], counts[0][i], counts[1][i]]),
-      ) +
-      "<small>" +
-      t(
-        "固定三人且容量充足，仅比较执行方式。|Three eligible people with capacity. Selection methods only.",
-      ) +
-      "</small>",
-    btn("redraw", "重新抽样|Resample", "link"),
-  );
-}
 function showWeights() {
   const p = task,
     ok = weightSum(p, d) === 100;
   $("#sum").innerHTML = tag(weightSum(p, d) + "%", ok ? "good" : "bad");
-  $("#ranks").innerHTML = rankCard(p) + (ok ? compareMethods(p) : "");
-}
-function picker(k, label, list) {
-  return `<label class="field">${t(label)}${choose("q-" + k, list, sim[k], label)}</label>`;
-}
-function sample(k, label, min, max, type = "number") {
-  return `<label class="field">${t(label)}${num("q-" + k, sim[k], min, max, label, false, type)}</label>`;
-}
-function simulator() {
-  const e = sim.event;
-  if (e === 9) return stockInputs();
-  return `<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))">${box(
-    "进线条件|Input conditions",
-    `${picker("event", "事件|Event", events)}${picker("guard", "客户状态|Customer status", guards)}
- ${[0, 1, 4, 5, 7].includes(e) ? picker("channel", "渠道范围|Channel scope", channels) + picker("staff", "人员状态|Staff availability", availability) : ""}
- ${[0, 1, 7].includes(e) ? sample("time", "当地时间|Local time", 0, 0, "time") : ""}
- ${e === 0 ? sample("n", "连续进线条数|Batch size", 1, 100) : ""}
- ${e === 2 ? sample("stock", "注册天数|Days since registration", 0, 9999) : ""}
- ${[4, 5].includes(e) ? handoffInputs() + sample("start", "预约开始 · 30 分钟|Start · 30-minute booking", 0, 0, "time") + picker("meeting", "会议与转派|Meeting & handoff", meeting) + picker("compareHandoff", "选人规则 · 仅试算|Matching · simulation only", ["跟随草稿|Follow draft", "原二次分配|Original handoff", "新选人策略|New matching"]) + btn("task:2", "返回承接设置|Handoff settings", "link") : ""}
- <div class="row line">${btn("reset", "恢复条件|Reset")}${btn("reroll", "重新试算|Run again", "primary")}</div>${exceptions()}`,
-  )}
- <div id="result" class="stack"></div></div>`;
-}
-function showResult() {
-  const errors = issues(d, sim.event === 9);
-  if (errors.length || $(".workspace input:invalid")) {
-    $("#result").innerHTML = note(
-      errors.join(" · ") || "请检查输入范围|Check the input range",
-      "bad",
-    );
-    return;
-  }
-  if (sim.event === 9) return stockResult();
-  const list = simulate(d, sim);
-  sim.at = Math.min(list.length - 1, sim.at);
-  const r = list[sim.at],
-    offset = Math.floor(sim.at / 10) * 10;
-  const count = (p) => list.filter((a) => a.p === p && a.state === 0).length;
-  const compare = [4, 5].includes(sim.event)
-    ? box(
-        "同一预约 · 自动匹配对比|Same booking · matching comparison",
-        `<div class="half">${[1, 2]
-          .map((j) => {
-            const res = simulate(d, { ...sim, compareHandoff: j })[0];
-            return `<div class="segment ${j === 1 ? "cc" : "tmk"}"><b>${t(j === 1 ? "原二次分配|Original" : "新选人策略|New matching")}</b><h2>${res.owner}</h2><small>${t(outcomes[res.state])}</small></div>`;
-          })
-          .join("")}</div>`,
-      )
-    : "";
-  $("#result").innerHTML =
-    compare +
-    box(
-      "试算结果|Simulation result",
-      `${
-        list.length > 1
-          ? `<div class="flex">${tag("CC " + count(0))}${tag("TMK " + count(1), "good")}${tag(t("代接 |Covered ") + list.filter((a) => a.overflow).length, "warn")}${tag(t("待分配 |Queued ") + list.filter((a) => a.state === 1).length, "warn")}</div>
- <div class="row">${btn("prev", "上一条|Previous", "", !sim.at)}<b>${sim.at + 1} / ${list.length}</b>${btn("next", "下一条|Next", "", sim.at === list.length - 1)}</div>${strip(list.slice(offset, offset + 10), sim.at - offset, "item")}`
-          : ""
-      }
- <div class="event row"><b>${r.owner}</b>${tag(outcomes[r.state], r.state === 0 ? "good" : "warn")}</div>${trace(r)}${candidates(r)}`,
-      tag("不写入分配记录|No changes applied"),
-    );
+  $("#ranks").innerHTML = rankCard(p);
 }
 function records() {
   return box(
@@ -1256,7 +1092,7 @@ function review() {
   const v = pending(),
     errors = issues(d),
     changes = diff(live().rule, d);
-  return `<div class="split"><div class="stack">
+  return `${approversPanel(v?.by ?? db.user)}<div class="split"><div class="stack">
  ${box(
    "版本差异|Version comparison",
    `<div class="flex">${vtag(live())} → ${v ? vtag(v) : tag("草稿|Draft")}</div>${delta(live().rule, d)}
@@ -1266,13 +1102,13 @@ function review() {
    v?.status === 3
      ? note(t("计划生效 |Scheduled for ") + v.date + " 00:00", "good")
      : v
-       ? `<div class="flex">${db.user === v.by ? btn("withdraw", "撤回申请|Withdraw") : admin() ? btn("reject", "驳回|Reject") + btn("approve", "审批通过|Approve", "primary") : tag("审批中|In review")}</div>`
+       ? `<div class="flex">${db.user === v.by ? btn("withdraw", "撤回申请|Withdraw") : canReview(v) ? btn("reject", "驳回|Reject") + btn("approve", "审批通过|Approve", "primary") : tag("审批中|In review")}</div>`
        : edit()
          ? btn(
              "submit",
              "提交审批|Submit for approval",
              "primary",
-             errors.length || !changes.length,
+             errors.length || !changes.length || !reviewers(db.user).length,
            )
          : ""
  }`,
@@ -1286,8 +1122,8 @@ function render() {
     const hash =
       tab === 2
         ? taskHashes[task]
-        : tab === 3
-          ? "#simulator"
+        : tab === 4
+          ? "#approvals"
           : tab === 0 && location.hash === "#stockLimits"
             ? "#stockLimits"
             : tab === 0 && location.hash === personalHash
@@ -1296,7 +1132,7 @@ function render() {
     if (
       location.hash !== hash &&
       (hash ||
-        [...taskHashes, personalHash, "#simulator", "#stockLimits"].includes(
+        [...taskHashes, personalHash, "#approvals", "#stockLimits"].includes(
           location.hash,
         ))
     )
@@ -1317,17 +1153,15 @@ function render() {
   document.title = t("线索自动分配策略|Lead routing") + " · Dino CRM";
   const access = db.user !== 3,
     waiting = pending();
-  const simulateAction =
-    tab !== 2 ? "tab:3" : task === stockTask ? "stockTest" : "testtask";
   $("#app").innerHTML =
-    `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? tabs.map((label, i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(label)}</button>`).join("") : ""}</nav>
+    `<aside><div class="brand"><b>D</b>Dino CRM</div><div class="caption">${t("销售管理|Sales management")}</div><nav>${access ? tabs.map((label, i) => `<button data-act="tab:${i}" class="${tab === i ? "active" : ""}"><svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" fill="none"><path d="${icons[i]}"/></svg>${t(label)}${i === 4 && canReview(waiting) ? tag("1 待办|1 pending", "warn") : ""}</button>`).join("") : ""}</nav>
  <div class="foot">${access ? vtag(live()) + '<small style="margin-top:8px">' + t("当地日切生效|Local midnight activation") + "</small>" : ""}</div></aside>
  <div class="workspace"><header><div class="flex">${access ? `<b>${t("业务线|Business Line")}</b>${choose("line", lines, db.line, "业务线|Business Line")}<span class="muted">${now()}　UTC+${zones[db.line]}</span>` : ""}</div><div class="actions">${btn("lang", db.en ? "简体中文" : "English")}${choose("user", users, db.user, "切换账号|Switch account")}</div></header>
  <main>${
    access
-     ? `<div class="row page"><div><div class="flex"><h1>${t(tab === 0 ? "线索自动分配策略|Lead routing" : tabs[tab])}</h1>${tab === 4 ? vtag(live()) : waiting ? vtag(waiting) : tag(db.user === 2 ? "只读|Read only" : "草稿|Draft")}</div><small id="save-state"></small></div>
- <div class="actions">${tab < 4 && edit() ? btn("save", "保存草稿|Save draft") : ""}${tab < 3 ? btn(simulateAction, "进线试算|Simulate") : ""}${tab < 4 ? btn("tab:5", waiting ? "查看审批|View review" : "检查与提交|Review changes", "primary") : ""}</div></div>
- <div class="stack">${[quota, identity, strategies, simulator, records, review][tab]()}</div>`
+     ? `<div class="row page"><div><div class="flex"><h1>${t(tab === 0 ? "线索自动分配策略|Lead routing" : tabs[tab])}</h1>${tab === 3 ? vtag(live()) : waiting ? vtag(waiting) : tag(db.user === 2 ? "只读|Read only" : "草稿|Draft")}</div><small id="save-state"></small></div>
+ <div class="actions">${tab < 3 && edit() ? btn("save", "保存草稿|Save draft") : ""}${tab < 3 ? btn("tab:4", waiting ? "查看审批|View review" : "检查与提交|Review changes", "primary") : ""}</div></div>
+ <div class="stack">${[quota, identity, strategies, records, review][tab]()}</div>`
      : note(
          "当前账号没有工作台访问权限。|This account cannot access the routing workspace.",
          "bad",
@@ -1344,24 +1178,21 @@ function render() {
 function update() {
   syncHelp();
   $("#save-state").textContent =
-    tab === 4
+    tab === 3
       ? t(
           "按执行时的人员与规则快照展示|Based on the original decision snapshot",
         )
       : pending()
-        ? t(
-            "审批期间参数只读，可试算或查看审批|Read only during approval. Simulate or view review.",
-          )
+        ? t("审批期间参数只读，可查看审批|Read only during review.")
         : db.user === 2
-          ? t("仅可查看和试算，不能修改策略|View and simulate only")
+          ? t("当前账号仅可查看|Read only")
           : saved()
             ? t("草稿已保存|Draft saved")
             : t("有未保存的策略修改|Unsaved strategy changes");
   [
     updateQuota,
     showIdentity,
-    task === stockTask ? showStock : showWeights,
-    showResult,
+    task === stockTask ? null : showWeights,
     showRecords,
     null,
   ][tab]?.();
@@ -1389,30 +1220,9 @@ function showModal() {
     needsReason = false;
   if (type === "record") {
     title = rec.id;
-    const r = replay ? simulate(d, rec.q)[0] : rec.result;
-    content = `<div class="row">${replay ? tag("草稿回放|Draft replay", "warn") : tag("V" + rec.v)} <small>${rec.time} · ${t(channels[rec.q.channel])}</small>${tag(outcomes[r.state])}</div>${trace(r)}${candidates(r)}`;
-    content += btn(
-      "replay",
-      replay
-        ? "返回原始记录|Back to original"
-        : "用当前草稿回放|Replay with draft",
-      "",
-      issues(d, rec.q.event === 9).length > 0 && !replay,
-    );
-    if (replay)
-      content += note(
-        t("原结果 |Original ") +
-          t(outcomes[rec.result.state]) +
-          " · " +
-          rec.result.owner +
-          " → " +
-          t(outcomes[r.state]) +
-          " · " +
-          r.owner,
-        "soft",
-      );
+    const r = rec.result;
+    content = `<div class="row">${tag("V" + rec.v)}<small>${rec.time} · ${t(channels[rec.q.channel])}</small>${tag(outcomes[r.state])}</div>${trace(r)}${candidates(r)}`;
     if (
-      !replay &&
       [1, 2].includes(r.state) &&
       !rec.retried &&
       [1, 2, 4].includes(db.user) &&
@@ -1457,6 +1267,7 @@ function showModal() {
             : "审批通过后于当地次日 00:00 生效。|Approved changes take effect at the next local midnight.",
         "soft",
       ) + delta(live().rule, version?.rule || d);
+    if (type === "submit") content += approversPanel(db.user);
     if (needsReason)
       content += `<label class="field">${t("原因|Reason")}<textarea required rows="3" maxlength="200" id="reason">${esc(memo)}</textarea></label>`;
   }
@@ -1481,7 +1292,7 @@ function finish() {
       meeting: rec.q.meeting === 2 ? 1 : rec.q.meeting,
       time: now().slice(11),
     };
-    const result = simulate(live().rule, q)[0];
+    const result = routeEvent(live().rule, q)[0];
     rec.retried = true;
     book.records.unshift({ id: rec.id, time: now(), q, result, v: live().id });
     filter = 0;
@@ -1494,6 +1305,7 @@ function finish() {
   } else if (
     type === "submit" &&
     edit() &&
+    reviewers(db.user).length &&
     !issues(d).length &&
     diff(live().rule, d).length
   ) {
@@ -1501,6 +1313,7 @@ function finish() {
     book.versions.unshift({
       id: book.versions[0].id + 1,
       by: db.user,
+      reviewers: reviewers(db.user),
       status: 2,
       rule: copy(d),
       date: now().slice(0, 10),
@@ -1518,12 +1331,7 @@ function finish() {
   } else if (type === "withdraw" && v?.status === 2 && v.by === db.user) {
     v.status = 5;
     notify("已撤回|Withdrawn");
-  } else if (
-    ["approve", "reject"].includes(type) &&
-    v?.status === 2 &&
-    v.by !== db.user &&
-    admin()
-  ) {
+  } else if (["approve", "reject"].includes(type) && canReview(v)) {
     v.status = type === "approve" ? 3 : 4;
     v.reviewer = db.user;
     v.comment = comment;
@@ -1545,10 +1353,8 @@ function finish() {
   render();
 }
 function resetView() {
-  rankLive = false;
   resetMembers();
-  sim = fresh();
-  task = pick = page = filter = 0;
+  task = page = filter = 0;
   search = "";
   tab = 0;
 }
@@ -1557,13 +1363,8 @@ document.addEventListener("click", (e) => {
   if (!b || b.disabled) return;
   const [a, n] = b.dataset.act.split(":");
   if (operationsAction(a, n)) return;
-  if (a === "task") rankLive = false;
+
   if (personalAction(a, n)) return;
-  if (a === "replay") {
-    replay = !replay;
-    showModal();
-    return;
-  }
   if (a === "cancel") {
     closeModal();
     return;
@@ -1582,7 +1383,7 @@ document.addEventListener("click", (e) => {
       document.documentElement.scrollTop = 0;
       if (
         location.protocol !== "file:" &&
-        [personalHash, "#stockLimits"].includes(location.hash)
+        [personalHash, "#approvals", "#stockLimits"].includes(location.hash)
       )
         history.replaceState(null, "", location.pathname + location.search);
     }
@@ -1591,11 +1392,6 @@ document.addEventListener("click", (e) => {
   if (a === "task") {
     tab = 2;
     task = +n;
-  }
-  if (a === "pick") {
-    pick = +n;
-    updateQuota();
-    return;
   }
   if (a === "plan") {
     if (!$("#app [data-input=plan]").reportValidity()) return;
@@ -1618,44 +1414,6 @@ document.addEventListener("click", (e) => {
     store();
     notify("草稿已保存|Draft saved");
   }
-  if (a === "detail") {
-    tab = 3;
-    sim = { ...fresh(), time: "10:00", at: pick };
-  }
-  if (a === "testtask") {
-    tab = 3;
-    sim = {
-      ...fresh(),
-      compareHandoff: task === 2 ? 2 : 0,
-      event: task === 2 ? 4 : 0,
-      staff: task === 1 ? 4 : 0,
-    };
-  }
-  if (a === "stockTest") {
-    tab = 3;
-    sim = { ...fresh(), ...stockArgs(), stock: d.age + 1 };
-  }
-  if (a === "stockNext") nextStock();
-  if (a === "calls") sim["due" + n] = 0;
-  if (a === "reset")
-    sim =
-      sim.event === 9
-        ? { ...fresh(), ...stockArgs(), stock: d.age + 1 }
-        : fresh();
-  if (a === "redraw") {
-    drawSeed = Math.floor(Math.random() * 1e8);
-    showWeights();
-    return;
-  }
-  if (a === "reroll") {
-    if ($(".workspace input:invalid"))
-      return $(".workspace input:invalid").reportValidity();
-    sim.seed = Math.floor(Math.random() * 1e8);
-    sim.at = 0;
-  }
-  if (a === "prev") sim.at--;
-  if (a === "next") sim.at++;
-  if (a === "item") sim.at = Math.floor(sim.at / 10) * 10 + Number(n);
   if (a === "clear") {
     filter = 0;
     search = "";
@@ -1674,7 +1432,6 @@ document.addEventListener("click", (e) => {
       "version",
     ].includes(a)
   ) {
-    replay = false;
     dialog = b.dataset.act;
     memo = "";
     showModal();
@@ -1692,7 +1449,7 @@ document.addEventListener("input", (e) => {
     return;
   }
   if (!k) return;
-  if (/^w\d$/.test(k)) rankLive = false;
+
   const val =
     el.type === "time" || el.type === "search" || el.value === ""
       ? el.value
@@ -1701,9 +1458,6 @@ document.addEventListener("input", (e) => {
   else if (k === "search") {
     search = val;
     page = 0;
-  } else if (k.startsWith("q-")) {
-    sim[k.slice(2)] = val;
-    sim.at = 0;
   } else if (edit()) {
     if (["cc", "inverse", "slide"].includes(k)) {
       d.cc = val === "" ? "" : k === "inverse" ? 100 - val : val;
@@ -1721,7 +1475,7 @@ document.addEventListener("change", (e) => {
   if (!k) return;
   const v = el.type === "checkbox" ? el.checked : Number(el.value);
   if (k.startsWith("use_")) return;
-  if (k === "handoffNew") rankLive = false;
+
   if (k === "org" || k === "personalFilter") {
     if (k === "org") orgFilter = v;
     else personFilter = v;
@@ -1743,20 +1497,9 @@ document.addEventListener("change", (e) => {
     db[k] = v;
     resetView();
     openLine();
-  } else if (k === "compare") {
-    comparison = v;
-    showWeights();
-    return;
   } else if (k === "filter") {
     page = 0;
     filter = v;
-  } else if (k.startsWith("q-")) {
-    if (k === "q-event") sim.compareHandoff = 0;
-    if (k === "q-event" && v === 9)
-      sim = { ...fresh(), ...stockArgs(), stock: d.age + 1 };
-    else if (k === "q-event" && sim.event === 9) sim = { ...fresh(), event: v };
-    else sim[k.slice(2)] = v;
-    sim.at = 0;
   } else if (edit()) d[k] = v;
   render();
 });
@@ -1776,8 +1519,8 @@ window.addEventListener("storage", (e) => {
   }
 });
 function openStockLink() {
-  if (location.hash === "#simulator") {
-    tab = 3;
+  if (location.hash === "#approvals") {
+    tab = 4;
     return;
   }
   if (location.hash === "#stockLimits") {
