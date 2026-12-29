@@ -36,22 +36,17 @@ const stockGuards = () => [
   "已有负责人|Already owned",
   "冻结中|Frozen",
   "回收冷却期|Cooling off",
-  "注册日期缺失|Missing registration date",
+  null, // Keep the payment protection code stable in saved decisions.
   "支付链接过期保护中|Post-expiry payment protection",
 ];
 function stockRun(x, q) {
   const s = { ...stockArgs(), ...q };
+  const guard = s.guard && stockGuards()[s.guard];
   const blocked = !x.stockAuto
     ? "当前策略未开启新人自动分配|Automatic batches are off"
     : s.source === 2
       ? "该公海仅允许主动领取|This pool only allows manual claims"
-      : s.guard
-        ? stockGuards()[s.guard]
-        : s.stock <= x.age
-          ? "用户注册天数未超过门槛|Too few days since registration"
-          : !s.amount
-            ? "公海暂无可分配线索。|No eligible leads in pool."
-            : "";
+      : guard || (!s.amount ? "公海暂无可分配线索。|No eligible leads in pool." : "");
   const roster = s.roster || stockNames;
   const people = roster.map((name, i) => {
     const received = s["received" + i],
@@ -111,12 +106,6 @@ function stockRun(x, q) {
   const left = s.guard === 9 ? 0 : s.amount - order.length;
   const steps = [
     [events[9], sources[s.source]],
-    [
-      "用户注册天数|Days since registration",
-      s.guard === 12
-        ? stockGuards()[12]
-        : `${s.stock} 天，要求超过 ${x.age} 天|${s.stock} days, must exceed ${x.age} days`,
-    ],
     [
       "分配结果|Decision",
       blocked ||
@@ -184,11 +173,7 @@ function stockPage() {
     "分批派发设置|Batch settings",
     `<p class="hint">${t("在班新人按人均匀轮转，个人待首呼清零后再补发。派发不看业绩分，也不占新线索配额。|New CCs on shift take turns. Each CC receives another batch after completing their first calls. Performance weights and new-lead quotas do not apply.")}</p>` +
       field("stockAuto") +
-      '<div class="line">' +
-      field("age", true) +
-      "</div>" +
       `<div class="row line"><small>${t("默认每日 " + d.stockDaily + " 条 · 每批 " + d.stockBatch + " 条|Defaults · " + d.stockDaily + " daily · " + d.stockBatch + " per batch")}</small>${btn("stockLimits", "到总量与配额修改 →|Edit in Volume & quotas →", "link")}</div>` +
-      help("age") +
       help("batch"),
     tag(
       d.stockAuto ? "已开启|On" : "已关闭|Off",

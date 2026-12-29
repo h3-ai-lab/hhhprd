@@ -89,19 +89,6 @@ function explanations() {
         ],
       ],
     ],
-    age: [
-      "注册天数怎么算？|How are days since registration counted?",
-      [
-        [
-          "看客户注册日期|Use the customer’s registration date",
-          `用业务线当地今天的日期减去用户注册日期。超过 ${val("age")} 天才符合条件。注册当天算 0 天，比如 5 月 1 日注册，门槛设为 30 天，5 月 31 日刚满 30 天，还不发。6 月 1 日满 31 天才可以。|Subtract the customer’s registration date from today in the Business Line’s time zone. The result must exceed ${val("age")} days. Registration day is day 0. With a 30-day threshold, day 30 fails and day 31 qualifies.`,
-        ],
-        [
-          "还要满足什么|Other conditions",
-          "客户的出生日期、进入公海的日期和 CC 的入职日期都不参与计算。仅取无主且可分配的公海线索。已有归属、已付费、转介绍、有效预约、保护或冻结中的线索不会发给新人。|This is unrelated to customer age, time in the pool or CC tenure. Only eligible unowned pool leads qualify. Owned, paid, referred, booked, protected or frozen leads are excluded.",
-        ],
-      ],
-    ],
     promotion: [
       "哪些成交算升级？|Which sales qualify?",
       [
@@ -137,7 +124,7 @@ function explanations() {
         ],
         [
           "先找合适的线索|Find eligible leads",
-          "上班时从获授权的公海里找无主存量，优先取最早入池的。回收线索还须允许回池自动分配。新进待分配的线索、已有客户和受保护的线索不参与。|At shift start, use the oldest eligible unowned leads in authorized pools. Recycled leads must allow automatic reassignment. Exclude queued new leads, owned leads and protected customers.",
+          "上班时从有权限的公海里找无主线索，优先分配最早入池的。只分配允许自动派发、已过冷却期且未受保护的线索。待分配的新线索不参与。|At shift start, take the oldest unowned leads from authorized pools first. Only unprotected leads eligible for automatic assignment with no remaining cooldown qualify. Exclude queued new leads.",
         ],
         [
           "每次发几条|Batch size",

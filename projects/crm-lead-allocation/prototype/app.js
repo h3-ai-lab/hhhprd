@@ -114,12 +114,6 @@ const fields = {
     "全部合格 CC 整日请假且无 TMK 可接时，允许分给休假 CC|Allow CCs on full-day leave to cover if all eligible CCs are on leave and no TMK is available",
   ],
   orders: ["转为老 CC 所需成交|Orders needed to qualify", 1, 100, "单|orders"],
-  age: [
-    "用户注册已超过|Days since registration must exceed",
-    0,
-    3650,
-    "天|days",
-  ],
   stockAuto: [
     "自动给新 CC 分配公海存量|Automatically assign existing leads to new CCs",
   ],
@@ -147,7 +141,6 @@ const initial = {
   toT: true,
   leave: false,
   orders: 1,
-  age: 30,
   stockAuto: false,
   stockDaily: 30,
   stockBatch: 10,
@@ -251,7 +244,6 @@ const fresh = () => ({
   channel: 0,
   n: 10,
   time: "15:30",
-  stock: 35,
   meeting: 0,
   tmk: 0,
   holder: 0,
@@ -322,6 +314,7 @@ function openLine() {
   }
   book = db.books[db.line];
   for (const rule of [book.draft, ...book.versions.map((v) => v.rule)]) {
+    delete rule.age; // Ignore the retired threshold in saved drafts and restored versions.
     rule.handoffNew ??= false;
     for (const key of Object.keys(memberFields)) rule[key] ??= inherit;
     rule.stockAuto ??= false;
@@ -608,11 +601,9 @@ function routeEvent(x, q) {
     if (e === 2) {
       add(
         "存量准入|Stock eligibility",
-        q.stock > x.age
-          ? x.stockAuto
-            ? "回到公海后，允许自动派发的线索进入新人分配范围|After return, eligible leads enter new CC batch selection"
-            : "按原公海规则处理，未开新人自动分配|Apply pool rules. New CC batches are off"
-          : "注册天数不够，不派给新 CC|Too recently registered for new CCs",
+        x.stockAuto
+          ? "回到公海后，允许自动派发的线索在冷却期结束且无保护时进入新人分配范围|After the cooldown, eligible unprotected leads can be assigned to new CCs"
+          : "按原公海规则处理，未开新人自动分配|Apply pool rules. New CC batches are off",
       );
       done(4);
       continue;
@@ -979,14 +970,10 @@ function identity() {
     "新 CC → 老 CC|New → Established",
     field("orders", true) +
       note(
-        "首单达标当天仍按原额度接存量。次日权重生效时停止补发存量，开始参与新线索和预约承接。|Keep receiving stock under the same limits on qualification day. Switch to new leads and handoffs when next-day weights take effect.",
+        "成交达标当天仍按原额度接存量。次日权重生效时停止补发存量，开始参与新线索和预约承接。|Keep receiving stock under the same limits on qualification day. Switch to new leads and handoffs when next-day weights take effect.",
         "soft",
       ) +
       help("promotion") +
-      '<div class="line">' +
-      field("age", true) +
-      "</div>" +
-      help("age") +
       btn(
         "task:" + stockTask,
         "新 CC 存量线索 →|Existing leads for new CCs →",
