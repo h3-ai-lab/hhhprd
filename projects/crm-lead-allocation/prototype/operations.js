@@ -159,10 +159,11 @@ function liveCalc(p) {
   return active.approvedAt > run ? active.approvedAt : run;
 }
 function rankCard(p) {
-  const snap = (currentRank = rankSnapshot(p));
-  const { old, version, when, effect, slot, rows } = snap;
+  const snap = (currentRank = dailyForecast()[p]);
+  const { version, when, effect, slot } = snap;
+  const rows = snap.rows.filter((a) => canSeeEstimate(a.name));
   const excluded = (p === 0 ? [...names[0], ...stockNames] : names[p]).filter(
-    (name) => identityBlock(name, live().rule),
+    (name) => canSeeEstimate(name) && identityBlock(name, live().rule),
   );
   const rule =
     p === 0
@@ -173,8 +174,9 @@ function rankCard(p) {
     `
  <div class="row">${tag(version, "good")}<small>${t("每日 " + slot + " 计算|Daily at " + slot)} · ${zoneLabel()}</small></div>
  <div class="rankMeta"><div><small>${t("计算时间|Calculated")}</small><b>${when}</b></div><div><small>${t("生效时间|Effective")}</small><b>${effect}</b></div></div>
- ${rule}<small>${t("按生效权重排序，修改草稿不会改变排名。|Ranked by live weight. Draft edits do not affect this list.")}</small>
+ ${forecastHeading(snap)}
  ${rows.map((a, j) => rankRow(p, a, snap, j + 1)).join("") || note("当前无人具备接收资格|No eligible members", "soft")}
+ ${rule}<small>${t("排名与预计获得均使用生效配置。修改草稿不影响今天的分配。|Ranks and estimates use live settings. Draft edits do not affect today’s routing.")}</small>
  ${excluded.length ? `<div class="line stack"><h3>${t(p === 2 ? "暂不承接预约|Not receiving transfers" : "暂不接收新线索|Not receiving new leads")}</h3>${excluded.map((n) => `<div class="row"><span>${n}</span>${tag(identityBlock(n, live().rule), "warn")}</div>`).join("")}</div>` : ""}`,
     operator()
       ? btn("exportRanks", "导出排名 ↓|Export ranks ↓", "", !rows.length)
@@ -184,6 +186,17 @@ function rankCard(p) {
 function exportRanks() {
   const r = currentRank;
   if (!operator() || !r?.valid || tab !== 2 || task !== r.p) return;
+  if (
+    r.date !== asDay() ||
+    r.line !== db.line ||
+    r.version !== rankSnapshot(r.p).version ||
+    localStorage.getItem(key) !== JSON.stringify(db)
+  ) {
+    notify(
+      "预估或排名已更新，请刷新后再导出|Estimates or rankings have changed. Refresh before exporting.",
+    );
+    return;
+  }
   const { p, rows, old } = r;
   const columns = [
     "业务线|Business Line",
@@ -201,6 +214,17 @@ function exportRanks() {
     old ? "系统梯度|Tier" : "系统分|Score",
     "来源|Source",
     "采用权重|Applied weight",
+    p === 2
+      ? "今日待承接预约预估（场）|Handoffs forecast (bookings)"
+      : "今日入池预估（条）|Pool forecast (leads)",
+    old
+      ? "按原梯度（场）|By tier (bookings)"
+      : p === 2
+        ? "按权重（场）|By weight (bookings)"
+        : "按权重（条）|By weight (leads)",
+    p === 2
+      ? "预计获得（场）|Expected (bookings)"
+      : "预计获得（条）|Expected (leads)",
   ];
   const grid = [
     columns.map((c) => t(c)),
@@ -220,6 +244,9 @@ function exportRanks() {
       a.auto,
       t(a.source),
       a.s,
+      r.volume ?? "—",
+      a.raw ?? "—",
+      a.expected ?? "—",
     ]),
   ];
   try {
@@ -262,7 +289,15 @@ function showExemptions() {
 function operationsAction(a, n) {
   if (a === "channelGroups") openGroups();
   else if (a === "exportRanks") exportRanks();
-  else if (a === "stockLimits") {
+  else if (a === "forecast" && operator()) {
+    tab = 0;
+    task = +n;
+    render();
+    const field = $(`[data-input=${task === 2 ? "handoffPlan" : "plan"}]`);
+    field.scrollIntoView({ block: "center" });
+    field.focus({ preventScroll: true });
+    field.select();
+  } else if (a === "stockLimits") {
     tab = 0;
     if (location.protocol !== "file:")
       history.replaceState(

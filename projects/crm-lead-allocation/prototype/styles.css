@@ -1003,3 +1003,62 @@ button:focus-visible {
   padding: 3px 7px;
   color: var(--mut);
 }
+
+/* Keep the forecast in the same row group as its live weight. */
+.planBand {
+  background: #f4f1fc;
+  color: #38286c;
+  border-radius: 10px;
+  padding: 11px 14px;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.planBand small {
+  color: #58547b;
+}
+.planBand .row > span > b {
+  font-size: 18px;
+}
+.planBand button.link {
+  padding: 0;
+}
+#savedForecast {
+  display: grid;
+  gap: 3px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.planBand .plan-pending, #savedForecast .plan-pending {
+  color: #894508;
+  font-weight: 500;
+}
+#ranks > section {gap:12px}
+#ranks .personForecast {
+  gap: 8px;
+  padding-top: 12px;
+}
+.personForecast .meter {
+  height: 5px;
+}
+.planRow {
+  gap: 4px 12px;
+  background: #eff9f6;
+  padding: 8px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.planRow .flex {gap:7px; color:#146c60}
+.planRow strong {font-size:17px; font-weight:650}
+.planRow small {color:#45655e}
+#ranks section > .rankMeta {padding:9px 12px}
+@media (max-width: 580px) {
+  .planBand .row, .planRow {gap:4px 8px}
+  .planBand {padding:10px}
+  .planBand .row > span > b {font-size:16px}
+}
+
+.planRow .sharedInfo {flex-basis:100%}
+@media (max-width:770px) {
+  #ranks {order:-1}
+}

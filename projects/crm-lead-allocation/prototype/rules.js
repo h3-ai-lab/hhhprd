@@ -165,12 +165,22 @@ function explanations() {
         ],
       ],
     ],
+    forecast0: forecastRules(0),
+    forecast1: forecastRules(1),
+    forecast2: forecastRules(2),
+    nextBatch: [
+      "下一批怎么估算？|How is the next batch estimated?",
+      [[
+        "按人轮流分|Rotate equally",
+        "取当前授权公海里符合条件的无主线索，每条只算一次。按生效规则从上次接收人的下一位开始，一人一条，不看权重。待首呼未清、未当班或满额就跳过。自动派发关闭、无人可接或没有库存时，本批预计分出 0 条。|Use unique eligible unowned leads in authorized pools. Under the live rule, resume after the last recipient and rotate one at a time, without weights. Skip staff with calls due, off shift or at capacity. If disabled, empty or without recipients, the projection is zero.",
+      ]],
+    ],
     selection: [
       "怎么选出接收人？|How is the recipient chosen?",
       [
         [
           "加权平滑轮转|Smooth weighted round robin",
-          "分数越高，长期分到的比例越大。系统会记住前几次分给了谁，尽量把同一个人的几次分配错开。|Higher scores earn a larger share over time. Prior assignments help spread new ones out.",
+          "每来一条，系统按当时可接人员的权重算出每个人应得的份额，谁比应得的数量少得最多，这条就先给谁。比如只有两人，权重为 80 和 50，连续 13 条都能接时，两人分别拿 8 条和 5 条。来一条就分一条，达到预计数仍可继续接。|Each arrival adds a share for every eligible person according to their weight. The person furthest below their running share goes first. With stable weights of 80 and 50, two people receive 8 and 5 of 13 assignments. Routing proceeds immediately and continues beyond estimates.",
         ],
         [
           "单次加权随机|Weighted random",
@@ -191,7 +201,7 @@ function explanations() {
       [
         [
           "每日预估|Daily forecast",
-          "预估只用于安排人手，保存后立即更新目标。当天超过预估仍继续分配。|Saving updates the staffing plan immediately. Routing continues above forecast.",
+          "保存后，按生效占比和权重更新个人预计获得。未填预估照常分配，实际量少不补发，多了继续分。达到接收上限才停接该项。|Saving updates personal estimates using live shares and weights. Routing continues even without a forecast or above the estimate. Low volume creates no top-up. The task stops at its cap.",
         ],
         [
           "角色池占比|Role shares",
@@ -203,7 +213,7 @@ function explanations() {
 }
 function help(k) {
   const [title, rows] = explanations()[k];
-  return `<details class="rules" data-rule="${k}"><summary>${t("查看规则|View rules")} · ${t(title)}</summary><div>${rows.map(([h, txt]) => `<p><strong>${t(h)}</strong>${t(txt)}</p>`).join("")}</div></details>`;
+  return `<details class="rules" data-rule="${k}"><summary>${t(k.startsWith("forecast") || k==="nextBatch" ? "口径|Definition" : "查看规则|View rules")} · ${t(title)}</summary><div>${rows.map(([h, txt]) => `<p><strong>${t(h)}</strong>${t(txt)}</p>`).join("")}</div></details>`;
 }
 function syncHelp() {
   const all = explanations();

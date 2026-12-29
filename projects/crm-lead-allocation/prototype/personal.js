@@ -632,9 +632,10 @@ function handoffPanel() {
 function rankRow(p, a, snapshot, position) {
   const u = memberOf(a.name);
   const primary = snapshot.old ? String(a.s) : a.s.toFixed(2);
-  return `<div class="stack line"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${p === 0 ? tag("老 CC|Established CC", "good") : ""}<small>${snapshot.old ? t("原承接梯度|Original tier") : matrix[p][a.i].join(" / ")}</small></div></div>
+  return `<div class="stack line personForecast"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${p === 0 ? tag("老 CC|Established CC", "good") : ""}<small>${snapshot.old ? t("原承接梯度|Original tier") : matrix[p][a.i].join(" / ")}</small></div></div>
  <div class="flex">${tag(a.source, a.source.startsWith("手动") ? "warn" : "soft")}<b class="num">${primary}</b>
  ${btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
+ ${estimateRow(a,snapshot)}
  <div class="meter"><b style="width:${snapshot.old ? a.s * 10 : a.s}%"></b></div>
  ${snapshot.old ? "" : `<small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t("生效权重 |Live weight ") + primary}</small>`}</div>`;
 }

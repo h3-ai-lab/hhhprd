@@ -169,7 +169,7 @@ function stockTable(r) {
   );
 }
 function stockPage() {
-  return `<div class="half">${box(
+  return `<div class="half"><div class="stack">${box(
     "分批派发设置|Batch settings",
     `<p class="hint">${t("在班新人按人均匀轮转，个人待首呼清零后再补发。派发不看业绩分，也不占新线索配额。|New CCs on shift take turns. Each CC receives another batch after completing their first calls. Performance weights and new-lead quotas do not apply.")}</p>` +
       field("stockAuto") +
@@ -180,5 +180,5 @@ function stockPage() {
       d.stockAuto ? "good" : "warn",
     ),
   )}
-    ${box("接收资格|Eligibility", `<small>${t("新 CC 达标当天仍按剩余额度接存量。次日权重生效时，停止补发存量并切换至新线索和预约承接。已接客户继续跟进。|Qualified CCs keep their remaining stock allowance for the day. When next-day weights take effect, stock refills stop and new leads and handoffs begin. Existing customers stay assigned.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>`;
+    ${box("接收资格|Eligibility", `<small>${t("新 CC 达标当天仍按剩余额度接存量。次日权重生效时，停止补发存量并切换至新线索和预约承接。已接客户继续跟进。|Qualified CCs keep their remaining stock allowance for the day. When next-day weights take effect, stock refills stop and new leads and handoffs begin. Existing customers stay assigned.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>${upcomingStock()}</div>`;
 }

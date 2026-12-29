@@ -268,6 +268,7 @@ let tab = 0,
   book,
   d,
   plan,
+  handoffPlan,
   focusRecord = null;
 const sessions = {},
   sum = (a) => a.reduce((a, b) => a + b, 0),
@@ -305,7 +306,8 @@ function openLine() {
     db.books[db.line] = {
       versions: vers,
       day,
-      plan: 120,
+      plan: 80,
+      handoffPlan: 16,
       draft: { ...initial, ...carried, stockAuto: rule.stockAuto },
       records: [],
     };
@@ -321,9 +323,11 @@ function openLine() {
     rule.stockDaily ??= 30;
     rule.stockBatch ??= 10;
   }
+  book.handoffPlan ??= 16;
   if (book.day !== day) {
     book.day = day;
     book.plan = "";
+    book.handoffPlan = "";
     delete sessions[db.line];
   }
   const next = pending();
@@ -337,6 +341,7 @@ function openLine() {
   if (live().rule.orders <= 1) book.qualifiedOn ??= day;
   d = sessions[db.line] ??= copy(book.draft);
   plan = book.plan;
+  handoffPlan = book.handoffPlan;
   store();
 }
 function status(i, x) {
@@ -911,9 +916,9 @@ function delta(a, b, all = false) {
 }
 function quota() {
   return `<div class="row policyInfo"><span>${t("渠道分配到小组|Assign channels to groups")}</span>${groupRoute()}</div>
-  <div class="actions">${btn("stockLimits", "新 CC 存量配额 ↓|New CC limits ↓")}${btn("people:0", "个人接收上限 ↓|Individual limits ↓")}${btn("people:1", "个人分配权重 ↓|Individual weights ↓")}</div><div class="half"><div class="stack">${box("今日新线索预估|Today’s lead forecast", `<div class="row"><span class="unit">${num("plan", plan, 0, 999999, "今日预估|Forecast", !operator())} ${t("条 / 日|leads per day")}</span>${operator() ? btn("plan", "保存预估|Save forecast") : ""}</div><small>${t("仅用于容量规划。实际进线超过预估后继续分配。|Planning only. Leads above forecast are still assigned.")}</small>`, tag("人工填写|Manual"))}
+  <div class="actions">${btn("stockLimits", "新 CC 存量配额 ↓|New CC limits ↓")}${btn("people:0", "个人接收上限 ↓|Individual limits ↓")}${btn("people:1", "个人分配权重 ↓|Individual weights ↓")}</div><div class="half"><div class="stack">${forecastForm()}
  ${box(
-   "角色池占比|Pool shares",
+   "角色池占比 · 草稿|Pool shares · Draft",
    `<div class="row"><div class="flex"><b class="num">CC</b>${num("cc", d.cc, 0, 100, "CC %", !edit())}%</div><div class="flex"><b style="color:var(--green)">TMK</b>${num("inverse", 100 - d.cc, 0, 100, "TMK %", !edit())}%</div></div>
  ${num("slide", d.cc, 0, 100, "CC %", !edit(), "range")}<div id="targets" class="half"></div>${help("quota")}`,
    tag("100%", "good"),
@@ -956,12 +961,11 @@ function updateQuota() {
     d.stockDaily < d.stockBatch
       ? note("每批上限不能超过每日存量上限|Batch cap exceeds daily cap", "bad")
       : "";
-  const f = plan === "" ? null : Number(plan),
-    c = Math.round((f * d.cc) / 100);
-  $("#targets").innerHTML = [c, f - c]
+  showSavedForecast();
+  $("#targets").innerHTML = poolPlan(operator() ? plan : null, d.cc)
     .map(
       (v, i) =>
-        `<div class="segment ${i ? "tmk" : "cc"}"><b>${["CC", "TMK"][i]} ${t("目标|target")}</b><span class="big">${f === null ? "—" : v}</span></div>`,
+        `<div class="segment ${i ? "tmk" : "cc"}"><b>${["CC", "TMK"][i]} ${t("草稿预估|draft estimate")}</b><span class="big">${v ?? "—"}</span></div>`,
     )
     .join("");
 }
@@ -1045,7 +1049,9 @@ function showWeights() {
   const p = task,
     ok = weightSum(p, d) === 100;
   $("#sum").innerHTML = tag(weightSum(p, d) + "%", ok ? "good" : "bad");
+  const expanded = $("#ranks details[open]");
   $("#ranks").innerHTML = rankCard(p);
+  if (expanded) $("#ranks details").open = true;
 }
 function records() {
   return box(
@@ -1397,9 +1403,14 @@ document.addEventListener("click", (e) => {
     tab = 2;
     task = +n;
   }
-  if (a === "plan") {
-    if (!$("#app [data-input=plan]").reportValidity()) return;
+  if (a === "plan" && operator()) {
+    for (const [key] of planFields) {
+      if (!$(`#app [data-input=${key}]`).reportValidity()) return;
+    }
+    if ([plan, handoffPlan].some((v) => v !== "" && !isPlan(v)))
+      return notify("预估需填 0–999999 的整数，或留空|Enter a whole number from 0 to 999999 or leave blank");
     book.plan = plan;
+    book.handoffPlan = handoffPlan;
     store();
     notify("今日预估已保存|Forecast saved");
   }
@@ -1459,6 +1470,7 @@ document.addEventListener("input", (e) => {
       ? el.value
       : el.valueAsNumber;
   if (k === "plan") plan = val;
+  else if (k === "handoffPlan") handoffPlan = val;
   else if (k === "search") {
     search = val;
     page = 0;
