@@ -19,7 +19,7 @@ function explanations() {
       [
         [
           "个人设置优先|Individual overrides",
-          "先看本人的单项和总量，未设置的项目跟随默认值。比如默认 30，个人 50，总量 45，当天最多接 45 条。承接预约仅在新选人策略生效后使用这里的上限。|Overrides replace the default per field. A personal 50 with a total of 45 permits at most 45 even if the default is 30. Handoff limits apply only after new matching is enabled.",
+          "先看本人的单项和总量，未设置的项目跟随默认值。比如默认 30，个人 50，总量 45，当天最多接 45 条。预约按服务日同时占用预约额度和每人总量。|Overrides replace the default per field. A personal 50 with a total of 45 permits at most 45 even if the default is 30. Bookings count against the handoff and total limits on the service date.",
         ],
         [
           fields.c[0],
@@ -189,7 +189,7 @@ function explanations() {
           ? [
               [
                 "承接优先序|Handoff priority",
-                "优先选承接分高的 CC。同分时，先选当天预约少的，再选更久没接到预约的，最后选编号小的。|Prefer a higher handoff score, then fewer bookings that day, the longest time since the last handoff, then the lowest ID.",
+                "优先选生效承接权重高的 CC。权重相同时，先选服务日预约少的，再选更久没接到预约的，最后选编号小的。|Prefer a higher live handoff weight, then fewer bookings on the service date, the longest time since the last handoff, then the lowest ID.",
               ],
             ]
           : []),

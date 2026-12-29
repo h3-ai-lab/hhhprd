@@ -123,40 +123,29 @@ function approversPanel(by) {
 }
 function rankSnapshot(p) {
   const x = live().rule,
-    old = p === 2 && !x.handoffNew,
-    slot = old ? "19:00" : "22:30",
-    version = old
-      ? t("原承接规则 · R|Original · R") + (book.handoffRev || 1)
-      : "V" + live().id,
-    when = liveCalc(p),
-    effect =
-      old && book.handoffUpdated > asDay() + " 00:00"
-        ? book.handoffUpdated
-        : asDay() + " 00:00";
+    slot = "22:30",
+    version = "V" + live().id,
+    when = liveCalc(),
+    effect = asDay() + " 00:00",
+    shares = [0, 1, 2].map(j => x["w" + (p * 3 + j)]);
   const rows = names[p]
     .map((name, i) => {
       const manual = x[personalKey(memberOf(name), weightKeys[p])] !== inherit;
       return {
         i,
         name,
-        s: old ? previousHandoff[i] : weightFor(x, p, i),
-        auto: old ? originalTiers[i] : score(p, i, x),
-        source: old
-          ? previousHandoff[i] !== originalTiers[i]
-            ? "手动|Manual"
-            : "原梯度|Original tier"
-          : manual
-            ? "手动|Manual"
-            : "自动|Auto",
+        s: weightFor(x, p, i),
+        auto: score(p, i, x),
+        manual,
+        source: manual ? "手动|Manual" : "自动|Auto",
       };
     })
     .filter((a) => p === 2 || !identityBlock(a.name, x))
     .sort((a, b) => b.s - a.s || a.i - b.i);
-  return { p, version, when, effect, slot, rows, old, valid: !!rows.length };
+  return { p, version, when, effect, slot, rows, shares, valid: !!rows.length };
 }
-function liveCalc(p) {
+function liveCalc() {
   const active = live();
-  if (p === 2 && !active.rule.handoffNew) return asDay(-1) + " 19:00";
   const run = asDay(-1) + " 22:30";
   return active.approvedAt > run ? active.approvedAt : run;
 }
@@ -182,7 +171,8 @@ function rankCard(p) {
     `
  <div class="row">${tag(version, "good")}<small>${t("每日 " + slot + " 计算|Daily at " + slot)} · ${zoneLabel()}</small></div>
  <div class="rankMeta"><div><small>${t("计算时间|Calculated")}</small><b>${when}</b></div><div><small>${t("生效时间|Effective")}</small><b>${effect}</b></div></div>
- ${p < 2 ? forecastHeading(snap) : `<small>${t("新老 CC 均可承接。自动匹配要求承接权重大于 0、档期可用且有剩余额度。新线索权重不参与。|New and established CCs can receive bookings with a positive handoff weight, an available slot and remaining capacity. Lead weights are independent.")}</small>`}
+ ${p < 2 ? forecastHeading(snap) : `<small>${t("新老 CC 均可承接。自动匹配时检查承接权重、档期和剩余额度。新线索权重不参与。|New and established CCs can receive bookings. Matching checks handoff weight, availability and remaining capacity independently of lead weights.")}</small>`}
+ ${p === 2 ? `<div class="liveFactors"><b>${t("生效占比|Live mix")}</b>${snap.shares.map((share, i) => `<span>${t(["到课率|Attendance", "成交率|Conversion", "余量|Free slots"][i])} <b>${share}%</b></span>`).join("")}</div>` : ""}
  ${rows.map((a, j) => rankRow(p, a, snap, j + 1)).join("") || note("当前无人具备接收资格|No eligible members", "soft")}
  ${rule}<small>${t(p === 2 ? "按生效承接权重排序。修改草稿不影响当前排名。|Ranked by live handoff weight. Draft edits do not affect this ranking." : "排名与预计获得均使用生效配置。修改草稿不影响今天的分配。|Ranks and estimates use live settings. Draft edits do not affect today’s routing.")}</small>
  ${excluded.length ? `<div class="line stack"><h3>${t("暂不接收新线索|Not receiving new leads")}</h3>${excluded.map((n) => `<div class="row"><span>${n}</span>${tag(identityBlock(n, live().rule), "warn")}</div>`).join("")}</div>` : ""}`,
@@ -205,7 +195,8 @@ function exportRanks() {
     );
     return;
   }
-  const { p, rows, old } = r;
+  const { p } = r;
+  const rows = r.rows.filter(a => canSeeEstimate(a.name));
   const columns = [
     "业务线|Business Line",
     "任务|Task",
@@ -218,8 +209,8 @@ function exportRanks() {
     "人员|Name",
     "主组织|Group",
     "身份|Status",
-    ...(old ? [] : metrics.slice(p * 3, p * 3 + 3).map((a) => a[0])),
-    old ? "系统梯度|Tier" : "系统分|Score",
+    ...metrics.slice(p * 3, p * 3 + 3).map((a) => a[0]),
+    "系统分|Score",
     "来源|Source",
     "采用权重|Applied weight",
     ...(p < 2
@@ -244,7 +235,7 @@ function exportRanks() {
       a.name,
       memberOf(a.name).group === 1 ? "A" : "B",
       t(identityLabel(a.name, live().rule)),
-      ...(old ? [] : matrix[p][a.i]),
+      ...matrix[p][a.i],
       a.auto,
       t(a.source),
       a.s,
@@ -277,15 +268,15 @@ function exportRanks() {
 }
 function exemptionPanel() {
   const who = names[1].filter((n, i) => book.exempt?.[i]);
-  return `<div class="row line"><div><b>${t("TMK 不接受二次分配|TMKs keeping their bookings")}</b><small>${who.join("、") || t("无人豁免|No exemptions")} · ${t("仅影响本人后续预约，沿用原承接设置|Applies to their future bookings under both rules")}</small></div>${btn("exemptions", operator() ? "按人设置|Manage TMKs" : "查看设置|View TMKs")}</div>`;
+  return `<section class="card row exemptionBar"><div><b>${t("TMK 不接受二次分配|TMKs keeping their bookings")}</b><small>${who.join(db.en ? ", " : "、") || t("无人豁免|No exemptions")} · ${t("按人保存后立即生效，仅影响本人后续确认或改期的预约。|Applies immediately to that TMK’s future confirmations and reschedules.")}</small></div>${btn("exemptions", operator() ? "按人设置|Manage TMKs" : "查看设置|View TMKs")}</section>`;
 }
 function showExemptions() {
   $("#modal").innerHTML =
     `<div class="stack"><div class="row"><h2>${t("不接受二次分配|Keep own bookings")}</h2>${btn("cancel", "关闭|Close", "link")}</div>
  <b>${t(lines[db.line])} · ${t("预约承接分配 → 规则设置|Handoffs → Rule settings")}</b>
- ${note("沿用原规则权限。保存后立即用于新确认或新改期的预约，原负责人继续跟进。双岗人员仍可承接其他 TMK 的预约。|Saved settings apply immediately to new confirmations and reschedules. Dual-role CCs can still receive other handoffs.", "soft")}
+ ${note("保存后立即用于新确认或新改期的预约，原负责人继续跟进。双岗人员仍可承接其他 TMK 的预约。|Saved settings apply immediately to new confirmations and reschedules. Dual-role CCs can still receive other handoffs.", "soft")}
  ${names[1].map((name, i) => `<label class="row line"><span>${name} · ${memberOf(name).role}</span><span class="flex"><input aria-label="${name}" type="checkbox" data-exempt="${i}" ${exemptDraft[i] ? "checked" : ""} ${operator() ? "" : "disabled"}>${t("本人保留预约|Keep bookings")}</span></label>`).join("")}
- <div class="row">${tag("R" + (book.handoffRev || 1))}${operator() ? btn("saveExempt", "保存承接设置|Save handoff settings", "primary", true) : ""}</div></div>`;
+ <div class="row">${tag(t("免转移设置 · |Exemption settings · ") + "R" + (book.handoffRev || 1))}${operator() ? btn("saveExempt", "保存承接设置|Save handoff settings", "primary", true) : ""}</div></div>`;
   if (!$("#modal").open) $("#modal").showModal();
 }
 function operationsAction(a, n) {
@@ -314,7 +305,6 @@ function operationsAction(a, n) {
     exemptDraft = names[1].map((_, i) => !!book.exempt?.[i]);
     showExemptions();
   } else if (a === "saveExempt" && operator() && dialog === "exemptions") {
-    book.handoffUpdated = stamp();
     book.exempt = exemptDraft.slice();
     book.handoffRev = (book.handoffRev || 1) + 1;
     closeModal();

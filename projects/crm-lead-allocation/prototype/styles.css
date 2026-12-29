@@ -1062,3 +1062,28 @@ button:focus-visible {
 @media (max-width:770px) {
   #ranks {order:-1}
 }
+
+.exemptionBar {padding-block: 15px}
+.liveFactors, .scoreDetail .factor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  font-size: 13px;
+}
+.liveFactors {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #f3effe;
+  color: #49378a;
+}
+.handoffRank {gap: 7px; padding-top: 12px}
+.handoffRank .meter {height: 5px}
+.handoffRank .num {font-size: 17px}
+.scoreDetail summary {width: fit-content; padding: 3px 0}
+.scoreDetail .soft {padding: 5px 13px}
+.scoreDetail .factor {justify-content: space-between; padding-block: 8px}
+.scoreDetail .factor + .factor {border-top: 1px solid var(--line)}
+.scoreDetail .factor > span {white-space: nowrap}
+.scoreDetail .totalScore {color: var(--p)}
+.scoreDetail .soft > small {padding-bottom: 8px}

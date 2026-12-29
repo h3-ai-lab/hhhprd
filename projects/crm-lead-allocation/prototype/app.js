@@ -87,15 +87,15 @@ const metrics = [
   ],
   [
     "TMK 预约到课率|TMK booking attendance",
-    "近 14 天本人承接的转交预约到课数 ÷ 已到期的转交确认预约数。|Attended bookings / due confirmed bookings received from TMK over 14 days.",
+    "近 14 个完整自然日按计划结束时间统计，本人承接且到课的 TMK 预约数 ÷ 本人承接的应到确认预约数。按预约编号去重。|Attended TMK bookings divided by confirmed handoffs due in the last 14 full days, by scheduled end time. Count each booking once.",
   ],
   [
     "承接预约成交率|Handoff conversion",
-    "到课后 7 天内成交的转交预约数 ÷ 近 14 天归因期已满的到课转交预约数。|Handoffs converted within 7 days of attendance / attended handoffs whose window ended in the last 14 days.",
+    "到课后 7 天内由本人促成有效成交的转交预约数 ÷ 本人承接且已到课的转交预约数。仅统计成交窗口在近 14 个完整自然日结束的预约，按预约编号去重。|Handoffs the CC converted within 7 days of attendance divided by attended handoffs. Include only windows ending in the last 14 full days. Count each booking once.",
   ],
   [
     "可用承接余量|Free slot share",
-    "服务日剩余完整时段数 ÷ 当日可用完整时段数，按每场至少预留的时间划分。|Remaining full service slots / available full slots on the service date, using the minimum service length.",
+    "计算时取次日排班，按每场至少预留时长划分完整时段。剩余完整时段数 ÷ 有效工作时段总数，按人和时段去重。匹配时再检查实际档期。|Use tomorrow’s schedule at calculation time. Divide free full slots by total working slots, using the minimum booking length. Count each slot once per CC. Recheck availability at assignment.",
   ],
 ];
 const fields = {
@@ -155,10 +155,6 @@ const initial = {
   initial["mode" + i] = v;
   fields["mode" + i] = [tasks[i]];
 });
-fields.handoffNew = [
-  "预约二次分配采用新选人策略|Use new matching rules for handoffs",
-];
-initial.handoffNew = false;
 setupMembers();
 const events = [
   "普通新线索|New lead",
@@ -217,6 +213,24 @@ const names = [
   ["Trang", "Bình", "Linh", "Duy"],
   bookingRoster,
 ];
+// Numerator and denominator per metric, in bookingRoster order.
+// The two booking cohorts use different cutoff dates.
+const handoffCounts = [
+  [[22, 25], [23, 25], [6, 8]],
+  [[19, 20], [19, 25], [7, 10]],
+  [[39, 50], [21, 25], [7, 8]],
+  [[7, 10], [16, 25], [6, 8]],
+  [[0, 0], [0, 0], [9, 10]],
+  [[0, 0], [0, 0], [7, 10]],
+];
+function handoffPoints(counts) {
+  const points = counts.map(row => row.map(([n, total]) => total ? n * 100 / total : null));
+  const defaults = points[0].map((_, j) => {
+    const valid = points.map(row => row[j]).filter(v => v !== null);
+    return valid.length ? valid.reduce((a, b) => a + b, 0) / valid.length : 50;
+  });
+  return points.map(row => row.map((value, j) => value ?? defaults[j]));
+}
 const matrix = [
   [
     [90, 84, 88],
@@ -230,14 +244,7 @@ const matrix = [
     [73, 88, 90],
     [71, 75, 67],
   ],
-  [
-    [88, 92, 75],
-    [95, 76, 70],
-    [78, 84, 96],
-    [70, 64, 78],
-    [50, 50, 90],
-    [50, 50, 70],
-  ],
+  handoffPoints(handoffCounts),
 ];
 const fresh = () => ({
   event: 0,
@@ -317,7 +324,7 @@ function openLine() {
   book = db.books[db.line];
   for (const rule of [book.draft, ...book.versions.map((v) => v.rule)]) {
     delete rule.age; // Ignore the retired threshold in saved drafts and restored versions.
-    rule.handoffNew ??= false;
+    delete rule.handoffNew; // Discard the retired selector in saved drafts and versions.
     for (const key of Object.keys(memberFields)) rule[key] ??= inherit;
     rule.stockAuto ??= false;
     rule.stockDaily ??= 30;
@@ -392,8 +399,7 @@ function routeEvent(x, q) {
     keptCC = q.event === 5 && !q.holder,
     prior = keptCC ? "Mai" : who;
   const exempt = q.exemptAtTrigger ?? !!book?.exempt?.[q.tmk ?? 0];
-  const originalHandoff = [4, 5].includes(q.event) && !x.handoffNew;
-  const handoffGap = originalHandoff ? 30 : Math.max(30, x.gap);
+  const handoffGap = Math.max(30, x.gap);
   const out = [],
     credit = [0, 0],
     ledger = [{}, {}, {}],
@@ -408,13 +414,10 @@ function routeEvent(x, q) {
   function pool(p, relax = false) {
     return names[p].map((name, i) => {
       const member = memberOf(name),
-        points =
-          originalHandoff && p === 2 ? previousHandoff[i] : weightFor(x, p, i),
+        points = weightFor(x, p, i),
         count = byTask[p][name] || 0,
-        limit =
-          originalHandoff && p === 2 ? Infinity : capFor(x, name, limitKeys[p]),
-        totalCap =
-          originalHandoff && p === 2 ? Infinity : capFor(x, name, "total");
+        limit = capFor(x, name, limitKeys[p]),
+        totalCap = capFor(x, name, "total");
       let reason = "";
       if (
         q.channel === 3 ||
@@ -459,31 +462,19 @@ function routeEvent(x, q) {
         points,
         reason,
         count,
-        source:
-          originalHandoff && p === 2
-            ? previousHandoff[i] !== originalTiers[i]
-              ? "原规则手动权重|Original manual override"
-              : "原承接规则|Original"
-            : x[personalKey(memberOf(name), weightKeys[p])] >= 0
-              ? "手动|Manual"
-              : "自动|Auto",
+        source: x[personalKey(member, weightKeys[p])] >= 0
+          ? "手动|Manual"
+          : "自动|Auto",
         room:
-          p !== 2 && identityBlock(name, x)
+          (p !== 2 && identityBlock(name, x)) || (q.staff === 9 && p !== 1 && !i)
             ? 0
-            : q.staff === 9 && p !== 1 && !i
-              ? 0
-              : originalHandoff && p === 2
-                ? "—"
-                : Math.max(
-                    0,
-                    Math.min(limit - count, totalCap - (used[name] || 0)),
-                  ),
+            : Math.max(0, Math.min(limit - count, totalCap - (used[name] || 0))),
       };
     });
   }
   function select(p, rows) {
     const eligible = rows.filter((a) => !a.reason),
-      mode = originalHandoff && p === 2 ? 2 : x["mode" + p],
+      mode = x["mode" + p],
       total = sum(eligible.map((a) => a.points));
     if (!eligible.length) return {};
     let winner, detail;
@@ -494,7 +485,7 @@ function routeEvent(x, q) {
           (a, b) => b.points - a.points || a.count - b.count || a.i - b.i,
         )[0];
       detail =
-        "承接分优先，同分依次看当日预约数、上次承接时间和编号|Score, then fewer bookings, earliest previous handoff and ID";
+        "生效承接权重优先，同权重依次看服务日预约数、上次承接时间和编号|Live weight, then fewer bookings on the service date, earliest previous handoff and ID";
     } else if (mode === 1) {
       const r = rand();
       let b = 0;
@@ -728,9 +719,7 @@ function routeEvent(x, q) {
       rows = pool(2);
       add(
         "选人规则|Matching",
-        originalHandoff
-          ? "原二次分配 · 生效权重|Original handoff weights"
-          : "新策略 · 个人权重与容量|New weights and limits",
+        "生效承接权重、档期和剩余额度|Live handoff weight, availability and remaining capacity",
       );
       add("确认预约|Confirmed", q.start + " · " + handoffGap + " min");
       if (keptCC && !rows[1].reason) {
@@ -780,7 +769,7 @@ function routeEvent(x, q) {
       continue;
     }
     add(
-      e === 1 ? tasks[0] : modes[originalHandoff ? 2 : x["mode" + p]],
+      e === 1 ? tasks[0] : modes[x["mode" + p]],
       choice.detail,
     );
     if (p === 2 && choice.winner.name === prior) {
@@ -1033,9 +1022,9 @@ function strategies() {
 }
 function weights() {
   const p = task;
-  return `${p === 2 ? handoffPanel() : ""}<div class="split"><div class="stack">
+  return `${p === 2 ? exemptionPanel() : ""}<div class="split"><div class="stack">
  ${box(
-   "评分指标|Score components",
+   p === 2 && edit() ? "评分指标 · 草稿|Score components · Draft" : "评分指标|Score components",
    metrics
      .slice(p * 3, p * 3 + 3)
      .map(
@@ -1052,9 +1041,11 @@ function showWeights() {
   const p = task,
     ok = weightSum(p, d) === 100;
   $("#sum").innerHTML = tag(weightSum(p, d) + "%", ok ? "good" : "bad");
-  const expanded = $("#ranks details[open]");
+  const expanded = [...document.querySelectorAll("#ranks details[open]")].map(el => el.dataset.rule);
   $("#ranks").innerHTML = rankCard(p);
-  if (expanded && $("#ranks details")) $("#ranks details").open = true;
+  for (const el of document.querySelectorAll("#ranks details")) {
+    if (expanded.includes(el.dataset.rule)) el.open = true;
+  }
 }
 function records() {
   return box(

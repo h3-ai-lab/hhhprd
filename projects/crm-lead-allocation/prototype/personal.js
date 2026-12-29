@@ -166,7 +166,7 @@ function personalPanel() {
  <div class="actions personalFilters">${rolePicker()}${choose("org", ["全部组织|All groups", "小组 A|Group A", "小组 B|Group B"], orgFilter, "主组织|Primary group")}
  <input type="search" id="personSearch" placeholder="${t(operator() ? "姓名或 CRM 账号|Name or CRM account" : "姓名|Name")}" aria-label="${t(operator() ? "姓名或 CRM 账号|Name or CRM account" : "姓名|Name")}" value="${esc(personSearch)}">
  ${choose("personalFilter", ["全部人员|All people", "有个人设置|Overrides", "全部默认|Defaults only"], personFilter, "配置状态|Settings")}${btn("clearPeople", "重置|Reset", "link")}</div></div>
- <small>${t(d.handoffNew ? "草稿采用新预约选人策略，审批生效后执行。|New handoff matching will apply after approval and activation." : "预约承接沿用原规则。启用新策略后才使用此处的预约上限和承接权重。|Original handoffs remain in use. These limits and weights apply once new matching is active.")} ${btn("task:2", "查看预约策略 →|View handoff settings →", "link")}</small>
+ <small>${t("新老 CC 均可承接。预约使用独立权重，按服务日计入预约额度和每人总量。|Both new and established CCs use independent handoff weights. Bookings count toward both limits on the service date.")} ${btn("task:2", "查看预约策略 →|View handoff settings →", "link")}</small>
  <div id="memberRows"></div>
  <div class="row"><small id="memberLegend"></small></div></section>`;
 }
@@ -278,14 +278,14 @@ function personalDialog() {
           ...(k === "total" ? [] : ["不限|Unlimited"]),
         ];
     const mode = v === inherit ? 0 : v === unlimited ? 2 : 1;
-    return `<div class="personalField"><div>${t(memberLabel(k))}<small>${t(isW ? "系统分|Auto score" : "业务线默认|Default")} · ${ref === "" ? "—" : ref}${k === "wa" ? " · " + t("原权重 |Original ") + (previousHandoff[i] ?? 0) : ""}</small></div>
+    return `<div class="personalField"><div>${t(memberLabel(k))}<small>${t(isW ? "系统分|Auto score" : "业务线默认|Default")} · ${ref === "" ? "—" : ref}</small></div>
   ${choose("use_" + k, opts, mode, memberLabel(k), !edit())}
   ${mode === 1 ? `<input aria-label="${t(memberLabel(k))} ${t("个人值|Override")}" data-individual="${k}" type="number" value="${esc(v)}" min="0" max="${isW ? 100 : 999}" step="${isW ? ".01" : 1}" required ${edit() ? "" : "disabled"}>` : `<b>${mode === 2 ? t(opts[2]) : ref === "" ? "—" : ref}</b>`}</div>`;
   };
   return `<div class="row"><h2>${u.name}${operator() ? " · " + u.id : ""}</h2>${tag(u.role)}${btn("cancel", "关闭|Close", "link")}</div>
  ${editor.only !== "wa" && identityBlock(u.name, live().rule) ? note("当前不接新线索。设置额度或权重不会改变资格，达标并取得次日权重后才可接收。|Not eligible for new leads. Overrides cannot bypass qualification and next-day weights.", "warn") : ""}
  ${editor.only ? tag(memberLabel(editor.only)) : `<div class="choice">${["接收上限|Daily limits", "分配权重|Weights"].map((v, i) => `<button data-act="editorMode:${i}" aria-pressed="${editor.mode === i}">${t(v)}</button>`).join("")}</div>`}
- ${editor.only === "wa" ? note(d.handoffNew ? "此项只改变新策略的预约承接权重。|This change affects new handoff matching only." : "原二次分配仍在使用。此值在新策略启用并审批生效后才参与选人。|Original matching is selected. This weight requires activation and approval.", "soft") : ""}
+ ${editor.only === "wa" ? note("仅调整本人的预约承接权重。审批通过后次日 00:00 生效，不影响新线索或已分配的预约。|Only this CC’s handoff weight changes at the next local midnight after approval. Lead weights and assigned bookings stay unchanged.", "soft") : ""}
  <small>${t(editor.mode ? "手动设为 0 即停接该任务。范围 0–100，最多两位小数。恢复自动后采用最新系统分。无资格时不参与分配。|Zero stops this task. Manual weights range from 0 to 100 with up to two decimals. Auto uses the latest score. Eligibility still applies." : "个人设置可高于或低于默认值。0 禁接，不限仍受总量约束。预约按场，其他按条。|Overrides can be above or below defaults. Zero blocks. Unlimited tasks share the total cap. Bookings count by session.")}</small>
  <div>${(editor.only ? [editor.only] : editor.mode ? weightKeys : limitKeys)
    .filter((k) => applicable(u, k))
@@ -612,41 +612,45 @@ async function loadPersonal(file) {
   if (dialog === "importPeople" && seq === fileSeq) showPersonal();
 }
 
-// Read-only example of the existing handoff module's effective weights.
-// Vy has a positive manual weight in the original booking module.
-const originalTiers = [4, 3, 1, 0, 0, 0];
 const bookingRoster = members.filter((u) => u.role.includes("CC")).map((u) => u.name);
-const previousHandoff = bookingRoster.map((name, i) =>
-  name === "Vy" ? 1 : originalTiers[i],
-);
 function bookingEligibility(name, x) {
   const i = names[2].indexOf(name);
-  const weight = x.handoffNew ? weightFor(x, 2, i) : previousHandoff[i];
+  const weight = weightFor(x, 2, i);
   if (!weight) return tag("承接权重为 0|Zero handoff weight", "warn");
-  if (x.handoffNew && (!capFor(x, name, "a") || !capFor(x, name, "total")))
+  if (!capFor(x, name, "a") || !capFor(x, name, "total"))
     return tag("额度为 0|Zero capacity", "warn");
   return tag("可参与匹配|Eligible for matching", "good");
 }
-function handoffPanel() {
-  return box(
-    "预约二次分配|Booking handoff",
-    `<div class="row">${field("handoffNew")}</div>
-  <div class="hint">${t(d.handoffNew ? "草稿采用新权重、个人上限和预留时间。审批生效后只影响后续自动匹配。|The draft uses new weights, personal limits and minimum booking duration for future automated matches after approval." : "当前草稿沿用原承接规则。新权重和预约上限在启用并审批生效后用于自动匹配。|The draft keeps original matching. New weights and booking limits require activation and approval.")} ${t("原规则每日 19:00 计算梯度。新人完成存量首单前默认梯度为 0，有人工承接权重时按人工值。人工改派和会议仍由原模块处理。|Original tiers run at 19:00 daily. Before the first stock sale, a new CC defaults to tier 0 unless a manual handoff weight applies. Reassignment and meetings remain in the original module.")}</div>${exemptionPanel()}`,
-    tag(
-      live().rule.handoffNew
-        ? "生效中 · 新策略|Live · New matching"
-        : "生效中 · 原规则|Live · Original",
-      "good",
-    ),
-  );
+function handoffBreakdown(a, snapshot) {
+  const values = matrix[2][a.i];
+  const parts = values.map((value, j) => {
+    const [n, total] = handoffCounts[a.i][j];
+    const sample = total
+      ? `${n} / ${total}`
+      : "— · " + t(handoffCounts.some(row => row[j][1])
+          ? "无样本，取该项均分|No samples, using mean"
+          : "全员无样本，取 50 分|No samples in pool, using 50");
+    const share = snapshot.shares[j];
+    return `<div class="factor"><div>${t(metrics[6 + j][0])}<small>${sample}</small></div>
+      <span>${fmt(value)} × ${share}% = <b>${(value * share / 100).toFixed(2)}</b></span></div>`;
+  });
+  return `<details class="scoreDetail" data-rule="score-${a.i}">
+    <summary>${t("计算明细|Calculation details")} · ${t("系统分 |Score ")}${a.auto.toFixed(2)}</summary>
+    <div class="soft">${parts.join("")}
+      <div class="factor totalScore"><b>${t("系统分|Score")}</b><b>${a.auto.toFixed(2)}</b></div>
+      ${a.manual ? `<small>${t("已手动调权，匹配采用 |Manual override applied at ")}${a.s.toFixed(2)}</small>` : ""}
+    </div>
+  </details>`;
 }
 function rankRow(p, a, snapshot, position) {
   const u = memberOf(a.name);
-  const primary = snapshot.old ? String(a.s) : a.s.toFixed(2);
-  return `<div class="stack line${p < 2 ? " personForecast" : ""}"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${p === 2 ? tag(identityLabel(a.name, live().rule), "soft") : p === 0 ? tag("老 CC|Established CC", "good") : ""}<small>${snapshot.old ? t("系统梯度 |System tier ") + a.auto : matrix[p][a.i].join(" / ")}</small></div></div>
- <div class="flex">${tag(a.source, a.source.startsWith("手动") ? "warn" : "soft")}<b class="num">${primary}</b>
+  const primary = a.s.toFixed(2);
+  const identity = p === 2 ? tag(identityLabel(a.name, live().rule), "soft")
+    : p === 0 ? tag("老 CC|Established CC", "good") : "";
+  return `<div class="stack line ${p < 2 ? "personForecast" : "handoffRank"}"><div class="row"><div class="flex"><span class="idx">${position}</span><div><b>${a.name}</b> ${identity}${p < 2 ? `<small>${matrix[p][a.i].join(" / ")}</small>` : ""}</div></div>
+ <div class="flex">${tag(a.source, a.manual ? "warn" : "soft")}<b class="num">${primary}</b>
  ${btn("tune:" + u.index, edit() ? "调权|Edit" : "查看|View", "link")}</div></div>
  ${p < 2 ? estimateRow(a) : !a.s ? `<small>${t("承接权重为 0，不参与自动匹配。|Zero handoff weight. Excluded from automatic matching.")}</small>` : ""}
- <div class="meter"><b style="width:${snapshot.old ? a.s * 10 : a.s}%"></b></div>
- ${snapshot.old ? "" : `<small>${p === 2 ? t("原承接权重 |Original ") + previousHandoff[a.i] + " · " : ""}${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t("生效权重 |Live weight ") + primary}</small>`}</div>`;
+ <div class="meter"><b style="width:${a.s}%"></b></div>
+ ${p === 2 ? handoffBreakdown(a, snapshot) : `<small>${t("系统分 |Score ") + a.auto.toFixed(2)} · ${t("生效权重 |Live weight ") + primary}</small>`}</div>`;
 }
