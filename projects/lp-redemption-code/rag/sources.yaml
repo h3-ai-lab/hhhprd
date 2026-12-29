@@ -1,9 +1,11 @@
 version: 1
 sources:
   - id: product-brief
-    purpose: 本次需求明确了指定 SKU、单 SKU 支付页、免费权益、数量、有效期、个人次数、线下导出和状态回收
+    purpose: 发码时指定唯一 SKU，配置免费权益、数量、有效期、个人次数、线下导出和状态回收
+  - id: payment-mode-decision
+    purpose: 2026-12-29 用户确认使用现有支付落地页，普通支付与仅兑换码互斥。后者不选 SKU，凭码查批次并展示权益
   - id: marketing-landings
-    purpose: 2026-12-28 测试 CRM 营销中心落地页管理列表、更多筛选、支付页详情和编辑弹窗只读核对
+    purpose: 2026-12-28 测试 CRM 营销中心落地页管理列表、更多筛选、支付页详情和编辑弹窗只读核对，2026-12-29 复核列表、更多筛选、排序和新增表单
   - id: membership-grants
     purpose: 第三方会员 HTTP 接口 2.4.1 对接稿及会员结算规则，免费兑换来源、发放结果与原业务号查询，待联调
   - id: lp-promo
