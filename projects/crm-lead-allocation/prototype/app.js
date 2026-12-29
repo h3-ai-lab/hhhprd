@@ -49,7 +49,7 @@ const icons = [
   "M5 3h14v18H5zM8 12l3 3 5-6",
 ];
 const tasks = [
-    "CC 新线索|CC leads",
+    "老 CC|Established CC",
     "TMK 新线索|TMK leads",
     "CC 承接 TMK 预约|TMK handoff to CC",
   ],
@@ -100,7 +100,7 @@ const metrics = [
 ];
 const fields = {
   cc: ["CC 占比|CC share", 0, 100, "%"],
-  c: ["CC 新线索|CC leads", 0, 999],
+  c: ["老 CC|Established CC", 0, 999],
   m: ["TMK 新线索|TMK leads", 0, 999],
   a: ["承接 TMK 预约|TMK handoffs", 0, 999, "场|bookings"],
   total: ["每人总量|Total per person", 0, 999],
@@ -317,7 +317,8 @@ function openLine() {
       draft: { ...initial, ...carried, stockAuto: rule.stockAuto },
       records: [],
     };
-    seedRecords(db.books[db.line], rule);
+    book = db.books[db.line];
+    seedRecords(book, rule);
   }
   book = db.books[db.line];
   for (const rule of [book.draft, ...book.versions.map((v) => v.rule)]) {
@@ -339,13 +340,19 @@ function openLine() {
     book.draft = copy(next.rule);
     delete sessions[db.line];
   }
+  // Hà represents a first purchase on the first day this roster is viewed.
+  if (live().rule.orders <= 1) book.qualifiedOn ??= day;
   d = sessions[db.line] ??= copy(book.draft);
   plan = book.plan;
   store();
 }
 function status(i, x) {
   if (i > 3) return "new";
-  if (i === 3) return x.orders <= 1 ? "promote" : "new";
+  if (i === 3) {
+    const day = db.books[db.line]?.qualifiedOn;
+    if (day && day < asDay()) return "old";
+    return day || x.orders <= 1 ? "promote" : "new";
+  }
   return [2, 4, 6][i] >= x.days || [18, 36, 52][i] >= x.leads
     ? "demote"
     : "old";
@@ -425,11 +432,7 @@ function routeEvent(x, q) {
         reason =
           "新线索与预约共用的 5 条额度已满|Shared cap of 5 leads and handoffs reached";
       else if ((q.staff === 8 && !i) || !points) reason = "零权重|Zero weight";
-      else if (
-        !(p === 2 && originalHandoff) &&
-        ci !== -1 &&
-        status(ci, x) !== "old"
-      )
+      else if (ci !== -1 && status(ci, x) !== "old")
         reason = identityBlock(name, x);
       else if (p === 0 && q.time >= x.cut) reason = "已过停接时间|Past cutoff";
       else if (
@@ -820,7 +823,15 @@ function seedRecords(b, x) {
     ...(x.stockAuto
       ? [
           { ...stockArgs(), amount: 1, received0: 10, due0: 1 },
-          { ...stockArgs(), amount: 1, due0: 1, orders1: 1 },
+          {
+            ...stockArgs(),
+            amount: 1,
+            roster: ["Vy", "Hà"],
+            due0: 1,
+            orders1: 1,
+            received1: 20,
+            time: now().slice(11),
+          },
         ]
       : []),
     { guard: 1 },
@@ -846,7 +857,7 @@ function seedRecords(b, x) {
       };
       return {
         id: "LD-" + (2048 - i),
-        time: now(-1).slice(0, 11) + q.time,
+        time: now(obj.roster ? 0 : -1).slice(0, 11) + q.time,
         q,
         result: routeEvent(x, q)[0],
         v: 3,
@@ -908,7 +919,7 @@ function delta(a, b, all = false) {
     : `<small>${t("与生效版本一致|Same as live version")}</small>`;
 }
 function quota() {
-  return `<div class="row policyInfo"><span>${t("销售中心 → 分配与掉库设置 → 分组规则|Sales Center → Assignment & Auto-release → Group rules")}</span>${groupRoute()}</div>
+  return `<div class="row policyInfo"><span>${t("渠道分配到小组|Assign channels to groups")}</span>${groupRoute()}</div>
   <div class="actions">${btn("stockLimits", "新 CC 存量配额 ↓|New CC limits ↓")}${btn("people:0", "个人接收上限 ↓|Individual limits ↓")}${btn("people:1", "个人分配权重 ↓|Individual weights ↓")}</div><div class="half"><div class="stack">${box("今日新线索预估|Today’s lead forecast", `<div class="row"><span class="unit">${num("plan", plan, 0, 999999, "今日预估|Forecast", !operator())} ${t("条 / 日|leads per day")}</span>${operator() ? btn("plan", "保存预估|Save forecast") : ""}</div><small>${t("仅用于容量规划。实际进线超过预估后继续分配。|Planning only. Leads above forecast are still assigned.")}</small>`, tag("人工填写|Manual"))}
  ${box(
    "角色池占比|Pool shares",
@@ -916,7 +927,7 @@ function quota() {
  ${num("slide", d.cc, 0, 100, "CC %", !edit(), "range")}<div id="targets" class="half"></div>${help("quota")}`,
    tag("100%", "good"),
  )}
- </div><div class="stack">${box("每日接收默认上限|Default daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div><div class="row line"><small>${t("CC 新线索仅限老 CC。个人额度不能改变接收资格。|Only established CCs can receive new leads. Limits cannot override eligibility.")}</small>${btn("people:0", "设置个人上限 →|Individual limits →", "link")}</div>${help("limits")}`)}
+ </div><div class="stack">${box("每日接收默认上限|Default daily limits", `<div class="half">${["c", "m", "a", "total"].map((k) => field(k)).join("")}</div><div class="row line"><small>${t("老 CC 的上限仅计新线索，个人额度不改变接收资格。|Only established CCs can receive new leads. Limits cannot override eligibility.")}</small>${btn("people:0", "设置个人上限 →|Individual limits →", "link")}</div>${help("limits")}`)}
 
  <div id="stockLimits">${box("新 CC 存量配额|New CC stock limits", `<div class="half">${field("stockDaily")}${field("stockBatch")}</div><small>${t("每人每日按剩余额度分批派发。每批上限不能超过默认每日上限。|Each batch uses remaining daily capacity. The batch cap cannot exceed the default daily limit.")}</small><div id="stockError"></div>`, btn("task:3", "查看派发规则 →|Batch rules →", "link"))}</div>
  </div></div>${personalPanel()} ${box("截点与例外|Cutoffs & exceptions", `<div class="half">${["cut", "check", "gap", "wait"].map((k) => field(k)).join("")}</div>${help("time")}<div class="stack line">${["toC", "toT", "leave"].map((k) => field(k)).join("")}</div>${help("cover")}`)}`;
@@ -967,6 +978,10 @@ function identity() {
   return `<div class="half">${box(
     "新 CC → 老 CC|New → Established",
     field("orders", true) +
+      note(
+        "首单达标当天仍按原额度接存量。次日权重生效时停止补发存量，开始参与新线索和预约承接。|Keep receiving stock under the same limits on qualification day. Switch to new leads and handoffs when next-day weights take effect.",
+        "soft",
+      ) +
       help("promotion") +
       '<div class="line">' +
       field("age", true) +
@@ -992,7 +1007,7 @@ function showIdentity() {
         "合格成交|Orders",
         "无单工作日|Workdays",
         "无单新线索|Leads since sale",
-        "新线索资格|New leads",
+        "当前可接任务|Current routing",
       ],
       [...names[0], ...stockNames].map((name, i) => [
         name,
@@ -1001,7 +1016,7 @@ function showIdentity() {
         [2, 4, 6, "—", "—", "—"][i],
         [18, 36, 52, "—", "—", "—"][i],
         tag(
-          identityBlock(name, x) || "身份符合|Eligible by status",
+          identityBlock(name, x) || "新线索与预约承接|New leads and handoffs",
           identityBlock(name, x) ? "warn" : "good",
         ),
       ]),
@@ -1204,11 +1219,13 @@ function notify(x) {
   toastTimer = setTimeout(() => ($("#notice").textContent = ""), 3300);
 }
 function closeModal() {
+  if (dialog === "channelGroups") $("#modal").replaceChildren();
   dialog = "";
   memo = "";
   $("#modal").close();
 }
 function showModal() {
+  if (dialog === "channelGroups") return openGroups();
   if (dialog === "exemptions") return showExemptions();
   if (["person", "importPeople"].includes(dialog)) return showPersonal();
   const [type, n] = dialog.split(":"),
@@ -1504,6 +1521,7 @@ document.addEventListener("change", (e) => {
   render();
 });
 $("#modal").addEventListener("cancel", () => {
+  if (dialog === "channelGroups") $("#modal").replaceChildren();
   dialog = "";
   memo = "";
 });

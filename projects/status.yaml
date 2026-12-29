@@ -1,15 +1,15 @@
 version: 1
 updated_at: 2026-12-29
-source: "支付落地页支持仅兑换码，按兑换码所属批次确定权益"
+source: "线索分配增加身份筛选和分组直达，明确转老当日的存量接收规则"
 projects:
-  - id: LP-REDEEM-001
-    slug: lp-redemption-code
-    name: LP 兑换码与免费权益发放
-    status: 待上传
-    lark_url: null
   - id: REQ-ASSIGN-004
     slug: crm-lead-allocation
     name: 线索自动分配策略
+    status: 待上传
+    lark_url: null
+  - id: LP-REDEEM-001
+    slug: lp-redemption-code
+    name: LP 兑换码与免费权益发放
     status: 待上传
     lark_url: null
   - id: LP-RETENTION-001

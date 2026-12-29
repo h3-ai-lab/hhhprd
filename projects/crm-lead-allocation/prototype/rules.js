@@ -22,8 +22,8 @@ function explanations() {
           "先看本人的单项和总量，未设置的项目跟随默认值。比如默认 30，个人 50，总量 45，当天最多接 45 条。承接预约仅在新选人策略生效后使用这里的上限。|Overrides replace the default per field. A personal 50 with a total of 45 permits at most 45 even if the default is 30. Handoff limits apply only after new matching is enabled.",
         ],
         [
-          "CC 新线索|New leads for CCs",
-          `默认每位 CC 每天最多接 ${val("c")} 条新线索。用完后跳过此人，其他合格 CC 继续接。只要还有总额度，仍可承接预约。|By default, each CC can take up to ${val("c")} new leads per day. At the limit, the next eligible CC takes over. Bookings can still be assigned within the overall cap.`,
+          "老 CC|Established CC",
+          `默认每位老 CC 每天最多接 ${val("c")} 条新线索。用完后跳过此人，其他合格 CC 继续接。只要还有总额度，仍可承接预约。|By default, each established CC can take up to ${val("c")} new leads per day. At the limit, the next eligible CC takes over. Bookings can still be assigned within the overall cap.`,
         ],
         [
           "TMK 新线索|New leads for TMKs",
@@ -111,7 +111,7 @@ function explanations() {
         ],
         [
           "达标后|After qualification",
-          "立即停止派发新人存量，已接客户保留。当地次日零点开始，才可按评分参与新线索和预约承接分配。|Stop new CC batches immediately. Keep existing customers. Scored routing of new leads and bookings starts at the next local midnight.",
+          "当天照常接存量，不重置额度。次日零点新客权重生效后，同步停发存量并开始参与新线索和预约承接。计算失败时沿用存量规则并提醒管理员。|Keep the same stock limits for the day. At the next local midnight, switch from stock to new leads and handoffs when weights take effect. If calculation fails, keep stock routing and alert an administrator.",
         ],
       ],
     ],
@@ -145,11 +145,11 @@ function explanations() {
         ],
         [
           "轮流分给新人|Take turns",
-          "新入职和降级的新 CC 一人一条轮流接，下一批从上次最后接收人的下一位开始。不看销售业绩。请假、休息、未当班、禁接、已满额或已升级的跳过。|New and demoted CCs alternate one lead at a time, resuming after the last recipient. Sales scores do not apply. Skip anyone absent, off shift, blocked, full or promoted.",
+          "新入职和降级的新 CC 一人一条轮流接，下一批从上次最后接收人的下一位开始。不看销售业绩。请假、休息、未当班、禁接、已满额或已切换到新线索的跳过。|New and demoted CCs alternate one lead at a time, resuming after the last recipient. Sales scores do not apply. Skip anyone absent, off shift, blocked, full or already switched to new leads.",
         ],
         [
           "先打完再补|Call before refilling",
-          "自己手上需要首呼的存量都拨过一次，才发下一批。未接通也算，重复拨同一条不抵其他线索。某人没打完不影响别人。跨日重置额度，但没打完的仍要打。一旦成交达标，立即停发，手上的客户继续跟进。|Call every existing lead that still needs a first call before the next batch. Unanswered calls count. Repeat calls cannot cover other leads. Each CC progresses independently. Daily limits reset at midnight, pending first calls do not. Promotion stops new batches immediately. Existing customers stay with the CC.",
+          "自己手上需要首呼的存量都拨过一次，才发下一批。未接通也算，重复拨同一条不抵其他线索。某人没打完不影响别人。跨日重置额度，但没打完的仍要打。达标当天继续按剩余额度补发，次日切换成功后不再补发。已接客户继续跟进。|Call every existing lead that still needs a first call before the next batch. Unanswered calls count. Repeat calls cannot cover other leads. Each CC progresses independently. Daily limits reset at midnight, pending first calls do not. Refills continue on qualification day within the original limits and stop when next-day routing takes effect. Existing customers stay with the CC.",
         ],
         [
           "举例|Example",

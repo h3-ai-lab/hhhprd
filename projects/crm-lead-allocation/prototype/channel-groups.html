@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>渠道分配到小组</title>
+    <link
+      rel="stylesheet"
+      href="../../crm-channel-lead-routing/prototype/styles.css"
+    />
+    <style>
+      body {
+        background: #fff;
+        visibility: hidden;
+      }
+      body.ready {
+        visibility: visible;
+      }
+      .app-shell,
+      .modal-scrim,
+      .modal-head,
+      .line-row,
+      .settings-tabs {
+        display: none;
+      }
+      .modal-layer {
+        position: static;
+        display: block;
+        padding: 0;
+      }
+      .settings-modal {
+        width: 100%;
+        height: auto;
+        max-height: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .modal-body {
+        min-height: 0;
+        overflow: visible;
+      }
+      .modal-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+      }
+      .settings-modal {
+        overflow: visible;
+      }
+      .view-only [data-action="add-rule"],
+      .view-only .config-table tr > :last-child,
+      .view-only [data-action="save-settings"] {
+        display: none;
+      }
+      .view-only .toggle {
+        cursor: default;
+      }
+      .section-toolbar h3 {
+        font-size: 16px;
+      }
+      .toast {
+        max-width: 90vw;
+      }
+    </style>
+    <script
+      defer
+      src="../../crm-channel-lead-routing/prototype/app.js"
+    ></script>
+    <script defer src="channel-groups.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

@@ -901,3 +901,105 @@ button:focus-visible {
     flex-wrap: wrap;
   }
 }
+
+#rolePicker {
+  position: relative;
+  font-size: 13px;
+}
+#rolePicker summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 105px;
+  gap: 13px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #d9deea;
+  background: #fff;
+  color: inherit;
+  font-weight: 500;
+  list-style: none;
+}
+#rolePicker summary::-webkit-details-marker {
+  display: none;
+}
+#rolePicker summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  transform: translateY(-2px) rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+}
+#rolePicker[open] summary,
+#rolePicker summary:hover {
+  border-color: var(--p);
+  color: var(--p);
+}
+#rolePicker[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+#rolePicker [role="group"] {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 12;
+  width: max-content;
+  min-width: 155px;
+  padding: 6px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 7px 22px #273a6624;
+}
+#rolePicker label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  cursor: pointer;
+  border-radius: 6px;
+}
+#rolePicker label:first-child {
+  border-bottom: 1px solid var(--line);
+}
+#rolePicker label:hover {
+  background: #f4f1fc;
+}
+#rolePicker input {
+  margin: 0;
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .personalFilters {
+    width: 100%;
+  }
+  .personalFilters #personSearch {
+    flex: 1 0 100%;
+    width: 100%;
+  }
+}
+
+#rolePicker[open] summary {
+  margin-bottom: 0;
+}
+#modal:has(iframe) {
+  width: min(970px, 96vw);
+  padding: 0;
+  overflow: hidden;
+}
+#modal iframe {
+  border: 0;
+  display: block;
+  width: 100%;
+  height: 330px;
+  max-height: calc(88dvh - 64px);
+}
+#modal .groupHeader {
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+}
+#modal .groupHeader button {
+  padding: 3px 7px;
+  color: var(--mut);
+}

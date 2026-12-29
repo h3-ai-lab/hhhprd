@@ -52,7 +52,8 @@ function stockRun(x, q) {
           : !s.amount
             ? "公海暂无可分配线索。|No eligible leads in pool."
             : "";
-  const people = stockNames.map((name, i) => {
+  const roster = s.roster || stockNames;
+  const people = roster.map((name, i) => {
     const received = s["received" + i],
       load = s["load" + i],
       due = s["due" + i],
@@ -65,10 +66,10 @@ function stockRun(x, q) {
     );
     const reason =
       (s.amount ? blocked : "") ||
-      (s.channel === 3 || (s.channel && s.channel !== i + 1)
+      (s.channel === 3 || (s.channel && s.channel !== memberOf(name).group)
         ? "不在授权小组|Outside group"
-        : orders >= x.orders
-          ? "已升级，停止补发|Promoted · stop batches"
+        : ccIdentity(name, x) === "old"
+          ? "已切换到新线索，停止补发|New-lead routing active · stock stopped"
           : s.condition === 3 ||
               (!i && [1, 4, 6, 7].includes(s.condition)) ||
               (i && [2, 5].includes(s.condition))
@@ -88,6 +89,7 @@ function stockRun(x, q) {
       load,
       due,
       orders,
+      qualifiedToday: orders >= x.orders && !ccIdentity(name, x) === "old",
       quota,
       reason,
       got: 0,
@@ -96,13 +98,13 @@ function stockRun(x, q) {
   let next = s.rotation;
   const order = [];
   for (let j = 0; j < s.amount; j++) {
-    const winner = [next, 1 - next].find(
-      (i) => !people[i].reason && people[i].got < people[i].quota,
-    );
+    const winner = people
+      .map((_, i) => (i + next) % people.length)
+      .find((i) => !people[i].reason && people[i].got < people[i].quota);
     if (winner == null) break;
     people[winner].got++;
     order.push(people[winner].name);
-    next = 1 - winner;
+    next = (winner + 1) % people.length;
   }
   const owner = order[0] || "—",
     state = order.length ? 0 : s.guard === 9 ? 3 : 4;
@@ -120,7 +122,7 @@ function stockRun(x, q) {
       blocked ||
         (!order.length
           ? "无人符合条件，留在公海|No eligible CC. Keep in pool"
-          : `从 ${stockNames[s.rotation]} 开始，按人轮流分配|Rotate from ${stockNames[s.rotation]}`),
+          : `从 ${roster[s.rotation]} 开始，按人轮流分配|Rotate from ${roster[s.rotation]}`),
     ],
     ["接收人|Recipient", owner],
     [
@@ -159,7 +161,14 @@ function stockTable(r) {
       a.received,
       a.load,
       a.due,
-      a.orders,
+      a.qualifiedToday
+        ? a.orders +
+          "<small>" +
+          t(
+            "今日达标，仍按原额度接存量|Qualified today · original stock limits",
+          ) +
+          "</small>"
+        : a.orders,
       tag(String(a.got), a.got ? "good" : ""),
       t(
         a.reason ||
@@ -186,5 +195,5 @@ function stockPage() {
       d.stockAuto ? "good" : "warn",
     ),
   )}
-    ${box("接收资格|Eligibility", `<small>${t("当前新 CC 仅接合格公海存量。达标后立即停发存量，次日取得新线索权重后方可接新线索。|New CCs receive eligible stock only. Batches stop at qualification. New leads require next-day weights.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>`;
+    ${box("接收资格|Eligibility", `<small>${t("新 CC 达标当天仍按剩余额度接存量。次日权重生效时，停止补发存量并切换至新线索和预约承接。已接客户继续跟进。|Qualified CCs keep their remaining stock allowance for the day. When next-day weights take effect, stock refills stop and new leads and handoffs begin. Existing customers stay assigned.")}</small>${btn("tab:1", "查看 CC 身份 →|CC eligibility →", "link")}`, vtag(live()))}</div>`;
 }

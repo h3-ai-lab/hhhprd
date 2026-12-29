@@ -1,8 +1,50 @@
 "use strict";
 let currentRank, exemptDraft;
 const taskHashes = ["#cc-leads", "#tmk-leads", "#handoff", "#new-cc-stock"];
+
 const groupRoute = () =>
-  `<a class="routeLink" target="_blank" rel="noopener" href="../../crm-channel-lead-routing/prototype/index.html">${t("渠道分组规则 ↗|Channel groups ↗")}</a>`;
+  btn("channelGroups", "渠道分组规则 →|Channel groups →", "routeLink link");
+function openGroups() {
+  if (db.user === 3) return;
+  const modal = $("#modal");
+  const title = t("渠道分配到小组|Assign channels to groups");
+  dialog = "channelGroups";
+  modal.innerHTML = `<div class="row groupHeader"><b>${t("业务线|Business Line")} · ${t(lines[db.line])}</b><button data-act="cancel" class="link" aria-label="${t("关闭|Close")}">✕</button></div><iframe title="${title}" src="channel-groups.html"></iframe>`;
+  if (!modal.open) modal.showModal();
+}
+window.addEventListener("message", (e) => {
+  const frame = $("#modal iframe");
+  if (
+    dialog !== "channelGroups" ||
+    !frame ||
+    e.source !== frame.contentWindow ||
+    e.origin !== (location.protocol === "file:" ? "null" : location.origin) ||
+    !e.data
+  )
+    return;
+  const { action, rules, height } = e.data;
+  if (action === "groupsReady") {
+    e.source.postMessage(
+      {
+        action: "loadGroups",
+        line: ["VN", "TH", "MY", "ID", "SG", "SA"][db.line],
+        en: db.en,
+        editable: operator(),
+        rules: book.groupRules,
+      },
+      location.protocol === "file:" ? "*" : location.origin,
+    );
+  } else if (action === "groupsResize" && Number.isFinite(height)) {
+    frame.style.height = Math.max(174, Math.ceil(height)) + "px";
+  } else if (action === "groupsCancel") {
+    closeModal();
+  } else if (action === "groupsSave" && operator() && Array.isArray(rules)) {
+    book.groupRules = rules;
+    store();
+    closeModal();
+    notify("渠道分组规则已保存|Channel group rules saved");
+  }
+});
 const zoneLabel = () => "UTC+" + zones[db.line];
 const asDay = (offset = 0) => now(offset).slice(0, 10);
 const stamp = () =>
@@ -27,28 +69,28 @@ function scheduleTip() {
 function policyBanner() {
   return `<div class="row policyInfo"><span>${scheduleTip()}</span>${task < 2 ? groupRoute() : btn("tab:4", "查看版本 →|View versions →", "link")}</div>`;
 }
+function ccIdentity(name, x) {
+  const i = names[0].indexOf(name);
+  if (i < 0) return "new";
+  const kind = status(i, x);
+  return kind === "demote" ? "new" : kind;
+}
 function identityLabel(name, x) {
   if (!memberOf(name)?.role.includes("CC")) return "TMK";
-  const i = names[0].indexOf(name);
-  if (i < 0) return "新 CC|New CC";
-  if (i === 3)
-    return status(i, x) === "promote"
-      ? "老 CC · 今日达标|Qualified today"
-      : "新 CC|New CC";
-  return "老 CC|Established CC";
+  return {
+    new: "新 CC|New CC",
+    old: "老 CC|Established CC",
+    promote: "老 CC · 今日达标|Established CC · qualified today",
+  }[ccIdentity(name, x)];
 }
 function identityBlock(name, x) {
   if (!memberOf(name)?.role.includes("CC")) return "";
-  const i = names[0].indexOf(name);
-  if (i < 0) return "新 CC · 只接存量|New CC · stock only";
-  const kind = status(i, x);
-  return kind === "old"
-    ? ""
-    : kind === "promote"
-      ? "今日达标 · 等待次日权重|Qualified · awaiting next-day weight"
-      : kind === "demote"
-        ? "转新 · 停接|Demoted · paused"
-        : "新 CC · 只接存量|New CC · stock only";
+  return {
+    old: "",
+    promote:
+      "今日仍接存量 · 等待次日权重|Stock today · awaiting next-day weights",
+    new: "新 CC · 只接存量|New CC · stock only",
+  }[ccIdentity(name, x)];
 }
 const reviewers = (by) => [1, 4].filter((i) => i !== by);
 function canReview(v) {
@@ -218,7 +260,8 @@ function showExemptions() {
   if (!$("#modal").open) $("#modal").showModal();
 }
 function operationsAction(a, n) {
-  if (a === "exportRanks") exportRanks();
+  if (a === "channelGroups") openGroups();
+  else if (a === "exportRanks") exportRanks();
   else if (a === "stockLimits") {
     tab = 0;
     if (location.protocol !== "file:")

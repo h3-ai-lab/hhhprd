@@ -17,6 +17,71 @@ const memberFields = {},
   inherit = -1,
   unlimited = -2;
 const personalHash = "#personal";
+const roleOptions = {
+  new: "新 CC|New CC",
+  old: "老 CC|Established CC",
+  tmk: "TMK",
+};
+const activeRoles = new Set(Object.keys(roleOptions));
+function matchesRole(u) {
+  if (u.role.includes("TMK") && activeRoles.has("tmk")) return true;
+  if (!u.role.includes("CC")) return false;
+  return activeRoles.has(
+    ccIdentity(u.name, live().rule) === "new" ? "new" : "old",
+  );
+}
+function roleCaption() {
+  if (activeRoles.size === 3) return t("全部身份|All roles");
+  if (!activeRoles.size) return t("请选择身份|Select roles");
+  return Object.keys(roleOptions)
+    .filter((key) => activeRoles.has(key))
+    .map((key) => t(roleOptions[key]))
+    .join(" / ");
+}
+function rolePicker() {
+  return `<details id="rolePicker"><summary aria-label="${t("身份筛选|Filter roles")}"><span>${roleCaption()}</span></summary>
+  <div role="group" aria-label="${t("身份|Roles")}">${Object.entries({
+    all: "全选|Select all",
+    ...roleOptions,
+  })
+    .map(
+      ([key, label]) =>
+        `<label><input type="checkbox" data-role-filter="${key}">${t(label)}</label>`,
+    )
+    .join("")}</div></details>`;
+}
+function syncRoles() {
+  const picker = $("#rolePicker");
+  if (!picker) return;
+  picker.querySelector("summary span").textContent = roleCaption();
+  for (const el of picker.querySelectorAll("[data-role-filter]")) {
+    const key = el.dataset.roleFilter;
+    el.checked = key === "all" ? activeRoles.size === 3 : activeRoles.has(key);
+    el.indeterminate =
+      key === "all" && activeRoles.size > 0 && activeRoles.size < 3;
+  }
+}
+document.addEventListener("change", (e) => {
+  const key = e.target.dataset.roleFilter;
+  if (!key) return;
+  for (const role of key === "all" ? Object.keys(roleOptions) : [key]) {
+    if (e.target.checked) activeRoles.add(role);
+    else activeRoles.delete(role);
+  }
+  refreshMembers();
+});
+function closeRolePicker(e) {
+  const picker = $("#rolePicker");
+  if (picker?.open && !picker.contains(e.target)) picker.open = false;
+}
+document.addEventListener("pointerdown", closeRolePicker);
+document.addEventListener("focusin", closeRolePicker);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#rolePicker")?.open) {
+    $("#rolePicker").open = false;
+    $("#rolePicker summary").focus();
+  }
+});
 let orgFilter = 0,
   personSearch = "",
   personFilter = 0,
@@ -81,9 +146,14 @@ function hasLeadRoute(x, p) {
     );
   });
 }
-function resetMembers() {
-  orgFilter = personFilter = personMode = 0;
+function resetFilters() {
+  for (const key of Object.keys(roleOptions)) activeRoles.add(key);
+  orgFilter = personFilter = 0;
   personSearch = "";
+}
+function resetMembers() {
+  resetFilters();
+  personMode = 0;
   fileSeq++;
 }
 const ownKeys = (u) =>
@@ -93,7 +163,7 @@ function personalPanel() {
  <div class="row"><div><h2>${t("个人接收上限与权重|Individual limits & weights")}</h2><small>${t("个人设置优先，未设置的项目跟随业务线。所有任务共用每人总量。|Individual settings take priority. Other fields follow Business Line defaults. All tasks share the total cap.")}</small></div>
  <div class="actions">${edit() ? btn("importPeople", "批量导入|Import settings") : ""}${btn("tab:4", "查看差异 →|Review changes →", "link")}</div></div>
  <div class="row"><div class="choice">${["接收上限|Daily limits", "分配权重|Weights"].map((v, i) => `<button data-act="peopleMode:${i}" aria-pressed="${personMode === i}">${t(v)}</button>`).join("")}</div>
- <div class="actions">${choose("org", ["全部组织|All groups", "小组 A|Group A", "小组 B|Group B"], orgFilter, "主组织|Primary group")}
+ <div class="actions personalFilters">${rolePicker()}${choose("org", ["全部组织|All groups", "小组 A|Group A", "小组 B|Group B"], orgFilter, "主组织|Primary group")}
  <input type="search" id="personSearch" placeholder="${t(operator() ? "姓名或 CRM 账号|Name or CRM account" : "姓名|Name")}" aria-label="${t(operator() ? "姓名或 CRM 账号|Name or CRM account" : "姓名|Name")}" value="${esc(personSearch)}">
  ${choose("personalFilter", ["全部人员|All people", "有个人设置|Overrides", "全部默认|Defaults only"], personFilter, "配置状态|Settings")}${btn("clearPeople", "重置|Reset", "link")}</div></div>
  <small>${t(d.handoffNew ? "草稿采用新预约选人策略，审批生效后执行。|New handoff matching will apply after approval and activation." : "预约承接沿用原规则。启用新策略后才使用此处的预约上限和承接权重。|Original handoffs remain in use. These limits and weights apply once new matching is active.")} ${btn("task:2", "查看预约策略 →|View handoff settings →", "link")}</small>
@@ -103,8 +173,17 @@ function personalPanel() {
 function memberCell(u, k) {
   if (!applicable(u, k)) return "—";
   const block = identityBlock(u.name, live().rule);
+  if (k === "stockDaily" && !block)
+    return '<span class="muted">' + t("不接存量|Not eligible") + "</span>";
+  if (block && ["a", "wa"].includes(k))
+    return tag("暂不承接|Not eligible", "warn");
   if (block && ["c", "wc", "m", "wm"].includes(k))
-    return tag("不接新线索|Ineligible", "warn");
+    return tag(
+      ccIdentity(u.name, live().rule) === "promote"
+        ? "今日仍接存量|Stock today"
+        : "不接新线索|Ineligible",
+      "warn",
+    );
   const v = d[personalKey(u, k)];
   if (weighted(k)) {
     const p = weightKeys.indexOf(k),
@@ -133,8 +212,10 @@ function memberCell(u, k) {
 }
 function refreshMembers() {
   if (!$("#memberRows")) return;
+  syncRoles();
   const list = members.filter(
     (u) =>
+      matchesRole(u) &&
       (!orgFilter || u.group === orgFilter) &&
       (u.name + " " + (operator() ? u.id : ""))
         .toLowerCase()
@@ -157,17 +238,17 @@ function refreshMembers() {
           `<b>${u.name}</b><small>${operator() ? u.id : ""}</small>`,
           t(u.group === 1 ? "小组 A|Group A" : "小组 B|Group B") +
             "<small>" +
-            u.role +
-            (u.role.includes("CC")
-              ? " · " + t(identityLabel(u.name, live().rule))
-              : "") +
+            t(identityLabel(u.name, live().rule)) +
+            (u.role.includes("+") ? " + TMK" : "") +
             "</small>",
           ...keys.map((k) => memberCell(u, k)),
           btn("person:" + u.index, edit() ? "编辑|Edit" : "查看|View", "link"),
         ]),
       )
     : note(
-        "未找到匹配人员，请调整筛选条件。|No matching people. Adjust your filters.",
+        !activeRoles.size
+          ? "请选择至少一种身份。|Select at least one role."
+          : "未找到匹配人员，请调整筛选条件。|No matching people. Adjust your filters.",
         "soft",
       );
   $("#memberLegend").textContent = t(
@@ -247,8 +328,7 @@ function personalAction(a, n) {
     personMode = +n;
     render();
   } else if (a === "clearPeople") {
-    orgFilter = personFilter = 0;
-    personSearch = "";
+    resetFilters();
     render();
   } else if (a === "people") {
     tab = 0;
