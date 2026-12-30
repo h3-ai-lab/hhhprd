@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 PROJECTS = {
+    "crm-referral-lead-assignment": "App 转介绍线索强制分配",
     "lp-redemption-code": "LP 兑换码与免费权益发放",
     "crm-trial-filter": "销售中心试听课筛选",
     "crm-lead-allocation": "线索自动分配策略",

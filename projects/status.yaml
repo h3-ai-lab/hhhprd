@@ -1,7 +1,12 @@
 version: 1
-updated_at: 2026-12-29
-source: "线索分配增加身份筛选和分组直达，明确转老当日的存量接收规则"
+updated_at: 2026-12-30
+source: "新增 REQ-ASSIGN-005 App 转介绍线索强制分配，由 Nacos 按业务线控制"
 projects:
+  - id: REQ-ASSIGN-005
+    slug: crm-referral-lead-assignment
+    name: App 转介绍线索强制分配
+    status: 待上传
+    lark_url: null
   - id: REQ-ASSIGN-004
     slug: crm-lead-allocation
     name: 线索自动分配策略

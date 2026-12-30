@@ -1,0 +1,16 @@
+id: REQ-ASSIGN-005
+name: App 转介绍线索强制分配
+status: 待上传
+workflow:
+  base: ../../shared/workflows/prd-2.0.md
+  overrides: workflow/overrides.md
+skills:
+  prd: ../../shared/skills/crm-prd-authoring/SKILL.md
+  validation: ../../shared/skills/crm-artifact-validation/SKILL.md
+rag: rag/sources.yaml
+memory: memory/project-memory.md
+artifacts:
+  prd: prd/PRD.md
+  prototype: null
+public:
+  prd: https://h3-ai-lab.github.io/hhhprd/prd-crm-referral-lead-assignment.html

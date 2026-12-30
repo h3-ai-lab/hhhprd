@@ -1,7 +1,7 @@
 # Dino 产品需求与原型库
 
 > 本地主稿、飞书归档。按“公共能力 + 项目空间”组织需求、原型与知识资料。
-> 更新时间：2026-12-29
+> 更新时间：2026-12-30
 
 ## 先看这里
 
@@ -16,6 +16,7 @@
 
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
+| App 转介绍线索强制分配 | 待上传 | [PRD](projects/crm-referral-lead-assignment/prd/PRD.md) | — |
 | 线索自动分配策略 | 待上传 | [PRD](projects/crm-lead-allocation/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-lead-allocation/prototype/) |
 | LP 兑换码与免费权益发放 | 待上传 | [PRD](projects/lp-redemption-code/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-redemption-code/prototype/) |
 | 销售中心试听课筛选 | 待评审 | [PRD](projects/crm-trial-filter/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-trial-filter/prototype/) |
@@ -76,6 +77,7 @@
 
 ## GitHub Pages
 
+- [App 转介绍线索强制分配 PRD](https://h3-ai-lab.github.io/hhhprd/prd-crm-referral-lead-assignment.html)
 - [LP 兑换码与免费权益发放 PRD](https://h3-ai-lab.github.io/hhhprd/prd-lp-redemption-code.html) · [交互原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-redemption-code/prototype/)
 
 - 项目入口：<https://h3-ai-lab.github.io/hhhprd/>

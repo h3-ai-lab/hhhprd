@@ -1,0 +1,30 @@
+version: 1
+sources:
+  - id: business-decision-20261230
+    path: ../memory/project-memory.md
+    purpose: 本次业务确认的强制分配、与指定导入同级、休假及额度豁免、Nacos 业务线开关
+    priority: authoritative
+  - id: app-referral-242
+    uri: https://qjphu5vphyf4.jp.larksuite.com/wiki/DSZ4wmlXVitoi3kKdLhjLDMNpCh
+    purpose: App 推荐关系、受邀人注册地区、自助购买与已有线索边界
+    priority: authoritative
+  - id: app-registration-referral
+    uri: https://qjphu5vphyf4.jp.larksuite.com/wiki/GTzWwTHs7iLVh4kdrEajreTLpje#doxjp5nBLkQWtZt8o7ExD2FJ5hg
+    purpose: 首注消息、关系确认与晚到的处理时序
+    priority: supporting
+  - id: crm-allocation-baseline
+    uri: https://qjphu5vphyf4.jp.larksuite.com/wiki/MHNqwH5OriIgdmk80T7jGj2ypLd
+    purpose: 2026-12-16 归属及流转历史基线
+    priority: supporting
+  - id: REQ-ASSIGN-002
+    path: ../../crm-lead-import-cc-assignment/prd/PRD.md
+    purpose: 指定导入优先级及去重边界
+    priority: supporting
+  - id: REQ-ASSIGN-004
+    path: ../../crm-lead-allocation/prd/PRD.md
+    purpose: 常规分配的角色池、个人额度、轮转和任务流转设计
+    priority: supporting
+  - id: REQ-GRW-001
+    path: ../../referral-growth-mvp/prd/PRD.md
+    purpose: 旧拉新关系、人工绑定和归属转移审批
+    priority: supporting
