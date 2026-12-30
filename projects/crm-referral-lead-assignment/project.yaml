@@ -1,6 +1,6 @@
 id: REQ-ASSIGN-005
 name: App 转介绍线索强制分配
-status: 待上传
+status: 待评审
 workflow:
   base: ../../shared/workflows/prd-2.0.md
   overrides: workflow/overrides.md

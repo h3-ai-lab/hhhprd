@@ -16,9 +16,9 @@
 
 | 项目 | 状态 | PRD | 原型 |
 |---|---|---|---|
-| App 转介绍线索强制分配 | 待上传 | [PRD](projects/crm-referral-lead-assignment/prd/PRD.md) | — |
 | 线索自动分配策略 | 待上传 | [PRD](projects/crm-lead-allocation/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-lead-allocation/prototype/) |
 | LP 兑换码与免费权益发放 | 待上传 | [PRD](projects/lp-redemption-code/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-redemption-code/prototype/) |
+| App 转介绍线索强制分配 | 待评审 | [PRD](projects/crm-referral-lead-assignment/prd/PRD.md) | — |
 | 销售中心试听课筛选 | 待评审 | [PRD](projects/crm-trial-filter/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-trial-filter/prototype/) |
 | CC GMV目标与休假配置 | 待评审 | [PRD](projects/crm-gmv-target-attendance/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/crm-gmv-target-attendance/prototype/) |
 | Landing Page 离场挽留弹窗 | 待评审 | [PRD](projects/lp-exit-retention-modal/prd/PRD.md) | [线上原型](https://h3-ai-lab.github.io/hhhprd/projects/lp-exit-retention-modal/prototype/) |

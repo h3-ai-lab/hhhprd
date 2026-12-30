@@ -1,12 +1,7 @@
 version: 1
 updated_at: 2026-12-30
-source: "新增 REQ-ASSIGN-005 App 转介绍线索强制分配，由 Nacos 按业务线控制"
+source: "REQ-ASSIGN-005 已上传至 Lark CRM v6.6 并回读核对，状态更新为待评审"
 projects:
-  - id: REQ-ASSIGN-005
-    slug: crm-referral-lead-assignment
-    name: App 转介绍线索强制分配
-    status: 待上传
-    lark_url: null
   - id: REQ-ASSIGN-004
     slug: crm-lead-allocation
     name: 线索自动分配策略
@@ -17,6 +12,11 @@ projects:
     name: LP 兑换码与免费权益发放
     status: 待上传
     lark_url: null
+  - id: REQ-ASSIGN-005
+    slug: crm-referral-lead-assignment
+    name: App 转介绍线索强制分配
+    status: 待评审
+    lark_url: https://qjphu5vphyf4.jp.larksuite.com/docx/BZVedeN5ZoPdsNxpEPUjUAWmpd6
   - id: LP-RETENTION-001
     slug: lp-exit-retention-modal
     name: Landing Page 离场挽留弹窗

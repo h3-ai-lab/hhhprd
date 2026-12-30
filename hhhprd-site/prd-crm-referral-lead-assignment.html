@@ -24,7 +24,7 @@
 <body><main>
   <div class="top"><a href="../projects/crm-referral-lead-assignment/prd/PRD.md">查看 Markdown 源文件</a></div>
   <article><h2>App 转介绍线索强制分配</h2>
-<blockquote>业务线在 Nacos 开启本规则后，CRM 将受邀人 B 的新线索强制分配给推荐人 A 在同一业务线的有效归属 CC。转介绍与导入指定 CC 同为最高优先级，休假、权重为 0 或已满额均可接收，不占分配额度。<br>REQ-ASSIGN-005 ｜ v1.0 ｜ 待上传 ｜ 2026-12-30<br>规则、状态与数据 · 集成与自动化 · 权限与审计</blockquote>
+<blockquote>业务线在 Nacos 开启本规则后，CRM 将受邀人 B 的新线索强制分配给推荐人 A 在同一业务线的有效归属 CC。转介绍与导入指定 CC 同为最高优先级，休假、权重为 0 或已满额均可接收，不占分配额度。<br>REQ-ASSIGN-005 ｜ v1.0 ｜ 待评审 ｜ 2026-12-30<br>规则、状态与数据 · 集成与自动化 · 权限与审计</blockquote>
 <h3>目标与范围</h3>
 <p>A 在 App 内分享下载链接，B 通过链接进入 App 并首次完成正式注册。若推荐关系已确认，App 服务端在 B 的注册消息 <code>USER_REGISTERED</code> 中带上 A 的用户 ID（<code>inviterUserId</code>）。CRM 用该 ID 查询正在服务 A 的 CC，让同一名顾问直接跟进 B。</p>
 <p><strong>本期只改 CRM 后端的新线索首次分配。</strong> 沿用现有进线条件、业务线识别和去重规则。前端不新增配置、展示或操作入口。邀请绑定、注册来源、广告归因、奖励发放及原有人工转移审批各走原流程。</p>
